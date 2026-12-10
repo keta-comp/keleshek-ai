@@ -1,0 +1,51 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Muhit fayllari — .env.local stack kalitlarini saqlaydi, commit qilinmaydi.
+.env
+.env.*
+# `.env.*` namunani ham yopib qo'ymasligi kerak: u hujjat, commit qilinadi.
+!.env.example
+
+# ============================================================ maxfiy ma'lumot
+# Lokal stack sirli kalitlari (JWT signaturasi, anon/service_role). Ular faqat
+# shu kompyuter uchun — repo'ga tushsa istalgan kishi service_role JWT yasaydi.
+local-stack/dev-secret.json
+# Sessiya tokenlari to'plami (ichida haqiqiy JWT).
+local-stack/browser-sessions.json
+browser-sessions.json
+
+# Ma'lumotlar bazasi kataloglari — lokal PGlite holati (yuz MB).
+local-stack/pgdata/
+local-stack/pgdata-*/
+local-stack/.pgdata-diag/
+
+# Build va tekshiruv keshlari
+.cache/
+*.tsbuildinfo
+local-stack/storage/
+
+# Vaqtinchalik ish fayllari
+local-stack/tmp-*
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

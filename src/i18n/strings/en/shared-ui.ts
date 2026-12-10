@@ -1,0 +1,90 @@
+/** Bildirishnomalar, holat bloklari, konfiguratsiya banneri va ustoz profili — inglizcha. */
+export const sharedUi: Record<string, string> = {
+  // Notifications (NotificationBell)
+  "Nom ma'lum emas": "Name not provided",
+  'Xabarni o\'chirish': 'Delete notification',
+  'Hozircha xabar yo\'q': 'No messages yet',
+  'Hammasi o\'qilgan': 'All read',
+  'Hammasini o\'qilgan': 'Mark all read',
+  '{n} ta o\'qilmagan': '{n} unread',
+  'Bildirishnomalar — {n} ta o\'qilmagan': 'Notifications — {n} unread',
+  'Test natijasi, yo\'l xaritasi va yangi darslar shu yerda ko\'rinadi.':
+    'Test results, your roadmap and new lessons will show up here.',
+  'Yuklanmoqda...': 'Loading...',
+  // Notification kinds (labels for DB `kind` rows)
+  'Xush kelibsiz': 'Welcome',
+  'Yo\'l xaritasi': 'Roadmap',
+  Kurs: 'Course',
+  Dars: 'Lesson',
+  'E\'lon': 'Announcement',
+  'To\'lov': 'Payment',
+  Tizim: 'System',
+
+  // State blocks (StateViews, ErrorBoundary)
+  "Ma'lumotni yuklab bo'lmadi": "Couldn't load the data",
+  'Sahifani ochib bo\'lmadi': "Couldn't open this page",
+  'Ilova bu joyda xatoga uchradi. Qayta urining; xato takrorlansa, brauzer konsolidagi yozuvni admin panel xodimiga ko\'rsating — ma\'lumotlaringiz o\'chmaydi.':
+    "The app hit an error here. Try again; if it happens again, show the browser console entry to admin-panel staff — your data won't be deleted.",
+
+  // Backend banner (ConfigBanner)
+  'Backend ulanmagan': 'Backend not connected',
+  "O'chirish": 'Dismiss',
+    faylida: 'file',
+  "qiymatlari namunaviy. Ro'yxatdan o'tish, test natijalarini saqlash va AI Mentor ishlashi uchun ularni real Supabase loyihasi ma'lumotlariga almashtiring.":
+    '— these values are placeholders. Replace them with a real Supabase project so sign-up, saving test results and the AI Mentor work.',
+
+  // Video player (SecureVideoPlayer)
+  'Video serveri ulang emas — yuklangan fayl lokal rejimda ko\'rsatilmaydi.':
+    "The video server isn't connected — uploaded files can't be shown in local mode.",
+  "Videoni ko'rish uchun tizimga kirish kerak.": 'Sign in to watch this video.',
+  "Bu videoni ko'rish huquqingiz yo'q — kursga yozilgach ochiladi.":
+    "You don't have access to this video — it unlocks once you enrol in the course.",
+  'Bu dars uchun yuklangan video fayli topilmadi.': 'No uploaded video file was found for this lesson.',
+  'Video sessiyasi ochilmadi{detail}.': 'The video session could not be opened{detail}.',
+  'Videoni yuklashda xatolik': 'Error loading the video',
+  Tezlik: 'Speed',
+  '10s': '10s',
+
+  // Teacher profile (TeacherProfilePanel)
+  'Kasbiy profil backend ulanganda ishlaydi': 'The professional profile works once the backend is connected',
+  'Bu ma\'lumotlar ommaviy — «Mentorlar» ro\'yxati va admin panel shundan o\'qiydi. Shuning uchun brauzerga saqlanmaydi: Supabase ulangach sahifani yangilang, so\'ng form ochiladi.':
+    "This data is public — the Mentors list and the admin panel read it from there. That's why it isn't stored in the browser: once Supabase is connected, refresh the page and the form opens.",
+  'Profil yuklanmoqda...': 'Loading profile...',
+  'Bu yozuv «Mentorlar» ro\'yxatida va kurs kartalaridagi muallif bo\'limida ko\'rinadi.':
+    'This entry appears in the Mentors list and in the author section of course cards.',
+  'Kasbiy profil yozuvingiz yo\'q: ro\'yxatda ismingiz bilan bo\'sh karta ko\'rinadi.':
+    'You have no professional profile entry: the list shows an empty card next to your name.',
+  'Administrator tomonidan tasdiqlangan': 'Confirmed by an administrator',
+  Tasdiqlanmagan: 'Not confirmed',
+  'Kasbiy sarlavha *': 'Professional headline *',
+  'Asosiy yo\'nalish': 'Main field',
+  'Tajriba (yil)': 'Experience (years)',
+  Lavozim: 'Position',
+  'Bitirgan o\'quv yurti': 'Alma mater',
+  'Tillar (vergul bilan)': 'Languages (comma-separated)',
+  'Soatlik narx (so\'m, bo\'sh qoldirsa ko\'rsatilmaydi)': 'Hourly rate (UZS, hidden if left empty)',
+  'O\'zingiz haqingizda': 'About you',
+  'Kimlarga, qanday usulda dars berishingiz va natijalar haqida qisqacha.':
+    'Briefly who you teach, how you teach, and the results you get.',
+  '{n}/1200 belgi': '{n}/1200 characters',
+  'Hozir o\'quvchilarni qabul qilaman': 'Currently accepting students',
+  'Saqlanmoqda...': 'Saving...',
+  'Profilni yaratish': 'Create profile',
+  'Mentorlar ro\'yxatida ko\'rish': 'View in the mentors list',
+  'Kasbiy sarlavha majburiy — ro\'yxatda shu satr ko\'rinadi.':
+    'A professional headline is required — this is the line shown in the list.',
+  'Tajriba 0–70 yil oralig\'ida bo\'lishi kerak.': 'Experience must be between 0 and 70 years.',
+  'Profil o\'qilmadi: {msg}': "Couldn't load the profile: {msg}",
+  'Saqlanmadi: {msg}': 'Not saved: {msg}',
+  'Saqlandi. Profil tasdiqlangan holatda qoldi.': 'Saved. The profile stays confirmed.',
+  'Saqlandi. Administrator tekshiruvigacha profil «tasdiqlanmagan» deb ko\'rinadi.':
+    'Saved. Until an administrator reviews it, the profile shows as "not confirmed".',
+  'Masalan: 8 yillik tajribali front-end dasturchi': 'e.g. front-end developer with 8 years of experience',
+  'Masalan: Matematika, IT': 'e.g. Mathematics, IT',
+  'Masalan: 6': 'e.g. 6',
+  'Masalan: Katta o\'qituvchi': 'e.g. Senior lecturer',
+  'Masalan: Toshkent Vazirlar Mahkamasi huzidagi AMKT':
+    'e.g. Academy of Public Administration under the Cabinet of Ministers',
+  'Masalan: O\'zbek, Rus, Ingliz': 'e.g. Uzbek, Russian, English',
+  'Masalan: 120000': 'e.g. 120000',
+};

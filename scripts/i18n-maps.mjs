@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+/**
+ * `t(ozgaruvchi)` orqali o'ralgan yozma jadvallarni tekshiradi.
+ *
+ * `i18n-audit` faqat `t('…')` ichidagi bevosita qatorlarni sanaydi. Kasb turi,
+ * bozor talabi, vazifa turi va rol yozmalari esa `Record<string, string>`
+ * jadvallarida turadi — ular katalogda bo'lmasa interfeysga tarjimasi yo'q
+ * o'zbekcha qator chiqadi. Bu skript shu sinf xatoni ushlaydi.
+ *
+ * Ishlatish: node scripts/i18n-maps.mjs
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
+const STRINGS = path.join(ROOT, 'src/i18n/strings');
+const LOCALES = fs.readdirSync(STRINGS).filter(name => fs.statSync(path.join(STRINGS, name)).isDirectory());
+const APO = /[\u02BB\u02BC\u2018\u2019`']/g;
+const canonical = s => s.replace(APO, "'").replace(/\s+/g, ' ').trim();
+
+const ENTRY_RE =
+  /^\s*(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|([A-Za-z_$][\w$]*))\s*:\s*(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)')\s*,?\s*$/;
+const KEY_ONLY_RE = /^\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[A-Za-z_$][\w$]*)\s*:\s*$/;
+const VALUE_ONLY_RE = /^\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')\s*,?\s*$/;
+
+/** Har til uchun kalitlar to'plami (index.ts emas — qism fayllardan). */
+function catalogKeys(locale) {
+  const keys = new Set();
+  for (const file of fs.readdirSync(path.join(STRINGS, locale))) {
+    if (!file.endsWith('.ts') || file === 'index.ts') continue;
+    const lines = fs.readFileSync(path.join(STRINGS, locale, file), 'utf8').split('\n');
+    lines.forEach((line, i) => {
+      const m = line.match(ENTRY_RE);
+      if (m) {
+        keys.add(canonical((m[1] ?? m[2] ?? m[3]).replace(/\\(.)/g, '$1')));
+        return;
+      }
+      const solo = line.match(KEY_ONLY_RE);
+      if (solo && lines[i + 1]?.match(VALUE_ONLY_RE)) {
+        keys.add(canonical(solo[1].slice(1, -1).replace(/\\(.)/g, '$1')));
+      }
+    });
+  }
+  return keys;
+}
+
+const catalogs = Object.fromEntries(LOCALES.map(l => [l, catalogKeys(l)]));
+
+function walk(dir, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(p, out);
+    else if (/\.tsx?$/.test(entry.name)) out.push(p);
+  }
+  return out;
+}
+
+/** Odam o'qiydigan qator: texnik tokenlar va CSS klasslari elenadi. */
+const HUMAN = /^[A-Za-zÁáǴǵŃńÓóÚúİıʻʼ'’\d{}()·.,:;!?%+\-/ ]{3,}$/;
+const CSS = /^(bg|text|border|rounded|flex|grid|h-|w-|p-|m-|sm:|md:|xl:)/;
+
+const gaps = [];
+for (const file of walk(path.join(ROOT, 'src'))) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+  if (rel.startsWith('src/i18n/strings/')) continue;
+  const raw = fs.readFileSync(file, 'utf8');
+  const values = new Set();
+  if (/Record<\s*string\s*,\s*string\s*>/.test(raw)) {
+    for (const block of raw.match(/const\s+\w+[^=]*=\s*\{[\s\S]*?\n\};/g) ?? []) {
+      for (const m of block.matchAll(/:\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/g)) {
+        values.add(m[2].replace(/\\(['"`\\])/g, '$1'));
+      }
+    }
+  }
+  for (const m of raw.matchAll(/\blabel:\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/g)) {
+    values.add(m[2].replace(/\\(['"`\\])/g, '$1'));
+  }
+  for (const value of values) {
+    const key = canonical(value);
+    if (!HUMAN.test(key) || CSS.test(key) || !/[a-z]/i.test(key)) continue;
+    if (!/ /.test(key) && !/[ʻʼ'’]/.test(key)) continue;
+    if (LOCALES.some(l => catalogs[l].has(key))) continue;
+    gaps.push(`${key.slice(0, 70)}  [${rel}]`);
+  }
+}
+
+if (gaps.length) {
+  console.log(`Jadvallardagi tarjimalanmagan yozmalar: ${gaps.length}`);
+  for (const g of [...new Set(gaps)].slice(0, 40)) console.log('  ! ' + g);
+  process.exit(1);
+}
+console.log(`OK: jadvallar va label maydonlari ${LOCALES.join('/')} kataloglarida bor`);

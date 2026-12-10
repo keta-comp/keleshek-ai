@@ -1,0 +1,38 @@
+/**
+ * "learn-text" qismi — bo'sh qiymatlar tarjimasi bilan to'ldiriladi.
+ * Kalit = o'zbekcha asl matn; bo'sh qator interfeysda o'zbekchada qoladi.
+ */
+export const learnText: Record<string, string> = {
+  'roadmaps / roadmap_stages / roadmap_tasks': 'roadmaps / roadmap_stages / roadmap_tasks',
+  'Natijalar sahifasini yuklab olib oilaga ko\'rsatish': 'Download the results page and show it to your family',
+    'Test xulosasidagi izohlarni birga o\'qib, tanlovni tasdiqlang.': 'Read the explanations in the test conclusion together and confirm the choice.',
+    'Bu kasb uchun fan ro\'yxati bazada yo\'q — o\'qituvchingiz bilan birga aniqlang.': 'This career has no subject list in the database — define it together with your teacher.',
+    'Sertifikat, loyiha havolasi, baho yoki tajriba yozuvi qo\'shing.': 'Add a certificate, a project link, a grade, or an experience record.',
+    'O\'qishga hujjat topshirish': 'Submit admission documents',
+    'Bu kasb uchun OTM ro\'yxati bazada yo\'q — rasmiy ariza tizimidan tekshirilgan ro\'yxat kiriting.': 'This career has no university list in the database — enter a verified list from the official application system.',
+    'Portal ma\'lumotlari hali tasdiqlanmagan — universitet sayti bilan solishtiring.': 'Portal data is not verified yet — compare with the university\'s website.',
+    'Hujjat to\'plamini tayyorlash': 'Prepare the document set',
+  'Attestat, identifikatsiya hujjati, tibbiy ma\'lumot, ariza formasi.': 'School certificate, ID document, medical information, application form.',
+    'Kirish imtihoniga ro\'yxatdan o\'tish': 'Register for the entrance exam',
+    'Imtihon sanasi va joyi DTM rasmiy e\'loni bo\'yicha aniqlanadi.': 'The exam date and venue follow the official DTM announcement.',
+    'Barcha kasblar mosligi deyarli teng — javoblar bir xil darajada tanlangan.': 'All careers match almost equally — the answers were chosen uniformly.',
+  'Sizning qiziqishlaringiz': 'Your interests',
+    'Maktab fanlaridagi tajribangiz': 'Your school-subject experience',
+  'Ko\'nikmalaringiz': 'Your skills',
+    'Ish uslubingiz': 'Your work style',
+  'Maqsadlaringiz': 'Your goals',
+  'Xarakter xususiyatlaringiz': 'Your personality traits',
+    'Savollar katalogini olib bo\'lmadi': 'Could not load the question catalog',
+    'Urinish ochilmadi': 'The attempt did not open',
+    'Server bilan bog\'lanmadi': 'No server connection',
+    'Natija hisoblanmadi': 'Result not computed',
+    'Natija faqat shu brauzerda saqlandi — serverga yozib bo\'lmadi.': 'The result was saved in this browser only — writing to the server failed.',
+    'Backend ulanmagan: natija faqat shu qurilmada saqlandi.': 'Backend not connected: the result was saved on this device only.',
+  'Server xatosi': 'Server error',
+  'attempt_id,question_id': 'attempt_id,question_id',
+    'Serverdagi reja o\'qib bo\'lmadi — brauzerdagi nusxa ko\'rsatilmoqda.': 'The plan on the server could not be read — showing the browser copy.',
+    'Reja uchun avval kasb testini yakunlang — dvigatel natijasi yo\'q.': 'Finish the career test first — there is no engine result.',
+    'Reja serverga yozib bo\'lmadi — faqat shu brauzerda saqlandi.': 'The plan could not be written to the server — saved in this browser only.',
+    'Reja yaratishda xatolik — internet/backend holatini tekshiring.': 'Error creating the plan — check the internet/backend status.',
+    'Vazifa serverda yangilanmadi — o\'zgarish faqat shu brauzerda.': 'The task was not updated on the server — the change is in this browser only.',
+};

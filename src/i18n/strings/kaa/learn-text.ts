@@ -1,0 +1,38 @@
+/**
+ * "learn-text" qismi — bo'sh qiymatlar tarjimasi bilan to'ldiriladi.
+ * Kalit = o'zbekcha asl matn; bo'sh qator interfeysda o'zbekchada qoladi.
+ */
+export const learnText: Record<string, string> = {
+  'roadmaps / roadmap_stages / roadmap_tasks': 'roadmaps / roadmap_stages / roadmap_tasks kesteleri',
+    'Natijalar sahifasini yuklab olib oilaga ko\'rsatish': 'Nátiyeler betin júklep alıp otbasıńa kórsetiw',
+    'Test xulosasidagi izohlarni birga o\'qib, tanlovni tasdiqlang.': 'Test xulayasındaǵı izahlardı birgelkte oqıp, tańlawdı tasıqlañ.',
+    'Bu kasb uchun fan ro\'yxati bazada yo\'q — o\'qituvchingiz bilan birga aniqlang.': 'Bul kásip ushın pán dizimi bazada joq — muǵallimińiz menen birge anıqlań.',
+    'Sertifikat, loyiha havolasi, baho yoki tajriba yozuvi qo\'shing.': 'Sertifikat, joybar siltemesi, baha yamasa tájiriybe jazbasın qosıń.',
+  'O\'qishga hujjat topshirish': 'Oqıwǵa hújjet tapsırıw',
+    'Bu kasb uchun OTM ro\'yxati bazada yo\'q — rasmiy ariza tizimidan tekshirilgan ro\'yxat kiriting.': 'Bul kásip ushın JOO dizimi bazada joq — resmiy ariza sistema\'sınan tekserilgen dizimdi kiritiń.',
+    'Portal ma\'lumotlari hali tasdiqlanmagan — universitet sayti bilan solishtiring.': 'Portal maǵlıwmatları háli tasıqlanbaǵan — universitet saytı menen salıstırıń.',
+    'Hujjat to\'plamini tayyorlash': 'Hújjetler jıyındısın tayarlaw',
+    'Attestat, identifikatsiya hujjati, tibbiy ma\'lumot, ariza formasi.': 'Attestat, identifikatsiya hújjeti, tibbiy maǵlıwmat, ariza forması.',
+    'Kirish imtihoniga ro\'yxatdan o\'tish': 'Kiriw emtixanasına dizimnen ótiw',
+    'Imtihon sanasi va joyi DTM rasmiy e\'loni bo\'yicha aniqlanadi.': 'Emtihan sanası hám ornı DTM-niń resmiy xabarı boyınsha anıqlanadı.',
+    'Barcha kasblar mosligi deyarli teng — javoblar bir xil darajada tanlangan.': 'Barlıq kásipke sáykeslik derlik teń — juwaplar bir dárejede tańlanǵan.',
+    'Sizning qiziqishlaringiz': 'Siziń qızıǵıwlarıńız',
+    'Maktab fanlaridagi tajribangiz': 'Mektep pánderindegi tájiriybeńiz',
+    'Ko\'nikmalaringiz': 'Kónlikpalarıńiz',
+    'Ish uslubingiz': 'Jumıs úslubıńız',
+  'Maqsadlaringiz': 'Maqsetlerińiz',
+    'Xarakter xususiyatlaringiz': 'Minez-qasıyetlerińiz',
+    'Savollar katalogini olib bo\'lmadi': 'Sorawlar katalogın alıw múmkin bolmadı',
+    'Urinish ochilmadi': 'Urınıs ashılmadı',
+    'Server bilan bog\'lanmadi': 'Server menen baylanıs bolmadı',
+    'Natija hisoblanmadi': 'Nátiyje esaplanbadı',
+    'Natija faqat shu brauzerda saqlandi — serverga yozib bo\'lmadi.': 'Nátiyje tek usı brauzerde saxlandı — serverge jazıw múmkin bolmadı.',
+    'Backend ulanmagan: natija faqat shu qurilmada saqlandi.': 'Backend qosılmaǵan: nátiyje tek usı qurılmada saxlandı.',
+  'Server xatosi': 'Server qáteligi',
+  'attempt_id,question_id': 'attempt_id, question_id',
+    'Serverdagi reja o\'qib bo\'lmadi — brauzerdagi nusxa ko\'rsatilmoqda.': 'Serverdegi reja oqılmadı — brauzerdegi nusqa kórsetilmekte.',
+    'Reja uchun avval kasb testini yakunlang — dvigatel natijasi yo\'q.': 'Reja ushın aldın kásip testin tamamlań — dvigatel nátiyesi joq.',
+    'Reja serverga yozib bo\'lmadi — faqat shu brauzerda saqlandi.': 'Reja serverge jazılmadı — tek usı brauzerde saxlandı.',
+  'Reja yaratishda xatolik — internet/backend holatini tekshiring.': 'Reja jaratıwda qátelik — internet/backend jaǵdayın tekseriń.',
+    'Vazifa serverda yangilanmadi — o\'zgarish faqat shu brauzerda.': 'Tapsırma serverde jańalanbadı — ózgeris tek usı brauzerde.',
+};

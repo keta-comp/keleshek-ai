@@ -1,0 +1,599 @@
+// KELESHEK AI — AI yordamchisi (Edge Function).
+//
+// Eski holat: funksiya hech qanday autentifikatsiyasiz ishlaydi, GEMINI kaliti
+// so'rov URL'iga (?key=) yozilardi (loglarga tushadi), limit va token hisobi
+// yo'q edi, "generate_report" esa javoblarga aloqasi bo'lmagan soxta ballarni
+// qaytarardi. Hozir:
+//   1. Foydalanuvchi JWT'si majburiy (anon kalit bilan kelgan so'rov rad etiladi).
+//   2. Kunlik limit DB'dagi ai_rate_limit_remaining() orqali tekshiriladi.
+//   3. Har bir so'rov ai_usage jadvaliga tokenlar bilan yoziladi.
+//   4. Kalit header'da uzatiladi (URL'da emas).
+//   5. AI kaliti bo'lmasa — ma'lumotga asoslangan qoidali javob qaytadi va
+//      javobda "AI sozlanmagan" e'lon qilinadi (soxta hisobot yozilmaydi).
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+type Action = "career_advice" | "mentor_chat" | "generate_report";
+/** Onboarding intervyusi eski versiyada 'chat_message' deb yuritilgani uchun qabul qilinadi. */
+type IncomingAction = Action | "chat_message";
+type Provider = "gemini" | "openai";
+
+interface CareerInput {
+  title: string;
+  score: number;
+  category?: string;
+  reasons?: string[];
+}
+
+interface AnswerInput {
+  question: string;
+  category: string;
+  selectedOptions: string[];
+}
+
+interface ReportInput {
+  riasec?: string[];
+  domainScores?: Record<string, number>;
+  strengths?: string[];
+  improvements?: string[];
+  /** Test necha savoliga javob berilgani. Komil bo'lmasa — natija emas, taxmin. */
+  answeredCount?: number;
+  totalQuestions?: number;
+  completeness?: number;
+}
+
+const corsOrigin = Deno.env.get("SITE_ORIGIN") ?? "*";
+const baseHeaders: Record<string, string> = {
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
+};
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...baseHeaders, "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+  });
+}
+
+/**
+ * Qoidali (AI sozlanmagan) javoblar — interfeys tili bilan kelishishi kerak,
+ * aks holda rus/ingliz sahifasida o'zbekcha izoh chiqadi. Kontent (kasb nomi,
+ * testdan olingan dalillar) o'z tilida qoladi; faqat bog'lovchi gaplar tarjima
+ * qilinadi.
+ */
+type Lang = "uz" | "kaa" | "ru" | "en";
+const LANGS: string[] = ["uz", "kaa", "ru", "en"];
+
+const PHRASES: Record<Lang, Record<string, string>> = {
+  uz: {
+    label: "o'zbek tilida",
+    sections: "**Tahlil**, **Tavsiya**, **Ilhom**",
+    not_configured: "AI xizmati kaliti sozlanmagan — quyidagi xulosa javoblaringizdan bevosita hisoblangan.",
+    no_json: "Model JSON qaytarmadi — javoblaringizdan hisoblangan tahlil ko'rsatildi.",
+    provider_error: "AI provayderiga ulnib bo'lmadi — javoblaringiz asosidagi qoidali tahlil ko'rsatildi.",
+    rate_limited: "Kunlik limit tugadi. Ertaga qayta urinib ko'ring.",
+    greeting: "Salom! Men Keleshek AI mentormani. Kasbingiz, fanlar yoki universitet haqida savol bering.",
+    no_results: "Test natijalari topilmadi. Avval kasb testini yakunlang — shundan keyin tahlil tayyorlanadi.",
+    basis_full: "test javoblaringiz",
+    basis_partial: "hozirgi javoblaringiz (test yakunlanmagan)",
+    ack: 'Savolingizni qayd etdim: "{q}". Hozir AI xizmati kaliti sozlanmagan, shuning uchun {basis} asosida javob beraman: {detail}. {hint}',
+    match_line: "{title} yo'nalishi {score}% mos keladi",
+    no_result: "test natijangiz hali hisoblanmagan",
+    finish_hint: "Kasb testini yakunlasangiz bu taxmin aniqlashadi.",
+    top_full: "Test javoblaringiz bo'yicha eng mos yo'nalish — {title} ({score}%).",
+    top_partial: "Hozirgi ma'lumotlaringizga ko'ra dastlabki yo'nalish — {title} ({score}%). Kasb testi to'liq yakunlanmagan, shuning uchun bu — taxmin.",
+    next_option: "Keyingi variantlar: {title} ({score}%).",
+    riasec_line: "RIASEC profilingiz: {list}.",
+    because: "Buning sababi: {evidence}",
+    first_step: "{category} sohasida birinchi qadam — tanlagan kasbning asosiy fanlarini mustahkamlash va amaliy kichik loyiha bajarish.",
+    rules_note: "Bu xulosa javoblaringizdan bevosita hisoblangan; AI izohi kalit sozlangach chuqurlashadi.",
+    factor: "{code} omili {value}%",
+    and: "va",
+    type_suffix: "{list} tipi",
+    insufficient: "Ma'lumot yetarli emas",
+    summary_full: "Test natijangizda {leading} yetakchi bo'ldi; eng mos yo'nalish — {title}.",
+    summary_partial: "Test yakunlanmagan ({answered}/{total} savol). Mavjud javoblarga ko'ra {leading} ustun turibdi, birinchi taxmin — {title}.",
+    need_test: "Hisobot uchun kamida bitta tugatilgan test talab qilinadi.",
+    style_unknown: "Testda aniqlanmagan",
+    note_full: "AI kaliti sozlanmagan — raqamlar ixtiro qilinmadi, faqat test natijalari keltirildi.",
+    note_partial: "AI kaliti sozlanmagan va test yakunlanmagan — bu ro'yxat natija emas, qisman javoblar asosidagi taxmin.",
+  },
+  ru: {
+    label: "на русском языке",
+    sections: "**Анализ**, **Совет**, **Мотивация**",
+    not_configured: "Ключ AI-сервиса не настроен — вывод ниже рассчитан напрямую по вашим ответам.",
+    no_json: "Модель не вернула JSON — показан анализ, рассчитанный по вашим ответам.",
+    provider_error: "Не удалось подключиться к AI-провайдеру — показан расчёт по правилам на основе ваших ответов.",
+    rate_limited: "Дневной лимит исчерпан. Попробуйте завтра.",
+    greeting: "Привет! Я AI-наставник Keleshek. Спрашивайте о профессии, предметах или университетах.",
+    no_results: "Результаты теста не найдены. Сначала завершите тест по профессиям — после этого будет готов анализ.",
+    basis_full: "ваших ответов в тесте",
+    basis_partial: "ваших текущих ответов (тест не завершён)",
+    ack: 'Я записал ваш вопрос: "{q}". Ключ AI-сервиса сейчас не настроен, поэтому отвечаю на основе {basis}: {detail}. {hint}',
+    match_line: "направление «{title}» подходит на {score}%",
+    no_result: "результат теста ещё не рассчитан",
+    finish_hint: "Завершите тест по профессиям — тогда оценка уточнится.",
+    top_full: "По вашим ответам в тесте самое подходящее направление — {title} ({score}%).",
+    top_partial: "По имеющимся данным предварительное направление — {title} ({score}%). Тест не завершён, поэтому это оценка, а не результат.",
+    next_option: "Следующий вариант: {title} ({score}%).",
+    riasec_line: "Ваш RIASEC-профиль: {list}.",
+    because: "Причина: {evidence}",
+    first_step: "Первый шаг в сфере «{category}» — укрепить основные предметы выбранной профессии и сделать небольшой практический проект.",
+    rules_note: "Этот вывод рассчитан напрямую по вашим ответам; AI-комментарий станет глубже, когда будет настроен ключ.",
+    factor: "{code} — {value}%",
+    and: "и",
+    type_suffix: "тип {list}",
+    insufficient: "Данных недостаточно",
+    summary_full: "Лидирующие факторы в ваших результатах — {leading}; самое подходящее направление — {title}.",
+    summary_partial: "Тест не завершён ({answered} из {total} вопросов). По имеющимся ответам лидирующие факторы — {leading}, первая оценка — {title}.",
+    need_test: "Для отчёта нужен хотя бы один завершённый тест.",
+    style_unknown: "Тестом не определён",
+    note_full: "Ключ AI не настроен — цифры не придуманы, приведены только результаты теста.",
+    note_partial: "Ключ AI не настроен и тест не завершён — этот список не результат, а оценка по частичным ответам.",
+  },
+  en: {
+    label: "in English",
+    sections: "**Analysis**, **Advice**, **Motivation**",
+    not_configured: 'The AI service key is not set — the summary below is calculated directly from your answers.',
+    no_json: "The model did not return JSON — the analysis computed from your answers is shown instead.",
+    provider_error: "The AI provider could not be reached — a rule-based analysis from your answers is shown instead.",
+    rate_limited: "Daily limit reached. Try again tomorrow.",
+    greeting: "Hi! I am the Keleshek AI mentor. Ask me about careers, school subjects or universities.",
+    no_results: "No test results found. Finish the career test first — the analysis is prepared after that.",
+    basis_full: "your test answers",
+    basis_partial: "your current answers (test not completed)",
+    ack: 'I noted your question: "{q}". The AI service key is not set, so I answer based on {basis}: {detail}. {hint}',
+    match_line: "the {title} path matches at {score}%",
+    no_result: "your test result has not been calculated yet",
+    finish_hint: "Finish the career test to make this estimate precise.",
+    top_full: "Based on your test answers, the closest path is {title} ({score}%).",
+    top_partial: "From the data we have, the starting estimate is {title} ({score}%). The career test is not completed, so this is an estimate.",
+    next_option: "Next option: {title} ({score}%).",
+    riasec_line: "Your RIASEC profile: {list}.",
+    because: "Reason: {evidence}",
+    first_step: "A first step in the {category} field is to strengthen the core subjects of the chosen career and complete a small practical project.",
+    rules_note: "This summary was calculated directly from your answers; the AI commentary deepens once a key is configured.",
+    factor: "{code} at {value}%",
+    and: "and",
+    type_suffix: "{list} type",
+    insufficient: "Not enough data",
+    summary_full: "The strongest factors in your results were {leading}; the closest path is {title}.",
+    summary_partial: "The test is not completed ({answered}/{total} questions). From the answers we have, the strongest factors are {leading}; the first estimate is {title}.",
+    need_test: "At least one completed test is required to build the report.",
+    style_unknown: "Not determined by the test",
+    note_full: "The AI key is not set — no numbers were invented, only test results are listed.",
+    note_partial: "The AI key is not set and the test is not completed — this list is not a result, it is an estimate from partial answers.",
+  },
+  // Qaraqalpoqcha matnlar milliy tahrirdan o'tkazelgan.
+  kaa: {
+    label: "qaraqalpaq tilida",
+    sections: "**Taldaw**, **Keńes**, **Ilham**",
+    not_configured: "AI xizmeti kaliti sozlanbaǵan — tómendegi xulosa juwablaryńızdan tikkeley esaplanǵan.",
+    no_json: "Model JSON qaytarmadı — juwablaryńızdan esaplanǵan taldaw kórsetildi.",
+    provider_error: "AI provayderine ulanıwǵa bolmadı — juwablaryńız tiykarındaǵı qaidalı taldaw kórsetildi.",
+    rate_limited: "Kúnlik limit bitken. Ertage qayta urınıp kóriń.",
+    greeting: "Sálem! Men Keleshek AI mentormın. Kásibińiz, pánder yamasa unibersitetler haqqında soraw beriń.",
+    no_results: "Test nátiyjeleri tabılmadı. Aldın kásip testin juwmaqlań — sonnan keyin taldaw tayarlanadı.",
+    basis_full: "test juwablaryńa",
+    basis_partial: "házirgi juwablaryńa (test juwmaqlanbaǵan)",
+    ack: 'Sawalıńızdı qayd ettim: "{q}". Házir AI xizmeti kaliti sozlanbaǵan, sonlıqtan {basis} tiykarında juwap beremen: {detail}. {hint}',
+    match_line: "{title} baǵdarı {score}% sáykes",
+    no_result: "test nátiyjeńiz házirge esaplanbaǵan",
+    finish_hint: "Kásip testin juwmaqlasańız, bul boljaw anıqlanadı.",
+    top_full: "Test juwablaryńız boyınsha eń sáykes baǵdar — {title} ({score}%).",
+    top_partial: "Házirgi maǵlıwmatlarıńızǵa kóre alǵashqı baǵdar — {title} ({score}%). Kásip testi tolıq juwmaqlanbaǵan, sonlıqtan bul — boljaw.",
+    next_option: "Keleshegi variant: {title} ({score}%).",
+    riasec_line: "RIASEC profilińiz: {list}.",
+    because: "Buniń sebebi: {evidence}",
+    first_step: "{category} tarawında birinshi qádem — tanlaǵan kásiptiń tiykarǵı pánderin bekkemlew hám kishi ámeliy joybar orınlaw.",
+    rules_note: "Bul xulosa juwablaryńızdan tikkeley esaplanǵan; AI izohi kalit sozlangan sonan tereńlesedi.",
+    factor: "{code} ámili {value}%",
+    and: "hám",
+    type_suffix: "{list} tipi",
+    insufficient: "Maǵlıwmat jetarli emes",
+    summary_full: "Test nátiyjeńizde {leading} jetekshi boldı; eń sáykes baǵdar — {title}.",
+    summary_partial: "Test juwmaqlanbaǵan ({answered}/{total} soraw). Bar juwablargha kóre {leading} ústem, birinshi boljaw — {title}.",
+    need_test: "Hisobot ushın kemde-kemde bir juwmaqlanǵan test kerek.",
+    style_unknown: "Testte anıqlanbaǵan",
+    note_full: "AI kaliti sozlanbaǵan — sanlar uydırılmadı, tek ǵana test nátiyjeleri keltirildi.",
+    note_partial: "AI kaliti sozlanbaǵan hám test juwmaqlanbaǵan — bul dizim nátiyje emes, qismiy juwablaryńız tiykarındaǵı boljaw.",
+  },
+};
+
+function phrases(lang?: string): Record<string, string> {
+  const code = LANGS.includes(lang ?? "") ? (lang as Lang) : "uz";
+  return PHRASES[code];
+}
+
+function fmt(tpl: string, vars: Record<string, string | number>): string {
+  return tpl.replace(/\{(\w+)\}/g, (_all, key) => String(vars[key] ?? ""));
+}
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
+const OPENAI_KEY = Deno.env.get("OPENAI_API_KEY") ?? "";
+const PROVIDER: Provider = OPENAI_KEY && !GEMINI_KEY ? "openai" : "gemini";
+const MODEL = Deno.env.get("AI_MODEL") ??
+  (PROVIDER === "openai" ? "gpt-4o-mini" : "gemini-2.0-flash");
+const AI_CONFIGURED = PROVIDER === "openai" ? Boolean(OPENAI_KEY) : Boolean(GEMINI_KEY);
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: { ...baseHeaders, "Access-Control-Allow-Origin": corsOrigin, "Access-Control-Max-Age": "86400" },
+    });
+  }
+  if (req.method !== "POST") return json({ error: "Faqat POST qo'llab-quvvatlanadi" }, 405);
+
+  const authHeader = req.headers.get("Authorization") ?? "";
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+  if (!token || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    return json({ error: "Avtorizatsiya talab qilinadi", code: "unauthorized" }, 401);
+  }
+
+  const verify = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    global: { headers: { Authorization: authHeader } },
+    auth: { persistSession: false },
+  });
+  const { data: authData, error: authError } = await verify.auth.getUser();
+  if (authError || !authData.user) {
+    return json({ error: "Sessiya yaroqsiz", code: "unauthorized" }, 401);
+  }
+  const userId = authData.user.id;
+
+  let payload: RequestPayload;
+  try {
+    payload = await req.json();
+  } catch {
+    return json({ error: "JSON formatida emas" }, 400);
+  }
+  // Ikkala nom ham mentor suhbatimiz: 'chat_message' eski versiya,
+  // 'mentor_chat' — hozirgi interfeys yuboradigan qiymat.
+  const action: Action = payload.action === "chat_message" || payload.action === "mentor_chat"
+    ? "mentor_chat"
+    : payload.action === "generate_report"
+    ? "generate_report"
+    : "career_advice";
+
+  // --- kunlik limit ---------------------------------------------------------
+  const { data: remainingRaw } = await verify.rpc("ai_rate_limit_remaining", { p_user_id: userId });
+  const remaining = typeof remainingRaw === "number" ? remainingRaw : null;
+  if (remaining !== null && remaining <= 0) {
+    await logUsage(userId, action, "rate_limited", null, null, null, "daily_limit");
+    return json(
+      { error: phrases(payload.lang).rate_limited, code: "rate_limited", retryAt: nextMidnight() },
+      429,
+    );
+  }
+
+  const started = Date.now();
+  const P = phrases(payload.lang);
+  const prompt = buildPrompt(action, payload);
+
+  if (!AI_CONFIGURED) {
+    const advice = ruleBased(action, payload, P);
+    await logUsage(userId, action, "unconfigured", null, null, Date.now() - started, null);
+    return json({
+      advice,
+      reply: advice,
+      report: action === "generate_report" ? structuredFallback(payload, P) : undefined,
+      source: "rules",
+      configured: false,
+      message: P.not_configured,
+      remaining,
+    });
+  }
+
+  try {
+    const result = await callProvider(prompt, action === "generate_report" ? 1600 : 520);
+    const latency = Date.now() - started;
+    await logUsage(userId, action, "ok", result.promptTokens, result.completionTokens, latency, null);
+
+    if (action === "generate_report") {
+      const parsed = parseJsonBlock(result.text);
+      if (parsed) return json({ report: parsed, source: PROVIDER, configured: true, remaining: (remaining ?? 0) - 1 });
+      return json({
+        report: structuredFallback(payload, P),
+        advice: result.text,
+        source: "rules",
+        configured: true,
+        message: P.no_json,
+        remaining: (remaining ?? 0) - 1,
+      });
+    }
+    return json({
+      advice: result.text,
+      reply: result.text,
+      source: PROVIDER,
+      configured: true,
+      remaining: (remaining ?? 0) - 1,
+    });
+  } catch (err) {
+    await logUsage(userId, action, "error", null, null, Date.now() - started, "provider_error");
+    console.error("provider error", err);
+    const fallback = ruleBased(action, payload, P);
+    return json({
+      advice: fallback,
+      reply: fallback,
+      report: action === "generate_report" ? structuredFallback(payload, P) : undefined,
+      source: "rules",
+      configured: true,
+      degraded: true,
+      message: P.provider_error,
+      remaining,
+    });
+  }
+});
+
+function nextMidnight(): string {
+  const d = new Date();
+  d.setUTCHours(24, 0, 0, 0);
+  return d.toISOString();
+}
+
+async function logUsage(
+  userId: string,
+  functionName: string,
+  status: "ok" | "rate_limited" | "unconfigured" | "error",
+  promptTokens: number | null,
+  completionTokens: number | null,
+  latencyMs: number | null,
+  errorCode: string | null,
+) {
+  if (!SUPABASE_URL || !SERVICE_KEY) return;
+  try {
+    const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
+    await admin.from("ai_usage").insert({
+      user_id: userId,
+      function_name: `ai-career-advice:${functionName}`,
+      model: AI_CONFIGURED ? `${PROVIDER}:${MODEL}` : null,
+      status,
+      error_code: errorCode,
+      prompt_tokens: promptTokens ?? 0,
+      completion_tokens: completionTokens ?? 0,
+      latency_ms: latencyMs,
+    });
+  } catch (err) {
+    console.error("ai_usage yozib bo'lmadi", err);
+  }
+}
+
+// ------------------------------------------------------------------ provayder
+async function callProvider(
+  prompt: string,
+  maxOutputTokens: number,
+): Promise<{ text: string; promptTokens: number | null; completionTokens: number | null }> {
+  if (PROVIDER === "openai") {
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${OPENAI_KEY}` },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: [{ role: "user", content: prompt }],
+        temperature: 0.6,
+        max_tokens: maxOutputTokens,
+      }),
+    });
+    if (!res.ok) throw new Error(`openai ${res.status}`);
+    const data = await res.json();
+    return {
+      text: (data?.choices?.[0]?.message?.content ?? "").trim(),
+      promptTokens: data?.usage?.prompt_tokens ?? null,
+      completionTokens: data?.usage?.completion_tokens ?? null,
+    };
+  }
+
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+    method: "POST",
+    // Kalit URL'da emas — header'da uzatiladi (loglar va history'da qolmaydi).
+    headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.6, maxOutputTokens },
+    }),
+  });
+  if (!res.ok) throw new Error(`gemini ${res.status}`);
+  const data = await res.json();
+  return {
+    text: (data?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("\n").trim(),
+    promptTokens: data?.usageMetadata?.promptTokenCount ?? null,
+    completionTokens: data?.usageMetadata?.candidatesTokenCount ?? null,
+  };
+}
+
+interface RequestPayload {
+  action?: IncomingAction;
+  /** Interfeys tili — qoidali (AI'siz) javoblarning tili shundan tanlanadi. */
+  lang?: string;
+  topCareers?: CareerInput[];
+  answers?: AnswerInput[];
+  report?: ReportInput;
+  messages?: { role: "user" | "assistant"; content: string }[];
+  context?: Record<string, unknown>;
+  basic_info?: { fullName?: string; grade?: string; region?: string; school?: string };
+  academic_info?: { favoriteSubjects?: string[]; languages?: { name: string; level: string }[] };
+}
+
+/**
+ * Test komilmi — yoki bizda faqat qisman javoblar bormi.
+ * 80% chegarasi interfeysdagi `hasResult` bilan bir xil, aks holda sahifa
+ * "natija bor" deydi, AI esa "test yakunlanmagan" deb javob beradi.
+ */
+function isTestComplete(report?: ReportInput, answers?: unknown[]): boolean {
+  if (typeof report?.completeness === "number") return report.completeness >= 0.8;
+  if (typeof report?.answeredCount === "number" && typeof report?.totalQuestions === "number" && report.totalQuestions > 0) {
+    return report.answeredCount / report.totalQuestions >= 0.8;
+  }
+  return (answers?.length ?? 0) >= 10;
+}
+
+function buildPrompt(action: Action, payload: RequestPayload): string {
+  const P = phrases(payload.lang);
+  const careers = (payload.topCareers ?? []).map((c, i) =>
+    `${i + 1}. ${c.title} — ${c.score}%${c.category ? ` (${c.category})` : ""}${
+      c.reasons?.length ? `; asos: ${c.reasons.slice(0, 2).join(" ")}` : ""
+    }`
+  ).join("\n");
+  const answers = (payload.answers ?? [])
+    .map(a => `• [${a.category}] ${a.question} → ${a.selectedOptions.join(", ")}`)
+    .join("\n");
+  const riasec = payload.report?.riasec?.join("") ?? "";
+  const testComplete = isTestComplete(payload.report, payload.answers);
+  const domains = Object.entries(payload.report?.domainScores ?? {})
+    .map(([k, v]) => `${k}:${v}`)
+    .join(" ");
+
+  const interview = [
+    payload.basic_info?.fullName ? `Ism: ${payload.basic_info.fullName}` : "",
+    payload.basic_info?.grade ? `Sinf: ${payload.basic_info.grade}` : "",
+    payload.basic_info?.region ? `Hudud: ${payload.basic_info.region}` : "",
+    payload.academic_info?.favoriteSubjects?.length
+      ? `Yoqtirgan fanlar: ${payload.academic_info.favoriteSubjects.join(", ")}`
+      : "",
+    payload.academic_info?.languages?.length
+      ? `Tillar: ${payload.academic_info.languages.map(l => `${l.name} (${l.level})`).join(", ")}`
+      : "",
+  ].filter(Boolean).join("\n");
+
+  const shared = `FOYDALANUVCHINING HAQIQIY MA'LUMOTI (boshqasini ixtiro qilmang):
+Test holati: ${testComplete
+    ? `yakunlangan (${payload.report?.answeredCount ?? "?"}/${payload.report?.totalQuestions ?? "?"} savol)`
+    : `yakunlanmagan (${payload.report?.answeredCount ?? 0}/${payload.report?.totalQuestions ?? "?"} savol) — kasb taxminini "aniq natija" kabi taqdim etmang`}
+RIASEC tipi: ${riasec || "ma'lum emas"}
+Omillar bo'yicha ballar (0-100): ${domains || "ma'lum emas"}
+Kasb mosliklari:
+${careers || "ma'lum emas"}
+Tanlangan javoblar:
+${answers || "ma'lum emas"}
+${interview ? `Anketa ma'lumotlari:\n${interview}` : ""}`;
+
+  if (action === "mentor_chat") {
+    const history = (payload.messages ?? [])
+      .map(m => (m.role === "user" ? `O'quvchi: ${m.content}` : `Mentor: ${m.content}`))
+      .join("\n");
+    return `Sen O'zbekistondagi yoshlar uchun karyera mentorsan. Javob 2-4 jumla, ${P.label}, aniq va amaliy bo'lsin, yakunida bitta savol bering.
+${shared}
+
+SUHBAT TARIXI:
+${history || "(yangi suhbat)"}
+
+O'quvchining oxirgi xabagiga javob bering.`;
+  }
+
+  if (action === "generate_report") {
+    return `Sen karyera maslahatchisiz. Faqat yuqoridagi HAQIQIY ma'lumotga asoslaning; raqamlarni ixtiro qilmang. Barcha matnli maydonlar ${P.label} bo'lsin.
+${shared}
+
+Quyidagi JSON'ni qaytaring (boshqa matn yo'q):
+{
+ "personality_type": "RIASEC tipi nomi",
+ "personality_summary": "2-3 jumla, aynan ballarga asoslangan",
+ "strengths": ["3 ta, testdan chiqqan"],
+ "weaknesses": ["2 ta, past ballar asosida"],
+ "learning_style": "amaliy/nazariy/vizual/ijtimoiy",
+ "soft_skills": ["3 ta"],
+ "career_recommendations": [{"career": "", "match_score": 0, "explanation": "", "pros": [""], "cons": [""]}],
+ "recommended_subjects": [""],
+ "recommended_exams": [{"name": "", "score_required": "ma'lum emas", "preparation_tips": [""]}],
+ "recommended_universities": [{"name": "", "country": "O'zbekiston", "program": "", "match_reason": ""}]
+}
+match_score testdagi haqiqiy foiz bo'lsin.`;
+  }
+
+  return `Sen O'zbekistondagi yoshlar uchun karyera maslahatchisiz.
+${shared}
+
+${P.label} 3 bo'limda yoz: ${P.sections} (birinchi bo'lim javoblardan an nimani ko'rsatayotgani, ikkinchisi O'zbekiston sharoitida 2-3 aniq qadam, uchinchisi 1 jumla). JSON yoki izoh qo'shma.`;
+}
+
+// ------------------------------------------------------- qoidali (sozlanmagan)
+function ruleBased(action: Action, payload: { topCareers?: CareerInput[]; answers?: AnswerInput[]; report?: ReportInput; messages?: { role: string; content: string }[] }, P: Record<string, string>): string {
+  const top = payload.topCareers?.[0];
+  const second = payload.topCareers?.[1];
+  const riasec = payload.report?.riasec ?? [];
+  const evidence = (top?.reasons ?? [])[0];
+  // Test komil bo'lmasa "test javoblaringiz bo'yicha" deb da'vo qilmaymiz —
+  // bu onboarding bosqichidagi taxmin.
+  const testComplete = isTestComplete(payload.report, payload.answers);
+  const basis = testComplete ? P.basis_full : P.basis_partial;
+
+  if (action === "mentor_chat") {
+    const last = [...(payload.messages ?? [])].reverse().find(m => m.role === "user")?.content ?? "";
+    return last
+      ? fmt(P.ack, {
+          q: last.slice(0, 120),
+          basis,
+          detail: top ? fmt(P.match_line, { title: top.title, score: top.score }) : P.no_result,
+          hint: testComplete ? "" : P.finish_hint,
+        })
+      : P.greeting;
+  }
+
+  if (!top) return P.no_results;
+
+  const parts = [
+    testComplete
+      ? fmt(P.top_full, { title: top.title, score: top.score })
+      : fmt(P.top_partial, { title: top.title, score: top.score }),
+    second ? fmt(P.next_option, { title: second.title, score: second.score }) : "",
+    riasec.length ? fmt(P.riasec_line, { list: riasec.join("–") }) : "",
+    evidence ? fmt(P.because, { evidence }) : "",
+    top.category ? fmt(P.first_step, { category: top.category }) : "",
+    P.rules_note,
+  ];
+  return parts.filter(Boolean).join("\n\n");
+}
+
+/** AI bo'lmaganda ham faqat haqiqiy test ma'lumoti bilan tuzilgan hisobot. */
+function structuredFallback(payload: { topCareers?: CareerInput[]; answers?: AnswerInput[]; report?: ReportInput }, P: Record<string, string>) {
+  const top = payload.topCareers?.[0];
+  const riasec = payload.report?.riasec ?? [];
+  const domains = payload.report?.domainScores ?? {};
+  const complete = isTestComplete(payload.report, payload.answers);
+  const leading = Object.entries(domains)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([k, v]) => fmt(P.factor, { code: k, value: v }))
+    .join(` ${P.and} `);
+  return {
+    personality_type: riasec.length ? fmt(P.type_suffix, { list: riasec.join("–") }) : P.insufficient,
+    personality_summary: top
+      ? complete
+        ? fmt(P.summary_full, { leading, title: top.title })
+        : fmt(P.summary_partial, {
+            leading,
+            title: top.title,
+            answered: payload.report?.answeredCount ?? payload.answers?.length ?? 0,
+            total: payload.report?.totalQuestions ?? "?",
+          })
+      : P.need_test,
+    strengths: payload.report?.strengths ?? [],
+    weaknesses: payload.report?.improvements ?? [],
+    learning_style: P.style_unknown,
+    soft_skills: [],
+    career_recommendations: (payload.topCareers ?? []).slice(0, 3).map(c => ({
+      career: c.title,
+      match_score: c.score,
+      explanation: (c.reasons ?? [])[0] ?? "",
+      pros: [],
+      cons: [],
+    })),
+    recommended_subjects: top?.category ? [top.category] : [],
+    recommended_exams: [],
+    recommended_universities: [],
+    generated_by: "rules",
+    note: complete ? P.note_full : P.note_partial,
+  };
+}
+
+function parseJsonBlock(text: string): Record<string, unknown> | null {
+  const match = text.match(/\{[\s\S]*\}/);
+  if (!match) return null;
+  try {
+    return JSON.parse(match[0]) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}

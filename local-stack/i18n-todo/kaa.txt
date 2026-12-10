@@ -1,0 +1,855 @@
+Telefon
+Rol
+Familiya
+Shaxsiyat testi
+Sport
+Ilmiy laboratoriya
+Faol
+tekshirish kerak
+Nom va slug majburiy.
+Yangilandi.
+Qoʻshildi.
+Universitetni tahrirlash
+Yangi universitet
+Nom *
+Masalan: Toshkent Axborat Texnologiyalari Universiteti
+Slug * (URL uchun)
+Kichik harf, tire; oʻzgarmas boʻlsa qoʻlda tahrirlang.
+Qisqa nom
+Turi
+universitet / akademik litsey
+Sayt
+Manba (rasmiy maʼlumot uchun)
+Tashkil etilgan yil
+Reyting (0–5)
+Reyting oʻrni
+Manba tasdiqlamagan boʻlsa — boʻsh qoldiring.
+Oʻqov narxi — min (soʻm)
+Oʻqov narxi — max (soʻm)
+Grant bormi
+bor
+yoʻq / maʼlum emas
+Faol (ommaviy roʻyxatda koʻrinadi)
+yashirin
+Maʼlumot holati
+Tasdiqlanmagan maʼlumot foydalanuvchiga “manba tekshirilmagan” belgisi bilan koʻrsatiladi. Reyting, narx va reyting oʻrnini faqat
+dagi manba tasdiqlagan qiymatga qoʻyib boring — universitetlarga qoldirilgan kurs sharhlari bu reytingga taʼsir qilmaydi.
+Oxirgi tekshiruv: {date}
+Universitetlar katalogi
+Manba: OʻzR Oliy taʼlim vazirligi ochiq maʼlumotlar toʻplami (data.egov.uz, 1-005-0028). Dasturlar soni alohida soʻrov bilan hisoblanadi; toʻplamda dasturlar roʻyxati berilmagan, shuning uchun ular «Taʼlim dasturlari» tugmasi orqali manba asosida qoʻlda kiritiladi.
+Qoʻshish
+Nom, shahar yoki qisqa nom
+Faqat tasdiqlanmagan
+Katalog yuklanmadi:
+Bu shartga mos universitet yoʻq.
+Nom
+turi koʻrsatilmagan
+Joy
+Dasturlar
+Reyting
+Narx oraligʻi
+Taʼlim dasturlari
+Tahrirlash
+Universitet saqlandi.
+Universitetni oʻchirish
+“{name}” va unga bogʻliq {n} ta dastur oʻchadi. Katalogni toʻldirish uchun qayta yuklash mumkin, lekin bu amal qaytarilmaydi.
+Oʻchirildi.
+Dastur nomi majburiy.
+Dastur nomi *
+Masalan: Kompyuter muhandisligi
+Daraja
+Yoʻnalish turkumi
+Muhandislik, tabiiy fanlar…
+Kontrakt: minimum (soʻm)
+Kontrakt: maksimum (soʻm)
+Oʻqish muddati (yil)
+Oʻqitish tili
+oʻzbek / rus / ingliz
+Grant (tovac) bor
+Bu dasturda grant oʻrinlari mavjud
+Manba havolasi
+Nomi, narxi va muddati yoʻq dasturni «taxmin» qilib kiritmang — boʻsh ustun interfeysda «koʻrsatilmagan» boʻlib qoladi, soxta raqam esa emas.
+Taʼlim dasturlari — {name}
+Dastur nomi boʻyicha qidirish
+Dastur qoʻshish
+Dasturlar yuklanmadi:
+Bu nomdagi dastur yoʻq.
+Bu universitet uchun hali bitta ham dastur kiritilmagan.
+Dastur
+yoʻnalish turkumi koʻrsatilmagan
+Kontrakt
+Yil
+Grant
+“{name}” ({degree}) oʻchiriladi
+Dasturga bogʻlangan fan talablari ham ketadi. Bu amal qaytarilmaydi.
+Nom, slug va tavsif majburiy.
+Kasbni tahrirlash
+Yangi kasb
+Slug *
+Kategoriya
+Tanlanmagan
+Qisqa tavsif *
+Batafsil tavsif
+Talab (bozor)
+Oʻrta
+Past
+Taʼlim darajasi
+Ish turi
+ofis / aralash / masofaviy
+Belgilar (vergul bilan)
+Maosh — min (soʻm)
+Maosh — max (soʻm)
+ikonka (lucide nomi)
+Boʻsh boʻlsa standart ikonka ishlatiladi.
+Manba
+Kasblar bazasi
+Test natijalari shu kasblarga ogʻirlik beradi; maosh va talab koʻrsatkichlari faqat manba tasdiqlagan boʻlsa koʻrsatiladi.
+Kasb nomi yoki tavsifi
+Kasblar yuklanmadi:
+Kasb topilmadi.
+Kasb
+Talab
+Maosh
+Koʻnikma/fan
+Kasb saqlandi.
+Kasbni oʻchirish
+“{name}” oʻchadi; test savollari bu kasbga ogʻirlik bermaydi va yoʻl xaritalari yangi kasblarga qayta hisoblanadi. Eski natijalar saqlanadi.
+Kasb oʻchirildi.
+Kategoriya nomi boʻsh boʻlmasin.
+Kategoriya saqlandi.
+Kasb kategoriyalari
+Kasblar guruhlanadi (order_index — tartib). Kasb oʻchirilmay turib kategoriyani oʻchirish mumkin: FK SET NULL bilan kasblarsiz qoladi.
+Kategoriyalar yuklanmadi:
+Kategoriya yoʻq.
+Nomi
+Avval kasblarni boshqa kategoriyaga koʻchiring
+Kurs toifalari
+courses.category erkin matn — quyida katalogdagi haqiqiy taqsimot. Yangi toifa yaratish kursni tahrirlash orqali amalga oshadi.
+Kurs yoʻq.
+Yangi kategoriya
+Kategoriyani tahrirlash
+Nomi *
+Slug
+Tartib raqami
+Kategoriyani oʻchirish
+“{name}” oʻchadi va {n} ta kasb kategoriyasiz qoladi.
+Kategoriya oʻchirildi.
+Son kiriting.
+{key} yangilandi.
+yoqilgan
+oʻchirilgan
+Saqlandi.
+API kalitlari bazada saqlanmaydi.
+Ularni faqat Edge Function muhitiga oʻrnating:
+(yoki lokal stackda
+maxfiy koʻrinishdagi qiymatlarni rad etadi — bu himoya kasddan tashqari yozib qoʻyishning oldini oladi.
+AI provayder sozlamalari
+Edge Function bazadan oʻqiydi; oʻzgarish keyingi soʻrovdan kuchga kiradi.
+Sozlamalar yuklanmadi:
+Talab qilinadigan muhit oʻzgarchilari
+Kalitlar boʻlmasa funksiya “unconfigured” holatini qaytaradi va baza jurnaliga yoziladi.
+AI ishlatish monitoringi
+Soʻnggi {n} ta yozuv (30 kun oraligʻida). Umumiy statistika admin_stats funksiyasida hisoblanadi.
+Muvaffaqiyatli
+Xatolar
+Limitga urilgan
+Token sarfi
+oʻrtacha kechikish:
+{n} ta sozlama tekshiruvi rad etilgan
+jurnal boʻsh
+AI soʻrovleri hali qayd etilmagan.
+Funksiya
+Model
+Token
+orqali hisoblanadi — limitdan chiqish foydalanuvchiga 429 sifatida qaytadi va jurnalga
+deb yoziladi.
+Toʻlov holati yangilandi.
+{n} ta tasdiqlangan toʻlov
+Test rejimidagi summa
+{n} ta yozuv — hisobotga kiritilmaydi
+Kutilayotgan
+{n} ta qaytarilgan
+Jami yozuv
+sanalgan soʻnggi 500 ta
+Holatni faqat admin oʻzgartiradi; qayd jurnalga va kurs qaydnomasiga (payment_status) sinxronlanadi.
+Barcha holatlar
+Toʻlovlar yuklanmadi:
+Bu holatda toʻlov yoʻq.
+Kim / nima
+kurs koʻrsatilmagan
+Summa
+Provayder
+Toʻlov holatini oʻzgartirish faqat super admin uchun
+Holatni oʻzgartirish
+Soxta tushum yaratmang.
+Provayder IDʼsiz “captured” faqat
+yozuvlarda ruxsat etiladi (server tekshiruvi). Real integratsiya ishga tushguncha barcha toʻlovlar
+qoladi va moliyaviy xulosada alohida koʻrsatiladi.
+Toʻlov holatini yangilash
+kurs yoʻq
+· provayder ID yoʻq
+joriy holat:
+Yangi holat
+Izoh / sabab
+Masalan: payme webhook tasdigʻi, order_id=…
+Bu yozuvda provayder ID yoʻq — server
+holatini rad etadi. Avval
+kiriting yoki provayderni
+qiling.
+Sarlavha va matn boʻsh boʻlmasin.
+{n} ta qabul qiluvchiga yuborildi · {m} kishi «Aksiyalar va chegirmalar»ni oʻchirgani uchun olmadi.
+{n} ta qabul qiluvchiga yuborildi.
+Platforma eʼloni
+Qabul qiluvchilar serverda tanlanadi — brauzer roʻyxat yubora olmaydi. Bloklangan hisoblar va yuboruvchining oʻzi avtomatik chiqarib tashlanadi; «Aksiyalar va chegirmalar» tanlamasini oʻchirgan foydalanuvchiga ham bormaydi.
+Sarlavha (160 belgigacha) *
+Masalan: Yangi test versiyasi ishga tushdi
+Xabar matni *
+Qisqa va aniq — foydalanuvchi bildirishnomalar markazida koʻradi.
+Kimga
+Barcha faol hisoblar
+Ota-onalar
+{n} ta yuborildi
+{n} ta tanlama bilan chiqarib tashlandi
+Eʼlon huquqi yoʻq — server ham rad etadi.
+30 kundagi xabarlar
+notifications jadvali boʻyicha haqiqiy taqsimot.
+{kind} ({read}/{total} oʻqilgan)
+Bu davrda xabar boʻlmagan.
+Yuborilgan bildirishnomalar
+Admin READ policy qoʻshilgani uchun butun platforma xabarlari koʻrinadi.
+Barcha turlar
+Xabar yoʻq.
+Xabar
+Qabul qiluvchi
+oʻqilgan
+oʻqilmagan
+Havola
+Bildirishnomani oʻchirish
+“{title}” xabari {user} qabul qiluvchisidan olib tashlanadi.
+Bildirishnoma oʻchirildi.
+JSON formatini tekshiring (masalan: {"value": 60} yoki 60).
+{key} saqlandi.
+tavsif yoʻq
+oxirgi:
+ommaviy oʻqiladi
+faqat admin
+Qiymat (JSON)
+Bu kalit uchun huquq yetarli emas (server ham rad etadi)
+Ruxsat matritsasi
+Manba: supabase/migrations/20261210200000_admin_backend.sql — admin_can(). Ushbu jadval shu funksiyadagi roʻyxatni qaytaradi; amalda esa har bir soʻrov serverda qayta tekshiriladi.
+Kalit
+Nima qiladi
+yoʻq
+Sizda
+Rol brauzerdagi
+dan emas, serverdagi
+javobidan olinadi. Shuning uchun bu panelni ochish uchun
+da admin yozuvi boʻlishi kerak — lokal stackda buni
+bajaradi.
+Platforma sozlamalari
+platform_settings — oʻrinbosar qiymatlar ({value: …}) koʻrinishida saqlanadi.
+boʻsh — Faza 2.5 migratsiyasini qoʻllang.
+Muhit oʻzgarchilari (bazaga emas, server sozlamasiga kiradi)
+Frontend uchun:
+Anon kalit RLS ostida ishlaydi, service_role kaliti brauzerga tushmaydi.
+value_key (javob kodi)
+Koʻrinadigan matn
+kasb ogʻirliklari: {n} ta
+Variantni oʻchirish
+Variant yangilandi.
+Variantlar yoʻq — quyidan qoʻshing.
+Variant oʻchirildi.
+Variant qoʻshildi (faol emas holatda).
+Variant qoʻshish
+code va savol matni majburiy.
+order_index — savol tartibi.
+scale_config — toʻgʻri JSON kiriting.
+Yangi savol
+Savol — {code}
+Kod * (masalan INT-05)
+Boʻlim
+Savol matni *
+Yordam matni
+Tartib (order_index) *
+Kamida variantlar soni
+Eng koʻp variantlar soni
+Boʻsh — cheksiz.
+Scoring versiyasi — natijalar shu belgi bilan saqlanadi.
+turi uchun:
+Majburiy savol
+ixtiyoriy
+majburiy
+Faol (testga kiradi)
+faol emas
+Variantlar ({n})
+Savol saqlangach ochiladi — variantlar va RIASEC ogʻirliklari shundan keyin kiritiladi (variant savolga bogʻlangan).
+Bazada savollar yoʻq — `supabase/seed.sql` yoki Faza 3 seedini qoʻllang.
+{active} faol / {total} ta savol
+Kasb testi savollari
+Jami {total} ta, faol {active} ta. Ogʻirliklar RIASEC boʻyicha: {domains}.
+Savol qoʻshish
+Bu jadval — testning joriy banki.
+savollarni shu yerdan oʻqiydi: matn, tartib va variantlar tahriri oʻquvchiga darhol yetib boradi.
+Ogʻirlikni oʻzgartirsangiz yoki savolni oʻchirsangiz ballar ham oʻzgaradi — javoblar shu bank boʻyicha baholanadi.
+bazadagi bankni kod ichidagi statik bank bilan solishtiradi: baza toʻliq boʻlmasa ilova statik bankka qaytadi va oʻquvchi boshqa natija oladi.
+Kod yoki matn boʻyicha
+Barcha boʻlimlar
+Savollar yuklanmadi:
+Mos savol yoʻq.
+Kod
+Savol
+Tanlov
+Versiya
+Savol yoqildi.
+Savol oʻchirildi.
+Savolni yoki ogʻirliklarni oʻzgartirish
+eski natijalarni qayta hisoblamaydi
+urinishlar snapshot sifatida saqlanadi. Yangi ballar oʻzgarishi uchun
+ni koʻtarishni unutmang — foydalanuvchiga "natijangiz yangi versiyaning birinchi testi" deb koʻrsatiladi.
+Savol saqlandi.
+Savolni oʻchirish
+“{code}” va unga bogʻliq variantlar oʻchadi. Eski urinishlardagi javoblar qoldigʻi (assessment_answers) kasqad bilan buzilishi mumkin — shuning uchun koʻpincha faqat oʻchirib qoʻyish (is_active=false) yetarli.
+Baribir oʻchirish
+Har bir yozuv serverda
+va RLS policyʼlari orqali tekshiriladi — brauzerdagi rol belgisi faqat tugmalarni yoqish/yashirish uchun xizmat qiladi.
+tekshiruv kutilmoqda
+Kursni tasdiqlash
+Kursni rad etish
+Tekshiruvni qayta ochish
+Rad etish sababi oʻqituvchiga koʻrsatiladi — majburiy.
+Kurs tasdiqlandi va chop etildi.
+Kurs rad etildi, oʻqituvchiga xabar yuborildi.
+Qayta tekshiruvga qoʻyildi.
+{n} oʻquvchi
+{n} modul
+Oldingi izoh:
+Sabab *
+Izoh (ixtiyoriy)
+Masalan: sarlavha va rasmlar talablarga javob beradi
+Masalan: dars videosi yuklanmagan, tavsifda narx koʻrsatilmagan
+Masalan: yangi tahrirdan keyin qayta koʻrib chiqilsin
+Tasdiq
+ni bir tranzaksiyada yozadi, rad etish kursni arxivga oladi — ikkalasi ham
+ga tushadi.
+Kursni oʻchirish
+“{title}” butunlay oʻchadi. Quyidagi bogʻliq yozuvlar ham ketadi — bu amalni qaytarib boʻlmaydi.
+Kurs oʻchirildi.
+{n} dars
+{n} qaydnomalar
+{n} sharh
+Bogʻliqliklar sanalmadi:
+Bozor katalogi — narx, holat va moderatsiya. Kurs mazmuni (modul/dars/videolar) oʻqituvchi panelida tahrirlanadi.
+Nomi yoki oʻqituvchi
+Holat — barchasi
+Moderatsiya — barchasi
+Kurslar yuklanmadi:
+Kurs topilmadi.
+Holat yangilandi.
+Yaratilgan
+Rad
+Qayta koʻrish
+Ochish
+Kursni butunlay oʻchirish faqat super admin huquqi
+Chop etilgan kurslar navbati
+Oʻqituvchi «chop etish» tugmasini bosganda kurs shu yerga tushadi. Tasdiqlanmagan kurs katalogda koʻrinmaydi.
+Rad etish
+Navbat boʻsh — tekshiruvni kutayotgan kurs yoʻq.
+Tasdiqlanmagan oʻqituvchilar
+Yangi teacher_profiles — hujjatlarini koʻrib chiqing. Tasdiqlanganda foydalanuvchiga bildirishnoma ketadi.
+lavozimsiz
+{n} yil
+Oʻqituvchi tasdiqlandi.
+Barcha profillar tasdiqlangan.
+Soʻnggi sharhlar
+Haqiqatzimi yoki spam — shubhali sharhni oʻchirsangiz kurs reytingi qaytadan hisoblanadi.
+Matn
+Sana
+Hali sharh yozilmagan.
+Sharhni oʻchirish
+{user} — “{text}” Sharh oʻchirilgach kurs reytingi va soni qayta hisoblanadi.
+Sabab yozing — jurnalga tushadi.
+Sharh oʻchirildi, reyting yangilandi.
+Masalan: reklamaviy matn / haqiqiy tajribaga oid emas
+Tasdiqlangan — manba tekshirildi
+Koʻrib chiqish kerak
+O'zbekiston
+Bakalavr
+Magistr
+Specialitet
+Assistentura
+Qoralama
+Chop etilgan
+Arxivlangan
+Tekshiruv kutilmoqda
+Rad etilgan
+Soʻnggi 7 kun
+Soʻnggi 14 kun
+Soʻnggi 30 kun
+Soʻnggi 90 kun
+Boshlangan
+Kamida bitta javob berilgan
+Bildirishnoma yuborildi
+Kurs tasdiqlandi
+Kurs rad etildi
+Kurs tiklandi
+To'lov: kutilmoqda
+To'lov: avtorizatsiya
+To'lov: tushdi
+To'lov: xato
+To'lov: qaytarildi
+To'lov: bekor qilindi
+Sharh oʻchirildi
+Sozlama oʻzgardi
+Hisob yoqildi
+Hisob bloklandi
+Hisob oʻchirildi
+Rol berildi
+Rol olindi
+Oʻqituvchi tasdiqlandi
+Oʻqituvchi tasdiqi olindi
+AI Mentor va karyera tahlili (ai-career-advice)
+Ixtiyoriy — provayder “openai” boʻlganda
+Model nomi muhitda belgilansa, bazadagi sozlamadan ustun boʻladi
+SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY
+Edge Functionʼning baza bilan ishlashi uchun
+CORS — faqat shu domenden ruxsat etilgan soʻrovlar
+Kunlik limit
+bir foydalanuvchiga soʻrovlar soni
+AI Mentor yoqilgan
+oʻchirilsa — foydalanuvchiga xabar chiqadi
+Provider ID
+Paneldan foydalanish, maʼlumot oʻqish
+Kurs moderatsiyasi, oʻqituvchi tasdigi
+Universitet va kasblarni tahrirlash
+Test savollari va ogʻirliklari
+Platforma eʼlonlari
+Sharhlarni oʻchirish
+CSV eksport
+Hisobni bloklash/yoqish
+Rol berish/olish
+Hisobni oʻchirish
+To'lov holatini oʻzgartirish
+Boshqa platforma sozlamalari
+Xulq-atvor
+Bitta tanlov
+Bir nechta tanlov
+Shkala
+Tartibga solish
+Anʼanaviy
+Yangi variant
+Oʻqituvchi tasdiqlandi — profil eʼlon qilindi.
+Tasdiq bekor qilindi.
+Oʻqituvchilar va mutaxassislar
+teacher_profiles — tajriba, daraja va tasdiq holati. Kurslarning oʻzi «Kurslar» boʻlimida boshqariladi.
+Ism, yoʻnalish yoki lavozim
+Tasdiq holati — barchasi
+Profillar yuklanmadi:
+Bu shartda oʻqituvchi topilmadi.
+Mutaxassis
+Sarlavha kiritilmagan
+Yoʻnalish
+Tajriba
+Soat narxi
+Yangilangan
+Ommaviy roʻyxat
+Tasdiqni olish
+Faqat moderatsiya huquqi bor admin
+Profilni tasdiqlash
+Tasdiqni bekor qilish
+Izoh (ixtiyoriy, foydalanuvchiga bildirishnoma boʻladi)
+Sabab (majburiy emas, lekin tavsiya etiladi)
+Masalan: diplom va tajriba hujjatlari tekshirildi
+Masalan: hujjat muddati tugagan
+Tasdiq natijasi faqat
+Panel
+Kategoriyalar
+Kontent
+Xabarlar
+Faol {active} · bloklangan {blocked}
+Onboarding
+Rollar
+ball
+tizim
+Obyekt
+faol
+bloklangan
+{n} faol
+band
+Arxitektor
+Dizayner
+Psixolog
+Realistik
+texnika
+sport
+logika
+dizayn
+empatiya
+interests
+school_subjects
+Matematika
+Fizika
+Informatika
+Biologiya
+Geografiya
+skills
+work_style
+goals
+personality
+engineering
+SKI-08
+WOR-01
+field
+mobile
+WOR-02
+clear
+goal
+free
+WOR-03
+steady
+deep
+fast
+social
+WOR-04
+alone
+constant
+many
+balanced
+WOR-05
+self
+others
+serious
+WOR-06
+WOR-07
+WOR-08
+praise
+critique
+growth
+GOA-01
+stable
+meaning
+creative
+influence
+balance
+GOA-02
+GOA-03
+GOA-04
+home
+tashkent
+abroad
+remote
+GOA-05
+GOA-06
+family_med
+family_eng
+family_teach
+family_biz
+family_gov
+family_free
+PER-01
+extrovert
+introvert
+PER-02
+PER-03
+PER-04
+PER-05
+PER-06
+assert
+mediate
+argue
+rules
+avoid
+PER-07
+leader
+analyst
+harmonizer
+organizer
+presenter
+executor
+PER-08
+Email
+Parol
+Magistratura
+Texnika
+Ingliz tili
+TATU
+IT
+Senior/Lead
+texnologiya
+Pedagogika
+Psixologiya
+Sertifikatlar
+pedagogika
+Advokatura
+sud
+Arxitektura
+Litsenziya
+arxitektura
+biznes
+Adobe Suite / Figma
+Klinik psixolog sertifikati
+psixologiya
+Biznes
+Liderlik
+Marketing
+AUL
+Texnika bilimi
+Agro kompaniyalar
+biologiya
+Telegram
+Instagram
+YouTube
+Keleshek AI
+Panelim
+Moderatsiya
+Menyu
+Super admin
+Interfeys tili
+Test
+Izoh: {reason}
+mln
+Siz (lokal)
+roadmaps / roadmap_stages / roadmap_tasks
+Barcha kasblar mosligi deyarli teng — javoblar bir xil darajada tanlangan.
+Sizning qiziqishlaringiz
+Maktab fanlaridagi tajribangiz
+Ko‘nikmalaringiz
+Ish uslubingiz
+Maqsadlaringiz
+Xarakter xususiyatlaringiz
+Savollar katalogini olib bo‘lmadi
+Urinish ochilmadi
+Server bilan bog‘lanmadi
+Natija hisoblanmadi
+Natija faqat shu brauzerda saqlandi — serverga yozib bo‘lmadi.
+Backend ulanmagan: natija faqat shu qurilmada saqlandi.
+Server xatosi
+attempt_id,question_id
+Serverdagi reja o‘qib bo‘lmadi — brauzerdagi nusxa ko‘rsatilmoqda.
+Reja uchun avval kasb testini yakunlang — dvigatel natijasi yo‘q.
+Reja serverga yozib bo‘lmadi — faqat shu brauzerda saqlandi.
+Reja yaratishda xatolik — internet/backend holatini tekshiring.
+Vazifa serverda yangilanmadi — o‘zgarish faqat shu brauzerda.
+Bepul va pullik
+Faqat bepul
+Faqat pullik
+Yozilgan kurslar
+Tugatilgan
+Bajarilgan darslar
+Saqlangan kurslar
+Backend ulanmagan — ko‘rsatilgan kurslar shu brauzerda yaratilgan.
+Backend ulanmagan va shu brauzerda yaratilgan kurs yo‘q — katalog bo‘sh.
+bog'lanish yo'q
+Dasturlash
+Dizayn
+Sertifikatlar serverda saqlanadi — ularni koʻrish uchun tizimga kiring.
+Backend ulangach sertifikat roʻyxati boʻsh koʻrinadi — soxta sertifikat chiqarilmaydi.
+Serverdan sertifikatlaringizni o'qib bo'lmadi — hech qanday maʼlumot to'qib ko'rsatilmaydi.
+payments jadvaliga yozib bo'lmadi.
+Backend ulangachani pullik kurs sotib olinmaydi — pul yechilmaydi va yozuv yaratilmaydi.
+VITE_PAYMENT_PROVIDER=payme | click | uzum
+VITE_PAYMENTS_LIVE=true (production hisob-kitob uchun)
+CLICK_PROJECT_ID + CLICK_SERVICE_KEY
+Kurs nomi olinmadi
+Serverdagi o‘qish maʼlumotlari o‘qilmadi — brauzerdagi nusxa ko‘rsatilmoqda.
+Yozuv faqat shu brauzerda saqlandi (backend ulanmagan yoki kirmadingiz).
+Serverga yozib bo'lmadi — yozuv shu brauzerda qoldi.
+Server yozuvni o'chira olmadi — yozuv joyida qoldi.
+Dars holatini serverga yozib bo'lmadi — brauzerda saqlandi.
+Kurs bosqichini yangilab bo'lmadi — dars holati serverda saqlangan.
+Ko‘rish nuqtasi serverga yozilmadi — brauzerda saqlandi.
+Saqlangan ro'yxatni serverga yozib bo‘lmadi — brauzerda saqlandi.
+user_id,lesson_id
+sertifikat
+video
+test
+{category} · {teacher}
+{category} · {price}
+{rating}/5 ({count})
+(bazadan)
+Mentorlar marketplace
+Premium kurslar
+Namoyish
+Xush kelibsiz!
+Kelajagingiz sari navbatdagi qadam
+Maqsad: universitetga kirish (namuna)
+Reja: 6 oy
+Qolgan vaqt: 2 oy
+Bu interfeys namoyishi — haqiqiy hisob-kitob panel va yo‘l xaritasida.
+Mos kasblar ekrani
+Sizning natijangiz
+Katalogdan
+Bu — siz topshirgan testning haqiqiy ballari. Administrator kasb kartasini tahrirlasa, shu ro'yxat ham yangilanadi.
+Kasb testi hali topshirilmagan — quyidagilar katalog ro'yxati, moslik foizi emas. Testni topshirgach shu yerda sizning ballaringiz chiqadi.
+Kasblar katalogi o‘qilmoqda…
+O'quvchilar uchun AI platforma
+Kelajagingizni
+Qobiliyatingizni aniqlang, mos kasbni toping, universitetni tanlang va maqsadingizgacha bo'lgan yo'lni bosqichma-bosqich ko'ring.
+Qanday ishlaydi
+Kutubxonada laptop bilan shug'ullanayotgan o'quvchi
+Nega Keleshek AI
+Ta'lim va kasb tanlovida yagona yordamchi
+Test, tahlil, universitet ma'lumotlari va shaxsiy reja — bittasi uchun boshqa platformani qidirish shart emas.
+To'rt qadamda aniq rejagacha
+Kasb tahlili
+Nima uchun aynan shu kasb — javobini ham olasiz
+Keleshek AI faqat ro'yxat bermaydi. Har bir tavsiya qaysi javobingizga, qanday qobiliyatga va qanday bozor talabiga asoslanganini tushuntiradi.
+Ommabop kasb yo'nalishlari
+O'zbekiston va xorijdagi oliy ta'lim muassasalari: yo'nalishlar, qabul fanlari va kontrakt narxlari.
+Universitet katalogi
+Obuna rejalari
+Tavsiya
+Savol-javob
+Tez-tez so'raladigan savollar
+Kelajagingizni bugundan boshlang
+Qobiliyatingizni aniqlang, maqsadingizni qo'ying va Keleshek AI sizga bosqichma-bosqich yo'l xaritasini tuzsin.
+Hozir ro'yxatdan o'ting
+Avval testni ko'raman
+Bizning maqsadimiz
+Har bir o'quvchi o'z yo'nalishini
+o'z tanloviga
+Universitetlarni ko'rish
+Muammo
+Kasb tanlovi ko'pincha eng muhim, eng yaxshi bilmasdan qilingan qarordir
+Yechim
+Bir joyda: aniqlash, tanlash, rejalashtirish
+Platforma to'rt bosqichni ketma-ket bog'laydi — har bir bosqich keyingisini asoslantiradi.
+Missiyamiz
+Toshkentdagi o'quvchi bilan Nukusdagi o'quvchining tanlov imkoniyati bir xil bo'lishi kerak.
+Buning uchun karyera ma'lumotini bepul, tushunarli va doimiy yangilanadigan ko'rinishda beramiz — bir martalik maslahat emas, yo'l davomida yordamchi.
+Vizyonimiz
+O'zbekistondagi har bir o'rta maktab o'quvchisining shaxsiy karyera mentoridan foydalana olishi.
+Platforma o'zbek tilida ishlaydi va arxitekturasi qoraqalpoq, rus va ingliz tillarini qo'shishga tayyor: barcha matnlar, kasblar va test savollari bir tilga bog'lanmagan holda saqlanadi.
+— rejada
+Ishlash tamoyillarimiz
+Narsalarni qanday qilamiz
+Yo'nalishingizni birinchi testdan boshlang
+Test bepul va taxminan 10 daqiqani oladi. Natijalar profilingizda saqlanadi va istalgan vaqtda qayta o'tkazishingiz mumkin.
+Narxlarni ko'rish
+Bu sahifa topilmadi
+Manzil ko'chirilgan yoki havola noto'g'ri bo'lishi mumkin. Quyidagi bo'limlardan davom eting.
+Asosiy bo'limlar
+Kasblar yuklanmoqda…
+Kasb nomi yoki kalit so'z bo'yicha qidirish
+Hech narsa topilmadi
+Boshqa kalit so'z yoki toifa bilan qidirib ko'ring.
+Kasb kartasi yuklanmoqda…
+Kasb topilmadi
+Bu slug statik kasblar kartasida yo'q va ma'lumot bazasi ulang holda ham topilmadi.
+Kasblar ro'yxatiga qaytish
+Asosiy fan
+Moslingizni bilish uchun testni topshiring
+Bu kasb haqida
+Manbani ko'rish
+Asosiy ma'lumotlar
+Kimlarga mos
+Mashhur yo'nalishlar
+Kerakli ko'nikmalar
+Bu kasb uchun bazada hali ko'nikma kiritilmagan — ro'yxatni administrator panelidan to'ldirish kerak.
+Foizlar — kasb kartasiga kiritilgan taxminiy miqyos, o'lchangan imtihon natijasi emas.
+Muhim fanlar
+Bu kasb uchun bazada hali fan kiritilmagan — ularni administrator panelidagi kasb kartasidan qo'shish kerak.
+Fan bo'yicha yo'nalishlarni ko'rish
+Qayerda o'qish mumkin
+Katalogdagi mos muassasalar — ro'yxat tartibi uchun hisoblanadi, kirish kafolati emas.
+Bu kasb kartasiga hali muassasa bog'lanmagan va katalogdan ham mos yozuv chiqmadi — «Universitetlar» sahifasidan yo'nalishlar bo'yicha qidirib ko'ring.
+Maosh bosqichlari
+Bu kasb uchun maosh oralig‘i ko‘rsatilmagan: daromad sohaning kengligi va loyihadan loyihaga farq qiladi. Aniq raqamni berish uchun mustaqil ma‘lumot kerak.
+Raqamlar kasb kartasidagi ochiq eʼlonlar va umumiy bozor taxminidan olingan — haqiqiy daromad hududga, tajribaga va tashkilotga qarab farq qiladi. Admin panelda bu oraliq yangilanadi.
+Rejamga qo'shish
+Ish imkoniyatlari
+Bozor talabi
+Kasblar ro‘yxatida bugungi talab darajasi
+deb belgilangan. Aniq foizli prognoz berilmaydi — buncha ma‘lumot manbalarimizda yo‘q.
+Sizga mos mentorlar
+Barcha mentorlar
+O'rtacha maosh
+Tajribaga qarab o'zgaradi
+Bozor ko'rsatkichlari
+Talab darajasi
+Ta'lim muddati
+Kerakli fanlar
+AI bilan tekshir
+Bu kasb sening qiziqishlaring va qobiliyatlaringga qanchalik mos kelishini AI tahlildan ko'r.
+AI tahlilga o'tish
+Bog'liq bo'limlar
+Har bir kasb bo'yicha bozor talabi va daromad oralig'i
+10–11 sinfdan universitetga kirishgacha bo'lgan aniq qadamlar
+Profil tuzing
+Sinf, hudud va yo'nalishingizni kiriting. Bu bir daqiqa vaqtni oladi.
+Kasb testini topshiring
+Qiziqish, fanlar, qobiliyat, ish muhiti va maqsadlar bo'yicha savollar.
+AI tahlilini oling
+Sizga mos kasblar, yo'nalishlar va ularning nima uchun mos kelishi izohlanadi.
+Yo'l xaritasini tuzing
+Universitet, imtihon fanlari va kurslar bilan bosqichma-bosqich reja.
+Mos kasb tavsiyasi
+Qobiliyat va qiziqishlaringiz tahlili asosida eng yaqin kasblar ro'yxati.
+Universitet tanlovi
+Yo'nalish, qabul shartlari, kontrakt narxi va grant ma'lumotlari bir joyda.
+Shaxsiy yo'l xaritasi
+Maqsadingizgacha bo'lgan bosqichlar, muddat va bajarilgan ishlar nazorati.
+AI mentor
+Savollaringizga javob beradi, rejangizni qayta ko'rib chiqadi va yo'naltiradi.
+Kasb tanloviga birinchi qadam.
+To'lov tizimi ulanmagan — hozircha sotib olinmaydi.
+Platformadan foydalanish bepulmi?
+Kasb testi qancha vaqt oladi?
+Test bo'limma-bo'lim topshiriladi va javoblar avtomatik saqlanadi. Bir bo'limni tugatib, davom ettirishni keyinroq ham boshlashingiz mumkin.
+Natijalar qayerda saqlanadi?
+Javob va hisoblangan natijalar profilingizga bog'lanib, ma'lumotlar bazasida saqlanadi. Kirish qilgan har qanday qurilmadan "Test natijalari" bo'limida ko'rasiz.
+Universitet ma'lumotlari qanchalik ishonchli?
+Katalogdagi ma'lumotlar ochiq manbalardan yig'ilgan. Qabul narxlari, grant va fan kombinatsiyalari yildan-yilga o'zgaradi, shuning uchun tanlovdan oldin universitetning rasmiy saytini tekshirishni tavsiya qilamiz.
+Testni qayta topshira olamanmi?
+Ha. Eski natijaringiz profilingizda saqlanib qoladi, yangi urinish esa alohida yoziladi — o'zgarishlarni solishtirishingiz mumkin.
+Ma'lumotlarim kimlarga ko'rinadi?
+Onboarding javoblari va test natijalari faqat sizga ochiq. Kurs o'qituvchisi faqat kursga yozilgan o'quvchilar ma'lumotini ko'radi, boshqalari uchun yopiq.
+Bozor talabi yuqori
+Bozor talabi past
+Kasb yo'nalishi
+Universitet ma'lumotlari
+AI tahlil bosqichi
+Test bo'limi
+AI kasb testi
+Kasb tavsiyalari va izohlar
+Yo'l xaritasi va progress
+Bepul kurslarga yozilish
+Barcha bepul imkoniyatlar
+Premium kurslar (hozircha mavjud emas)
+Sertifikatlar (hozircha mavjud emas)
+Mentorlar bilan chat (hozircha mavjud emas)
+Tanlov ma'lumotsizlik bilan
+O'quvchi ko'pincha qaysi kasb uning qiziqishiga mos kelishini, qaysi fanlar kerakligini va qayerda o'qish mumkinligini bir vaqtda bilmaydi.
+Bir martalik qaror
+Kasb tanlovi ko'pincha imtihon oldidan, bir kechada qilinadi. Natijada o'qishni tashlash yoki yo'nalishni almashtirish holatlari ko'payadi.
+Yordamchi kamdan-kam uchraydi
+Katta shaharlardan tashqarida karyera maslahatchisi yoki yo'naltirilgan mentor topish qiyin. Axborot esa har xil manbalarda tarqoq.
+Strukturallashtirilgan kasb testi
+Qiziqish, fanlar, qobiliyat, ish muhiti va maqsadlar bo'yicha javoblar asosida hisoblanadigan moslik — tasodifiy ro'yxat emas.
+Tanlangan kasbgacha bo'lgan bosqichlar: asos, ixtisoslik, amaliyot, imtihonga tayyorgarlik va portfolio.
+Katalog, yangilanib boradigan ma'lumot
+Sizning profilingiz va test natijangizni bilgan holda javob beradigan yordamchi — umumiy maslahat emas, aniq qadam.
+Tasdiqlanmagan ma'lumotni o'ylab topmaymiz
+Universitet kirish shartlari, narx va grant ma'lumotlari manba ko'rsatilgan holda kiritiladi. Aniq bo'lmagan joyda "tekshirilmoqda" belgisi qoladi.
+O'quvchi ma'lumoti himoyasi
+Onboarding javoblari va test natijalari faqat o'z egasiga ochiq. RLS qoidalari ma'lumotlar bazasi darajasida qo'llanadi.
+Tavsiya sababi bilan
+Har bir tavsiya "nega shu kasb?" savoliga javob beradi — qaysi javobingiz qanday hisobga kirganini ko'rsatamiz.
+Umumiy ma'lumot
+Fanlar
+Karyera yo'li
+Bozorda talab yuqori
+Bozorda talab past
+Boshlangʻich
+Kasb turi
+O'qish muddati
+Boshqa kasblar
+{count} modul
+video: {filename}
+Mentor paneli
+{name}!
+arxivlangan
+{n}/1200 belgi
+OTM
+siz
+{start} → {end}
+baza

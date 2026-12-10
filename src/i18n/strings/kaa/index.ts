@@ -1,0 +1,71 @@
+/**
+ * kaa katalogi — barcha qismlar shu yerda birlashadi.
+ * Qayta yozildi: `node scripts/i18n-merge.mjs`. Tartib: asosiy UI yozmalari, so'ng kontent.
+ */
+import { kaa as part_core } from './core';
+import { chrome as part_chrome } from './chrome';
+import { engine as part_engine } from './engine';
+import { chromeText as part_chrome_text } from './chrome-text';
+import { kaa as part_account } from './account';
+import { adminB as part_admin_b } from './admin-b';
+import { adminData as part_admin_data } from './admin-data';
+import { adminText as part_admin_text } from './admin-text';
+import { adminUi as part_admin_ui } from './admin-ui';
+import { admin as part_admin } from './admin';
+import { assessmentContent_1 as part_assessment_content_1 } from './assessment-content-1';
+import { assessmentContent_2 as part_assessment_content_2 } from './assessment-content-2';
+import { assessmentContent_3 as part_assessment_content_3 } from './assessment-content-3';
+import { authFlow as part_auth_flow } from './auth-flow';
+import { careerContent_1 as part_career_content_1 } from './career-content-1';
+import { careerContent_2 as part_career_content_2 } from './career-content-2';
+import { careerEnums as part_career_enums } from './career-enums';
+import { dashText as part_dash_text } from './dash-text';
+import { dashboards as part_dashboards } from './dashboards';
+import { detail as part_detail } from './detail';
+import { learnText as part_learn_text } from './learn-text';
+import { learn as part_learn } from './learn';
+import { leftovers as part_leftovers } from './leftovers';
+import { marketText as part_market_text } from './market-text';
+import { market as part_market } from './market';
+import { marketplace as part_marketplace } from './marketplace';
+import { publicPages as part_public_pages } from './public-pages';
+import { publicText as part_public_text } from './public-text';
+import { roleDash as part_role_dash } from './role-dash';
+import { roleDashboards as part_role_dashboards } from './role-dashboards';
+import { sharedUi as part_shared_ui } from './shared-ui';
+import { testRoadmap as part_test_roadmap } from './test-roadmap';
+
+export const catalog: Record<string, string> = {
+  ...part_core,
+  ...part_chrome,
+  ...part_engine,
+  ...part_chrome_text,
+  ...part_account,
+  ...part_admin_b,
+  ...part_admin_data,
+  ...part_admin_text,
+  ...part_admin_ui,
+  ...part_admin,
+  ...part_assessment_content_1,
+  ...part_assessment_content_2,
+  ...part_assessment_content_3,
+  ...part_auth_flow,
+  ...part_career_content_1,
+  ...part_career_content_2,
+  ...part_career_enums,
+  ...part_dash_text,
+  ...part_dashboards,
+  ...part_detail,
+  ...part_learn_text,
+  ...part_learn,
+  ...part_leftovers,
+  ...part_market_text,
+  ...part_market,
+  ...part_marketplace,
+  ...part_public_pages,
+  ...part_public_text,
+  ...part_role_dash,
+  ...part_role_dashboards,
+  ...part_shared_ui,
+  ...part_test_roadmap,
+};

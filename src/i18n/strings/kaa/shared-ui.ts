@@ -1,0 +1,90 @@
+/** Bildirishnomalar, holat bloklari, konfiguratsiya banneri va ustoz profili — qaraqalpaqsha (latın). */
+export const sharedUi: Record<string, string> = {
+  // Bildirishnomalar (NotificationBell)
+  "Nom ma'lum emas": "Atı kórsetilmegen",
+  'Xabarni o\'chirish': 'Xabardı óshiriw',
+  'Hozircha xabar yo\'q': 'Házirshe xabar joq',
+  'Hammasi o\'qilgan': 'Barlıǵı oqılǵan',
+  'Hammasini o\'qilgan': 'Barlıǵın oqılǵan dep',
+  '{n} ta o\'qilmagan': '{n} dana oqılmaǵan',
+  'Bildirishnomalar — {n} ta o\'qilmagan': 'Xabarlamalar — {n} dana oqılmaǵan',
+  'Test natijasi, yo\'l xaritasi va yangi darslar shu yerda ko\'rinadi.':
+    'Test nátijesi, jol kartası hám jańa sabaqlar osı jerde kórinedi.',
+  'Yuklanmoqda...': 'Júklenbaqta...',
+  // Bildirishnoma túrleri (DB `kind` yozıwları ushın belgiler)
+  'Xush kelibsiz': 'Xush kelipsiz',
+  'Yo\'l xaritasi': 'Jol kartası',
+  Kurs: 'Kurs',
+  Dars: 'Sabaq',
+  'E\'lon': 'Jarıya',
+  'To\'lov': 'Tólem',
+  Tizim: 'Tizim',
+
+  // Jaǵday blokları (StateViews, ErrorBoundary)
+  "Ma'lumotni yuklab bo'lmadi": 'Maǵlıwmattı júklep bolmadı',
+  'Sahifani ochib bo\'lmadi': 'Betti ashıp bolmadı',
+  'Ilova bu joyda xatoga uchradi. Qayta urining; xato takrorlansa, brauzer konsolidagi yozuvni admin panel xodimiga ko\'rsating — ma\'lumotlaringiz o\'chmaydi.':
+    'Bul jerde ilova qátelikke jollandı. Qaytadan urınıń; qátelik qaytalanǵanda, brauzer konsolındaǵı jazbanı ádmin panel xızmetkerine kórsetiń — maǵlıwmatlarıńız óshpeydi.',
+
+  // Backend banneri (ConfigBanner)
+  'Backend ulanmagan': 'Backend ulanbaǵan',
+  "O'chirish": 'Óshiriw',
+    faylida: 'faylında',
+  "qiymatlari namunaviy. Ro'yxatdan o'tish, test natijalarini saqlash va AI Mentor ishlashi uchun ularni real Supabase loyihasi ma'lumotlariga almashtiring.":
+    '— mánleri úlgilik. Dizimnen ótiw, test nátijelerin saqlaw hám AI Mentor islewi ushın olardı háqıyqıy Supabase joybarı maǵlıwmatlarına almastırıń.',
+
+  // Video player (SecureVideoPlayer)
+  'Video serveri ulang emas — yuklangan fayl lokal rejimda ko\'rsatilmaydi.':
+    'Video serveri ulanbaǵan — júklengen fayl lokal rejimde kórsetilmeydi.',
+  "Videoni ko'rish uchun tizimga kirish kerak.": 'Videonı kóriw ushın tizimge kiriw kerek.',
+  "Bu videoni ko'rish huquqingiz yo'q — kursga yozilgach ochiladi.":
+    'Bul videonı kóriw huqıqıńız joq — kursqa jazılǵan sonń ashıladı.',
+  'Bu dars uchun yuklangan video fayli topilmadi.': 'Bul sabaq ushın júklengen video faylı tabılmadı.',
+  'Video sessiyasi ochilmadi{detail}.': 'Video sessiyası ashılmadı{detail}.',
+  'Videoni yuklashda xatolik': 'Videonı júklewde qátelik',
+  Tezlik: 'Tezlik',
+  '10s': '10 s',
+
+  // Ustaz profili (TeacherProfilePanel)
+  'Kasbiy profil backend ulanganda ishlaydi': 'Kásipplik profil backend ulanǵanda isleydi',
+  'Bu ma\'lumotlar ommaviy — «Mentorlar» ro\'yxati va admin panel shundan o\'qiydi. Shuning uchun brauzerga saqlanmaydi: Supabase ulangach sahifani yangilang, so\'ng form ochiladi.':
+    'Bul maǵlıwmatlar ashıq — «Mentorlar» dizimin hám ádmin panel sonan oqıydı. Sonlıqtan brauzerde saqlanbaydı: Supabase ulanǵanda betti jańalań, soń form ashıladı.',
+  'Profil yuklanmoqda...': 'Profil júklenbaqta...',
+  'Bu yozuv «Mentorlar» ro\'yxatida va kurs kartalaridagi muallif bo\'limida ko\'rinadi.':
+    'Bul jazba «Mentorlar» diziminde hám kurs kartalarındagı avtor bóliminde kórinedi.',
+  'Kasbiy profil yozuvingiz yo\'q: ro\'yxatda ismingiz bilan bo\'sh karta ko\'rinadi.':
+    'Kásipplik profil jazbańız joq: dizimde atıńız benen bos karta kórinedi.',
+  'Administrator tomonidan tasdiqlangan': 'Ádmin tárepinen tasdıqlanǵan',
+  Tasdiqlanmagan: 'Tasdıqlanbaǵan',
+  'Kasbiy sarlavha *': 'Kásiplik sarlawha *',
+  'Asosiy yo\'nalish': 'Tiykarǵı baǵdar',
+  'Tajriba (yil)': 'Tájiriybe (jıl)',
+  Lavozim: 'Wazıypa',
+  'Bitirgan o\'quv yurti': 'Pútkergen oqıw ornı',
+  'Tillar (vergul bilan)': 'Tiller (útir belgisi menen)',
+  'Soatlik narx (so\'m, bo\'sh qoldirsa ko\'rsatilmaydi)': 'Saatlıq baha (som, bos qaldırılsa kórsetilmeydi)',
+  'O\'zingiz haqingizda': 'Ózińiz haqqıńızda',
+  'Kimlarga, qanday usulda dars berishingiz va natijalar haqida qisqacha.':
+    'Kimge, qanday usılda sabaq beretuǵının hám nátijeler haqqında qısqasha.',
+  '{n}/1200 belgi': 'Belgi: {n}/1200',
+  'Hozir o\'quvchilarni qabul qilaman': 'Házir oqıwshılardı qabıl qılaman',
+  'Saqlanmoqda...': 'Saqlanbaqta...',
+  'Profilni yaratish': 'Profil jaratıw',
+  'Mentorlar ro\'yxatida ko\'rish': 'Mentorlar diziminde kóriw',
+  'Kasbiy sarlavha majburiy — ro\'yxatda shu satr ko\'rinadi.':
+    'Kásiplik sarlawha májburiy — dizimde osı qatar kórinedi.',
+  'Tajriba 0–70 yil oralig\'ida bo\'lishi kerak.': 'Tájiriybe 0–70 jıl aralıǵında bolıwı kerek.',
+  'Profil o\'qilmadi: {msg}': 'Profil oqılmadı: {msg}',
+  'Saqlanmadi: {msg}': 'Saqlanbadı: {msg}',
+  'Saqlandi. Profil tasdiqlangan holatda qoldi.': 'Saqlandı. Profil tasdıqlanǵan halatta qaldı.',
+  'Saqlandi. Administrator tekshiruvigacha profil «tasdiqlanmagan» deb ko\'rinadi.':
+    'Saqlandı. Ádmin teksergenge shekem profil «tasdıqlanbaǵan» dep kórinedi.',
+  'Masalan: 8 yillik tajribali front-end dasturchi': 'Mısalı: 8 jıllıq tájiriybeli front-end dásturchisi',
+  'Masalan: Matematika, IT': 'Mısalı: Matematika, IT',
+  'Masalan: 6': 'Mısalı: 6',
+  'Masalan: Katta o\'qituvchi': 'Mısalı: Úlpız ustaz',
+  'Masalan: Toshkent Vazirlar Mahkamasi huzidagi AMKT':
+    'Mısalı: Tashkent Ministrler Kamaǵı qatlısındaǵı AMKT',
+  'Masalan: O\'zbek, Rus, Ingliz': 'Mısalı: Ózbek, orıs, inglis',
+  'Masalan: 120000': 'Mısalı: 120000',
+};

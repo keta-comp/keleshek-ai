@@ -1,0 +1,801 @@
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import {
+  ArrowRight,
+  Bell,
+  BookOpen,
+  Briefcase,
+  Check,
+  ClipboardList,
+  Code2,
+  Compass,
+  GraduationCap,
+  Palette,
+  Play,
+  Plus,
+  Route,
+  Scale,
+  Settings,
+  Sprout,
+  Stethoscope,
+  Target,
+  Users,
+  Wrench,
+} from 'lucide-react';
+import { useCareerCatalog } from '../hooks/useCareerCatalog';
+import { useUniversityCatalog } from '../hooks/useUniversityCatalog';
+import { resolveCareer, type CareerCatalog } from '../lib/careerSource';
+import { BANK_CATEGORIES } from '../lib/assessmentBankMapper';
+import { universityTypeLabel } from '../lib/universitySource';
+import { formatNumber } from '../i18n';
+import { useT } from '../i18n/hooks';
+import { useTestStore } from '../stores/testStore';
+import Reveal from '../components/shared/Reveal';
+
+const careerIcons: Record<string, typeof Target> = {
+  shifokor: Stethoscope,
+  muhandis: Wrench,
+  dasturchi: Code2,
+  'o-qituvchi': BookOpen,
+  yurist: Scale,
+  arxitektor: Compass,
+  iqtisodchi: Briefcase,
+  dizayner: Palette,
+  psixolog: Users,
+  tadbirkor: Target,
+  agronom: Sprout,
+};
+
+/**
+ * Kalit — o'zbekcha asl matn. `vars` bo'lsa, `{n}` joyiga son qo'yiladi
+ * (`src/i18n/translate.ts`).
+ */
+const reasons: { text: string; vars?: Record<string, number> }[] = [
+  {
+    text: "Test {n} bo'limdan iborat: qiziqish, fanlar, qobiliyat, ish muhiti, maqsad va shaxsiyat",
+    vars: { n: BANK_CATEGORIES.length },
+  },
+  { text: 'Har bir kasb bo\'yicha bozor talabi va daromad oralig\'i' },
+  { text: '10–11 sinfdan universitetga kirishgacha bo\'lgan aniq qadamlar' },
+];
+
+const steps = [
+  {
+    title: 'Profil tuzing',
+    text: 'Sinf, hudud va yo\'nalishingizni kiriting. Bu bir daqiqa vaqtni oladi.',
+  },
+  {
+    title: 'Kasb testini topshiring',
+    text: 'Qiziqish, fanlar, qobiliyat, ish muhiti va maqsadlar bo\'yicha savollar.',
+  },
+  {
+    title: 'AI tahlilini oling',
+    text: 'Sizga mos kasblar, yo\'nalishlar va ularning nima uchun mos kelishi izohlanadi.',
+  },
+  {
+    title: 'Yo\'l xaritasini tuzing',
+    text: 'Universitet, imtihon fanlari va kurslar bilan bosqichma-bosqich reja.',
+  },
+];
+
+const pillars = [
+  {
+    icon: Target,
+    title: 'Mos kasb tavsiyasi',
+    text: 'Qobiliyat va qiziqishlaringiz tahlili asosida eng yaqin kasblar ro\'yxati.',
+  },
+  {
+    icon: GraduationCap,
+    title: 'Universitet tanlovi',
+    text: 'Yo\'nalish, qabul shartlari, kontrakt narxi va grant ma\'lumotlari bir joyda.',
+  },
+  {
+    icon: Route,
+    title: 'Shaxsiy yo\'l xaritasi',
+    text: 'Maqsadingizgacha bo\'lgan bosqichlar, muddat va bajarilgan ishlar nazorati.',
+  },
+  {
+    icon: Compass,
+    title: 'AI mentor',
+    text: 'Savollaringizga javob beradi, rejangizni qayta ko\'rib chiqadi va yo\'naltiradi.',
+  },
+];
+
+const plans = [
+  {
+    name: 'Bepul',
+    price: 0,
+    period: 'doimiy',
+    note: 'Kasb tanloviga birinchi qadam.',
+    features: [
+      'AI kasb testi',
+      'Kasb tavsiyalari va izohlar',
+      'Universitetlar katalogi',
+      'Yo\'l xaritasi va progress',
+      'Bepul kurslarga yozilish',
+    ],
+    cta: 'Bepul boshlash',
+    to: '/test',
+    featured: false,
+  },
+  {
+    name: 'Premium',
+    price: 19900,
+    period: "so'm / oy",
+    note: 'To\'lov tizimi ulanmagan — hozircha sotib olinmaydi.',
+    features: [
+      'Barcha bepul imkoniyatlar',
+      'Premium kurslar (hozircha mavjud emas)',
+      'Sertifikatlar (hozircha mavjud emas)',
+      'Mentorlar bilan chat (hozircha mavjud emas)',
+    ],
+    cta: 'Narxlarni ko\'rish',
+    to: '/narxlar',
+    featured: true,
+  },
+];
+
+const faqs = [
+  {
+    q: 'Platformadan foydalanish bepulmi?',
+    a: 'Ro\'yxatdan o\'tish, onboarding, kasb testi, AI tahlil, yo\'l xaritasi va bepul kurslar — hammasi bepul. To\'lov tizimi hali ulanmagan, shuning uchun kartadan pul yechilmaydi; tarif holatini "Narxlar" sahifasidan ko\'rasiz.',
+  },
+  {
+    q: 'Kasb testi qancha vaqt oladi?',
+    a: 'Test bo\'limma-bo\'lim topshiriladi va javoblar avtomatik saqlanadi. Bir bo\'limni tugatib, davom ettirishni keyinroq ham boshlashingiz mumkin.',
+  },
+  {
+    q: 'Natijalar qayerda saqlanadi?',
+    a: 'Javob va hisoblangan natijalar profilingizga bog\'lanib, ma\'lumotlar bazasida saqlanadi. Kirish qilgan har qanday qurilmadan "Test natijalari" bo\'limida ko\'rasiz.',
+  },
+  {
+    q: 'Universitet ma\'lumotlari qanchalik ishonchli?',
+    a: 'Katalogdagi ma\'lumotlar ochiq manbalardan yig\'ilgan. Qabul narxlari, grant va fan kombinatsiyalari yildan-yilga o\'zgaradi, shuning uchun tanlovdan oldin universitetning rasmiy saytini tekshirishni tavsiya qilamiz.',
+  },
+  {
+    q: 'Testni qayta topshira olamanmi?',
+    a: 'Ha. Eski natijaringiz profilingizda saqlanib qoladi, yangi urinish esa alohida yoziladi — o\'zgarishlarni solishtirishingiz mumkin.',
+  },
+  {
+    q: 'Ma\'lumotlarim kimlarga ko\'rinadi?',
+    a: 'Onboarding javoblari va test natijalari faqat sizga ochiq. Kurs o\'qituvchisi faqat kursga yozilgan o\'quvchilar ma\'lumotini ko\'radi, boshqalari uchun yopiq.',
+  },
+];
+
+function HeroPanel() {
+  const t = useT();
+  const menu = [
+    { icon: GraduationCap, label: 'Bosh sahifa', active: true },
+    { icon: Route, label: 'Mening rejaim' },
+    { icon: Target, label: 'Kasblar' },
+    { icon: Compass, label: 'Universitetlar' },
+    { icon: BookOpen, label: 'Kurslar' },
+    { icon: Users, label: 'AI Mentor' },
+    { icon: Settings, label: 'Sozlamalar' },
+  ];
+
+  const tiles = [
+    { icon: ClipboardList, label: 'Kasb testi' },
+    { icon: Route, label: 'Yo\'l xaritasi' },
+    { icon: Compass, label: 'Universitetlar' },
+    { icon: BookOpen, label: 'Kurslar' },
+  ];
+
+  return (
+    <div className="glass glass-sheen rounded-5xl p-3 sm:p-4">
+      <div className="flex items-center gap-3 px-2 pb-3">
+        <img src="/images/logo.png" alt="" className="h-7 w-7" />
+        <span className="font-display text-sm font-bold tracking-tight">Keleshek AI</span>
+        <span className="rounded-full bg-white/70 px-2 py-0.5 text-[12.5px] font-semibold text-keleshek-purple-dark">
+          {t('Namoyish')}
+        </span>
+        <span className="ml-auto flex items-center gap-2">
+          <span className="clay-icon h-8 w-8">
+            <Bell size={14} className="text-keleshek-muted" />
+          </span>
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep font-display text-xs font-bold text-white">
+            K
+          </span>
+        </span>
+      </div>
+
+      <div className="grid grid-cols-[76px_1fr] gap-3 sm:grid-cols-[104px_1fr]">
+        <nav className="hidden flex-col gap-1 rounded-3xl bg-white/55 p-2 sm:flex">
+          {menu.map((item) => (
+            <span
+              key={item.label}
+              className={`flex items-center gap-1.5 rounded-2xl px-2 py-2 text-[12.5px] font-semibold leading-tight ${
+                item.active
+                  ? 'bg-gradient-to-r from-keleshek-purple to-keleshek-purple-dark text-white shadow-depth-sm'
+                  : 'text-keleshek-muted'
+              }`}
+            >
+              <item.icon size={11} className="shrink-0" />
+              <span className="truncate">{t(item.label)}</span>
+            </span>
+          ))}
+        </nav>
+
+        <div className="space-y-3">
+          <div>
+            <p className="font-display text-[15px] font-bold tracking-tight sm:text-base">
+              {t('Xush kelibsiz!')}
+            </p>
+            <p className="text-[12.5px] text-keleshek-muted">
+              {t('Kelajagingiz sari navbatdagi qadam')}
+            </p>
+          </div>
+
+          <div className="glass-deep rounded-3xl p-3.5 text-white sm:p-4">
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-[12.5px] font-medium text-white/85">
+                {t('Maqsad: universitetga kirish (namuna)')}
+              </p>
+              <p className="font-display text-xl font-extrabold leading-none">65%</p>
+            </div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/25 shadow-[inset_0_1px_2px_rgba(20,6,60,0.45)]">
+              <div className="h-full w-[65%] rounded-full bg-gradient-to-r from-white/95 to-keleshek-purple-mist" />
+            </div>
+            <div className="mt-3 flex items-center justify-between text-[12.5px] text-white/90">
+              <span>{t('Reja: 6 oy')}</span>
+              <span>{t('Qolgan vaqt: 2 oy')}</span>
+            </div>
+            <p className="mt-2 text-[12.5px] text-white/70">
+              {t('Bu interfeys namoyishi — haqiqiy hisob-kitob panel va yo‘l xaritasida.')}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-4 gap-2">
+            {tiles.map((tile) => (
+              <div
+                key={tile.label}
+                className="clay flex flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 text-center"
+              >
+                <tile.icon size={14} className="text-keleshek-purple-dark" />
+                <span className="text-[12.5px] font-semibold leading-tight text-keleshek-ink-soft">
+                  {t(tile.label)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const DEMAND_LABELS: Record<string, string> = {
+  yuqori: 'Bozor talabi yuqori',
+  "o'rta": 'Bozor talabi o‘rtacha',
+  past: 'Bozor talabi past',
+};
+
+function MatchPreview({ catalog }: { catalog: CareerCatalog | null }) {
+  const t = useT();
+  const results = useTestStore(state => state.results);
+  const matches = (results ?? []).slice(0, 3).map(match => ({
+    career: resolveCareer(match.career, catalog),
+    score: match.score,
+  }));
+
+  /*
+   * Foizlar faqat o'quvchining o'z natijasidan chiqadi. Test topshirilmagan
+   * holda «96% moslik» ko'rsatish — uyd'urma. Shuning uchun unda katalogdagi
+   * haqiqiy kasblar raqamsiz va progressiz chiqadi.
+   */  const preview = matches.length > 0
+    ? matches
+    : (catalog?.list ?? []).slice(0, 3).map(career => ({ career, score: null }));
+
+  return (
+    <div className="stage-3d">
+      <div className="face-3d glass glass-sheen relative rounded-5xl p-4 sm:p-5">
+        <div className="flex items-center gap-2">
+          <p className="font-display text-sm font-bold tracking-tight">{t('Mos kasblar ekrani')}</p>
+          <span className="rounded-full bg-keleshek-purple-glow px-2 py-0.5 text-[12.5px] font-semibold text-keleshek-purple-dark">
+            {matches.length > 0 ? t('Sizning natijangiz') : t('Katalogdan')}
+          </span>
+        </div>
+        <p className="mb-4 text-[12.5px] text-keleshek-muted">
+          {matches.length > 0
+            ? t("Bu — siz topshirgan testning haqiqiy ballari. Administrator kasb kartasini tahrirlasa, shu ro'yxat ham yangilanadi.")
+            : t("Kasb testi hali topshirilmagan — quyidagilar katalog ro'yxati, moslik foizi emas. Testni topshirgach shu yerda sizning ballaringiz chiqadi.")}
+        </p>
+
+        <div className="space-y-2.5">
+          {preview.length === 0 && (
+            <p className="text-[12.5px] text-keleshek-muted">{t('Kasblar katalogi o‘qilmoqda…')}</p>
+          )}
+          {preview.map(({ career, score }) => {
+            const Icon = careerIcons[career.slug] ?? Target;
+            return (
+              <div key={career.slug} className="clay rounded-2xl px-3 py-2.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="clay-icon h-8 w-8 shrink-0">
+                    <Icon size={15} className="text-keleshek-purple-dark" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-display text-xs font-bold">
+                      {t(career.title)}
+                    </span>
+                    <span className="block truncate text-[12.5px] text-keleshek-muted">
+                      {career.category}
+                    </span>
+                  </span>
+                  {score === null ? (
+                    <span className="shrink-0 rounded-full bg-keleshek-purple-glow/60 px-2 py-0.5 text-[12.5px] font-semibold text-keleshek-purple-deep">
+                      {t(DEMAND_LABELS[career.demand] ?? 'Katalog kartasi')}
+                    </span>
+                  ) : (
+                    <span className="font-display text-sm font-extrabold text-keleshek-purple-dark">
+                      {score}%
+                    </span>
+                  )}
+                </div>
+                {score !== null && (
+                  <div className="clay-inset mt-2 h-1.5 overflow-hidden rounded-full">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-keleshek-purple-dark to-keleshek-purple-deep"
+                      style={{ width: `${score}%` }}
+                    />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Home() {
+  const t = useT();
+  const catalog = useUniversityCatalog();
+  const uniList = catalog?.list ?? [];
+  const uniCount = catalog ? formatNumber(catalog.list.length) : '—';
+  const careerCatalog = useCareerCatalog();
+  const careerList = careerCatalog?.list ?? [];
+  const careerCount = careerCatalog ? formatNumber(careerCatalog.list.length) : '—';
+
+  const stats = [
+    { value: careerCount, label: 'Kasb yo\'nalishi' },
+    { value: uniCount, label: 'Universitet ma\'lumotlari' },
+    { value: `${steps.length}`, label: 'AI tahlil bosqichi' },
+    { value: `${BANK_CATEGORIES.length}`, label: 'Test bo\'limi' },
+  ];
+
+  return (
+    <div className="overflow-hidden">
+      {/* ---------------------------------------------------------- hero */}
+      <section className="grain relative pt-28 pb-16 sm:pt-32 lg:pt-36 lg:pb-24">
+        <div className="halo -top-24 right-[-6%] h-[520px] w-[520px] bg-keleshek-purple/25" />
+        <div className="halo top-40 left-[-10%] h-[420px] w-[420px] bg-keleshek-purple-light/20" />
+
+        <div className="relative mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-10">
+          <div>
+            <motion.span
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold text-keleshek-purple-deep"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-keleshek-purple" />
+              {t("O'quvchilar uchun AI platforma")}
+            </motion.span>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.05 }}
+              className="mt-5 text-[2.6rem] leading-[1.03] sm:text-6xl lg:text-[4.1rem]"
+            >
+              {t('Kelajagingizni')}
+              <br />
+              {t('ishonchli')}
+              <br />
+              <span className="text-keleshek-purple-dark">{t('rejalashtir.')}</span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.14 }}
+              className="mt-6 max-w-xl text-[15px] leading-relaxed text-keleshek-muted sm:text-base"
+            >
+              {t("Qobiliyatingizni aniqlang, mos kasbni toping, universitetni tanlang va maqsadingizgacha bo'lgan yo'lni bosqichma-bosqich ko'ring.")}
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.22 }}
+              className="mt-8 flex flex-wrap items-center gap-3"
+            >
+              <Link
+                to="/test"
+                className="btn-k btn-primary px-6 py-3.5 text-[15px]"
+              >
+                {t('Kasb testini boshlash')}
+                <ArrowRight size={17} />
+              </Link>
+              <a
+                href="#qanday-ishlaydi"
+                className="btn-k btn-ghost px-5 py-3.5 text-[15px]"
+              >
+                <Play size={15} className="text-keleshek-purple-dark" />
+                {t('Qanday ishlaydi')}
+              </a>
+            </motion.div>
+          </div>
+
+          <div className="relative">
+            <div className="relative mx-auto max-w-[420px] lg:max-w-none">
+              <div className="relative overflow-hidden rounded-[2.5rem] shadow-depth-lg">
+                <img
+                  src="/images/hero-student.jpg"
+                  alt={t("Kutubxonada laptop bilan shug'ullanayotgan o'quvchi")}
+                  className="h-[420px] w-full object-cover object-top sm:h-[520px]"
+                  loading="eager"
+                  decoding="async"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-keleshek-purple-deep/45 via-transparent to-transparent" />
+              </div>
+
+              <div className="cast-shadow absolute -bottom-10 right-0 w-[88%] animate-drift sm:right-2 lg:w-[80%]">
+                <HeroPanel />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ---------------------------------------------------- stats rail */}
+        <div className="relative mx-auto mt-20 max-w-7xl px-4 sm:px-6">
+          <Reveal className="glass grid grid-cols-2 gap-y-6 rounded-4xl px-6 py-7 sm:grid-cols-4 sm:px-8">
+            {stats.map((stat) => (
+              <div key={stat.label} className="text-center sm:text-left">
+                <p className="font-display text-2xl font-extrabold tracking-tight text-keleshek-ink sm:text-3xl">
+                  {stat.value}
+                </p>
+                <p className="mt-1 text-xs text-keleshek-muted">{t(stat.label)}</p>
+              </div>
+            ))}
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------ pillars */}
+      <section id="imkoniyatlar" className="relative scroll-mt-28 py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <Reveal className="max-w-2xl">
+            <p className="k-eyebrow">{t('Nega Keleshek AI')}</p>
+            <h2 className="mt-3 text-3xl sm:text-[2.6rem] sm:leading-tight">
+              {t("Ta'lim va kasb tanlovida yagona yordamchi")}
+            </h2>
+            <p className="mt-4 text-[15px] text-keleshek-muted">
+              {t("Test, tahlil, universitet ma'lumotlari va shaxsiy reja — bittasi uchun boshqa platformani qidirish shart emas.")}
+            </p>
+          </Reveal>
+
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {pillars.map((pillar, index) => (
+              <Reveal key={pillar.title} delay={index * 0.07}>
+                <article className="clay h-full rounded-4xl p-6">
+                  <span className="clay-icon h-12 w-12">
+                    <pillar.icon size={20} className="text-keleshek-purple-dark" />
+                  </span>
+                  <h3 className="mt-5 font-display text-[17px] font-bold tracking-tight">
+                    {t(pillar.title)}
+                  </h3>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-keleshek-muted">
+                    {t(pillar.text)}
+                  </p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------- steps */}
+      <section id="qanday-ishlaydi" className="relative scroll-mt-28 py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <Reveal className="max-w-2xl">
+            <p className="k-eyebrow">{t('Qanday ishlaydi')}</p>
+            <h2 className="mt-3 text-3xl sm:text-[2.6rem] sm:leading-tight">
+              {t("To'rt qadamda aniq rejagacha")}
+            </h2>
+          </Reveal>
+
+          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+            {steps.map((step, index) => (
+              <Reveal key={step.title} delay={index * 0.07}>
+                <div className="relative h-full">
+                  <div className="clay-tint clay h-full rounded-4xl p-6">
+                    <span className="font-display text-4xl font-extrabold leading-none text-keleshek-purple">
+                      0{index + 1}
+                    </span>
+                    <h3 className="mt-4 font-display text-[16px] font-bold tracking-tight">
+                      {t(step.title)}
+                    </h3>
+                    <p className="mt-2 text-[13px] leading-relaxed text-keleshek-muted">
+                      {t(step.text)}
+                    </p>
+                  </div>
+                  {index < steps.length - 1 && (
+                    <ArrowRight
+                      size={18}
+                      className="absolute top-1/2 -right-[15px] hidden -translate-y-1/2 text-keleshek-purple lg:block"
+                    />
+                  )}
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------------------------------------- match + reasons */}
+      <section className="relative py-16 sm:py-24">
+        <div className="halo top-1/3 right-[-8%] h-[440px] w-[440px] bg-keleshek-purple/15" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2">
+          <Reveal>
+            <MatchPreview catalog={careerCatalog} />
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <p className="k-eyebrow">{t('Kasb tahlili')}</p>
+            <h2 className="mt-3 text-3xl sm:text-[2.6rem] sm:leading-tight">
+              {t('Nima uchun aynan shu kasb — javobini ham olasiz')}
+            </h2>
+            <p className="mt-4 text-[15px] leading-relaxed text-keleshek-muted">
+              {t("Keleshek AI faqat ro'yxat bermaydi. Har bir tavsiya qaysi javobingizga, qanday qobiliyatga va qanday bozor talabiga asoslanganini tushuntiradi.")}
+            </p>
+            <ul className="mt-7 space-y-3.5">
+              {reasons.map((reason) => (
+                <li key={reason.text} className="flex items-start gap-3">
+                  <span className="clay-icon mt-0.5 h-7 w-7 shrink-0">
+                    <Check size={14} className="text-keleshek-purple-dark" />
+                  </span>
+                  <span className="text-[14px] leading-relaxed text-keleshek-ink-soft">
+                    {t(reason.text, reason.vars)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <Link
+              to="/test"
+              className="btn-k btn-primary mt-8 px-5 py-3 text-sm"
+            >
+              {t('Testni boshlash')}
+              <ArrowRight size={16} />
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* --------------------------------------------------- career rail */}
+      <section className="relative py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <Reveal className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="k-eyebrow">{t("Yo'nalishlar")}</p>
+              <h2 className="mt-3 text-2xl sm:text-3xl">{t("Ommabop kasb yo'nalishlari")}</h2>
+            </div>
+            <Link
+              to="/kasblar/dasturchi"
+              className="btn-k btn-ghost px-4 py-2.5 text-[13px]"
+            >
+              {t("Barchasini ko'rish")}
+              <ArrowRight size={15} />
+            </Link>
+          </Reveal>
+
+          <Reveal delay={0.08} className="mt-8">
+            <div className="rail-fade flex gap-3 overflow-x-auto pb-3 scrollbar-hide">
+              {careerList.map((career) => {
+                const Icon = careerIcons[career.slug] ?? Target;
+                return (
+                  <Link
+                    key={career.slug}
+                    to={`/kasblar/${career.slug}`}
+                    className="clay flex shrink-0 items-center gap-2.5 rounded-full px-5 py-3 text-[13.5px] font-semibold"
+                  >
+                    <Icon size={16} className="text-keleshek-purple-dark" />
+                    {t(career.title)}
+                  </Link>
+                );
+              })}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------- universities */}
+      <section className="relative py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <Reveal className="max-w-2xl">
+            <p className="k-eyebrow">{t('Universitetlar')}</p>
+            <h2 className="mt-3 text-3xl sm:text-[2.4rem] sm:leading-tight">
+              {t('Universitetlarni tanlang')}
+            </h2>
+            <p className="mt-4 text-[15px] text-keleshek-muted">
+              {t("O'zbekiston va xorijdagi oliy ta'lim muassasalari: yo'nalishlar, qabul fanlari va kontrakt narxlari.")}
+            </p>
+          </Reveal>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {uniList.slice(0, 5).map((uni, index) => (
+              <Reveal key={uni.id} delay={index * 0.05}>
+                <Link
+                  to="/universitetlar"
+                  className="clay flex h-full items-center gap-4 rounded-3xl p-5"
+                >
+                  <span className="clay-icon h-12 w-12 shrink-0 font-display text-[12.5px] font-extrabold text-keleshek-purple-dark">
+                    {uni.shortName}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-display text-[14px] font-bold leading-snug">
+                      {uni.name}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-keleshek-muted">
+                      {uni.city} · {t(universityTypeLabel(uni.type))} ·{' '}
+                      {uni.programCount
+                        ? t("{n} yo'nalish", { n: formatNumber(uni.programCount) })
+                        : t('dasturlari kiritilmagan')}
+                    </span>
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
+
+            <Reveal delay={0.28}>
+              <Link
+                to="/universitetlar"
+                className="glass-deep flex h-full min-h-[86px] items-center justify-center gap-2 rounded-3xl px-5 font-display text-[15px] font-bold text-white"
+              >
+                {catalog
+                  ? t('{n} universitet katalogi', { n: formatNumber(uniList.length) })
+                  : t('Universitet katalogi')}
+                <ArrowRight size={16} />
+              </Link>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------- plans */}
+      <section className="relative py-16 sm:py-24">
+        <div className="halo bottom-0 left-1/2 h-[420px] w-[680px] -translate-x-1/2 bg-keleshek-purple/12" />
+        <div className="relative mx-auto max-w-5xl px-4 sm:px-6">
+          <Reveal className="text-center">
+            <p className="k-eyebrow">{t('Obuna rejalari')}</p>
+            <h2 className="mt-3 text-3xl sm:text-[2.4rem]">{t("O'zingizga mos tarifni tanlang")}</h2>
+          </Reveal>
+
+          <div className="mt-12 grid gap-6 sm:grid-cols-2">
+            {plans.map((plan, index) => (
+              <Reveal key={plan.name} delay={index * 0.08}>
+                <article
+                  className={
+                    plan.featured
+                      ? 'glass-deep relative flex h-full flex-col rounded-5xl p-7 text-white'
+                      : 'clay relative flex h-full flex-col rounded-5xl p-7'
+                  }
+                >
+                  {plan.featured && (
+                    <span className="absolute -top-3 right-6 rounded-full bg-white px-3 py-1 font-display text-[12.5px] font-bold text-keleshek-purple-dark shadow-depth-sm">
+                      {t('Tavsiya')}
+                    </span>
+                  )}
+                  <h3
+                    className={`font-display text-lg font-bold ${
+                      plan.featured ? 'text-white' : 'text-keleshek-ink'
+                    }`}
+                  >
+                    {t(plan.name)}
+                  </h3>
+                  <p className={`mt-1 text-[13px] ${plan.featured ? 'text-white/90' : 'text-keleshek-muted'}`}>
+                    {t(plan.note)}
+                  </p>
+                  <p className="mt-5 flex items-baseline gap-1.5">
+                    <span className="font-display text-4xl font-extrabold tracking-tight">
+                      {formatNumber(plan.price)}
+                    </span>
+                    <span className={`text-[13px] ${plan.featured ? 'text-white/90' : 'text-keleshek-muted'}`}>
+                      {t(plan.period)}
+                    </span>
+                  </p>
+
+                  <ul className={`mt-6 flex-1 space-y-3 ${plan.featured ? 'border-white/25' : ''}`}>
+                    {plan.features.map((feature) => (
+                      <li key={feature} className="flex items-start gap-2.5 text-[13.5px]">
+                        <Check
+                          size={15}
+                          className={
+                            plan.featured ? 'mt-0.5 text-keleshek-purple-mist' : 'mt-0.5 text-keleshek-purple-dark'
+                          }
+                        />
+                        <span className={plan.featured ? 'text-white/92' : 'text-keleshek-ink-soft'}>
+                          {t(feature)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <Link
+                    to={plan.to}
+                    className={
+                      plan.featured
+                        ? 'btn-k mt-7 bg-white px-5 py-3 text-sm text-keleshek-purple-dark shadow-[0_14px_28px_-14px_rgba(20,6,60,0.7)]'
+                        : 'btn-k btn-primary mt-7 px-5 py-3 text-sm'
+                    }
+                  >
+                    {t(plan.cta)}
+                    <ArrowRight size={16} />
+                  </Link>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------- faq */}
+      <section id="tez-tez-soraladigan-savollar" className="relative scroll-mt-28 py-16 sm:py-20">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+          <Reveal className="text-center">
+            <p className="k-eyebrow">{t('Savol-javob')}</p>
+            <h2 className="mt-3 text-3xl sm:text-[2.4rem]">{t("Tez-tez so'raladigan savollar")}</h2>
+          </Reveal>
+
+          <div className="mt-10 space-y-3">
+            {faqs.map((faq) => (
+              <Reveal key={faq.q}>
+                <details className="clay group rounded-3xl px-5 py-4 open:rounded-b-none">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-[15px] font-bold tracking-tight [&::-webkit-details-marker]:hidden">
+                    {t(faq.q)}
+                    <Plus
+                      size={17}
+                      className="shrink-0 text-keleshek-purple-dark transition-transform duration-200 group-open:rotate-45"
+                    />
+                  </summary>
+                  <p className="mt-3 text-[13.5px] leading-relaxed text-keleshek-muted">{t(faq.a)}</p>
+                </details>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* --------------------------------------------------------- cta */}
+      <section className="relative px-4 pb-20 sm:px-6 sm:pb-24">
+        <Reveal className="mx-auto max-w-7xl">
+          <div className="glass-deep grain relative overflow-hidden rounded-5xl px-7 py-12 text-center sm:px-12 sm:py-16">
+            <div className="halo -top-20 left-1/2 h-[320px] w-[520px] -translate-x-1/2 bg-white/20" />
+            <h2 className="relative text-3xl text-white sm:text-[2.5rem] sm:leading-tight">
+              {t("Kelajagingizni bugundan boshlang")}
+            </h2>
+            <p className="relative mx-auto mt-4 max-w-2xl text-[14.5px] leading-relaxed text-white/85">
+              {t("Qobiliyatingizni aniqlang, maqsadingizni qo'ying va Keleshek AI sizga bosqichma-bosqich yo'l xaritasini tuzsin.")}
+            </p>
+            <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/kirish?mode=signup"
+                className="btn-k bg-white px-6 py-3.5 text-[15px] text-keleshek-purple-dark shadow-[0_16px_32px_-14px_rgba(20,6,60,0.7)]"
+              >
+                {t("Hozir ro'yxatdan o'ting")}
+                <ArrowRight size={17} />
+              </Link>
+              <Link
+                to="/test"
+                className="btn-k border border-white/40 px-6 py-3.5 text-[15px] text-white"
+              >
+                {t("Avval testni ko'raman")}
+              </Link>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+    </div>
+  );
+}

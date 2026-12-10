@@ -1,0 +1,156 @@
+/**
+ * AI yordamchisini chaqirish qatlami.
+ *
+ * Maqsad — xatolik turlarini interfeysga tushunarli holatga aylantirish:
+ * limit, avtorizatsiya, backend ulanmagan. Hech qachon "muvaffaqiyat"
+ * taqlid qilinmaydi: javob kelmasa, foydalanuvchi shuni ko'radi.
+ */
+import { currentLocale, tr } from '../i18n';
+import { isSupabaseConfigured, supabase } from './supabase';
+import type { DomainCode } from '../data/assessmentBank';
+
+export interface AiCareerInput {
+  title: string;
+  score: number;
+  category?: string;
+  reasons?: string[];
+}
+
+export interface AiAnswerInput {
+  question: string;
+  category: string;
+  selectedOptions: string[];
+}
+
+export interface AiReportInput {
+  riasec?: DomainCode[];
+  domainScores?: Record<string, number>;
+  strengths?: string[];
+  improvements?: string[];
+  /** Testning necha qismi javob berilgani (0–1) — taxmin vs. natija chegarasi. */
+  answeredCount?: number;
+  totalQuestions?: number;
+  completeness?: number;
+}
+
+export interface AiRequest {
+  action: 'career_advice' | 'mentor_chat' | 'generate_report';
+  /** Interfeys tili — server tomonidan qurilgan halol izohlar shu tilda chiqadi. */
+  lang?: string;
+  topCareers?: AiCareerInput[];
+  answers?: AiAnswerInput[];
+  report?: AiReportInput;
+  messages?: { role: 'user' | 'assistant'; content: string }[];
+  basic_info?: { fullName?: string; grade?: string; region?: string; school?: string };
+  academic_info?: { favoriteSubjects?: string[]; languages?: { name: string; level: string }[] };
+}
+
+export interface AiResponse {
+  ok: boolean;
+  text: string | null;
+  report: Record<string, unknown> | null;
+  source: 'gemini' | 'openai' | 'rules' | null;
+  configured: boolean;
+  /** rate_limited | unauthorized | offline | not_configured | provider_error */
+  code: string | null;
+  message: string | null;
+  remaining: number | null;
+}
+
+const OFFLINE = 'Server bilan bog‘lab bo‘lmadi. Backend sozlanmagan (.env) yoki internet yo‘q.';
+const NOT_LOGGED_IN = 'AI bilan suhbatlashish uchun tizimga kiring.';
+const NO_BACKEND = 'Backend ulanmagan — AI funksiyasiga so‘rov yubora olmaymiz (.env’dagi Supabase kalitlari to‘ldirilmagan).';
+const NO_RESULT: AiResponse = {
+  ok: false, text: null, report: null, source: null, configured: false,
+  code: 'offline', message: null, remaining: null,
+};
+
+export async function requestAi(body: AiRequest): Promise<AiResponse> {
+  if (!isSupabaseConfigured) {
+    return { ...NO_RESULT, code: 'not_configured', message: tr(NO_BACKEND) };
+  }
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ...NO_RESULT, code: 'unauthorized', message: tr(NOT_LOGGED_IN) };
+
+  try {
+    const { data, error } = await supabase.functions.invoke('ai-career-advice', {
+      body: { ...body, lang: body.lang ?? currentLocale() },
+    });
+
+    // Edge function xatolikni JSON ko'rinishida qaytaradi (status <> 200).
+    const parsed = (data ?? {}) as {
+      advice?: string;
+      reply?: string;
+      report?: Record<string, unknown>;
+      source?: AiResponse['source'];
+      configured?: boolean;
+      message?: string;
+      remaining?: number | null;
+      error?: string;
+      code?: string;
+    };
+
+    if (error) {
+      const text = parsed.error || error.message || '';
+      if (/429|rate/i.test(text) || parsed.code === 'rate_limited') {
+        return {
+          ok: false, text: null, report: null, source: null, configured: true,
+          code: 'rate_limited', message: parsed.message || tr('Kunlik AI limiti tugadi — ertaga qayta urinib ko‘ring.'),
+          remaining: 0,
+        };
+      }
+      if (/401|unauthor/i.test(text) || parsed.code === 'unauthorized') {
+        return { ...NO_RESULT, code: 'unauthorized', message: parsed.error || tr(NOT_LOGGED_IN) };
+      }
+      if (text.includes('Failed to fetch') || error.name === 'TypeError') {
+        return { ...NO_RESULT, message: tr(OFFLINE) };
+      }
+      return {
+        ok: false, text: parsed.advice ?? parsed.reply ?? null, report: parsed.report ?? null,
+        source: parsed.source ?? null, configured: Boolean(parsed.configured),
+        code: parsed.code ?? 'provider_error',
+        message: parsed.message || text || tr('AI javob bera olmadi.'),
+        remaining: parsed.remaining ?? null,
+      };
+    }
+
+    const text = parsed.advice ?? parsed.reply ?? null;
+    return {
+      ok: Boolean(text || parsed.report),
+      text,
+      report: parsed.report ?? null,
+      source: parsed.source ?? null,
+      configured: Boolean(parsed.configured),
+      code: parsed.configured ? null : 'not_configured',
+      message: parsed.message ?? null,
+      remaining: parsed.remaining ?? null,
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : OFFLINE;
+    if (message.includes('Failed to fetch') || message.includes('fetch')) {
+      return { ...NO_RESULT, message: tr(OFFLINE) };
+    }
+    return { ...NO_RESULT, code: 'provider_error', message: error instanceof Error ? message : tr(OFFLINE) };
+  }
+}
+
+/** Model qaytargan JSON'ni faqat jadvalda mavjud ustunlarga aylantiradi. */
+export function reportRow(r: Record<string, unknown>) {
+  const arr = (v: unknown) => (Array.isArray(v) ? v : []);
+  const str = (v: unknown) => (typeof v === 'string' ? v : null);
+  return {
+    personality_type: str(r.personality_type) ?? 'Aniqlanmagan',
+    personality_summary: str(r.personality_summary) ?? '',
+    strengths: arr(r.strengths),
+    weaknesses: arr(r.weaknesses),
+    learning_style: str(r.learning_style) ?? '',
+    soft_skills: arr(r.soft_skills),
+    career_recommendations: arr(r.career_recommendations),
+    recommended_universities: arr(r.recommended_universities),
+    recommended_exams: arr(r.recommended_exams),
+    recommended_subjects: arr(r.recommended_subjects),
+  };
+}
+

@@ -1,0 +1,5214 @@
+{
+  "generatedAt": "2026-12-10",
+  "sources": [
+    "https://data.egov.uz/data/6102947d2a2e256d868e8365 - vazirlik reyestri 1-005-0028 \"Oliy ta'lim muassasalari ro'yxati\" (205 yozuv, oxirgi yangilanish 2026-10-26)",
+    "https://data.egov.uz/data/610274e62a2e256d868e8336 - 1-005-0006 Axborot-resurs markazlari ro'yxati (manzil bo'yicha shahar tasdig'i)",
+    "https://data.egov.uz/data/611122b5db32b99538e08274 - 4-007-0006 bakalavriat ta'lim yo'nalishlari (specializations)",
+    "https://data.egov.uz/data/610284872a2e256d868e8341 - 1-005-0011 bakalavriat/magistratura kontingenti (faqat daraja mavjudligi dalili)",
+    "https://lex.uz/uz/docs/-7724061",
+    "https://lex.uz/uz/docs/-7339500",
+    "https://www.gazeta.uz/oz/2025-11-27/uzbek-french-university/",
+    "https://tashkenttech-edu.uz/uz/about",
+    "https://arbu.uz/",
+    "https://sharqedu.uz/",
+    "https://greenuniversity.uz/"
+  ],
+  "institutions": [
+    {
+      "name": "\"Collegium Humanium\" Varshava menejment universiteti Andijon filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Andijon",
+      "region": "andijon",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "\"D.I.Mendeleev nomidagi Rossiya kimyo-texnologiya universiteti\" Federal davlat byudjeti oliy ta'lim muassasasining Toshkent filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "\"Ipak yo'li\" turizm va madaniy meros xalqaro universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "samarqand",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Muzeyshunoslik: muzey menejmenti va madaniy turizm",
+        "Arxeologiya",
+        "Filologiya va tillarni o'qitish: yapon tili",
+        "Tarjima nazariyasi va amaliyoti: ingliz tili",
+        "Tarjima nazariyasi va amaliyoti: koreys tili",
+        "Tarjima nazariyasi va amaliyoti: xitoy tili",
+        "Xalqaro munosabatlar",
+        "Iqtisodiyot",
+        "Menejment",
+        "Biznesni boshqarish",
+        "Marketing",
+        "Turizm va mehmondo'stlik"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "\"MEI\" milliy tadqiqot universiteti\" Federal davlat byudjeti oliy ta'lim muassasasining Toshkent filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "\"MMFI\" milliy tadqiqot yadro universiteti\" federal davlat avtonom oliy ta'lim muassasasining Toshkent shahridagi filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "\"Rossiya Federatsiyasi Tashqi ishlar vazirligining Moskva davlat xalqaro munosabatlar instituti (universiteti)\" Federal davlat avtonom oliy ta'lim muassasasining Toshkent shahridagi filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "\"Sankt-Peterburg davlat universiteti\" Federal davlat byudjeti oliy ta'lim muassasasi Toshkent shahridagi filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "\"Tashkent International University of Education\" xalqaro universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "\"Tashkent International University\" xalqaro universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "\"TMC\" instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "\"Toshkent irrigatsiya va qishloq xo'jaligini mexanizatsiyalash muhandislari instituti\" milliy tadqiqot universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": "https://tiiame.uz",
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://tiiame.uz"
+      ],
+      "notes": null
+    },
+    {
+      "name": "\"ToshTech\" texnika universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": 2025,
+      "website": "https://tashkenttech-edu.uz",
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://lex.uz/uz/docs/-7724061",
+        "https://tashkenttech-edu.uz/uz/about",
+        "https://tashkenttech-edu.uz"
+      ],
+      "notes": "Reyestrdagi mulkchilik shakli va viloyat ustunlari bo'sh; davlat universiteti ekanligi va tashkil etilgan yili PQ-274-son (08.09.2025) qarori hamda rasmiy sayt bilan tasdiqlangan."
+    },
+    {
+      "name": "\"Yangi O'zbekiston\" universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "A.I.Gersen nomidagi Rossiya davlat pedagogika universiteti Federal davlat byudjeti oliy ta'lim muassasasining Toshkent filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Abu Rayhon Beruniy universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "toshkent_viloyati",
+      "type": "private",
+      "founded": null,
+      "website": "https://arbu.uz",
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://arbu.uz"
+      ],
+      "notes": "Reyestrda mulkchilik shakli ustuni bo'sh; rasmiy saytdagi manzil: Toshkent viloyati, Toshkent tumani, Kensoy MFY."
+    },
+    {
+      "name": "Al-Xorazmiy universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Urganch",
+      "region": null,
+      "type": null,
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336"
+      ],
+      "notes": "Vazirlik reyestrida mulkchilik shakli va viloyat ustunlari bo'sh; mustaqil manba bilan tasdiqlanmadi."
+    },
+    {
+      "name": "Alfraganus universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Amerika texnologiyalar universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Andijon davlat pedagogika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Andijon",
+      "region": "andijon",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Maxsus pedagogika: logopediya",
+        "Maxsus pedagogika: olegofrenopedagogika",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "O'zbek tili va adabiyoti",
+        "Ona tili va adabiyoti: rus tili",
+        "Ona tili va adabiyoti: qirg'iz tili",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Milliy g'oya, ma'naviyat asoslari va huquq ta'limi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Andijon davlat texnika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Andijon",
+      "region": "andijon",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Dizayn: avtomobilsozlik dizayni",
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Moliya va moliyaviy texnologiyalar",
+        "Bank ishi",
+        "Menejment",
+        "Marketing",
+        "Axborot tizimlari va texnologiyalari",
+        "Axborot xavfsizligi",
+        "Kompyuter injiniringi",
+        "Sun'iy intellekt",
+        "Kimyo muhandisligi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Andijon davlat tibbiyot instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Andijon",
+      "region": "andijon",
+      "type": "state",
+      "founded": null,
+      "website": "https://adti.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Biotibbiyot muhandisligi",
+        "Stomatologiya",
+        "Davolash ishi",
+        "Pediatriya ishi",
+        "Tibbiy profilaktika ishi",
+        "Oliy hamshiralik ishi",
+        "Fundamental tibbiyot",
+        "Farmatsiya",
+        "Davolash ishi (Andijon shahri)",
+        "Davolash ishi (Xonobod shahri)",
+        "Davolash ishi (Marg'ilon shahri)",
+        "Davolash ishi (Qo'qon shahri)"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341",
+        "https://adti.uz"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Andijon davlat universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Andijon",
+      "region": "andijon",
+      "type": "state",
+      "founded": null,
+      "website": "https://adu.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Milliy g'oya, ma'naviyat asoslari va huquq ta'limi",
+        "Muzeyshunoslik: muzey menejmenti va madaniy turizm",
+        "Dizayn: libos va gazlamalar",
+        "Rangtasvir: dastgohli",
+        "Amaliy san'at: badiiy kulolchilik",
+        "Vokal san'ati: an'anaviy xonandalik",
+        "Cholg'u ijrochiligi: xalq cholg'ulari (rubob prima, qashqar va afg'on rubobi)",
+        "Tarix",
+        "Filologiya va tillarni o'qitish: ingliz tili",
+        "Filologiya va tillarni o'qitish: o'zbek tili",
+        "Filologiya va tillarni o'qitish: rus tili",
+        "Kompyuter lingvistikasi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341",
+        "https://adu.uz"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Andijon davlat chet tillari instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Andijon",
+      "region": "andijon",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Xorijiy til va adabiyoti: nemis tili",
+        "Xorijiy til va adabiyoti: fransuz tili",
+        "Filologiya va tillarni o'qitish: arab tili",
+        "Filologiya va tillarni o'qitish: fransuz tili",
+        "Filologiya va tillarni o'qitish: ingliz tili",
+        "Filologiya va tillarni o'qitish: koreys tili",
+        "Filologiya va tillarni o'qitish: nemis tili",
+        "Filologiya va tillarni o'qitish: rus tili",
+        "Filologiya va tillarni o'qitish: turk tili",
+        "Filologiya va tillarni o'qitish: xitoy tili",
+        "Filologiya va tillarni o'qitish: yapon tili"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Andijon qishloq xo'jaligi va agrotexnologiyalar instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Andijon",
+      "region": "andijon",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Moliya va moliyaviy texnologiyalar",
+        "Biznesni boshqarish",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Texnologik jarayonlar va ishlab chiqarishni avtomatlashtirish",
+        "Qishloq xo'jaligini mexanizatsiyalashtirish",
+        "Agrokimyo va tuproqshunoslik",
+        "Tuproq bonitirovkasi va yer degredatsiyasi",
+        "Agronomiya",
+        "O'simliklar himoyasi va karantini",
+        "Qishloq xo'jaligi ekinlari seleksiyasi va urug'chiligi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Angren universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Angren",
+      "region": "toshkent_viloyati",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Aniq va ijtimoiy fanlar universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "toshkent_viloyati",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Astraxan davlat universitetining Toshkent viloyatidagi filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent_viloyati",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Axborot texnologiyalari va menejment universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "qashqadaryo",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Acharya university",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "buxoro",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Buxoro davlat pedagogika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Buxoro",
+      "region": "buxoro",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Maxsus pedagogika: logopediya",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "O'zbek tili va adabiyoti",
+        "Ona tili va adabiyoti: rus tili",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Xorijiy til va adabiyoti: koreys tili",
+        "Chaqiriqqacha harbiy ta'lim",
+        "Milliy g'oya, ma'naviyat asoslari va huquq ta'limi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Buxoro davlat texnika universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Buxoro",
+      "region": "buxoro",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Dizayn: to'qimachilik va yengil sanoat dizayni",
+        "Dizayn: poyabzal va aksessuarlar dizayni",
+        "Dizayn: libos va gazlamalar",
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Moliya va moliyaviy texnologiyalar",
+        "Menejment",
+        "Marketing",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Gidrologiya",
+        "Axborot tizimlari va texnologiyalari",
+        "Kompyuter injiniringi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Buxoro davlat universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Buxoro",
+      "region": "buxoro",
+      "type": "state",
+      "founded": null,
+      "website": "https://buxdu.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Jismoniy madaniyat",
+        "Dizayn: interyer dizayni",
+        "Amaliy san'at: me'moriy yodgorliklar bezagini ta'mirlash",
+        "Vokal san'ati: an'anaviy xonandalik",
+        "Cholg'u ijrochiligi: an'anaviy cholg'ular",
+        "Madaniyatshunoslik",
+        "Tarix",
+        "Arxeologiya",
+        "Falsafa",
+        "Filologiya va tillarni o'qitish: fransuz tili",
+        "Filologiya va tillarni o'qitish: ingliz tili",
+        "Filologiya va tillarni o'qitish: nemis tili"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341",
+        "https://buxdu.uz"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Buxoro innovatsion ta'lim va tibbiyot instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Buxoro",
+      "region": "buxoro",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Buxoro innovatsiyalar universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Buxoro",
+      "region": "buxoro",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Buxoro tibbiyot instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Buxoro",
+      "region": "buxoro",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Buxoro xalqaro universiteti (Buxoro psixologiya va xorijiy tillar instituti)",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Buxoro",
+      "region": "buxoro",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Central asian medical university",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "fergana",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Central Asian University (Akfa universiteti)",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Cyber university",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "toshkent_viloyati",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Digital University",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Diplomat university",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "EMU universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Farmatsevtika ta'lim va tadqiqot instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Farmatsevtika texnik universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "toshkent_viloyati",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Farg'ona davlat texnika universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Farg'ona",
+      "region": "fergana",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Moliya va moliyaviy texnologiyalar",
+        "Bank ishi",
+        "Menejment",
+        "Biznesni boshqarish",
+        "Marketing",
+        "Axborot tizimlari va texnologiyalari",
+        "Axborot xavfsizligi",
+        "Kompyuter injiniringi",
+        "Dasturiy injiniring",
+        "Sun'iy intellekt"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Farg'ona davlat universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Farg'ona",
+      "region": "fergana",
+      "type": "state",
+      "founded": null,
+      "website": "https://fdu.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Maxsus pedagogika: logopediya",
+        "Maxsus pedagogika: olegofrenopedagogika",
+        "Maxsus pedagogika: surdopedagogika",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "Ona tili va adabiyoti: rus tili",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Xorijiy til va adabiyoti: nemis tili",
+        "Xorijiy til va adabiyoti: fransuz tili"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341",
+        "https://fdu.uz"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Farg'ona jamoat salomatligi tibbiyot instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Farg'ona",
+      "region": "fergana",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Biotibbiyot muhandisligi",
+        "Stomatologiya",
+        "Davolash ishi",
+        "Pediatriya ishi",
+        "Tibbiy profilaktika ishi",
+        "Oliy hamshiralik ishi",
+        "Fundamental tibbiyot",
+        "Farmatsiya",
+        "Davolash ishi (Farg'ona shahri)",
+        "Davolash ishi (Marg'ilon shahri)",
+        "Davolash ishi (Qo'qon shahri)",
+        "Davolash ishi (Quvasoy shahri)"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Farg'ona shahridagi Koreya xalqaro universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Farg'ona",
+      "region": "fergana",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Federal davlat avtonom oliy ta'lim muassasasi \"Milliy texnologik tadqiqotlar universiteti \"MISiS\"ning Olmaliq shahridagi filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Olmaliq",
+      "region": "toshkent_viloyati",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "G.V.Plexanov nomli Rossiya iqtisodiyot universiteti Toshkent filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Geologiya fanlari universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Menejment",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Geologiya",
+        "Sun'iy intellekt",
+        "Konchilik ishi",
+        "Geologiya-qidiruv ishlari texnikasi va texnologiyasi",
+        "Geodeziya va geoinformatika"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Guliston davlat pedagogika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Guliston",
+      "region": "sirhdaryo",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "O'zbek tili va adabiyoti",
+        "Ona tili va adabiyoti: rus tili",
+        "Ona tili va adabiyoti: qozoq tili",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Milliy g'oya, ma'naviyat asoslari va huquq ta'limi",
+        "Jismoniy madaniyat",
+        "Texnologik ta'lim"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Guliston davlat universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Guliston",
+      "region": "sirhdaryo",
+      "type": "state",
+      "founded": null,
+      "website": "https://guldu.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Dizayn: interyer dizayni",
+        "Rangtasvir: dastgohli",
+        "Amaliy san'at: badiiy kulolchilik",
+        "Vokal san'ati: an'anaviy xonandalik",
+        "Cholg'u ijrochiligi: xalq cholg'ulari (rubob prima, qashqar va afg'on rubobi)",
+        "Tarix",
+        "Falsafa",
+        "Filologiya va tillarni o'qitish: ingliz tili",
+        "Filologiya va tillarni o'qitish: o'zbek tili",
+        "Filologiya va tillarni o'qitish: qozoq tili",
+        "Filologiya va tillarni o'qitish: rus tili",
+        "Tarjima nazariyasi va amaliyoti: ingliz tili"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341",
+        "https://guldu.uz"
+      ],
+      "notes": null
+    },
+    {
+      "name": "I.M.Gubkin nomidagi Rossiya davlat neft va gaz universiteti Toshkent shahridagi filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Ijtimoiy va siyosiy fanlar instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Impuls BSR",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "namangan",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "International school of finance and technology",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Ipak yo'li innovatsiyalar universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "toshkent_viloyati",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Iqtisodiyot va pedagogika universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "qashqadaryo",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Iqtisodiyot va texnologiyalar universitetining Toshkent shahridagi filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "IT-Park University",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Jahon iqtisodiyoti va diplomatiya universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Siyosatshunoslik",
+        "Xalqaro munosabatlar",
+        "Jahon iqtisodiyoti va xalqaro iqtisodiy munosabatlar",
+        "Yurisprudensiya"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Jizzax davlat pedagogika universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Jizzax",
+      "region": "jizzax",
+      "type": "state",
+      "founded": null,
+      "website": "https://jdpu.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Maxsus pedagogika: logopediya",
+        "Maxsus pedagogika: surdopedagogika",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "O'zbek tili va adabiyoti",
+        "Ona tili va adabiyoti: rus tili",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Xorijiy til va adabiyoti: nemis tili",
+        "Xorijiy til va adabiyoti: fransuz tili"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341",
+        "https://jdpu.uz"
+      ],
+      "notes": "Rasmiy saytdagi to'liq nomi: Abdulla Qodiriy nomidagi Jizzax davlat pedagogika universiteti."
+    },
+    {
+      "name": "Jizzax politexnika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Jizzax",
+      "region": "jizzax",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Dizayn: kostyum dizayni",
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Menejment",
+        "Marketing",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Kompyuter injiniringi",
+        "Dasturiy injiniring",
+        "Sun'iy intellekt",
+        "Radioelektron qurilmalar va tizimlar",
+        "Kimyo muhandisligi",
+        "Biotexnologiya"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Jizzax shahridagi Qozon federal universitetining filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Jizzax",
+      "region": "jizzax",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Kattaqo'rg'on davlat pedagogika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Kattaqo'rg'on",
+      "region": "samarqand",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "O'zbek tili va adabiyoti",
+        "Ona tili va adabiyoti: rus tili",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Jismoniy madaniyat",
+        "Texnologik ta'lim",
+        "Tarix",
+        "Psixologiya"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Latviyaning Axborot tizimlari menejmenti Oliy maktabining Farg'ona shahridagi filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Farg'ona",
+      "region": "fergana",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336"
+      ],
+      "notes": null
+    },
+    {
+      "name": "M. Auezov nomidagi Janubiy Qozog'iston universitetining Chirchiq shahridagi filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Chirchiq",
+      "region": "toshkent_viloyati",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "M.V.Lomonosov nomidagi Moskva davlat universitetining Toshkent shahridagi filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Ma'mun-universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "xorazm",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Markaziy Osiyo atrof-muhit va iqlim o'zgarishini o'rganish universiteti (Green University)",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": null,
+      "type": null,
+      "founded": null,
+      "website": "https://greenuniversity.uz",
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://greenuniversity.uz"
+      ],
+      "notes": "Vazirlik reyestrida mulkchilik shakli va viloyat ustunlari bo'sh - type ixtiro qilinmadi."
+    },
+    {
+      "name": "Mehnat va ijtimoiy munosabatlar akademiyasi",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Millat umidi universiteti (\"Cambridge international\" universiteti)",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Milliy rassomlik va dizayn instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Muzeyshunoslik: muzey menejmenti va madaniy turizm",
+        "Muzeyshunoslik: muzey predmetlari ekspertizasi, konservatsiyalash va ta'mirlash",
+        "Dizayn: sanoat dizayni",
+        "Dizayn: reklama va amaliy grafika",
+        "Dizayn: libos va gazlamalar",
+        "Dizayn: kompyuter grafikasi va badiiy foto",
+        "Dizayn: interyer dizayni",
+        "Rangtasvir: dastgohli",
+        "Rangtasvir: filmning tasviriy yechimi",
+        "Rangtasvir: mahobatli rangtasvir",
+        "Rangtasvir: mul'tfilm va kompyuter multiplikatsiyasi",
+        "Rangtasvir: teatr-bezak rangtasviri"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "N.I.Pirogov nomidagi Rossiya milliy tadqiqot tibbiyot universitetining Toshkent shahridagi filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Namangan davlat pedagogika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Namangan",
+      "region": "namangan",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Maxsus pedagogika: logopediya",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "O'zbek tili va adabiyoti",
+        "Ona tili va adabiyoti: rus tili",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Xorijiy til va adabiyoti: nemis tili",
+        "Milliy g'oya, ma'naviyat asoslari va huquq ta'limi",
+        "Jismoniy madaniyat"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Namangan davlat texnika universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Namangan",
+      "region": "namangan",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Dizayn: to'qimachilik va yengil sanoat dizayni",
+        "Dizayn: sanoat dizayni",
+        "Dizayn: kostyum dizayni",
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Menejment",
+        "Biznesni boshqarish",
+        "Inson resurslarini boshqarish",
+        "Marketing",
+        "Savdo ishi",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Axborot tizimlari va texnologiyalari"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Namangan davlat universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Namangan",
+      "region": "namangan",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Dizayn: sanoat dizayni",
+        "Rangtasvir: dastgohli",
+        "Vokal san'ati: an'anaviy xonandalik",
+        "Cholg'u ijrochiligi: xalq cholg'ulari (rubob prima, qashqar va afg'on rubobi)",
+        "Tarix",
+        "Arxeologiya",
+        "Falsafa",
+        "Filologiya va tillarni o'qitish: ingliz tili",
+        "Filologiya va tillarni o'qitish: o'zbek tili",
+        "Filologiya va tillarni o'qitish: rus tili",
+        "Psixologiya",
+        "Jurnalistika"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Namangan davlat chet tillar instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Namangan",
+      "region": "namangan",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Navoiy davlat konchilik va texnologiyalar universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Navoiy",
+      "region": "navoiy",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Moliya va moliyaviy texnologiyalar",
+        "Dasturiy injiniring",
+        "Sun'iy intellekt",
+        "Kimyo muhandisligi",
+        "Biotexnologiya",
+        "Energetika muhandisligi",
+        "Elektr muhandisligi",
+        "Metrologiya va standartlashtirish",
+        "Texnologik jarayonlar va ishlab chiqarishni avtomatlashtirish",
+        "Mexatronika va robototexnika",
+        "Metallurgiya muhandisligi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Navoiy davlat universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Navoiy",
+      "region": "navoiy",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Navoiy innovatsiyalar instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Navoiy",
+      "region": "navoiy",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Nukus davlat pedagogika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Nukus",
+      "region": "qoraqalpogiston",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Maxsus pedagogika: logopediya",
+        "Maxsus pedagogika: olegofrenopedagogika",
+        "Maxsus pedagogika: surdopedagogika",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "O'zbek tili va adabiyoti",
+        "Ona tili va adabiyoti: rus tili",
+        "Ona tili va adabiyoti: qoraqalpoq tili",
+        "Ona tili va adabiyoti: qozoq tili"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Nukus davlat texnika universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Nukus",
+      "region": "qoraqalpogiston",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Moliya va moliyaviy texnologiyalar",
+        "Menejment",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Axborot tizimlari va texnologiyalari",
+        "Axborot xavfsizligi",
+        "Kompyuter injiniringi",
+        "Dasturiy injiniring",
+        "Sun'iy intellekt",
+        "Telekommunikatsiya texnologiyalari",
+        "Televizion texnologiyalar"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Olmaliq davlat texnika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Olmaliq",
+      "region": "toshkent_viloyati",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Menejment",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Axborot tizimlari va texnologiyalari",
+        "Kompyuter injiniringi",
+        "Kimyo muhandisligi",
+        "Energetika muhandisligi",
+        "Elektr muhandisligi",
+        "Texnologik jarayonlar va ishlab chiqarishni avtomatlashtirish",
+        "Metallurgiya muhandisligi",
+        "Metallar texnologiyalari"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Oriental universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Osiyo texnologiyalar universiteti (Qarshi innovatsion ta'lim universiteti)",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Qarshi",
+      "region": "qashqadaryo",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Osiyo xalqaro universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "buxoro",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Oxus university",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Oziq-ovqat texnologiyasi va muhandisligi xalqaro instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "fergana",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Biznesni boshqarish",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Kimyo muhandisligi",
+        "Biotexnologiya",
+        "Metrologiya va standartlashtirish",
+        "Atrof-muhit muhandisligi",
+        "Oziq-ovqat texnologiyasi",
+        "O'simliklar himoyasi va karantini",
+        "Qishloq xo'jalik mahsulotlarini saqlash va qayta ishlash texnologiyasi",
+        "Logistika"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "PDP University",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Perfect-university",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Profi university",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Qarshi davlat texnika universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Qarshi",
+      "region": "qashqadaryo",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Soliqlar va soliqqa tortish",
+        "Moliya va moliyaviy texnologiyalar",
+        "Bank ishi",
+        "Statistika",
+        "Menejment",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Gidrologiya",
+        "Axborot tizimlari va texnologiyalari",
+        "Kompyuter injiniringi",
+        "Dasturiy injiniring"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Qarshi davlat universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Qarshi",
+      "region": "qashqadaryo",
+      "type": "state",
+      "founded": null,
+      "website": "https://qarshidu.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Maktabgacha ta'lim",
+        "Maxsus pedagogika: logopediya",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Jismoniy madaniyat",
+        "Texnologik ta'lim",
+        "Dizayn: libos va gazlamalar",
+        "Rangtasvir: dastgohli",
+        "Amaliy san'at: badiiy kulolchilik",
+        "Cholg'u ijrochiligi: xalq cholg'ulari (rubob prima, qashqar va afg'on rubobi)"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341",
+        "https://qarshidu.uz"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Qarshi xalqaro universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Qarshi",
+      "region": "qashqadaryo",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Qoraqalpoq davlat universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "qoraqalpogiston",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Milliy g'oya, ma'naviyat asoslari va huquq ta'limi",
+        "Jismoniy madaniyat",
+        "Dizayn: libos va gazlamalar",
+        "Dizayn: landshaft dizayni",
+        "Dizayn: interyer dizayni",
+        "Rangtasvir: dastgohli",
+        "Amaliy san'at: badiiy kulolchilik",
+        "Vokal san'ati: an'anaviy xonandalik",
+        "Vokal san'ati: estrada xonandaligi",
+        "Cholg'u ijrochiligi: xalq cholg'ulari (rubob prima, qashqar va afg'on rubobi)",
+        "Madaniyatshunoslik"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Qoraqalpog'iston qishloq xo'jaligi va agrotexnologiyalar instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "qoraqalpogiston",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Axborot tizimlari va texnologiyalari",
+        "Qishloq xo'jaligini mexanizatsiyalashtirish",
+        "Agrokimyo va tuproqshunoslik",
+        "Agronomiya",
+        "O'simliklar himoyasi va karantini",
+        "Qishloq xo'jaligi ekinlari seleksiyasi va urug'chiligi",
+        "Qishloq xo'jalik mahsulotlarini saqlash va qayta ishlash texnologiyasi",
+        "Zooinjeneriya",
+        "Ipakchilik va tutchilik",
+        "Meva-sabzavotchilik va uzumchilik"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Qoraqalpog'iston tibbiyot instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Nukus",
+      "region": "qoraqalpogiston",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Stomatologiya",
+        "Davolash ishi",
+        "Pediatriya ishi",
+        "Oliy hamshiralik ishi",
+        "Fundamental tibbiyot",
+        "Farmatsiya",
+        "Davolash ishi (Nukus shahri)",
+        "Davolash ishi (Taxiatosh tumani)",
+        "Davolash ishi (Beruniy tumani)",
+        "Davolash ishi (Chimboy tumani)",
+        "Davolash ishi (Ellikqal'a tumani)",
+        "Davolash ishi (Kegeyli tumani)"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Qo'qon davlat universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Qo'qon",
+      "region": "fergana",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Maxsus pedagogika: logopediya",
+        "Maxsus pedagogika: olegofrenopedagogika",
+        "Maxsus pedagogika: surdopedagogika",
+        "Maxsus pedagogika: surdotarjimonlik faoliyati",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "O'zbek tili va adabiyoti",
+        "Ona tili va adabiyoti: rus tili",
+        "Xorijiy til va adabiyoti: ingliz tili"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Qo'qon universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Qo'qon",
+      "region": "fergana",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Raqamli iqtisodiyot va agrotexnologiyalar universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Renessans ta'lim universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Samarqand agroinnovatsiyalar va tadqiqotlar instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Samarqand",
+      "region": "samarqand",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Biznesni boshqarish",
+        "Axborot tizimlari va texnologiyalari",
+        "Oziq-ovqat texnologiyasi",
+        "Qishloq xo'jaligini mexanizatsiyalashtirish",
+        "Agrokimyo va tuproqshunoslik",
+        "Agronomiya",
+        "O'simliklar himoyasi va karantini",
+        "Qishloq xo'jaligi ekinlari seleksiyasi va urug'chiligi",
+        "Qishloq xo'jalik mahsulotlarini saqlash va qayta ishlash texnologiyasi",
+        "Meva-sabzavotchilik va uzumchilik"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Samarqand davlat arxitektura-qurilish universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Samarqand",
+      "region": "samarqand",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Samarqand davlat pedagogika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Samarqand",
+      "region": "samarqand",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "O'zbek tili va adabiyoti",
+        "Ona tili va adabiyoti: rus tili",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Xorijiy til va adabiyoti: nemis tili",
+        "Milliy g'oya, ma'naviyat asoslari va huquq ta'limi",
+        "Jismoniy madaniyat",
+        "Texnologik ta'lim"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Samarqand davlat tibbiyot universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Samarqand",
+      "region": "samarqand",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Menejment",
+        "Biotibbiyot muhandisligi",
+        "Stomatologiya",
+        "Davolash ishi",
+        "Pediatriya ishi",
+        "Tibbiy profilaktika ishi",
+        "Oliy hamshiralik ishi",
+        "Fundamental tibbiyot",
+        "Farmatsiya",
+        "Sanoat farmatsiyasi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Samarqand davlat universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Samarqand",
+      "region": "samarqand",
+      "type": "state",
+      "founded": null,
+      "website": "https://samdu.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Dizayn: kompyuter grafikasi va badiiy foto",
+        "Cholg'u ijrochiligi: xalq cholg'ulari (zarbli cholg'ular)",
+        "Tarix",
+        "Filologiya va tillarni o'qitish: ingliz tili",
+        "Filologiya va tillarni o'qitish: o'zbek tili",
+        "Filologiya va tillarni o'qitish: rus tili",
+        "Filologiya va tillarni o'qitish: tojik tili",
+        "Filologiya va tillarni o'qitish: turk tili",
+        "Siyosatshunoslik",
+        "Psixologiya",
+        "Sotsiologiya",
+        "Iqtisodiyot"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://samdu.uz"
+      ],
+      "notes": "Rasmiy saytdagi to'liq nomi: Sharof Rashidov nomidagi Samarqand davlat universiteti."
+    },
+    {
+      "name": "Samarqand davlat universitetining Denov tadbirkorlik va pedagogika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Samarqand",
+      "region": "surxondaryo",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Boshlang'ich ta'lim",
+        "Musiqa ta'limi",
+        "O'zbek tili va adabiyoti",
+        "Ona tili va adabiyoti: rus tili",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Jismoniy madaniyat",
+        "Tarix",
+        "Filologiya va tillarni o'qitish: ingliz tili",
+        "Filologiya va tillarni o'qitish: o'zbek tili",
+        "Psixologiya"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Samarqand davlat veterinariya meditsinasi, chorvachilik va biotexnologiyalar universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Samarqand",
+      "region": "samarqand",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Menejment",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Biotexnologiya",
+        "Texnologik jarayonlar va ishlab chiqarishni avtomatlashtirish",
+        "Oziq-ovqat texnologiyasi",
+        "Qishloq xo'jaligini mexanizatsiyalashtirish",
+        "Agronomiya",
+        "Qishloq xo'jaligi ekinlari seleksiyasi va urug'chiligi",
+        "Qishloq xo'jalik mahsulotlarini saqlash va qayta ishlash texnologiyasi",
+        "Zooinjeneriya"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Samarqand davlat veterinariya meditsinasi, chorvachilik va biotexnologiyalar universiteti Nukus filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Nukus",
+      "region": "qoraqalpogiston",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Zooinjeneriya",
+        "Suv bioresurslari va akvakultura",
+        "Veterinariya meditsinasi",
+        "Veterinariya farmatsevtikasi",
+        "Veterinariya sanitariya ekspertizasi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Samarqand davlat veterinariya meditsinasi, chorvachilik va biotexnologiyalar universiteti Toshkent filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Biotexnologiya",
+        "Agronomiya",
+        "Zooinjeneriya",
+        "Dorivor o'simliklarni yetishtirish va qayta ishlash texnologiyasi",
+        "Veterinariya meditsinasi",
+        "Veterinariya farmatsevtikasi",
+        "Veterinariya sanitariya ekspertizasi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Samarqand davlat chet tillar instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Samarqand",
+      "region": "samarqand",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "O'zbek tili va adabiyoti",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Filologiya va tillarni o'qitish: arab tili",
+        "Filologiya va tillarni o'qitish: fransuz tili",
+        "Filologiya va tillarni o'qitish: ingliz tili",
+        "Filologiya va tillarni o'qitish: ispan tili",
+        "Filologiya va tillarni o'qitish: italyan tili",
+        "Filologiya va tillarni o'qitish: koreys tili",
+        "Filologiya va tillarni o'qitish: nemis tili",
+        "Filologiya va tillarni o'qitish: rus tili",
+        "Filologiya va tillarni o'qitish: turk tili",
+        "Filologiya va tillarni o'qitish: xitoy tili"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Samarqand iqtisodiyot va servis instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Samarqand",
+      "region": "samarqand",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Soliqlar va soliqqa tortish",
+        "Moliya va moliyaviy texnologiyalar",
+        "Bank ishi",
+        "Statistika",
+        "Menejment",
+        "Biznesni boshqarish",
+        "Inson resurslarini boshqarish",
+        "Jahon iqtisodiyoti va xalqaro iqtisodiy munosabatlar",
+        "Marketing",
+        "Axborot tizimlari va texnologiyalari"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Samarqand xalqaro texnologiya universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Samarqand",
+      "region": "samarqand",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "SAMBHRAM universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "jizzax",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Sarbon universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Stars international university",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Tashkent metropolitan university",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "TEAM universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Termiz davlat muhandislik va agrotexnologiyalar universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Termiz",
+      "region": "surxondaryo",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Moliya va moliyaviy texnologiyalar",
+        "Menejment",
+        "Biznesni boshqarish",
+        "Mexanika va matematik modellashtirish",
+        "Kompyuter injiniringi",
+        "Sun'iy intellekt",
+        "Kimyo muhandisligi",
+        "Biotexnologiya",
+        "Energetika muhandisligi",
+        "Elektr muhandisligi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Termiz davlat pedagogika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Termiz",
+      "region": "surxondaryo",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Maxsus pedagogika: logopediya",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "O'zbek tili va adabiyoti",
+        "Ona tili va adabiyoti: rus tili",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Xorijiy til va adabiyoti: nemis tili",
+        "Milliy g'oya, ma'naviyat asoslari va huquq ta'limi",
+        "Jismoniy madaniyat"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Termiz davlat universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Termiz",
+      "region": "surxondaryo",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Jismoniy madaniyat",
+        "Dizayn: milliy kostyum",
+        "Dizayn: kompyuter grafikasi va badiiy foto",
+        "Rangtasvir: dastgohli",
+        "Amaliy san'at: badiiy kulolchilik",
+        "Vokal san'ati: an'anaviy xonandalik",
+        "Vokal san'ati: estrada xonandaligi",
+        "Cholg'u ijrochiligi: xalq cholg'ulari (rubob prima, qashqar va afg'on rubobi)",
+        "Xalq ijodiyoti: folklor va etnografiya",
+        "Tarix",
+        "Arxeologiya",
+        "Filologiya va tillarni o'qitish: fors tili"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Termiz iqtisodiyot va servis universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Termiz",
+      "region": "surxondaryo",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent amaliy fanlar universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent arxitektura-qurilish universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Dizayn: interyer dizayni",
+        "Amaliy san'at: badiiy naqqoshlik",
+        "Iqtisodiyot",
+        "Menejment",
+        "Marketing",
+        "Kompyuter injiniringi",
+        "Sun'iy intellekt",
+        "Energetika muhandisligi",
+        "Metrologiya va standartlashtirish",
+        "Atrof-muhit muhandisligi",
+        "Materialshunoslik"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent axborot texnologiyalari universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": "https://www.tuit.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Kutubxona-axborot faoliyati",
+        "Iqtisodiyot",
+        "Menejment",
+        "Biznesni boshqarish",
+        "Marketing",
+        "Amaliy matematika",
+        "Axborot tizimlari va texnologiyalari",
+        "Axborot xavfsizligi",
+        "Kompyuter injiniringi",
+        "Dasturiy injiniring",
+        "Sun'iy intellekt",
+        "Telekommunikatsiya texnologiyalari"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341",
+        "https://www.tuit.uz"
+      ],
+      "notes": "Rasmiy saytdagi to'liq nomi: Muhammad al-Xorazmiy nomidagi Toshkent axborot texnologiyalari universiteti."
+    },
+    {
+      "name": "Toshkent davlat agrar universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent_viloyati",
+      "type": "state",
+      "founded": null,
+      "website": "https://tdau.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Biznesni boshqarish",
+        "Biologiya",
+        "Meteorologiya va iqlimshunoslik",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Axborot tizimlari va texnologiyalari",
+        "Sun'iy intellekt",
+        "Biotexnologiya",
+        "Elektr muhandisligi",
+        "Metrologiya va standartlashtirish",
+        "Texnologik jarayonlar va ishlab chiqarishni avtomatlashtirish"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341",
+        "https://tdau.uz"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent davlat iqtisodiyot universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": "https://tdiu.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Soliqlar va soliqqa tortish",
+        "Moliya va moliyaviy texnologiyalar",
+        "Bank ishi",
+        "Statistika",
+        "Menejment",
+        "Biznesni boshqarish",
+        "Inson resurslarini boshqarish",
+        "Jahon iqtisodiyoti va xalqaro iqtisodiy munosabatlar",
+        "Marketing",
+        "Savdo ishi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341",
+        "https://tdiu.uz"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent davlat iqtisodiyot universiteti Samarqand filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Samarqand",
+      "region": "samarqand",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent davlat texnika universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": "https://tdtu.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Dizayn: sanoat dizayni",
+        "Iqtisodiyot",
+        "Menejment",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Axborot tizimlari va texnologiyalari",
+        "Sun'iy intellekt",
+        "Radioelektron qurilmalar va tizimlar",
+        "Biotexnologiya",
+        "Gidroenergetika",
+        "Elektronika va asbobsozlik",
+        "Metrologiya va standartlashtirish",
+        "Texnologik jarayonlar va ishlab chiqarishni avtomatlashtirish"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341",
+        "https://tdtu.uz"
+      ],
+      "notes": "Rasmiy saytdagi to'liq nomi: Islom Karimov nomidagi Toshkent davlat texnika universiteti."
+    },
+    {
+      "name": "Toshkent davlat tibbiyot universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": "https://tma.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Maxsus pedagogika: surdotarjimonlik faoliyati",
+        "Menejment",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Kimyo",
+        "Biotibbiyot muhandisligi",
+        "Stomatologiya",
+        "Davolash ishi",
+        "Pediatriya ishi",
+        "Tibbiy profilaktika ishi",
+        "Oliy hamshiralik ishi",
+        "Fundamental tibbiyot",
+        "Farmatsiya"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://tma.uz"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent davlat tibbiyot universiteti Termiz filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Termiz",
+      "region": "surxondaryo",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent davlat tibbiyot universiteti Chirchiq filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Chirchiq",
+      "region": "toshkent_viloyati",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent davlat transport universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Tarjima nazariyasi va amaliyoti: rus tili",
+        "Tarjima nazariyasi va amaliyoti: ingliz tili",
+        "Siyosatshunoslik",
+        "Sotsiologiya",
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Menejment",
+        "Biznesni boshqarish",
+        "Inson resurslarini boshqarish",
+        "Marketing",
+        "Yurisprudensiya",
+        "Mexanika va matematik modellashtirish"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent davlat yuridik universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": "https://tsul.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Yurisprudensiya",
+        "Davlat va jamiyat boshqaruvi",
+        "Xalqaro huquq va qiyosiy huquqshunoslik",
+        "Raqamli huquq",
+        "Yurisprudensiya (So'x tumanida so'nggi 2 yil davomida doimiy yashaydigan)"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341",
+        "https://tsul.uz"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent davlat o'zbek tili va adabiyoti universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "O'zbek tili va adabiyoti",
+        "Filologiya va tillarni o'qitish: o'zbek tili",
+        "Tarjima nazariyasi va amaliyoti: rus tili",
+        "Tarjima nazariyasi va amaliyoti: ingliz tili",
+        "Tarjima nazariyasi va amaliyoti: nemis tili",
+        "Tarjima nazariyasi va amaliyoti: fransuz tili",
+        "Noshirlik ishi",
+        "Kompyuter lingvistikasi",
+        "Psixologiya",
+        "Sotsiologiya",
+        "Ijtimoiy ish"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent davlat sharqshunoslik universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Tarix",
+        "Falsafa",
+        "Filologiya va tillarni o'qitish: arab tili",
+        "Filologiya va tillarni o'qitish: fors tili",
+        "Filologiya va tillarni o'qitish: indonez tili",
+        "Filologiya va tillarni o'qitish: koreys tili",
+        "Filologiya va tillarni o'qitish: malay tili",
+        "Filologiya va tillarni o'qitish: turk tili",
+        "Filologiya va tillarni o'qitish: xitoy tili",
+        "Filologiya va tillarni o'qitish: yapon tili",
+        "Filologiya va tillarni o'qitish: dariy tili"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent farmatsevtika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Biotexnologiya",
+        "Metrologiya va standartlashtirish",
+        "Davolash ishi",
+        "Oliy hamshiralik ishi",
+        "Farmatsiya",
+        "Sanoat farmatsiyasi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent gumanitar fanlar universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "qoraqalpogiston",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent ijtimoiy innovatsiya universiteti (Capital school)",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent iqtisodiyot va pedagogika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent_viloyati",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent iqtisodiyot va texnologiyalar universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent Kimyo xalqaro universiteti (Toshkent shahridagi Yodju texnika instituti)",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent kimyo-texnologiya instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Dizayn: sanoat dizayni",
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Moliya va moliyaviy texnologiyalar",
+        "Menejment",
+        "Biznesni boshqarish",
+        "Inson resurslarini boshqarish",
+        "Marketing",
+        "Biologiya",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Kimyo",
+        "Axborot tizimlari va texnologiyalari"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent kimyo-texnologiya instituti Yangiyer filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Yangiyer",
+      "region": "sirhdaryo",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Iqtisodiyot",
+        "Menejment",
+        "Kompyuter injiniringi",
+        "Sun'iy intellekt",
+        "Kimyo muhandisligi",
+        "Biotexnologiya",
+        "Energetika muhandisligi",
+        "Texnologik jarayonlar va ishlab chiqarishni avtomatlashtirish",
+        "Atrof-muhit muhandisligi",
+        "Oziq-ovqat texnologiyasi",
+        "Materialshunoslik",
+        "Texnologik mashinalar va jihozlar"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent menejment va iqtisodiyot instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent to'qimachilik va yengil sanoat instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Dizayn: poyabzal va aksessuarlar dizayni",
+        "Dizayn: milliy kostyum",
+        "Dizayn: kostyum dizayni",
+        "Iqtisodiyot",
+        "Buxgalteriya hisobi",
+        "Menejment",
+        "Biznesni boshqarish",
+        "Inson resurslarini boshqarish",
+        "Marketing",
+        "Ekologiya va atrof-muhit muhofazasi",
+        "Kimyo muhandisligi",
+        "Matbaa va qadoqlash muhandisligi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent xalqaro moliyaviy boshqaruv va texnologiyalar universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent Xalqaro Vestminster Universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": "https://wiut.uz",
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://wiut.uz"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent shahridagi \"S.A. Gerasimov nomidagi Butunrossiya davlat kinematografiya instituti\" federal davlat byudjeti oliy ta'lim muassasasi filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent shahridagi Adju universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent shahridagi Amiti universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent shahridagi Belarus-O'zbekiston qo'shma tarmoqlararo amaliy texnik kvalifikatsiyalar instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent_viloyati",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent shahridagi Britaniya menejment universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent shahridagi Inxa universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": "https://inha.uz",
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://inha.uz"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent shahridagi Italiyaning Piza universiteti filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent shahridagi N.E. Bauman nomidagi Moskva davlat texnika universiteti filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": "Reyestrda viloyat va mulkchilik shakli ustunlari bo'sh; nomning o'zi Toshkentdagi xorijiy (Rossiya) universiteti filiali ekanligini bildiradi."
+    },
+    {
+      "name": "Toshkent shahridagi Puchon universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent shahridagi Singapur Menejmentni rivojlantirish instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent shahridagi Turin politexnika universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": "https://polito.uz",
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://polito.uz"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Toshkent shahridagi Vebster universitetining ta'lim dasturlarini amalga oshirish markazi",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Turan International University",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "namangan",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Turkiy davlatlar xalqaro universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": null,
+      "founded": 2025,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://lex.uz/uz/docs/-7339500"
+      ],
+      "notes": "Hukumatlararo/xalqaro statutli; vazirlik reyestrida mulkchilik shakli ustuni bo'sh bo'lgani uchun type kiritilmadi. Tashkil etilgan yil: PQ-24-son (24.01.2025)."
+    },
+    {
+      "name": "Turon universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "qashqadaryo",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "University of business and science",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "namangan",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "University of economics and pedagogy",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "andijon",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "University of innovation technologies (Nukus innovatsion instituti)",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Nukus",
+      "region": "qoraqalpogiston",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "University of management and future technologies",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "University of science and technologies",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Urganch davlat pedagogika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Urganch",
+      "region": "xorazm",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "O'zbek tili va adabiyoti",
+        "Ona tili va adabiyoti: rus tili",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Milliy g'oya, ma'naviyat asoslari va huquq ta'limi",
+        "Jismoniy madaniyat",
+        "Texnologik ta'lim",
+        "Tarix"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Urganch davlat tibbiyot instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Urganch",
+      "region": "xorazm",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Biotibbiyot muhandisligi",
+        "Stomatologiya",
+        "Davolash ishi",
+        "Pediatriya ishi",
+        "Tibbiy profilaktika ishi",
+        "Oliy hamshiralik ishi",
+        "Farmatsiya",
+        "Davolash ishi (Nukus shahri)",
+        "Davolash ishi (Urganch shahri)",
+        "Davolash ishi (Xiva shahri)",
+        "Davolash ishi (Pitnak shahri)",
+        "Davolash ishi (Amudaryo tumani)"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Urganch davlat universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Urganch",
+      "region": "xorazm",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Rangtasvir: dastgohli",
+        "Amaliy san'at: badiiy kulolchilik",
+        "Vokal san'ati: an'anaviy xonandalik",
+        "Cholg'u ijrochiligi: an'anaviy cholg'ular",
+        "Tarix",
+        "Filologiya va tillarni o'qitish: fransuz tili",
+        "Filologiya va tillarni o'qitish: ingliz tili",
+        "Filologiya va tillarni o'qitish: koreys tili",
+        "Filologiya va tillarni o'qitish: nemis tili",
+        "Filologiya va tillarni o'qitish: o'zbek tili",
+        "Filologiya va tillarni o'qitish: rus tili",
+        "Tarjima nazariyasi va amaliyoti: ingliz tili"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Urganch innovatsion university",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Urganch",
+      "region": "xorazm",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Urganch ranch texnologiya universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Urganch",
+      "region": "xorazm",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Xalqaro ijtimoiy innovatsiyalar universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Xalqaro innovatsion universitet (Effect EDU)",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "qashqadaryo",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Xalqaro Nordik universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Xalqaro qishloq xo'jaligi universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "toshkent_viloyati",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Yangi asr universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Yaponiya raqamli universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Zarmed universiteti (Turon zarmed universiteti)",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "buxoro",
+      "type": "private",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbek milliy musiqa san'ati instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Texnogen san'at: musiqiy ovoz rejissorligi",
+        "Amaliy san'at: sozgarlik",
+        "Bastakorlik san'ati",
+        "San'atshunoslik: musiqashunoslik",
+        "Aktyorlik san'ati: maqom teatri aktyorligi",
+        "Rejissyorlik: maqom teatri rejissyorligi",
+        "Vokal san'ati: an'anaviy xonandalik",
+        "Cholg'u ijrochiligi: an'anaviy cholg'ular",
+        "Xalq ijodiyoti: baxshichilik va dostonchilik",
+        "Xalq ijodiyoti: an'anaviy xonandalik",
+        "Menejment",
+        "Turizm va mehmondo'stlik"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbek-Fransuz universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": null,
+      "founded": 2025,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://www.gazeta.uz/oz/2025-11-27/uzbek-french-university/"
+      ],
+      "notes": "Hukumatlararo statutli, 2025-yil noyabrdagi qaror bilan tashkil etilgan; vazirlik reyestrida mulkchilik shakli ustuni bo'sh. Talabalar qabuli 2026-2027 o'quv yilidan boshlanadi."
+    },
+    {
+      "name": "O'zbekiston davlat jahon tillari universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Ona tili va adabiyoti: rus tili",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Filologiya va tillarni o'qitish: arab tili",
+        "Filologiya va tillarni o'qitish: fransuz tili",
+        "Filologiya va tillarni o'qitish: ingliz tili",
+        "Filologiya va tillarni o'qitish: ispan tili",
+        "Filologiya va tillarni o'qitish: koreys tili",
+        "Filologiya va tillarni o'qitish: nemis tili",
+        "Filologiya va tillarni o'qitish: rus tili",
+        "Filologiya va tillarni o'qitish: turk tili",
+        "Filologiya va tillarni o'qitish: xitoy tili",
+        "Filologiya va tillarni o'qitish: yapon tili"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbekiston davlat jismoniy tarbiya va sport universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": "toshkent_viloyati",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Jismoniy madaniyat",
+        "Menejment",
+        "Marketing",
+        "Sport faoliyati: akademik eshkak eshish",
+        "Sport faoliyati: badiiy gimnastika",
+        "Sport faoliyati: badminton",
+        "Sport faoliyati: basketbol",
+        "Sport faoliyati: belbog'li kurash",
+        "Sport faoliyati: biatlon",
+        "Sport faoliyati: boks",
+        "Sport faoliyati: chim ustida xokkey",
+        "Sport faoliyati: dzyudo"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbekiston davlat jismoniy tarbiya va sport universiteti Nukus filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Nukus",
+      "region": "qoraqalpogiston",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Jismoniy madaniyat",
+        "Sport faoliyati: akademik eshkak eshish",
+        "Sport faoliyati: badiiy gimnastika",
+        "Sport faoliyati: badminton",
+        "Sport faoliyati: basketbol",
+        "Sport faoliyati: baydarka va kanoeda eshkak eshish",
+        "Sport faoliyati: boks",
+        "Sport faoliyati: dzyudo",
+        "Sport faoliyati: erkin kurash",
+        "Sport faoliyati: futbol",
+        "Sport faoliyati: karate WKF",
+        "Sport faoliyati: kurash"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbekiston davlat konservatoriyasi",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": "https://konservatoriya.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Texnogen san'at: musiqiy ovoz rejissorligi",
+        "Bastakorlik san'ati",
+        "San'atshunoslik: musiqashunoslik",
+        "Dirijyorlik: akademik xor dirijyorligi",
+        "Dirijyorlik: opera - simfoniya dirijyorligi",
+        "Vokal san'ati: akademik xonandalik",
+        "Cholg'u ijrochiligi: fortepiano (organ)",
+        "Cholg'u ijrochiligi: puflama va zarbli cholg'ular (fleyta, goboy, fagot)",
+        "Cholg'u ijrochiligi: puflama va zarbli cholg'ular (klarnet, saksofon)",
+        "Cholg'u ijrochiligi: puflama va zarbli cholg'ular (trombon, tuba)",
+        "Cholg'u ijrochiligi: puflama va zarbli cholg'ular (valtorna, truba)",
+        "Cholg'u ijrochiligi: puflama va zarbli cholg'ular (zarbli cholg'ular)"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341",
+        "https://konservatoriya.uz"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbekiston davlat konservatoriyasi huzuridagi Milliy estrada san'ati instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Texnogen san'at: musiqiy ovoz rejissorligi",
+        "Bastakorlik san'ati",
+        "San'atshunoslik: musiqashunoslik",
+        "Dirijyorlik: estrada orkestri dirijyorligi",
+        "Vokal san'ati: estrada xonandaligi",
+        "Cholg'u ijrochiligi: estrada cholg'ulari (fortepiano)",
+        "Cholg'u ijrochiligi: estrada cholg'ulari (gitara bas)",
+        "Cholg'u ijrochiligi: estrada cholg'ulari (gitara)",
+        "Cholg'u ijrochiligi: estrada cholg'ulari (saksofon)",
+        "Cholg'u ijrochiligi: estrada cholg'ulari (trombon)",
+        "Cholg'u ijrochiligi: estrada cholg'ulari (truba)",
+        "Cholg'u ijrochiligi: estrada cholg'ulari (zarbli cholg'ular)"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbekiston davlat konservatoriyasi Nukus filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Nukus",
+      "region": "qoraqalpogiston",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "San'atshunoslik: musiqashunoslik",
+        "Dirijyorlik: akademik xor dirijyorligi",
+        "Vokal san'ati: akademik xonandalik",
+        "Cholg'u ijrochiligi: fortepiano (organ)",
+        "Cholg'u ijrochiligi: puflama va zarbli cholg'ular (fleyta, goboy, fagot)",
+        "Cholg'u ijrochiligi: puflama va zarbli cholg'ular (klarnet, fagot)",
+        "Cholg'u ijrochiligi: puflama va zarbli cholg'ular (trombon, tuba)",
+        "Cholg'u ijrochiligi: puflama va zarbli cholg'ular (valtorna, truba)",
+        "Cholg'u ijrochiligi: puflama va zarbli cholg'ular (zarbli cholg'ular)",
+        "Cholg'u ijrochiligi: torli cholg'ular (skripka, alt)",
+        "Cholg'u ijrochiligi: torli cholg'ular (violonchel kontrabas)",
+        "Cholg'u ijrochiligi: xalq cholg'ulari (g'ijjak, g'ijjak alt)"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbekiston davlat san'at va madaniyat instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Texnogen san'at: kino, televideniye va radio ovoz rejissorligi",
+        "Kino-teleoperatorlik",
+        "Muzeyshunoslik: muzey menejmenti va madaniy turizm",
+        "San'atshunoslik: kino san'ati tanqidi va tahlili",
+        "San'atshunoslik: sahna va ekran san'ati dramaturgiyasi",
+        "San'atshunoslik: san'at jurnalistikasi",
+        "Aktyorlik san'ati: dramatik teatr va kino aktyorligi",
+        "Aktyorlik san'ati: estrada aktyorligi",
+        "Aktyorlik san'ati: musiqali teatr aktyorligi",
+        "Aktyorlik san'ati: qo'g'irchoq teatr aktyorligi",
+        "Rejissyorlik: dramatik teatr rejissyorligi",
+        "Rejissyorlik: estrada va ommaviy tomoshalar rejissyorligi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbekiston davlat san'at va madaniyat instituti Nukus filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Nukus",
+      "region": "qoraqalpogiston",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Texnogen san'at: kino, televideniye va radio ovoz rejissorligi",
+        "San'atshunoslik: kino san'ati tanqidi va tahlili",
+        "San'atshunoslik: sahna va ekran san'ati dramaturgiyasi",
+        "San'atshunoslik: san'at jurnalistikasi",
+        "San'atshunoslik: teatrshunoslik",
+        "Aktyorlik san'ati: dramatik teatr va kino aktyorligi",
+        "Aktyorlik san'ati: estrada aktyorligi",
+        "Aktyorlik san'ati: qo'g'irchoq teatr aktyorligi",
+        "Rejissyorlik: dramatik teatr rejissyorligi",
+        "Rejissyorlik: estrada va ommaviy tomoshalar rejissyorligi",
+        "Rejissyorlik: kino va televideniye rejissyorligi",
+        "Rejissyorlik: qo'g'irchoq teatr rejissyorligi"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbekiston davlat sport akademiyasi",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": null,
+      "region": null,
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365"
+      ],
+      "notes": "Reyestrda viloyat ustuni bo'sh; rasmiy nomdagi \"davlat\" so'zi mulkchilik shaklini tasdiqlaydi."
+    },
+    {
+      "name": "O'zbekiston davlat xoreografiya akademiyasi",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "San'atshunoslik: xoreografiya",
+        "Xoreografiya (xoreografiya jamoalari rahbari)",
+        "Xoreografiya (zamonaviy raqs)"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbekiston davlat xoreografiya akademiyasi Urganch filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Urganch",
+      "region": "xorazm",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Xoreografiya (xoreografiya jamoalari rahbari)"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbekiston jurnalistika va ommaviy kommunikatsiyalar universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "O'zbek tili va adabiyoti",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Dizayn: mediadizayn",
+        "Filologiya va tillarni o'qitish: arab tili",
+        "Filologiya va tillarni o'qitish: ingliz tili",
+        "Filologiya va tillarni o'qitish: koreys tili",
+        "Filologiya va tillarni o'qitish: o'zbek tili",
+        "Filologiya va tillarni o'qitish: turk tili",
+        "Filologiya va tillarni o'qitish: xitoy tili",
+        "Filologiya va tillarni o'qitish: yapon tili",
+        "Siyosatshunoslik",
+        "Xalqaro munosabatlar"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbekiston milliy pedagogika universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Maxsus pedagogika: logopediya",
+        "Maxsus pedagogika: olegofrenopedagogika",
+        "Maxsus pedagogika: surdopedagogika",
+        "Maxsus pedagogika: surdotarjimonlik faoliyati",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "O'zbek tili va adabiyoti",
+        "Ona tili va adabiyoti: rus tili",
+        "Ona tili va adabiyoti: qozoq tili"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbekiston milliy universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": "https://www.nuu.uz",
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Milliy g'oya, ma'naviyat asoslari va huquq ta'limi",
+        "Tarix",
+        "Arxeologiya",
+        "Falsafa",
+        "Antropologiya va etnologiya",
+        "Filologiya va tillarni o'qitish: fransuz tili",
+        "Filologiya va tillarni o'qitish: ingliz tili",
+        "Filologiya va tillarni o'qitish: nemis tili",
+        "Filologiya va tillarni o'qitish: o'zbek tili",
+        "Filologiya va tillarni o'qitish: rus tili",
+        "Tarjima nazariyasi va amaliyoti: ingliz tili"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341",
+        "https://www.nuu.uz"
+      ],
+      "notes": "Rasmiy saytdagi to'liq nomi: Mirzo Ulug'bek nomidagi O'zbekiston milliy universiteti."
+    },
+    {
+      "name": "O'zbekiston milliy universiteti Jizzax filiali",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Jizzax",
+      "region": "jizzax",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Filologiya va tillarni o'qitish: ingliz tili",
+        "Psixologiya",
+        "Iqtisodiyot",
+        "Mexanika va matematik modellashtirish",
+        "Amaliy matematika",
+        "Axborot tizimlari va texnologiyalari",
+        "Axborot xavfsizligi",
+        "Dasturiy injiniring",
+        "Sun'iy intellekt",
+        "Biotexnologiya",
+        "Barqaror transport",
+        "Turizm va mehmondo'stlik"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbekiston Respublikasi Huquqni muhofaza qilish akademiyasi",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Yurisprudensiya",
+        "Kiberhuquq"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbekiston xalqaro islomshunoslik akademiyasi",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Toshkent",
+      "region": "toshkent",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr"
+      ],
+      "specializations": [
+        "Dinshunoslik",
+        "Islomshunoslik",
+        "Filologiya va tillarni o'qitish: arab tili",
+        "Xalqaro munosabatlar",
+        "Psixologiya",
+        "Jahon iqtisodiyoti va xalqaro iqtisodiy munosabatlar",
+        "Islom iqtisodiyoti va moliyasi",
+        "Yurisprudensiya",
+        "Axborot xavfsizligi",
+        "Turizm va mehmondo'stlik",
+        "Filologiya va tillarni o'qitish: arab tili (So'x tumanida so'nggi 2 yil davomida doimiy yashaydigan)"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274"
+      ],
+      "notes": null
+    },
+    {
+      "name": "O'zbekistondagi Sharda universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Andijon",
+      "region": "andijon",
+      "type": "foreign",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Shahrisabz davlat pedagogika instituti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Shahrisabz",
+      "region": "qashqadaryo",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "O'zbek tili va adabiyoti",
+        "Ona tili va adabiyoti: rus tili",
+        "Xorijiy til va adabiyoti: ingliz tili",
+        "Milliy g'oya, ma'naviyat asoslari va huquq ta'limi",
+        "Jismoniy madaniyat",
+        "Texnologik ta'lim",
+        "Dizayn: interyer dizayni"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    },
+    {
+      "name": "Sharq universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Navoiy",
+      "region": "navoiy",
+      "type": "private",
+      "founded": null,
+      "website": "https://sharqedu.uz",
+      "officialCode": null,
+      "degrees": null,
+      "specializations": null,
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://sharqedu.uz"
+      ],
+      "notes": "Reyestrda mulkchilik shakli va viloyat ustunlari bo'sh; nodavlat (xususiy) ekanligi va Navoiy shahrida joylashgasi rasmiy sayti bilan tasdiqlangan. Tashkil etilgan yil manbalarda ziddiyatli ko'rsatilgan - kiritilmadi."
+    },
+    {
+      "name": "Chirchiq davlat pedagogika universiteti",
+      "nameCyrillic": null,
+      "shortName": null,
+      "city": "Chirchiq",
+      "region": "toshkent_viloyati",
+      "type": "state",
+      "founded": null,
+      "website": null,
+      "officialCode": null,
+      "degrees": [
+        "bakalavr",
+        "magistr"
+      ],
+      "specializations": [
+        "Pedagogika",
+        "Maktabgacha ta'lim",
+        "Maxsus pedagogika: logopediya",
+        "Maxsus pedagogika: olegofrenopedagogika",
+        "Maxsus pedagogika: surdopedagogika",
+        "Maxsus pedagogika: tiflopedagogika",
+        "Maxsus pedagogika: surdotarjimonlik faoliyati",
+        "Boshlang'ich ta'lim",
+        "Tasviriy san'at va muhandislik grafikasi",
+        "Musiqa ta'limi",
+        "O'zbek tili va adabiyoti",
+        "Ona tili va adabiyoti: rus tili"
+      ],
+      "isVerified": false,
+      "sourceUrls": [
+        "https://data.egov.uz/data/6102947d2a2e256d868e8365",
+        "https://data.egov.uz/data/610274e62a2e256d868e8336",
+        "https://data.egov.uz/data/611122b5db32b99538e08274",
+        "https://data.egov.uz/data/610284872a2e256d868e8341"
+      ],
+      "notes": null
+    }
+  ]
+}

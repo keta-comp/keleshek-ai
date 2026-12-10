@@ -1,0 +1,90 @@
+/** Bildirishnomalar, holat bloklari, konfiguratsiya banneri va ustoz profili — ruscha. */
+export const sharedUi: Record<string, string> = {
+  // Bildirishnomalar (NotificationBell)
+  "Nom ma'lum emas": "Название не указано",
+  'Xabarni o\'chirish': 'Удалить уведомление',
+  'Hozircha xabar yo\'q': 'Уведомлений пока нет',
+  'Hammasi o\'qilgan': 'Все прочитаны',
+  'Hammasini o\'qilgan': 'Отметить прочитанными',
+  '{n} ta o\'qilmagan': 'непрочитанных: {n}',
+  'Bildirishnomalar — {n} ta o\'qilmagan': 'Уведомления — непрочитанных: {n}',
+  'Test natijasi, yo\'l xaritasi va yangi darslar shu yerda ko\'rinadi.':
+    'Здесь появятся результаты теста, маршрут и новые уроки.',
+  'Yuklanmoqda...': 'Загрузка...',
+  // Bildirishnoma turlari (DB `kind` yozuvlari uchun belgilar)
+  'Xush kelibsiz': 'Добро пожаловать',
+  'Yo\'l xaritasi': 'Маршрут',
+  Kurs: 'Курс',
+  Dars: 'Урок',
+  'E\'lon': 'Объявление',
+  'To\'lov': 'Платёж',
+  Tizim: 'Система',
+
+  // Holat bloklari (StateViews, ErrorBoundary)
+  "Ma'lumotni yuklab bo'lmadi": 'Не удалось загрузить данные',
+  'Sahifani ochib bo\'lmadi': 'Не удалось открыть страницу',
+  'Ilova bu joyda xatoga uchradi. Qayta urining; xato takrorlansa, brauzer konsolidagi yozuvni admin panel xodimiga ko\'rsating — ma\'lumotlaringiz o\'chmaydi.':
+    'На этом месте в приложении произошла ошибка. Попробуйте ещё раз; если ошибка повторится, покажите запись из консоли браузера сотруднику админ-панели — ваши данные не удалятся.',
+
+  // Backend banneri (ConfigBanner)
+  'Backend ulanmagan': 'Бэкенд не подключён',
+  "O'chirish": 'Скрыть',
+    faylida: 'в файле',
+  "qiymatlari namunaviy. Ro'yxatdan o'tish, test natijalarini saqlash va AI Mentor ishlashi uchun ularni real Supabase loyihasi ma'lumotlariga almashtiring.":
+    '— значения примерные. Чтобы работали регистрация, сохранение результатов теста и AI-наставник, замените их данными реального проекта Supabase.',
+
+  // Video pleyer (SecureVideoPlayer)
+  'Video serveri ulang emas — yuklangan fayl lokal rejimda ko\'rsatilmaydi.':
+    'Видеосервер не подключён — загруженный файл в локальном режиме не показывается.',
+  "Videoni ko'rish uchun tizimga kirish kerak.": 'Чтобы смотреть видео, войдите в систему.',
+  "Bu videoni ko'rish huquqingiz yo'q — kursga yozilgach ochiladi.":
+    'У вас нет прав на просмотр этого видео — оно откроется после записи на курс.',
+  'Bu dars uchun yuklangan video fayli topilmadi.': 'Видеофайл, загруженный для этого урока, не найден.',
+  'Video sessiyasi ochilmadi{detail}.': 'Видеосессия не открылась{detail}.',
+  'Videoni yuklashda xatolik': 'Ошибка загрузки видео',
+  Tezlik: 'Скорость',
+  '10s': '10 с',
+
+  // Ustoz profili (TeacherProfilePanel)
+  'Kasbiy profil backend ulanganda ishlaydi': 'Профессиональный профиль работает, когда подключён бэкенд',
+  'Bu ma\'lumotlar ommaviy — «Mentorlar» ro\'yxati va admin panel shundan o\'qiydi. Shuning uchun brauzerga saqlanmaydi: Supabase ulangach sahifani yangilang, so\'ng form ochiladi.':
+    'Эти данные публичны: список «Наставники» и админ-панель читают их отсюда. Поэтому они не хранятся в браузере — подключите Supabase, обновите страницу, после чего откроется форма.',
+  'Profil yuklanmoqda...': 'Загрузка профиля...',
+  'Bu yozuv «Mentorlar» ro\'yxatida va kurs kartalaridagi muallif bo\'limida ko\'rinadi.':
+    'Эта запись видна в списке «Наставники» и в блоке об авторе на карточках курсов.',
+  'Kasbiy profil yozuvingiz yo\'q: ro\'yxatda ismingiz bilan bo\'sh karta ko\'rinadi.':
+    'Записи профессионального профиля нет: в списке будет пустая карточка с вашим именем.',
+  'Administrator tomonidan tasdiqlangan': 'Подтверждено администратором',
+  Tasdiqlanmagan: 'Не подтверждён',
+  'Kasbiy sarlavha *': 'Профессиональный заголовок *',
+  'Asosiy yo\'nalish': 'Основное направление',
+  'Tajriba (yil)': 'Опыт (лет)',
+  Lavozim: 'Должность',
+  'Bitirgan o\'quv yurti': 'Оконченное учебное заведение',
+  'Tillar (vergul bilan)': 'Языки (через запятую)',
+  'Soatlik narx (so\'m, bo\'sh qoldirsa ko\'rsatilmaydi)': 'Ставка за час (сом, оставите пустой — не показывается)',
+  'O\'zingiz haqingizda': 'О себе',
+  'Kimlarga, qanday usulda dars berishingiz va natijalar haqida qisqacha.':
+    'Кратко: кому и как вы преподаёте и каких результатов добиваетесь.',
+  '{n}/1200 belgi': '{n}/1200 символов',
+  'Hozir o\'quvchilarni qabul qilaman': 'Сейчас принимаю учеников',
+  'Saqlanmoqda...': 'Сохранение...',
+  'Profilni yaratish': 'Создать профиль',
+  'Mentorlar ro\'yxatida ko\'rish': 'Смотреть в списке наставников',
+  'Kasbiy sarlavha majburiy — ro\'yxatda shu satr ko\'rinadi.':
+    'Профессиональный заголовок обязателен — именно эта строка видна в списке.',
+  'Tajriba 0–70 yil oralig\'ida bo\'lishi kerak.': 'Опыт должен быть в диапазоне 0–70 лет.',
+  'Profil o\'qilmadi: {msg}': 'Не удалось прочитать профиль: {msg}',
+  'Saqlanmadi: {msg}': 'Не сохранено: {msg}',
+  'Saqlandi. Profil tasdiqlangan holatda qoldi.': 'Сохранено. Профиль остался в подтверждённом статусе.',
+  'Saqlandi. Administrator tekshiruvigacha profil «tasdiqlanmagan» deb ko\'rinadi.':
+    'Сохранено. До проверки администратором профиль отображается как «не подтверждён».',
+  'Masalan: 8 yillik tajribali front-end dasturchi': 'Например: front-end-разработчик с 8-летним опытом',
+  'Masalan: Matematika, IT': 'Например: Математика, ИТ',
+  'Masalan: 6': 'Например: 6',
+  'Masalan: Katta o\'qituvchi': 'Например: Старший преподаватель',
+  'Masalan: Toshkent Vazirlar Mahkamasi huzidagi AMKT':
+    'Например: Академия государственного управления при Кабинете Министров',
+  'Masalan: O\'zbek, Rus, Ingliz': 'Например: Узбекский, русский, английский',
+  'Masalan: 120000': 'Например: 120000',
+};

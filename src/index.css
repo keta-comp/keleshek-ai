@@ -1,0 +1,410 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Keleshek AI — design tokens
+   Light, cinematic surface. Violet as the only accent hue.
+   Depth comes from two sources:
+     .glass  -> refracted, translucent panels (blur + edge light)
+     .clay   -> soft, inflated matte cards (dual-tone shadow)
+   ============================================================ */
+
+:root {
+  --k-violet-900: #2c1a6b;
+  --k-violet-700: #4b2fd6;
+  --k-violet-600: #5b3df5;
+  --k-violet: #7c5cff;
+  --k-violet-400: #a08bff;
+  --k-violet-200: #d5c9ff;
+  --k-violet-50: #f3efff;
+  --k-ink: #100a24;
+  --k-ink-soft: #2a2340;
+  --k-muted: #524c70;
+  --k-line: rgba(124, 92, 255, 0.14);
+  --k-shadow-color: 44 24 96;
+
+  --font-display: 'Inter Tight', 'Inter', system-ui, sans-serif;
+
+  color-scheme: light;
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 258 42% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 258 42% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 258 42% 9%;
+    --primary: 252 100% 68%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 255 60% 97%;
+    --secondary-foreground: 258 42% 9%;
+    --muted: 255 40% 97%;
+    --muted-foreground: 255 14% 37%;
+    --accent: 252 100% 68%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 255 40% 92%;
+    --input: 255 40% 92%;
+    --ring: 252 100% 68%;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply text-[color:var(--k-ink)];
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #f7f5ff;
+    background-image:
+      radial-gradient(1100px 620px at 82% -8%, rgba(124, 92, 255, 0.20), transparent 62%),
+      radial-gradient(760px 520px at 6% 12%, rgba(160, 139, 255, 0.14), transparent 60%),
+      linear-gradient(180deg, #fbfaff 0%, #f6f4ff 46%, #ffffff 100%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    /* -0.028em juda zich edi: 16px sarlavhada harflar bir-biriga yopishardi. */
+    letter-spacing: -0.015em;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+}
+
+/* ------------------------------------------------------------
+   Typography helpers
+   ------------------------------------------------------------ */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.k-eyebrow {
+  font-family: var(--font-display);
+  /* 0.72rem (11.5px) katta harfli + keng tracking matn eng koʻp shikoyat
+     qiladigan oʻlchov edi; 12.5px — kichik yorliqning pastki chegarasi. */
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--k-violet-600);
+}
+
+/* ------------------------------------------------------------
+   Glassmorphism — translucent refracted panels
+
+   `@layer components` — Tailwind utilitylari (masalan `absolute`,
+   `bg-white/70`) ustunlik qilishi uchun. Qatlamsiz yozilsa, `.glass`
+   ichidagi `position: relative` ochiq `absolute` klassini bosib,
+   dropdown panellarni oqim ichiga qaytarib yuboradi.
+   ------------------------------------------------------------ */
+@layer components {
+  .glass {
+    position: relative;
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.44));
+    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.28),
+      0 26px 60px -28px rgba(var(--k-shadow-color) / 0.42),
+      0 2px 8px rgba(var(--k-shadow-color) / 0.06);
+  }
+
+  .glass-tint {
+    background: linear-gradient(150deg, rgba(243, 239, 255, 0.86), rgba(255, 255, 255, 0.52));
+  }
+
+  /* Qorongʻi panel ustidagi chip. `.glass` ni shu yerda ishlatsa chip deyarli oq
+     chiqadi: uning gradienti `bg-white/10` utilitysidan ustun emas, lekin
+     background-image’ni hech narsa o‘chirmaydi — natijada oq matn oq fonda
+     yo‘qoladi. `.glass-frost` faqat bulut va chet yorug‘ligini beradi. */
+  .glass-frost {
+    background-color: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px) saturate(150%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .glass-deep {
+    /* Oldingi gradient (#7C5CFF → #4B2FD6) ustida oq matnning 70–85% shaffofligi
+       4.5:1 ga yetmas edi: sarlavha oq, izoh esa kulrang boʻlib qolardi. Bitta
+       ohang saqlanadi, faqat ikki bosqich pastroq — oq matn endi har joyda oʻqiladi. */
+    background: linear-gradient(155deg, rgba(75, 47, 214, 0.97), rgba(38, 22, 96, 0.95));
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.42),
+      inset 0 -14px 30px -18px rgba(20, 6, 60, 0.6),
+      0 30px 64px -26px rgba(var(--k-shadow-color) / 0.6);
+  }
+
+  /* specular sweep along the top edge of a glass panel */
+  .glass-sheen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(140deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 62%, rgba(213, 201, 255, 0.7));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+/* ------------------------------------------------------------
+   Claymorphism — inflated matte surfaces
+
+   `.clay` qatlamsiz yozilganda Tailwind utilitylaridan KEYIN keladi va
+   ularni bosadi: `clay bg-gradient-to-br from-…purple… text-white`
+   panelar oq «clay» fonida qolib, oq matnni yo‘q qilib quyardi.
+   `@layer components` ichida utility ustun — gradient chiziq o‘z kuchida.
+   ------------------------------------------------------------ */
+@layer components {
+  .clay {
+    background: linear-gradient(165deg, #ffffff 0%, #f8f6ff 100%);
+    border: 1px solid rgba(124, 92, 255, 0.1);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 1),
+      inset 0 -3px 6px rgba(124, 92, 255, 0.07),
+      0 4px 0 rgba(226, 216, 250, 0.55),
+      0 22px 40px -22px rgba(var(--k-shadow-color) / 0.34);
+    transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.25, 1), box-shadow 0.32s ease;
+  }
+
+  .clay:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 1),
+      inset 0 -3px 6px rgba(124, 92, 255, 0.09),
+      0 6px 0 rgba(226, 216, 250, 0.5),
+      0 32px 56px -24px rgba(var(--k-shadow-color) / 0.42);
+  }
+
+  .clay-tint {
+    background: linear-gradient(165deg, #f4f0ff 0%, #e9e3ff 100%);
+    border-color: rgba(124, 92, 255, 0.16);
+  }
+
+  .clay-inset {
+    background: linear-gradient(180deg, #e9e3fb, #f6f3ff);
+    box-shadow:
+      inset 0 2px 5px rgba(var(--k-shadow-color) / 0.12),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .clay-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #ffffff, #efe9ff);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      0 8px 18px -8px rgba(var(--k-shadow-color) / 0.5),
+      0 2px 0 rgba(214, 202, 248, 0.7);
+  }
+}
+
+/* ------------------------------------------------------------
+   Buttons — pressable, with a real physical edge
+   ------------------------------------------------------------ */
+.btn-k {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  border-radius: 999px;
+  transition: transform 0.16s ease, box-shadow 0.22s ease, background 0.22s ease;
+  will-change: transform;
+}
+
+.btn-k:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.btn-primary {
+  color: #fff;
+  /* #8d70ff ustida oq 14px matn 3.5:1 edi — tugma yozuvi shu sababli
+     «chayqalgan» koʻrinardi. Bir xil violet, ikki bosqich chuqurroq. */
+  background: linear-gradient(160deg, #6b4bf0 0%, #5b3df5 52%, #4b2fd6 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -8px 16px -10px rgba(20, 4, 60, 0.7),
+    0 10px 22px -8px rgba(91, 61, 245, 0.62),
+    0 2px 0 rgba(120, 96, 220, 0.35);
+}
+
+.btn-primary:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -8px 16px -10px rgba(20, 4, 60, 0.7),
+    0 16px 30px -8px rgba(91, 61, 245, 0.7),
+    0 2px 0 rgba(120, 96, 220, 0.35);
+}
+
+.btn-ghost {
+  color: var(--k-ink);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 26px -16px rgba(var(--k-shadow-color) / 0.5);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+/* ------------------------------------------------------------
+   3D staging — cinematic perspective for the hero product card
+   ------------------------------------------------------------ */
+.stage-3d {
+  perspective: 1600px;
+  perspective-origin: 62% 44%;
+}
+
+.face-3d {
+  transform-style: preserve-3d;
+  transform: rotateY(-13deg) rotateX(5deg) rotateZ(0.4deg);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+.stage-3d:hover .face-3d {
+  transform: rotateY(-8deg) rotateX(3deg) translateZ(14px);
+}
+
+.float-layer {
+  transform: translateZ(60px);
+}
+
+/* soft light pool a floating object casts on the surface below */
+.cast-shadow::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -34px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(43, 20, 96, 0.32), transparent 78%);
+  filter: blur(10px);
+  z-index: -1;
+}
+
+/* ------------------------------------------------------------
+   Cinematic atmosphere
+   ------------------------------------------------------------ */
+.halo {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(70px);
+  pointer-events: none;
+}
+
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.photo-frame {
+  -webkit-mask-image: radial-gradient(120% 120% at 50% 40%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(120% 120% at 50% 40%, #000 62%, transparent 100%);
+}
+
+.rail-fade {
+  -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 82%, transparent 100%);
+}
+
+/* ------------------------------------------------------------
+   Motion
+   ------------------------------------------------------------ */
+@keyframes k-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes k-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -14px, 0); }
+}
+
+.animate-drift {
+  animation: k-drift 9s ease-in-out infinite;
+}
+
+.animate-rise {
+  animation: k-rise 0.7s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-drift,
+  .animate-rise {
+    animation: none;
+  }
+
+  .face-3d,
+  .stage-3d:hover .face-3d {
+    transform: none;
+  }
+
+  .clay,
+  .clay:hover {
+    transform: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

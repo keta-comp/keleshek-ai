@@ -1,0 +1,529 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowRight,
+  BookOpen,
+  Brain,
+  CheckCircle2,
+  Download,
+  GraduationCap,
+  Info,
+  Loader2,
+  Map,
+  RefreshCw,
+  Sparkles,
+  Star,
+  TrendingUp,
+  TriangleAlert,
+  Users,
+} from 'lucide-react';
+import RadarChart from '../components/RadarChart';
+import ProgressRing from '../components/ProgressRing';
+import { useTestStore } from '../stores/testStore';
+import { RIASEC_DOMAINS } from '../data/assessmentBank';
+import type { DomainCode } from '../data/assessmentBank';
+import { useCareerCatalog } from '../hooks/useCareerCatalog';
+import { resolveCareer } from '../lib/careerSource';
+import { useUniversityCatalog } from '../hooks/useUniversityCatalog';
+import {
+  matchMentors,
+  mentorInitials,
+  mentorRatingLabel,
+  useMentorDirectory,
+} from '../stores/mentorDirectoryStore';
+import { requestAi } from '../lib/ai';
+import { studyYearsLabel } from '../lib/utils';
+import { buildAnswerPayload } from '../lib/aiPayload';
+import { ROUTES } from '../config/routes';
+import { useAuthStore } from '../stores/authStore';
+import { formatNumber } from '../i18n';
+import { useT } from '../i18n/hooks';
+import { LoadingState } from '../components/shared/StateViews';
+
+const DOMAIN_CODES: DomainCode[] = ['R', 'I', 'A', 'S', 'E', 'C'];
+
+/** Kasb kategoriyasi va universitet yo'nalishlari orasidagi so'z mosligi. */
+const CATEGORY_KEYWORDS: Record<string, string[]> = {
+  Tibbiyot: ['tibbiyot', 'stomatologiya', 'pediatriya', 'davolash'],
+  Texnika: ['muhandislik', 'texnika', 'texnolog', 'mashinasozlik'],
+  IT: ['aqlli', 'dasturiy', 'kompyuter', 'axborot', 'IT', "sun'iy"],
+  Pedagogika: ['pedagogika', 'o\'qitish', 'filolog', 'maktab'],
+  Huquq: ['huquq', 'yuridik'],
+  Arxitektura: ['arxitektura', 'qurilish', 'dizayn'],
+  Iqtisod: ['iqtisod', 'moliya', 'bank', 'buxgalter'],
+  "San'at": ['dizayn', 'san\'at', 'tasviriy', 'media'],
+  Psixologiya: ['psixologiya', 'ijtimoiy'],
+  Biznes: ['biznes', 'iqtisod', 'menejment', 'boshqaruv'],
+  "Qishloq xo'jaligi": ['agronom', 'qishloq', 'veterinar', 'ekolog'],
+};
+
+export default function Results() {
+  const t = useT();
+  const navigate = useNavigate();
+  const { results, scoring, computeResults, answers, resetTest, loadLatest } = useTestStore();
+  const { user, initialized } = useAuthStore();
+  const [aiAdvice, setAiAdvice] = useState<string | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiSource, setAiSource] = useState<'gemini' | 'openai' | 'rules' | null>(null);
+  const [aiNote, setAiNote] = useState<string | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    const run = async () => {
+      // Sessiya oʻqib boʻlinmaguncha «natija yoʻq» demaymiz: aks holda
+      // sahifani F5 qilgan oʻquvchi saqlangan natijasi boʻlsa ham test
+      // sahifasiga qaytib ketadi.
+      if (!initialized) return;
+      if (results) {
+        setHistoryLoading(false);
+        return;
+      }
+      if (Object.keys(answers).length > 0) {
+        computeResults();
+        setHistoryLoading(false);
+        return;
+      }
+      const restored = user ? await loadLatest(user.id) : false;
+      if (cancelled) return;
+      setHistoryLoading(false);
+      if (!restored) navigate(ROUTES.test);
+    };
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [results, answers, computeResults, loadLatest, user, initialized, navigate]);
+
+  useEffect(() => {
+    if (!results || results.length === 0 || aiAdvice || aiLoading) return;
+    setAiLoading(true);
+
+    void requestAi({
+      action: 'career_advice',
+      topCareers: results.map(r => ({
+        title: r.career.title,
+        score: r.score,
+        category: r.career.category,
+        reasons: r.matchReasons,
+      })),
+      answers: buildAnswerPayload(answers),
+      report: {
+        riasec: scoring?.riasecCode ?? [],
+        domainScores: scoring?.domainScores ?? {},
+        strengths: scoring?.strengths ?? [],
+        improvements: scoring?.improvements ?? [],
+      },
+    }).then(res => {
+      if (res.text) {
+        setAiAdvice(res.text);
+        setAiSource(res.source === 'openai' ? 'openai' : res.source === 'gemini' ? 'gemini' : 'rules');
+      }
+      setAiNote(res.ok ? res.message : res.message ?? t('AI maslahati hozircha mavjud emas.'));
+    }).finally(() => setAiLoading(false));
+  }, [results, answers, scoring, aiAdvice, aiLoading]);
+
+  const radar = useMemo(() => {
+    if (!scoring) return [];
+    return DOMAIN_CODES.map(code => ({
+      label: t(RIASEC_DOMAINS[code].nameUz),
+      value: scoring.domainScores[code],
+    }));
+  }, [scoring, t]);
+
+
+  const mentorItems = useMentorDirectory(s => s.items);
+  const mentorNotice = useMentorDirectory(s => s.notice);
+  const loadMentors = useMentorDirectory(s => s.load);
+
+  const careerCatalog = useCareerCatalog();
+  const catalog = useUniversityCatalog();
+  const uniList = catalog?.list ?? [];
+
+  useEffect(() => {
+    void loadMentors();
+  }, [loadMentors]);
+
+  if (historyLoading || !results || results.length === 0) {
+    return <LoadingState label={t('Natijalar tayyorlanmoqda...')} />;
+  }
+
+  // Kartalar joriy katalogdan o'qiladi: administrator maosh yoki nomni
+  // o'zgartirsa, saqlangan natijada eski son qolmaydi.
+  const matches = results.map(m => ({ ...m, career: resolveCareer(m.career, careerCatalog) }));
+  const topCareer = matches[0];
+  const strengths = topCareer.career.skills.slice(0, 5);
+  const growth = topCareer.career.subjects
+    .filter(s => s.importance === 'yuqori' || s.importance === "o'rta")
+    .slice(0, 3);
+  const keywords = CATEGORY_KEYWORDS[topCareer.career.category] ?? [topCareer.career.category.toLowerCase()];
+  const recommendedUnis = uniList
+    .map(uni => ({
+      uni,
+      matches: uni.programs.filter(p =>
+        keywords.some(k => p.toLowerCase().includes(k.toLowerCase())),
+      ),
+    }))
+    .sort((a, b) => b.matches.length - a.matches.length)
+    .slice(0, 3);
+  const recommendedMentors = matchMentors(mentorItems, [topCareer.career.category, topCareer.career.title], 3);
+
+  const nextSteps = [
+    { icon: Sparkles, title: 'Kasbiy tahlilni oʻqing', note: 'Nega aynan shu kasb — javoblaringizdan hisoblangan izoh', to: ROUTES.aiAnalysis },
+    { icon: Map, title: "Yo'l xaritasini oching", note: 'Bosqichlar, muddat va vazifalar', to: ROUTES.roadmap },
+    {
+      icon: GraduationCap,
+      title: 'Universitetlarni tanlang',
+      note: catalog ? t('{count} ta OTM katalogi — grant va kirish fanlari bilan', { count: uniList.length }) : 'OTM katalogi — grant va kirish fanlari bilan',
+      to: ROUTES.universities,
+    },
+    { icon: BookOpen, title: 'Kursga yoziling', note: "Bilimni amaliyotga aylantiring", to: ROUTES.courses },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="mx-auto w-full max-w-6xl space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-purple-dark">
+              <TrendingUp size={14} />
+              {t('Test yakunlandi')}
+            </span>
+            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-keleshek-ink sm:text-4xl">
+              {t('Sizning test natijalaringiz')}
+            </h1>
+            <p className="mt-1.5 text-sm text-keleshek-muted">
+              {scoring
+                ? t('{count} ta javob asosida hisoblandi · RIASEC tipi: {code}.', {
+                    count: scoring.answeredCount,
+                    code: scoring.riasecCode.join(''),
+                  })
+                : t('{count} ta javob asosida hisoblandi.', { count: Object.keys(answers).length })}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={() => window.print()}
+              className="btn-k flex items-center gap-2 rounded-2xl border border-keleshek-border bg-white px-4 py-2.5 text-sm font-semibold text-keleshek-ink hover:bg-keleshek-purple-glow"
+            >
+              <Download size={15} />
+              {t('Natijani yuklab olish')}
+            </button>
+            <Link
+              to={ROUTES.test}
+              onClick={() => resetTest()}
+              className="btn-primary flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white"
+            >
+              <RefreshCw size={15} />
+              {t('Testni qayta topshirish')}
+            </Link>
+          </div>
+        </div>
+
+        {scoring && scoring.notes.length > 0 && (
+          <div className="flex items-start gap-3 rounded-4xl border border-amber-200 bg-amber-50 p-4">
+            <TriangleAlert size={17} className="mt-0.5 shrink-0 text-amber-600" />
+            <div className="text-sm text-amber-900">
+              {scoring.notes.map(note => <p key={note}>{note}</p>)}
+            </div>
+          </div>
+        )}
+
+        <div className="grid gap-5 xl:grid-cols-[1fr_0.95fr]">
+          <div className="clay relative overflow-hidden rounded-5xl bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep p-7 text-white">
+            <div className="halo pointer-events-none absolute -right-14 -top-16 h-52 w-52 rounded-full bg-white/[0.12] blur-3xl" />
+            <div className="relative">
+              <p className="text-xs uppercase tracking-wider text-white/95">{t("Sizga eng mos yo'nalish")}</p>
+              <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-1">
+                <p className="font-display text-3xl font-extrabold leading-tight">{t(topCareer.career.title)}</p>
+                <span className="font-display text-4xl font-extrabold">{formatNumber(topCareer.score)}%</span>
+              </div>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-white/95">
+                {t(topCareer.career.longDescription)}
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2 text-xs">
+                <span className="rounded-full bg-white/15 px-3 py-1.5">{t(topCareer.career.category)}</span>
+                <span className="rounded-full bg-white/15 px-3 py-1.5">
+                  {t("{years} o'qish", { years: studyYearsLabel(topCareer.career.studyYears) })}
+                </span>
+                <span className="rounded-full bg-white/15 px-3 py-1.5">
+                  {t('Talab: {demand}', { demand: t(topCareer.career.demand) })}
+                </span>
+                {scoring && (
+                  <span className="rounded-full bg-white/15 px-3 py-1.5">{scoring.riasecCode.join('')}</span>
+                )}
+              </div>
+              <Link
+                to={`/kasblar/${topCareer.career.slug}`}
+                className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-sm font-bold text-keleshek-purple-dark transition-transform hover:scale-[1.02]"
+              >
+                {t("Kasbni to'liq ko'rish")} <ArrowRight size={15} />
+              </Link>
+            </div>
+          </div>
+
+          <div className="glass rounded-5xl bg-white/70 p-6">
+            <h2 className="font-display text-lg font-bold text-keleshek-ink">{t('RIASEC profilingiz')}</h2>
+            <div className="mt-2 flex justify-center">
+              <RadarChart axes={radar} size={310} />
+            </div>
+            {scoring && (
+              <p className="mt-2 text-center text-xs text-keleshek-muted">
+                {scoring.riasecCode.map(c => t(RIASEC_DOMAINS[c]?.nameUz ?? c)).join(', ')}.{' '}
+                {t("Ko'rsatkichlar javoblaringizdagi og'irliklardan hisoblangan.")}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="clay rounded-5xl bg-white p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-bold text-keleshek-ink">
+              {t('Sizga mos kasblar (Top {count})', { count: matches.length })}
+            </h2>
+            <Link to={ROUTES.careers} className="text-sm font-medium text-keleshek-purple-dark hover:underline">
+              {t('Barcha kasblar')}
+            </Link>
+          </div>
+          <div className="mt-5 space-y-3">
+            {matches.map((match, i) => (
+              <Link
+                key={match.career.slug}
+                to={`/kasblar/${match.career.slug}`}
+                className="block rounded-3xl bg-keleshek-surface p-4 transition-colors hover:bg-keleshek-purple-glow"
+              >
+                <div className="flex items-center gap-4">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white font-display text-base font-extrabold text-keleshek-purple-dark shadow-depth-sm">
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-keleshek-ink">{t(match.career.title)}</p>
+                    <p className="mt-0.5 truncate text-xs text-keleshek-muted">{t(match.matchReasons[0])}</p>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-keleshek-purple-dark to-keleshek-purple-deep"
+                        style={{ width: `${match.score}%` }}
+                      />
+                    </div>
+                  </div>
+                  <span className="font-display text-xl font-bold text-keleshek-purple-dark">{formatNumber(match.score)}%</span>
+                  <ArrowRight size={16} className="hidden shrink-0 text-keleshek-muted sm:block" />
+                </div>
+                {match.matchReasons.length > 1 && (
+                  <ul className="mt-3 space-y-1 border-t border-white/70 pt-3">
+                    {match.matchReasons.slice(1, 3).map(reason => (
+                      <li key={reason} className="flex items-start gap-2 text-xs leading-relaxed text-keleshek-muted">
+                        <Info size={13} className="mt-0.5 shrink-0 text-keleshek-purple" />
+                        {t(reason)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div className="glass rounded-5xl bg-white/70 p-6">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
+              <Star size={14} className="text-amber-500" />
+              {t('Kuchli tomonlaringiz')}
+            </div>
+            <ul className="mt-4 space-y-2.5">
+              {strengths.map(s => (
+                <li key={s.name} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3">
+                  <CheckCircle2 size={16} className="shrink-0 text-emerald-500" />
+                  <span className="flex-1 text-sm text-keleshek-ink">{t(s.name)}</span>
+                  <span className="text-xs font-bold text-keleshek-purple-dark">{formatNumber(s.level)}%</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-keleshek-muted">
+              {t("Foizlar kasb kartasidagi ko'nikmalar ahamiyati — sizning javoblaringiz emas.")}
+            </p>
+          </div>
+
+          <div className="glass rounded-5xl bg-white/70 p-6">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
+              <Brain size={14} className="text-keleshek-purple" />
+              {t('Rivojlantirish tavsiyalari')}
+            </div>
+            <div className="mt-4 space-y-3">
+              {growth.map(s => (
+                <div key={s.name} className="rounded-2xl bg-white px-4 py-3">
+                  <p className="text-sm font-semibold text-keleshek-ink">{t(s.name)}</p>
+                  <p className="mt-0.5 text-xs text-keleshek-muted">
+                    {s.importance === 'yuqori'
+                      ? t("Kasb uchun hal qiluvchi fan — chuqur o'rganing")
+                      : t("Baza kerak — maktab dasturidan tashqari ishlang")}
+                  </p>
+                </div>
+              ))}
+              {(scoring?.weakDomains.length
+                ? scoring.weakDomains.map(code => {
+                    const d = RIASEC_DOMAINS[code];
+                    return t('{name} omilini rivojlantiring — {keywords}.', {
+                      name: t(d?.nameUz ?? code),
+                      keywords: (d?.keywords ?? []).slice(0, 3).map(k => t(k)).join(', '),
+                    });
+                  })
+                : (scoring?.improvements ?? []).map(item => t(item))
+              ).map(text => (
+                <div key={text} className="rounded-2xl bg-white px-4 py-3">
+                  <p className="text-xs leading-relaxed text-keleshek-muted">{text}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-keleshek-muted">
+              {t('Tavsiyalar {career} kasbi talab qiladigan fanlar asosida tuzildi.', { career: t(topCareer.career.title) })}
+            </p>
+          </div>
+        </div>
+
+        <div className="clay relative overflow-hidden rounded-5xl bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep p-6 text-white">
+          <div className="halo pointer-events-none absolute -right-12 -top-14 h-44 w-44 rounded-full bg-white/[0.12] blur-3xl" />
+          <div className="relative">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20">
+                <Brain size={18} />
+              </span>
+              <div>
+                <p className="font-display text-sm font-bold">{t('Keleshek AI tahlili')}</p>
+                <p className="text-xs text-white/95">
+                  {aiSource === 'gemini'
+                    ? t('Gemini AI shaxsiylashtirilgan izoh berdi')
+                    : aiSource === 'openai'
+                      ? t('Ochiq AI shaxsiylashtirilgan izoh berdi')
+                      : aiSource === 'rules'
+                        ? t('Javoblaringiz asosidagi qoidali tahlil')
+                        : t('AI xizmati ulanmagan')}
+                </p>
+              </div>
+              {aiLoading && <Loader2 size={16} className="ml-auto animate-spin text-white/70" />}
+            </div>
+            {aiAdvice ? (
+              <>
+                <p className="mt-4 max-w-3xl whitespace-pre-line text-sm leading-relaxed text-white/95">
+                  {aiAdvice}
+                </p>
+                {aiNote && (
+                  <p className="mt-3 rounded-2xl bg-white/[0.08] px-3.5 py-2 text-xs leading-relaxed text-white/95">
+                    {aiNote}
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="mt-4 text-sm text-white/75">
+                {aiLoading
+                  ? t('Maslahat tayyorlanmoqda...')
+                  : aiNote ?? t("AI maslahati hozircha mavjud emas — backend sozlangach avtomatik ko'rinadi.")}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <h2 className="mb-4 font-display text-xl font-bold text-keleshek-ink">{t('Keyingi qadamlar')}</h2>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {nextSteps.map(step => (
+              <Link key={step.title} to={step.to} className="clay group rounded-4xl bg-white p-5">
+                <span className="clay-icon flex h-11 w-11 items-center justify-center rounded-2xl bg-keleshek-purple-glow text-keleshek-purple-dark">
+                  <step.icon size={19} />
+                </span>
+                <p className="mt-4 text-sm font-bold text-keleshek-ink">{t(step.title)}</p>
+                <p className="mt-1 text-xs leading-relaxed text-keleshek-muted">{t(step.note)}</p>
+                <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-keleshek-purple-dark">
+                  {t("O'tish")} <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div className="glass rounded-5xl bg-white/70 p-6">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
+              <GraduationCap size={14} className="text-keleshek-purple" />
+              {t("{category} yo'nalishidagi OTMlar", { category: t(topCareer.career.category) })}
+            </div>
+            <div className="mt-4 space-y-3">
+              {recommendedUnis.map(({ uni, matches }) => (
+                <div key={uni.id} className="flex items-center gap-4 rounded-3xl bg-white px-4 py-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-keleshek-purple-glow font-display text-xs font-extrabold text-keleshek-purple-dark">
+                    {uni.shortName}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-keleshek-ink">{uni.name}</p>
+                    <p className="mt-0.5 text-xs text-keleshek-muted">
+                      {uni.city} · {matches[0] ?? uni.programs[0]}
+                      {uni.hasGrant ? t(' · grant bor') : ''}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-xs font-semibold text-keleshek-muted">
+                    {matches.length > 0
+                      ? t('{count} mos dastur', { count: matches.length })
+                      : t("Umumiy yo'nalish")}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-xs text-keleshek-muted">
+              {t("Dasturlar ro'yxati maktab bazasidan olingan, kirish ballari hali teksharilmagan.")}
+            </p>
+            <Link
+              to={ROUTES.universities}
+              className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-keleshek-purple-dark hover:underline"
+            >
+              {t('Barcha universitetlar')} <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <div className="glass flex flex-col justify-between rounded-5xl bg-white/70 p-6">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
+                <Users size={14} className="text-keleshek-purple" />
+                {t('Mentor bilan maslahat')}
+              </div>
+              <div className="mt-4 space-y-3">
+                {recommendedMentors.length > 0 ? recommendedMentors.map(m => (
+                  <div key={m.id} className="flex items-center gap-3 rounded-3xl bg-white px-4 py-3">
+                    {m.avatarUrl ? (
+                      <img src={m.avatarUrl} alt={m.name} className="h-10 w-10 shrink-0 rounded-full object-cover" />
+                    ) : (
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-keleshek-purple-glow text-xs font-bold text-keleshek-purple-dark">
+                        {mentorInitials(m.name) || '—'}
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-keleshek-ink">{m.name}</p>
+                      <p className="truncate text-xs text-keleshek-muted">
+                        {m.specialty ?? m.headline ?? t("yo'nalish ko'rsatilmagan")} · {mentorRatingLabel(m)}
+                      </p>
+                    </div>
+                    <Link to={ROUTES.mentors} className="text-xs font-semibold text-keleshek-purple-dark hover:underline">
+                      {t("Ko'rish")}
+                    </Link>
+                  </div>
+                )) : (
+                  <p className="rounded-3xl bg-white px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
+                    {mentorNotice ?? t("Hozircha backend'da ochiq mentor profili yo'q — AI Mentor darhol javob beradi.")}
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="mt-5 flex items-center gap-4">
+              <ProgressRing score={topCareer.score} size={72} strokeWidth={7} />
+              <p className="text-sm leading-relaxed text-keleshek-muted">
+                {t('Eng yuqori moslik {score}%. Dvigatel versiyasi: {version}.', {
+                  score: formatNumber(topCareer.score),
+                  version: scoring?.engineVersion ?? '—',
+                })}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

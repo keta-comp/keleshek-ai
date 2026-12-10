@@ -1,0 +1,26 @@
+/** Qobiqliq: navigatsiya, AppShell, Footer — ru. */
+export const chrome: Record<string, string> = {
+  'Imkoniyatlar': 'Возможности',
+  'Qanday ishlaydi?': 'Как это работает',
+  'Panelim': 'Моя панель',
+  'Biz haqimizda': 'О нас',
+  'Dashboard': 'Панель',
+  'Moderatsiya': 'Модерация',
+  "To'lovlar": 'Платежи',
+  'Hisobotlar': 'Отчёты',
+  "O'quvchilar": 'Ученики',
+  'Daromad': 'Доход',
+  'Kasbiy profil': 'Профессиональный профиль',
+  'Sertifikatlarim': 'Мои сертификаты',
+  'Mehmon': 'Гость',
+  'Menyu': 'Меню',
+  'Menyuni yopish': 'Закрыть меню',
+  'Tizimga kirmagan': 'Вход не выполнен',
+  'oy': 'мес.',
+  'Hozir ishlayotgan barcha imkoniyatlar bepul. Premium — to\'lov provayderi ulanganda premium kurslar, sertifikatlar va mentor chati uchun kerak bo\'ladi.': 'Все доступные сегодня возможности бесплатны. Premium понадобится для премиум-курсов, сертификатов и чата с наставником, когда будет подключён платёжный провайдер.',
+  "O'quvchilar uchun AI ta'lim platformasi": 'AI-платформа образования для учащихся',
+  '© 2026 Keleshek AI. Barcha huquqlar himoyalangan.': '© 2026 Keleshek AI. Все права защищены.',
+  'Foydalanuvchi': 'Пользователь',
+  'Super admin': 'Суперадмин',
+};
+

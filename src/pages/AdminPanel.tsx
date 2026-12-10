@@ -1,0 +1,278 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import {
+  Activity,
+  BarChart3,
+  Bell,
+  BookOpen,
+  Boxes,
+  Building2,
+  ClipboardCheck,
+  CreditCard,
+  GraduationCap,
+  LayoutDashboard,
+  ListChecks,
+  RefreshCw,
+  Settings as SettingsIcon,
+  ShieldAlert,
+  Sparkles,
+  Users,
+  UsersRound,
+} from 'lucide-react';
+import {
+  EMPTY_ACCESS,
+  loadAdminAccess,
+  type AdminAccess,
+} from '../lib/adminApi';
+import { ROUTES } from '../config/routes';
+import { useT } from '../i18n/hooks';
+import { Badge, Button, Card, Note } from '../components/admin/ui';
+import { LoadingState } from '../components/shared/StateViews';
+import { OverviewSection } from '../components/admin/OverviewSection';
+import { UsersSection } from '../components/admin/UsersSection';
+import { TeachersSection } from '../components/admin/TeachersSection';
+import {
+  CareersSection,
+  CategoriesSection,
+  UniversitiesSection,
+} from '../components/admin/CatalogSections';
+import { QuestionsSection } from '../components/admin/QuestionsSection';
+import { ContentSection, CoursesSection } from '../components/admin/CoursesSection';
+import { ActivitySection, ReportsSection } from '../components/admin/InsightsSections';
+import {
+  AiSection,
+  NotificationsSection,
+  PaymentsSection,
+  SettingsSection,
+} from '../components/admin/PlatformSections';
+
+interface Tab {
+  key: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  group: string;
+}
+
+const TABS: Tab[] = [
+  { key: 'overview', label: 'Umumiy', icon: LayoutDashboard, group: 'Panel' },
+  { key: 'students', label: "O'quvchilar", icon: GraduationCap, group: 'Foydalanuvchilar' },
+  { key: 'teachers', label: 'O‘qituvchilar', icon: Users, group: 'Foydalanuvchilar' },
+  { key: 'users', label: 'Barcha hisoblar', icon: UsersRound, group: 'Foydalanuvchilar' },
+  { key: 'universities', label: 'Universitetlar', icon: Building2, group: 'Katalog' },
+  { key: 'careers', label: 'Kasblar', icon: Boxes, group: 'Katalog' },
+  { key: 'questions', label: 'Test savollari', icon: ListChecks, group: 'Katalog' },
+  { key: 'categories', label: 'Kategoriyalar', icon: BookOpen, group: 'Katalog' },
+  { key: 'courses', label: 'Kurslar', icon: ClipboardCheck, group: 'Kontent' },
+  { key: 'content', label: 'Moderatsiya', icon: ShieldAlert, group: 'Kontent' },
+  { key: 'payments', label: 'Toʻlovlar', icon: CreditCard, group: 'Moliya' },
+  { key: 'ai', label: 'AI sozlamalari', icon: Sparkles, group: 'AI va tahlil' },
+  { key: 'reports', label: 'Hisobotlar', icon: BarChart3, group: 'AI va tahlil' },
+  { key: 'activity', label: 'Faoliyat jurnali', icon: Activity, group: 'AI va tahlil' },
+  { key: 'notifications', label: 'Xabarlar', icon: Bell, group: 'Tizim' },
+  { key: 'settings', label: 'Sozlamalar', icon: SettingsIcon, group: 'Tizim' },
+];
+
+const TAB_KEYS = new Set(TABS.map(t => t.key));
+const GROUPS = Array.from(new Set(TABS.map(t => t.group)));
+
+export default function AdminPanel() {
+  const t = useT();
+  const [params, setParams] = useSearchParams();
+  const [access, setAccess] = useState<AdminAccess>(EMPTY_ACCESS);
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    setAccess({ ...EMPTY_ACCESS, loading: true });
+    void loadAdminAccess().then(value => {
+      if (alive) setAccess(value);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [tick]);
+
+  const raw = params.get('tab') ?? 'overview';
+  const tabKey = TAB_KEYS.has(raw) ? raw : 'overview';
+
+  const openTab = useCallback(
+    (key: string) => {
+      const next = new URLSearchParams(params);
+      next.set('tab', key);
+      setParams(next, { replace: true });
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    },
+    [params, setParams]
+  );
+
+  const active = TABS.find(item => item.key === tabKey)!;
+
+  if (access.loading) {
+    return (
+      <div className="min-h-[70vh] pt-16">
+        <LoadingState label={t('Administrator ruxsati tekshirilmoqda...')} />
+      </div>
+    );
+  }
+
+  if (!access.reachable) {
+    return (
+      <Shell>
+        <Card className="p-8">
+          <h1 className="font-display text-xl font-extrabold">{t('Maʼlumotlar bazasiga ulanib boʻlmadi')}</h1>
+          <p className="mt-2 max-w-2xl text-sm text-gray-600">
+            {t('Panel serverdagi haqiqiy ruxsatlarni soʻraydi (`admin_can`). Soʻrov javobsiz qoldi, shuning uchun bu yerda hech qanday maʼlumot koʻrsatilmayapti — taxminiy statistika chizishdan koʻra bu holda qolish toʻgʻri.')}
+          </p>
+          <div className="mt-5 rounded-2xl bg-gray-950 p-4 font-mono text-xs text-gray-100">
+            <p className="text-gray-400">{t('# lokal stackni yoqish')}</p>
+            <p>node local-stack/cli.mjs start</p>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Button icon={RefreshCw} onClick={() => setTick(x => x + 1)}>
+              {t('Qayta urinish')}
+            </Button>
+            <Link to={ROUTES.dashboard} className="text-sm font-semibold text-keleshek-purple-dark hover:underline">
+              {t('Panelga qaytish')}
+            </Link>
+          </div>
+        </Card>
+      </Shell>
+    );
+  }
+
+  if (!access.isAdmin) {
+    return (
+      <Shell>
+        <Card className="p-8">
+          <Badge tone="bad">{t('Ruxsat yoʻq')}</Badge>
+          <h1 className="mt-3 font-display text-xl font-extrabold">{t('Bu sahifa administratorlar uchun')}</h1>
+          <p className="mt-2 max-w-2xl text-sm text-gray-600">
+            {t('Server hisobingizda admin ruxsati yoʻqligini aytdi. Menyu yoki tugmalar yashirinishi yetarli emas — har bir administrator amali bazada tekshiriladi, shuning uchun bu sahifa ham, undagi soʻrovlar ham sizga boʻsh qaytadi.')}
+          </p>
+          <div className="mt-5">
+            <Link to={ROUTES.dashboard} className="text-sm font-semibold text-keleshek-purple-dark hover:underline">
+              {t('Oʻz panelimga oʻtish')}
+            </Link>
+          </div>
+        </Card>
+      </Shell>
+    );
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-keleshek-ink sm:text-3xl">
+              {t('Boshqaruv paneli')}
+            </h1>
+            <Badge tone={access.isSuper ? 'info' : 'neutral'}>
+              {access.isSuper ? t('Super admin') : t('Admin')}
+            </Badge>
+          </div>
+          <p className="mt-1 text-sm text-gray-500">
+            {t('Koʻrsatkichlar bazadan olinadi. Yozish huquqlari server tomonida cheklangan.')}
+          </p>
+        </div>
+        <Button variant="ghost" icon={RefreshCw} onClick={() => setTick(x => x + 1)}>
+          {t('Ruxsatlarni yangilash')}
+        </Button>
+      </header>
+
+      <nav className="sticky top-16 z-30 -mx-4 mt-6 overflow-x-auto border-y border-keleshek-border bg-white/95 px-4 py-3 backdrop-blur-md sm:mx-0 sm:rounded-3xl sm:border sm:px-3">
+        <div className="flex min-w-max items-center gap-6">
+          {GROUPS.map(group => (
+            <div key={group} className="flex items-center gap-2">
+              <span className="px-1 text-[12.5px] font-bold uppercase tracking-wider text-gray-600">
+                {t(group)}
+              </span>
+              {TABS.filter(tab => tab.group === group).map(tab => {
+                const Icon = tab.icon;
+                const isActive = tab.key === tabKey;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => openTab(tab.key)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition ${
+                      isActive
+                        ? 'bg-keleshek-purple-dark text-white shadow-sm'
+                        : 'text-gray-600 hover:bg-keleshek-surface hover:text-keleshek-purple-dark'
+                    }`}
+                  >
+                    <Icon size={15} />
+                    {t(tab.label)}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </nav>
+
+      <div className="mt-6">
+        {tabKey === 'overview' && <OverviewSection onNavigate={openTab} />}
+        {tabKey === 'students' && <UsersSection access={access} mode="students" />}
+        {tabKey === 'teachers' && <TeachersSection access={access} />}
+        {tabKey === 'users' && <UsersSection access={access} mode="all" />}
+        {tabKey === 'universities' && <UniversitiesSection access={access} />}
+        {tabKey === 'careers' && <CareersSection access={access} />}
+        {tabKey === 'questions' && <QuestionsSection access={access} />}
+        {tabKey === 'categories' && <CategoriesSection access={access} />}
+        {tabKey === 'courses' && <CoursesSection access={access} />}
+        {tabKey === 'content' && <ContentSection access={access} />}
+        {tabKey === 'payments' && <PaymentsSection access={access} />}
+        {tabKey === 'ai' && <AiSection access={access} />}
+        {tabKey === 'reports' && <ReportsSection access={access} />}
+        {tabKey === 'activity' && <ActivitySection access={access} />}
+        {tabKey === 'notifications' && <NotificationsSection access={access} />}
+        {tabKey === 'settings' && <SettingsSection access={access} />}
+      </div>
+
+      <footer className="mt-10 border-t border-keleshek-border pt-5">
+        <Note>
+          {t('“{label}” boʻlimidagi yozuvlar bazada', { label: t(active.label) })}{' '}
+          <code className="text-xs">{guardOf(tabKey)}</code>{' '}
+          {t('orqali tekshiriladi. UI gating yozilmasa ham, huquqsiz soʻrov serverda rad etiladi.')}
+        </Note>
+      </footer>
+    </div>
+  );
+}
+
+/** Bu boʻlim yozuvlarini bazada qaysi tekshiruv himoya qiladi. */
+function guardOf(tab: string): string {
+  switch (tab) {
+    case 'students':
+    case 'users':
+      return "require_admin('user_activate')";
+    case 'teachers':
+    case 'courses':
+      return "require_admin('moderate_course')";
+    case 'content':
+      return "require_admin('moderate_course') / ('review_moderate')";
+    case 'universities':
+    case 'careers':
+    case 'categories':
+    case 'questions':
+      return "jadval siyosati: is_admin()";
+    case 'payments':
+      return "require_admin('payment_verify')";
+    case 'ai':
+      return "require_admin('ai_settings')";
+    case 'notifications':
+      return "require_admin('announce')";
+    case 'settings':
+      return "require_admin('settings_write')";
+    default:
+      return "require_admin('view')";
+  }
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">{children}</div>
+  );
+}

@@ -48,6 +48,37 @@ function generateToken(): string {
 }
 
 /**
+ * Token bazada XOH ATASIDA saqlanmaydi — faqat SHA-256 lohai.
+ * Maqsad: `video_playback_sessions` qatori sizib chiqsa ham (backup, admin
+ * so'rovi, log) sessiyani qayta ishlatib bo'lmasin. Xom token faqat bitta
+ * javobda (`init_session`) mijozga qaytariladi va keyin hech qayerda
+ * yozilmaydi / chop etilmaydi.
+ */
+async function hashToken(token: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Sessiyani tekshirib qaytaradi. Uch shart bir vaqtda: token xomi
+ * shu sessiyaga tegishli, sessiya jonli, va muddati o'tmagan.
+ * Xato holatlarida token matni hech qayerga yozilmaydi.
+ */
+async function loadOwnedSession(rawToken: string, userId: string): Promise<PlaybackSession | null> {
+  const tokenHash = await hashToken(rawToken);
+  const { data, error } = await supabase
+    .from('video_playback_sessions')
+    .select('id, user_id, video_file_id, lesson_id, session_token, is_active, expires_at')
+    .eq('session_token', tokenHash)
+    .eq('user_id', userId)
+    .eq('is_active', true)
+    .gt('expires_at', new Date().toISOString())
+    .maybeSingle();
+  if (error) throw new Error(`sessiya oʻqilmadi: ${error.message}`);
+  return (data as unknown as PlaybackSession | null) ?? null;
+}
+
+/**
  * Fayl yoʻli: HLS boʻlsa pleylist; boʻlmasa bucketdagi asl fayl
  * (`storage_path` — transkod yoʻq muhit) yoki `video-upload` yigʻgan
  * `videos/<upload_id>/<filename>`. `video_files` yozuvi yoʻq boʻlsa hech
@@ -157,16 +188,18 @@ Deno.serve(async (req: Request) => {
         // `profiles.email` jadvalda yo‘q — suv belgisi faqat saqlangan ism va sana.
         const watermarkText = `${profile?.full_name || 'Foydalanuvchi'} | ${new Date().toLocaleDateString('uz-UZ')}`;
         const sessionToken = generateToken();
+        const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
         const { error: insertError } = await supabase.from('video_playback_sessions').insert({
           user_id: userId,
           video_file_id: videoFile.id,
           lesson_id: videoFile.lesson_id,
-          session_token: sessionToken,
+          // Xom token emas — SHA-256 lohai (qarang: hashToken).
+          session_token: await hashToken(sessionToken),
           watermark_text: watermarkText,
           is_active: true,
           last_heartbeat: new Date().toISOString(),
-          expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+          expires_at: expiresAt,
         });
         if (insertError) return reply(500, { error: insertError.message });
 
@@ -178,7 +211,7 @@ Deno.serve(async (req: Request) => {
           video_file_id: videoFile.id,
           user_id: userId,
           session_id: null,
-          token: generateToken(),
+          token: await hashToken(generateToken()),
           file_path: videoPath,
           expires_at: new Date(Date.now() + SIGN_TTL_SECONDS * 1000).toISOString(),
         });
@@ -196,19 +229,22 @@ Deno.serve(async (req: Request) => {
       case 'heartbeat': {
         const sessionToken = body.sessionToken as string | undefined;
         const currentTime = typeof body.currentTime === 'number' ? body.currentTime : 0;
+        // JWT majburiy: tokenning o'zi yetarli emas — sessiya egasi ham
+        // tekshiriladi (qarang: loadOwnedSession).
+        if (!userId) return reply(401, { error: 'Unauthorized' });
         if (!sessionToken) return reply(400, { error: 'Missing session token' });
 
-        const { data: updated, error: updateError } = await supabase
+        const existing = await loadOwnedSession(sessionToken, userId);
+        if (!existing) return reply(401, { error: 'Invalid or expired session' });
+
+        const { error: updateError } = await supabase
           .from('video_playback_sessions')
           .update({ last_heartbeat: new Date().toISOString(), playback_position: Math.floor(currentTime) })
-          .eq('session_token', sessionToken)
-          .eq('is_active', true)
-          .select('id, user_id, video_file_id, lesson_id, is_active')
-          .maybeSingle();
+          .eq('id', existing.id)
+          .eq('user_id', userId);
         if (updateError) return reply(500, { error: updateError.message });
-        if (!updated) return reply(401, { error: 'Invalid session' });
 
-        const session = updated as unknown as PlaybackSession;
+        const session = existing;
         const { data: fileRow } = await supabase
           .from('video_files')
           .select('id, lesson_id, duration')
@@ -269,35 +305,41 @@ Deno.serve(async (req: Request) => {
 
       case 'end_session': {
         const sessionToken = body.sessionToken as string | undefined;
-        if (sessionToken) {
-          await supabase
-            .from('video_playback_sessions')
-            .update({ is_active: false })
-            .eq('session_token', sessionToken);
-        }
+        if (!userId) return reply(401, { error: 'Unauthorized' });
+        if (!sessionToken) return reply(400, { error: 'Missing session token' });
+
+        const session = await loadOwnedSession(sessionToken, userId);
+        if (!session) return reply(401, { error: 'Invalid or expired session' });
+
+        const { error: endError } = await supabase
+          .from('video_playback_sessions')
+          .update({ is_active: false })
+          .eq('id', session.id)
+          .eq('user_id', userId);
+        if (endError) return reply(500, { error: endError.message });
         return reply(200, { success: true });
       }
 
       case 'get_signed_url': {
         const sessionToken = body.sessionToken as string | undefined;
         const quality = body.quality as string | undefined;
+        if (!userId) return reply(401, { error: 'Unauthorized' });
         if (!sessionToken) return reply(400, { error: 'Missing session token' });
 
-        const { data: sessionRow } = await supabase
-          .from('video_playback_sessions')
-          .select('id, user_id, video_file_id, lesson_id, is_active')
-          .eq('session_token', sessionToken)
-          .eq('is_active', true)
-          .maybeSingle();
-        if (!sessionRow) return reply(401, { error: 'Invalid session' });
-
-        const session = sessionRow as unknown as PlaybackSession;
+        const session = await loadOwnedSession(sessionToken, userId);
+        if (!session) return reply(401, { error: 'Invalid or expired session' });
         const { data: fileRow } = await supabase
           .from('video_files')
           .select('id, lesson_id, upload_id, original_filename, storage_path, hls_playlist_path, duration, qualities')
           .eq('id', session.video_file_id)
           .maybeSingle();
         const videoFile = (fileRow ?? null) as VideoFile | null;
+        // Sessiya ochilgandan beri huquq yo'qolgan bo'lishi mumkin (yozuv
+        // bekor qilindi, kurs o'chirildi) — URL berishdan oldin qayta tekshiriladi.
+        const grantLessonId = session.lesson_id ?? videoFile?.lesson_id ?? null;
+        if (!grantLessonId || !(await canViewLesson(grantLessonId, userId))) {
+          return reply(403, { error: 'Access denied' });
+        }
         const basePath = videoFile ? filePathOf(videoFile) : null;
         if (!basePath) return reply(404, { error: 'Video fayl topilmadi' });
 

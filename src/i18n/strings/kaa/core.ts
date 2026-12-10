@@ -86,6 +86,10 @@ export const kaa: Record<string, string> = {
   'Sahifa yuklanmoqda...': 'Bet júklenbaqta...',
   'Sessiya tekshirilmoqda...': 'Sessiya tekserilip atır...',
   'Ruxsat tekshirilmoqda...': 'Huqıqlar tekserilip atır...',
+  'Profil tekshirilmoqda...': 'Profil tekserilip atır...',
+  "Profilni oʻqib boʻlmadi": 'Profil oqılmadı',
+  "Himoyalangan sahifa koʻrsatilmadi: hisob profilingiz topilmadi yoki server javob bermadi.":
+    'Qorǵalǵan bet kórsetilmeydi: profil tabılmadı yaki server juwap bermeydi.',
 
   // Sahifa sarlavhasi va meta tavsif
   "Keleshek AI — Kelajagingizni AI bilan rejalashtiring": "Keleshek AI — keleshegimdi AI menen islep shıǵıń",

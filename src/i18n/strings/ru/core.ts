@@ -84,6 +84,10 @@ export const ru: Record<string, string> = {
   'Sahifa yuklanmoqda...': 'Загрузка страницы...',
   'Sessiya tekshirilmoqda...': 'Проверяем сессию...',
   'Ruxsat tekshirilmoqda...': 'Проверяем права доступа...',
+  'Profil tekshirilmoqda...': 'Проверяем профиль...',
+  "Profilni oʻqib boʻlmadi": 'Не удалось прочитать профиль',
+  "Himoyalangan sahifa koʻrsatilmadi: hisob profilingiz topilmadi yoki server javob bermadi.":
+    'Защищённая страница не показана: профиль не найден или сервер не ответил.',
 
   // Sahifa sarlavhasi va meta tavsif
   "Keleshek AI — Kelajagingizni AI bilan rejalashtiring": "Keleshek AI — спланируй будущее с помощью ИИ",

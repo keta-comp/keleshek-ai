@@ -36,6 +36,10 @@ interface AuthState {
   requestPasswordReset: (email: string) => Promise<AuthResult>;
   completePasswordReset: (password: string) => Promise<AuthResult>;
   updateProfile: (patch: Partial<Profile>) => Promise<AuthResult>;
+  /**
+   * Qayta o‘qish: bazada yo‘q profil `null` bo‘ladi (brauzerdagi eski nusxaga
+   * tayanmaymiz), javobsiz/offlayn so‘rov esa keshlangan profilni buzmaydi.
+   */
   fetchProfile: () => Promise<void>;
   initialize: () => Promise<void>;
 }
@@ -190,8 +194,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   fetchProfile: async () => {
     const { user } = get();
     if (!user) return;
-    const { profile } = await loadProfile(user.id, 1);
-    if (profile) set({ profile });
+    const { profile, failed } = await loadProfile(user.id, 1);
+    if (profile) {
+      set({ profile });
+      return;
+    }
+    // So‘rov javob olmadi — keshlangan profil saqlanadi (vaqtinchalik uzilish
+    // sahifani bo‘shatmasin). Qator rostdan yo‘q bo‘lsa — null: brauzerdagi
+    // eski nusxaga tayanib himoyalangan bo‘limni ochmaymiz.
+    if (failed) return;
+    set({ profile: null });
   },
 
   initialize: async () => {

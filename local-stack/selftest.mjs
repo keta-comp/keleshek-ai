@@ -1087,12 +1087,20 @@ await check('kurs bosqichi va video huquqi serverda hisoblanadi', async () => {
       .maybeSingle();
     assert(history?.lesson_id === lessonId2, `tarixda lesson_id yoʻq: ${JSON.stringify(history)} ≠ ${lessonId2}`);
     assert(history.last_position === 45, `nuqta yozilmadi: ${JSON.stringify(history)}`);
+    // Sessiya endi xom token bilan emas — SHA-256 lohai bilan topiladi
+    // (`video-playback` xom tokeni hech qayerda saqlamaydi).
+    const tokenHash = Array.from(
+      new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sessionToken))),
+      b => b.toString(16).padStart(2, '0')
+    ).join('');
     const { data: session } = await service
       .from('video_playback_sessions')
       .select('lesson_id, playback_position, is_active')
-      .eq('session_token', sessionToken)
+      .eq('session_token', tokenHash)
       .maybeSingle();
     assert(session?.lesson_id === lessonId2, `sessiya darsga bogʻlanmadi: ${JSON.stringify(session)}`);
+    assert(sessionToken !== tokenHash && !JSON.stringify(session).includes(sessionToken),
+      'xom token jurnalga tushdi');
 
     // 5) Yarim koʻrilgan dars «bajarildi» boʻlmaydi.
     const readProgress = async () =>
@@ -1193,7 +1201,7 @@ await check('kurs bosqichi va video huquqi serverda hisoblanadi', async () => {
     const { data: closed } = await service
       .from('video_playback_sessions')
       .select('is_active')
-      .eq('session_token', sessionToken)
+      .eq('session_token', tokenHash)
       .maybeSingle();
     assert(closed?.is_active === false, `sessiya yopilmadi: ${JSON.stringify(closed)}`);
 

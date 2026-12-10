@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   BrowserRouter as Router,
   Routes,
@@ -12,7 +12,7 @@ import AppShell from './components/AppShell';
 import Footer from './components/Footer';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import ConfigBanner from './components/shared/ConfigBanner';
-import { LoadingState } from './components/shared/StateViews';
+import { ErrorState, LoadingState } from './components/shared/StateViews';
 import { useAuthStore } from './stores/authStore';
 import { useT } from './i18n/hooks';
 import useHashScroll from './hooks/useHashScroll';
@@ -144,9 +144,42 @@ function DashboardRouter() {
   return <StudentDashboard />;
 }
 
+/**
+ * Fail-closed: profil o‘qilmasa himoyalangan kontent umuman rendrlanmaydi.
+ * `initialized === true` bo‘lishi profil borligini anglatmaydi — qator
+ * rostdan yo‘q bo‘lishi yoki so‘rov javobsiz qolishi mumkin. Sababni
+ * almashtirmaymiz: ikkala holatda ham kirish berilmaydi.
+ */
+function ProfileUnavailable() {
+  const t = useT();
+  const { fetchProfile } = useAuthStore();
+  return (
+    <ErrorState
+      title={t("Profilni o‘qib bo‘lmadi")}
+      description={t(
+        "Himoyalangan sahifa ko‘rsatilmadi: hisob profilingiz topilmadi yoki server javob bermadi."
+      )}
+      onRetry={() => void fetchProfile()}
+    />
+  );
+}
+
 function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode; allowedRoles: string[] }) {
   const t = useT();
-  const { profile, initialized, user } = useAuthStore();
+  const { profile, initialized, user, fetchProfile } = useAuthStore();
+  // Sessiya yangilangan paytda profil `onAuthStateChange` ichida kech yoziladi,
+  // shuning uchun bir qayta o‘qishga ruxsat beramiz; shundan keyin ham bo‘lmasa
+  // — ochiq xato, kontent emas.
+  const [rechecked, setRechecked] = useState(false);
+
+  useEffect(() => {
+    setRechecked(false);
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!initialized || !user || profile) return;
+    void fetchProfile().finally(() => setRechecked(true));
+  }, [initialized, user, profile, fetchProfile]);
 
   if (!initialized) return <LoadingState label={t("Ruxsat tekshirilmoqda...")} />;
 
@@ -154,7 +187,11 @@ function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode;
     return <Navigate to={ROUTES.auth} replace />;
   }
 
-  if (profile && !allowedRoles.includes(profile.role || '')) {
+  if (!profile) {
+    return rechecked ? <ProfileUnavailable /> : <LoadingState label={t('Profil tekshirilmoqda...')} />;
+  }
+
+  if (!allowedRoles.includes(profile.role || '')) {
     return <Navigate to={ROUTES.dashboard} replace />;
   }
 

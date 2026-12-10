@@ -86,6 +86,10 @@ export const en: Record<string, string> = {
   'Sahifa yuklanmoqda...': 'Loading page...',
   'Sessiya tekshirilmoqda...': 'Checking your session...',
   'Ruxsat tekshirilmoqda...': 'Checking permissions...',
+  'Profil tekshirilmoqda...': 'Checking your profile...',
+  "Profilni oʻqib boʻlmadi": 'Could not load your profile',
+  "Himoyalangan sahifa koʻrsatilmadi: hisob profilingiz topilmadi yoki server javob bermadi.":
+    'The protected page is hidden: your profile was not found, or the server did not respond.',
 
   // Sahifa sarlavhasi va meta tavsif
   "Keleshek AI — Kelajagingizni AI bilan rejalashtiring": "Keleshek AI — plan your future with AI",

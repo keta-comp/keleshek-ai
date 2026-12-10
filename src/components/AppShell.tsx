@@ -51,6 +51,8 @@ const roleLabel: Record<string, string> = {
   teacher: "O'qituvchi",
   mentor: 'Mentor',
   admin: 'Admin',
+  // `super_admin` bo‘lmasa yon menyudagi rol yozuvi `undefined`ga aylanadi.
+  super_admin: 'Super admin',
   parent: 'Ota-ona',
 };
 

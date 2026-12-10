@@ -35,6 +35,11 @@ export interface MentorDirectoryResult {
 export const MENTORS_OFFLINE_NOTICE =
   "Mentorlar ro'yxati backend ulanganda paydo bo'ladi — hozircha soxta kishi ko'rsatilmaydi.";
 
+/**
+ * Ommaviy katalog `mentor_directory` view'idan o'qiladi: `teacher_profiles`
+ * endi faqat egasi va admin uchun (RLS), shuning uchun anon so'rovida tarif
+ * maydoni `null` qaytadi — karta «narx ko'rsatilmagan» deydi, taxmin emas.
+ */
 const TEACHER_DETAIL_SELECT =
   'user_id, position, university, languages, hourly_rate, available, is_verified, rating, review_count, experience_years';
 
@@ -121,7 +126,7 @@ export async function fetchMentorDirectory(): Promise<MentorDirectoryResult> {
   const ids = rows.map(row => row.id).filter(Boolean);
 
   const { data: detailRows, error: detailError } = ids.length
-    ? await supabase.from('teacher_profiles').select(TEACHER_DETAIL_SELECT).in('user_id', ids)
+    ? await supabase.from('mentor_directory').select(TEACHER_DETAIL_SELECT).in('user_id', ids)
     : { data: [] as Record<string, unknown>[], error: null };
 
   const details = new Map<string, Record<string, unknown>>();

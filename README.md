@@ -551,14 +551,19 @@ npm run build
 | AI maslahat/hisobot | `GEMINI_API_KEY` yoki `OPENAI_API_KEY` | Test javoblaridan hisoblangan qoidali javob + «AI sozlanmagan» e'loni |
 | To'lov | `VITE_PAYMENT_PROVIDER` + server kalitlari (hali ulanmagan) | Kurs uchun `pending` niyat yaratiladi (pul yechilmaydi, kurs ochilmaydi), tasdiq adminda; narxlar bo'limida «provayder sozlanmagan» deyiladi |
 
-## Cloudflare Pagesga deploy
+## Cloudflare Workers orqali deploy
 
-Build sozlamalari (Pages → Settings → Builds & deployments):
+Deploy `wrangler.jsonc` orqali ishlaydi: u `dist` papkani Workers statik
+assetlari sifatida yuklaydi va SPA fallback'ni o'zi qo'llaydi. Framework
+avtomatik sozlanishi ishlatilmaydi — u Vite >= 6 ni talab qiladi va
+Vite 5 da «cannot be automatically configured» xatosi beradi.
+
+Build sozlamalari (Workers & Pages → loyiha → Settings → Build):
 
 | Maydon | Qiymat |
 | --- | --- |
-| Framework preset | Vite (yoki None) |
 | Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
 | Build output directory | `dist` |
 | Node versiyasi | `.nvmrc` (22) orqali olinadi |
 
@@ -574,8 +579,13 @@ brauzerda yaratilgan kurslar qoladi.
 
 Texnik eslatmalar:
 
-- `public/_redirects` — SPA fallback (`/* → /index.html 200`). O'chirilsa,
-  `/kurslar/<id>` yoki `/dashboard` manziliga to'g'ridan-to'g'ri kirish 404 beradi.
+- `wrangler.jsonc` — asset katalogi (`dist`) va `not_found_handling:
+  single-page-application`. O'chirilsa, deploy Vite 5 ni avtomatik
+  sozlab ololmaydi va xato bilan to'xtaydi.
+- `public/_redirects` — SPA fallback (`/* → /index.html 200`). Workers
+  statik assetlari ham `_redirects`/`_headers` ni qo'llab-quvvatlaydi.
+  O'chirilsa, `/kurslar/<id>` yoki `/dashboard` manziliga to'g'ridan-to'g'ri
+  kirish 404 beradi.
 - `public/_headers` — `/assets/*` uchun immutable kesh va xavfsizlik
   sarlavhalari. Content-Security-Policy qasddan qo'shmagan: shriftlar Google
   Fonts'dan olinadi, qattiy policy ularni o'chirib qo'yadi.
@@ -590,5 +600,5 @@ Bir martalik tekshiruv:
 
 ```bash
 npm run build   # dist/ hosil bo'ladi (dist/.gitignore'da)
-npx wrangler pages deploy dist --project-name keleshek-ai
+npx wrangler deploy   # wrangler.jsonc dagi sozlamalar bilan
 ```

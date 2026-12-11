@@ -1,0 +1,19 @@
+{
+  // Cloudflare Workers — statik assetlar rejimi. Deploy: `npx wrangler deploy`.
+  //
+  // Nima uchun bu fayl kerak: deploy buyrug'i ishga tushganda wrangler
+  // framework'ni avtomatik sozlaydi, lekin bu yo'l Vite >= 6 talab qiladi
+  // va Vite 5 da «cannot be automatically configured» xatosi bilan to'xtaydi.
+  // Konfiguratsiya shu yerda ko'rsatilgani uchun wrangler aniqlash bosqichini
+  // o'tkazib yuboradi va `dist` ni asset sifatida yuklaydi.
+  //
+  // `not_found_handling` — SPA fallback: `/kurslar/<id>` kabi chuqur
+  // manzillarga to'g'ridan-to'g'ri kirish index.html ni oladi (Pages'dagi
+  // `_redirects` ning o'rnini bosadi; `_redirects` ham qo'llab-quvvatlanadi).
+  "name": "keleshek-ai",
+  "compatibility_date": "2025-01-01",
+  "assets": {
+    "directory": "dist",
+    "not_found_handling": "single-page-application"
+  }
+}

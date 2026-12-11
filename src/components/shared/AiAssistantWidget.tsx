@@ -119,7 +119,7 @@ export default function AiAssistantWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.95 }}
             transition={{ duration: 0.25 }}
-            className="absolute bottom-[74px] right-0 max-w-[230px] rounded-3xl rounded-br-lg border border-keleshek-border bg-white/95 px-3.5 py-2.5 text-xs leading-relaxed text-keleshek-ink shadow-depth-lg sm:bottom-[88px]"
+            className="absolute bottom-[90px] right-0 max-w-[230px] rounded-3xl rounded-br-lg border border-keleshek-border bg-white/95 px-3.5 py-2.5 text-xs leading-relaxed text-keleshek-ink shadow-depth-lg sm:bottom-[106px]"
           >
             {t('Savolingiz bormi? Men AI mentorman')}
           </motion.div>
@@ -134,7 +134,7 @@ export default function AiAssistantWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.22 }}
-            className="pointer-events-auto absolute bottom-[74px] right-0 flex h-[min(560px,calc(100dvh-7.5rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-4xl border border-keleshek-border bg-white/95 shadow-depth-lg backdrop-blur-xl sm:bottom-[88px]"
+            className="pointer-events-auto absolute bottom-[90px] right-0 flex h-[min(560px,calc(100dvh-8.5rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-4xl border border-keleshek-border bg-white/95 shadow-depth-lg backdrop-blur-xl sm:bottom-[106px]"
             role="dialog"
             aria-label={t('AI yordamchi')}
           >
@@ -337,7 +337,7 @@ export default function AiAssistantWidget() {
         transition={reduced ? { duration: 0.2 } : { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
-        className="pointer-events-auto relative ml-auto h-16 w-16 sm:h-[76px] sm:w-[76px]"
+        className="pointer-events-auto relative ml-auto h-20 w-20 sm:h-24 sm:w-24"
       >
         {ROBOT_PHASES.map(p => (
           <img

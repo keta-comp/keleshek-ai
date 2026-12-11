@@ -183,4 +183,20 @@ export const engine: Record<string, string> = {
   "Zaif": "Слабый",
   "O'qishga hujjat topshirish": "Подача документов на обучение",
   "Shakli ko'rsatilmagan": "Форма не указана",
+
+  // PDF-отчёт (кнопка «Скачать» на странице «AI-анализ»)
+  'Kasb tahlili hisoboti': 'Отчёт анализа профессии',
+  'Dvigatel versiyasi': 'Версия движка',
+  'Javob berilgan savollar': 'Отвечено вопросов',
+  "Eng mos yo'nalish": 'Наиболее подходящее направление',
+  'Moslik asoslari': 'Основания совпадения',
+  'Rivojlanish nuqtalari': 'Зоны роста',
+  'Shaxsiyat tipi': 'Тип личности',
+  "Rivojlanish kerak bo'lgan jihatlar": 'Что стоит развивать',
+  "O'rganish usuli": 'Стиль обучения',
+  'Tavsiya etilgan fanlar': 'Рекомендованные предметы',
+  'Tavsiya etilgan imtihonlar': 'Рекомендованные экзамены',
+  'AI modeli hisobot yozdi': 'Отчёт написан моделью AI',
+  'Bu hisobot test javoblaringiz asosida avtomatik tuzildi va maslahat xarakteriga ega. Rasmiy qabul shartlarini universitetlardan tekshiring.':
+    'Отчёт составлен автоматически на основе ваших ответов и носит рекомендательный характер. Официальные условия поступления уточняйте в вузах.',
 };

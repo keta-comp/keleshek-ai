@@ -34,6 +34,7 @@ import { formatDateTime } from '../i18n/format';
 import { useT } from '../i18n/hooks';
 import { reportRow, requestAi } from '../lib/ai';
 import { getAiContext } from '../lib/aiPayload';
+import { downloadAnalysisPdf } from '../lib/reportPdf';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { useAuthStore } from '../stores/authStore';
 import { useTestStore } from '../stores/testStore';
@@ -174,29 +175,106 @@ export default function AIAnalysis() {
     setBusy(false);
   }
 
-  function downloadReport() {
-    const payload = {
-      generatedAt: new Date().toISOString(),
-      engineVersion: scoring?.engineVersion ?? null,
-      riasec: scoring?.riasecCode ?? [],
-      domainScores: scoring?.domainScores ?? {},
-      careers: results.map(r => ({
-        title: r.career.title,
-        score: r.score,
-        category: r.career.category,
-        reasons: r.matchReasons,
-      })),
-      strengths: scoring?.strengths ?? [],
-      improvements: scoring?.improvements ?? [],
-      aiReport: report,
+  async function downloadReport() {
+    if (!top || !scoring) return;
+    const userName = useAuthStore.getState().profile?.full_name ?? null;
+    const labels = {
+      brand: 'Keleshek AI',
+      docTitle: t('Kasb tahlili hisoboti'),
+      preparedFor: t('Foydalanuvchi'),
+      engineLine: t('Dvigatel versiyasi'),
+      answeredLine: t('Javob berilgan savollar'),
+      matchCaption: t("Eng mos yo'nalish"),
+      whyTitle: t('Moslik asoslari'),
+      riasecTitle: t('RIASEC profilingiz'),
+      careersTitle: t("Keyingi yo'nalishlar"),
+      strengthsTitle: t('Kuchli tomonlaringiz'),
+      improvementsTitle: t('Rivojlanish nuqtalari'),
+      factsTitle: t('Kasb kartasi'),
+      salaryLabel: t("Maosh oralig'i"),
+      demandLabel: t('Bozordagi talab'),
+      subjectsLabel: t('Kasb uchun muhim fanlar'),
+      universitiesTitle: t('Tavsiya etilgan OTMlar'),
+      aiTitle: t('AI hisoboti'),
+      aiPersonalityLabel: t('Shaxsiyat tipi'),
+      aiStrengthsLabel: t('Kuchli tomonlaringiz'),
+      aiWeaknessesLabel: t("Rivojlanish kerak bo'lgan jihatlar"),
+      aiSoftSkillsLabel: t('Qobiliyatlar'),
+      aiLearningStyleLabel: t("O'rganish usuli"),
+      aiSubjectsLabel: t('Tavsiya etilgan fanlar'),
+      aiExamsLabel: t('Tavsiya etilgan imtihonlar'),
+      disclaimer: t(
+        'Bu hisobot test javoblaringiz asosida avtomatik tuzildi va maslahat xarakteriga ega. Rasmiy qabul shartlarini universitetlardan tekshiring.',
+      ),
+      footerSite: 'keleshek-ai.uz',
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'keleshek-ai-tahlil.json';
-    a.click();
-    URL.revokeObjectURL(url);
+    try {
+      await downloadAnalysisPdf({
+        userName,
+        generatedAtLabel: formatDateTime(new Date().toISOString()),
+        engineVersion: scoring.engineVersion ?? null,
+        answeredCount: scoring.answeredCount,
+        totalQuestions: scoring.totalQuestions,
+        isTestDone,
+        incompleteWarning: isTestDone
+          ? null
+          : t(
+              "Quyidagilar kasb katalogidagi ma'lumotlar — javoblaringiz yetarli bo'lmagani uchun bularni sizga mos deb da'vo qilmaymiz.",
+            ),
+        riasec: radar.map(d => ({ label: d.label, score: d.value })),
+        careers: results.map(r => ({
+          title: t(r.career.title),
+          score: r.score,
+          category: t(r.career.category),
+          reasons: r.matchReasons,
+        })),
+        strengths: scoring.strengths.map(s => t(s)),
+        improvements: scoring.improvements.map(s => t(s)),
+        topSalary: salaryRangeLabel(top.career.salary),
+        topDemand: DEMAND_LABEL[top.career.demand]
+          ? t(DEMAND_LABEL[top.career.demand])
+          : t(top.career.demand),
+        topSubjects: top.career.subjects.map(s => `${t(s.name)} · ${t(s.importance)}`),
+        universities: matchedUniversities.map(u => ({
+          name: u.name,
+          note:
+            [
+              u.city,
+              u.programs
+                ? u.fromDb
+                  ? t('{n} dastur', { n: u.programs })
+                  : t('{n} dastur (statik katalog)', { n: u.programs })
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' · ') || null,
+        })),
+        ai: report
+          ? {
+              sourceLabel:
+                report.generated_by === 'gemini'
+                  ? t('Gemini AI shaxsiylashtirilgan izoh berdi')
+                  : report.generated_by && report.generated_by !== 'rules'
+                    ? t('AI modeli hisobot yozdi')
+                    : t('Javoblaringiz asosidagi qoidali tahlil'),
+              personalityType: report.personality_type || t('Tip aniqlanmagan'),
+              personalitySummary: report.personality_summary,
+              strengths: report.strengths ?? [],
+              weaknesses: report.weaknesses ?? [],
+              softSkills: report.soft_skills ?? [],
+              learningStyle: report.learning_style,
+              subjects: report.recommended_subjects ?? [],
+              exams: (report.recommended_exams ?? []).map(e => ({
+                name: e.name,
+                scoreRequired: e.score_required,
+              })),
+            }
+          : null,
+        labels,
+      });
+    } catch {
+      setNotice(t('Xatolik yuz berdi'));
+    }
   }
 
   if (loading) {
@@ -250,7 +328,7 @@ export default function AIAnalysis() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={downloadReport}
+            onClick={() => void downloadReport()}
             className="btn-k flex items-center gap-2 rounded-2xl border border-keleshek-border bg-white px-4 py-3 text-sm font-semibold text-keleshek-ink"
           >
             <Download size={15} /> {t('Yuklab olish')}

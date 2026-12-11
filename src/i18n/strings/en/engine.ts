@@ -183,4 +183,20 @@ export const engine: Record<string, string> = {
   "Zaif": "Weak",
   "O'qishga hujjat topshirish": "Submit admission documents",
   "Shakli ko'rsatilmagan": "Type not specified",
+
+  // PDF report (Download button on the AI analysis page)
+  'Kasb tahlili hisoboti': 'Career analysis report',
+  'Dvigatel versiyasi': 'Engine version',
+  'Javob berilgan savollar': 'Answered questions',
+  "Eng mos yo'nalish": 'Best-matching direction',
+  'Moslik asoslari': 'Why this match',
+  'Rivojlanish nuqtalari': 'Growth areas',
+  'Shaxsiyat tipi': 'Personality type',
+  "Rivojlanish kerak bo'lgan jihatlar": 'Areas to develop',
+  "O'rganish usuli": 'Learning style',
+  'Tavsiya etilgan fanlar': 'Recommended subjects',
+  'Tavsiya etilgan imtihonlar': 'Recommended exams',
+  'AI modeli hisobot yozdi': 'Report written by an AI model',
+  'Bu hisobot test javoblaringiz asosida avtomatik tuzildi va maslahat xarakteriga ega. Rasmiy qabul shartlarini universitetlardan tekshiring.':
+    'This report was generated automatically from your answers and is advisory only. Confirm official admission requirements with universities.',
 };

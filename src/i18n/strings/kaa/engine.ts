@@ -183,4 +183,20 @@ export const engine: Record<string, string> = {
   "Zaif": "Álsiz",
   "O'qishga hujjat topshirish": "Oqıwǵa hújjet tapsırıw",
   "Shakli ko'rsatilmagan": "Túri kórsetilmegen",
+
+  // PDF esabat («AI tahlil» betining Júklep alıw túymesinen tuziledi)
+  'Kasb tahlili hisoboti': 'Kásip talqılawı esabatı',
+  'Dvigatel versiyasi': 'Dvigatel versiyası',
+  'Javob berilgan savollar': 'Juwab berilgen sorawlar',
+  "Eng mos yo'nalish": 'Eń mas baǵdar',
+  'Moslik asoslari': 'Maslıq tiykarları',
+  'Rivojlanish nuqtalari': 'Rawajlanıw noqatları',
+  'Shaxsiyat tipi': 'Shaxs túpi',
+  "Rivojlanish kerak bo'lgan jihatlar": 'Rawajlanıw kerek bolǵan tárepler',
+  "O'rganish usuli": 'Úyreniw usılı',
+  'Tavsiya etilgan fanlar': 'Tavsiya etilgen pánler',
+  'Tavsiya etilgan imtihonlar': 'Tavsiya etilgen imtixanlar',
+  'AI modeli hisobot yozdi': 'AI modeli esabat jazdı',
+  'Bu hisobot test javoblaringiz asosida avtomatik tuzildi va maslahat xarakteriga ega. Rasmiy qabul shartlarini universitetlardan tekshiring.':
+    'Esabat juwaplarıńız tiykarında avtomatik dúzildi hám másláhát xarakterine iye. Rasmiy qabul shártlerin universitetlerden tekseriń.',
 };

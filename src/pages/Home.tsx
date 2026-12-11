@@ -11,7 +11,6 @@ import {
 } from 'framer-motion';
 import {
   ArrowRight,
-  Bell,
   BookOpen,
   Briefcase,
   Check,
@@ -24,7 +23,6 @@ import {
   Plus,
   Route,
   Scale,
-  Settings,
   Sprout,
   Stethoscope,
   Target,
@@ -234,7 +232,7 @@ function HeroStage({ badges }: { badges: HeroBadge[] }) {
       ref={box}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
-      className="relative mx-auto w-full max-w-[540px] min-w-0 lg:max-w-none"
+      className="relative mx-auto w-full max-w-[600px] min-w-0 lg:max-w-none lg:-mr-4 xl:-mr-8"
       style={{ perspective: '1200px' }}
     >
       {/* Yorugʻlik manbai va halqa: rasm orqasidagi chuqurlik */}
@@ -292,7 +290,7 @@ function HeroStage({ badges }: { badges: HeroBadge[] }) {
             alt={t("Ikki o'quvchi qo'lida telefon bilan Keleshek AI interfeysini ko'rmoqda")}
             width={1200}
             height={800}
-            className="relative z-10 mx-auto block w-full max-w-[520px] lg:max-w-none"
+            className="relative z-10 mx-auto block w-full"
             loading="eager"
             decoding="async"
           />
@@ -328,111 +326,6 @@ function HeroStage({ badges }: { badges: HeroBadge[] }) {
   );
 }
 
-function HeroPanel() {
-  const t = useT();
-  const menu = [
-    { icon: GraduationCap, label: 'Bosh sahifa', active: true },
-    { icon: Route, label: 'Mening rejam' },
-    { icon: Target, label: 'Kasblar' },
-    { icon: Compass, label: 'Universitetlar' },
-    { icon: BookOpen, label: 'Kurslar' },
-    { icon: Users, label: 'AI Mentor' },
-    { icon: Settings, label: 'Sozlamalar' },
-  ];
-
-  const tiles = [
-    { icon: ClipboardList, label: 'Kasb testi' },
-    { icon: Route, label: 'Yo\'l xaritasi' },
-    { icon: Compass, label: 'Universitetlar' },
-    { icon: BookOpen, label: 'Kurslar' },
-  ];
-
-  return (
-    <div className="glass glass-sheen rounded-5xl p-3 sm:p-4">
-      <div className="flex items-center gap-3 px-2 pb-3">
-        <img src="/images/logo.png" alt="" className="h-7 w-7" />
-        <span className="font-display text-sm font-bold tracking-tight">Keleshek AI</span>
-        <span className="rounded-full bg-white/70 px-2 py-0.5 text-[12.5px] font-semibold text-keleshek-purple-dark">
-          {t('Namoyish')}
-        </span>
-        <span className="ml-auto flex items-center gap-2">
-          <span className="clay-icon h-8 w-8">
-            <Bell size={14} className="text-keleshek-muted" />
-          </span>
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep font-display text-xs font-bold text-white">
-            K
-          </span>
-        </span>
-      </div>
-
-      {/* 152px — «Universitetlar» 12.5px shriftida toʻliq sigʻadi; 104px boʻlganda
-          «Menin…», «Univer…» kabi qirqilgan yozuvlar qolardi. */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[152px_1fr]">
-        <nav className="hidden flex-col gap-1 rounded-3xl bg-white/55 p-2 sm:flex">
-          {menu.map((item) => (
-            <span
-              key={item.label}
-              className={`flex items-center gap-1.5 rounded-2xl px-2 py-2 text-[12.5px] font-semibold leading-tight ${
-                item.active
-                  ? 'bg-gradient-to-r from-keleshek-purple to-keleshek-purple-dark text-white shadow-depth-sm'
-                  : 'text-keleshek-muted'
-              }`}
-            >
-              <item.icon size={11} className="shrink-0" />
-              <span className="truncate">{t(item.label)}</span>
-            </span>
-          ))}
-        </nav>
-
-        <div className="space-y-3">
-          <div>
-            <p className="font-display text-[15px] font-bold tracking-tight sm:text-base">
-              {t('Xush kelibsiz!')}
-            </p>
-            <p className="text-[12.5px] text-keleshek-muted">
-              {t('Kelajagingiz sari navbatdagi qadam')}
-            </p>
-          </div>
-
-          <div className="glass-deep rounded-3xl p-3.5 text-white sm:p-4">
-            <div className="flex items-start justify-between gap-3">
-              <p className="text-[12.5px] font-medium text-white/85">
-                {t('Maqsad: universitetga kirish (namuna)')}
-              </p>
-              <p className="font-display text-xl font-extrabold leading-none">65%</p>
-            </div>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/25 shadow-[inset_0_1px_2px_rgba(20,6,60,0.45)]">
-              <div className="h-full w-[65%] rounded-full bg-gradient-to-r from-white/95 to-keleshek-purple-mist" />
-            </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12.5px] text-white/90">
-              <span>{t('Reja: 6 oy')}</span>
-              <span>{t('Qolgan vaqt: 2 oy')}</span>
-            </div>
-            <p className="mt-2 text-[12.5px] text-white/70">
-              {t('Bu interfeys namoyishi — haqiqiy hisob-kitob panel va yo‘l xaritasida.')}
-            </p>
-          </div>
-
-          {/* 2×2: panjara ~74px plitkalarda «Universitetler» kabi bitta uzun
-              so‘z sig‘may, aylanmaga chiqib ketardi — 154px ustunlarda to‘liq. */}
-          <div className="grid grid-cols-2 gap-2">
-            {tiles.map((tile) => (
-              <div
-                key={tile.label}
-                className="clay flex flex-col items-center gap-1.5 rounded-2xl px-1.5 py-2.5 text-center"
-              >
-                <tile.icon size={14} className="text-keleshek-purple-dark" />
-                <span className="whitespace-nowrap text-[11.5px] font-semibold leading-tight tracking-tight text-keleshek-ink-soft">
-                  {t(tile.label)}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 const DEMAND_LABELS: Record<string, string> = {
   yuqori: 'Bozor talabi yuqori',
@@ -668,11 +561,6 @@ export default function Home() {
 
           <div className="relative min-w-0">
             <HeroStage badges={heroBadges} />
-            <div className="cast-shadow relative z-30 mx-auto -mt-8 w-[94%] sm:-mt-12 sm:w-[84%] lg:ml-auto lg:mr-0 lg:w-[88%]">
-              <div className="animate-drift" style={{ animationDelay: '1.2s' }}>
-                <HeroPanel />
-              </div>
-            </div>
           </div>
         </div>
 

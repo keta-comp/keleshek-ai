@@ -36,6 +36,9 @@ local-stack/.pgdata-diag/
 *.tsbuildinfo
 local-stack/storage/
 
+# Supabase'ga yuklash uchun yaratilgan SQL fayllar (supabase-prepare.mjs chiqishi)
+supabase/generated/
+
 # Vaqtinchalik ish fayllari
 local-stack/tmp-*
 

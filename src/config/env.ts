@@ -5,8 +5,11 @@ const SUPABASE_ANON_KEY = (raw.VITE_SUPABASE_ANON_KEY ?? '').trim();
 
 const PLACEHOLDER_PATTERN = /replace|your[-_]|changeme|xxxx|placeholder|example\.com/i;
 
-// Supabase anon key har doim JWT ko'rinishida bo'ladi (`eyJ...`).
+// Anon key ikki ko'rinishda keladi: eski JWT (`eyJ...`) va yangi
+// `sb_publishable_...` formati (Supabase 2025-yildagi API kalitlari).
 const isJwt = (value: string) => /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(value);
+const isPublishableKey = (value: string) => /^sb_publishable_[\w-]{20,}$/.test(value);
+const isValidAnonKey = (value: string) => isJwt(value) || isPublishableKey(value);
 
 const isRealSupabaseUrl = (value: string) => {
   if (!value || PLACEHOLDER_PATTERN.test(value)) return false;
@@ -23,7 +26,7 @@ export const env = {
 };
 
 export const isSupabaseConfigured =
-  isRealSupabaseUrl(SUPABASE_URL) && isJwt(SUPABASE_ANON_KEY);
+  isRealSupabaseUrl(SUPABASE_URL) && isValidAnonKey(SUPABASE_ANON_KEY);
 
 /**
  * Faqat hosted Supabase elektron pochta haqiqatan yuboradi. Lokal shimda
@@ -37,7 +40,7 @@ export const MIN_PASSWORD_LENGTH = 8;
 
 export const missingBackendKeys: string[] = [
   ...(!isRealSupabaseUrl(SUPABASE_URL) ? ['VITE_SUPABASE_URL'] : []),
-  ...(!isJwt(SUPABASE_ANON_KEY) ? ['VITE_SUPABASE_ANON_KEY'] : []),
+  ...(!isValidAnonKey(SUPABASE_ANON_KEY) ? ['VITE_SUPABASE_ANON_KEY'] : []),
 ];
 
 export const app = {

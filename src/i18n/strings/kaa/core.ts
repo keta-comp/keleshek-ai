@@ -92,7 +92,7 @@ export const kaa: Record<string, string> = {
     'Qorǵalǵan bet kórsetilmeydi: profil tabılmadı yaki server juwap bermeydi.',
 
   // Sahifa sarlavhasi va meta tavsif
-  "Keleshek AI — Kelajagingizni AI bilan rejalashtiring": "Keleshek AI — keleshegimdi AI menen islep shıǵıń",
+  "Keleshek AI — Kelajagingizni AI bilan rejalashtiring": "Keleshek AI — keleshegińizdi AI menen islep shıǵıń",
   "Keleshek AI — sun'iy intellekt asosida ishlovchi ta'lim va karyera platformasi. Kasb tanlash, universitet topish, shaxsiy roadmap.": "Keleshek AI — jasalma intellekt tiykarında islewshi bilim hám karyera platforması. Kásiyp tańlaw, universitet tabıw, jeke jol kartası.",
-  "Kelajagingizni AI yordamida rejalashtiring": "Keleshegimdi AI menen islep shıǵıń",
+  "Kelajagingizni AI yordamida rejalashtiring": "Keleshegińizdi AI menen islep shıǵıń",
 };

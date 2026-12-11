@@ -2,7 +2,7 @@
 export const publicPages: Record<string, string> = {
   // ——— Home: hero va yuqori bloklar
   "O'quvchilar uchun AI platforma": 'Oqıwshılar ushın AI platforması',
-  'Kelajagingizni': 'Keleshegimdi',
+  'Kelajagingizni': 'Keleshegińizdi',
   'ishonchli': 'isenimli',
   'rejalashtir.': 'rejelestiriń.',
   "Qobiliyatingizni aniqlang, mos kasbni toping, universitetni tanlang va maqsadingizgacha bo'lgan yo'lni bosqichma-bosqich ko'ring.":
@@ -28,7 +28,7 @@ export const publicPages: Record<string, string> = {
     'Qábiletińizdi anıqlań, maqsetińizdi qoyıń hám Keleshek AI sizge qádembe-qádem jol kartasın dussin.',
   'AI kasb testi': 'AI kásip testi',
   "Bir daqiqada ro'yxatdan o'ting va kasb yo'nalishingizni toping": 'Bir minutta dizimnen ótiń hám kásip baǵdarıńızdı tabıń',
-  'Kelajagingizni bugundan boshlang': 'Keleshegimdi búginnan baslań',
+  'Kelajagingizni bugundan boshlang': 'Keleshegińizdi búginnan baslań',
   'Bir joyda: aniqlash, tanlash, rejalashtirish': 'Bir jerde: anıqlaw, tańlaw, rejelestiriw',
   "Kasb testi, shaxsiy yo'l xaritasi, universitetlar va kurslar — hammasi bitta platformada.":
     'Kásip testi, jeke jol kartası, universitetler hám kurslar — barlıǵı bir platformada.',

@@ -389,15 +389,20 @@ async function callProvider(
     };
   }
 
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-    method: "POST",
-    // Kalit URL'da emas — header'da uzatiladi (loglar va history'da qolmaydi).
-    headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.6, maxOutputTokens },
-    }),
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+  // Kalit URL'da emas — header'da uzatiladi (loglar va history'da qolmaydi).
+  const headers = { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY };
+  const body = JSON.stringify({
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.6, maxOutputTokens },
   });
+  let res = await fetch(url, { method: "POST", headers, body });
+  // Google'ning bepul sig'imida 503/429 vaqti-vaqti bilan qaytadi (model band) —
+  // bir marta qayta urinamiz, aks holda javob qoidali tahlilga tushib qoladi.
+  if (!res.ok && (res.status === 503 || res.status === 429)) {
+    await new Promise((r) => setTimeout(r, 1500));
+    res = await fetch(url, { method: "POST", headers, body });
+  }
   if (!res.ok) throw new Error(`gemini ${res.status}`);
   const data = await res.json();
   return {

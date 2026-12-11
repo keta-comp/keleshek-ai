@@ -232,7 +232,7 @@ function HeroStage({ badges }: { badges: HeroBadge[] }) {
       ref={box}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
-      className="relative mx-auto w-full max-w-[600px] min-w-0 lg:max-w-none lg:-mr-4 xl:-mr-8"
+      className="relative mx-auto w-full max-w-[600px] min-w-0 lg:max-w-none lg:-mr-6 xl:-mr-14"
       style={{ perspective: '1200px' }}
     >
       {/* Yorugʻlik manbai va halqa: rasm orqasidagi chuqurlik */}
@@ -240,7 +240,7 @@ function HeroStage({ badges }: { badges: HeroBadge[] }) {
         style={{ x: ringX, y: ringY }}
         className="pointer-events-none absolute inset-0 flex items-center justify-center"
       >
-        <svg viewBox="0 0 600 600" className="h-[92%] w-[92%] max-w-[560px]" aria-hidden="true">
+        <svg viewBox="0 0 600 600" className="h-[92%] w-[92%] max-w-[640px]" aria-hidden="true">
           <defs>
             <linearGradient id="hero-ring-grad" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#a08bff" />
@@ -488,13 +488,13 @@ export default function Home() {
         <div className="halo -top-24 right-[-6%] h-[520px] w-[520px] bg-keleshek-purple/25" />
         <div className="halo top-40 left-[-10%] h-[420px] w-[420px] bg-keleshek-purple-light/20" />
 
-        <div className="relative mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-10">
+        <div className="relative mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-[0.92fr_1.12fr] lg:items-center lg:gap-8">
           <div className="min-w-0">
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.05 }}
-              className="mt-5 text-[2.6rem] leading-[1.03] sm:text-6xl lg:text-[4.1rem]"
+              className="mt-5 text-[2.6rem] leading-[1.03] sm:text-6xl lg:text-[3.7rem] xl:text-[4.1rem]"
             >
               {t('Kelajagingizni')}
               <br />

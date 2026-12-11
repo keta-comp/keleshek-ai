@@ -69,10 +69,6 @@ export async function requestAi(body: AiRequest): Promise<AiResponse> {
   if (!isSupabaseConfigured) {
     return { ...NO_RESULT, code: 'not_configured', message: tr(NO_BACKEND) };
   }
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ...NO_RESULT, code: 'unauthorized', message: tr(NOT_LOGGED_IN) };
 
   try {
     const { data, error } = await supabase.functions.invoke('ai-career-advice', {

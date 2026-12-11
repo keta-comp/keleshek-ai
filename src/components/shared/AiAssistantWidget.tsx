@@ -4,19 +4,18 @@
  * suhbatni (useMentorStore) bo'lishadi: shu yerda yozilgan savol
  * /ai-mentor sahifasida ham ko'rinadi va aksincha.
  *
- * Halollik: yuborish haqiqiy so'rovg'a bog'liq — foydalanuvchi kirmagan
- * yoki backend ulanmagan bo'lsa, panel buni yashirmaydi, «Kirish»
- * havolasini ko'rsatadi. «Yozmoqda» indikatori faqat so'rov amalda
- * bo'lganda yonadi.
+ * Halollik: yuborish haqiqiy so'rovg'a bog'liq — backend ulanmagan bo'lsa,
+ * panel buni yashirmaydi. Mehmon ham savol berishi mumkin (limit serverda
+ * IP bo'yicha); suhbat tarixi mehmon uchun faqat shu brauzerda qoladi.
+ * «Yozmoqda» indikatori faqat so'rov amalda bo'lganda yonadi.
+ * Panel tepasidagi robot rasmi suhbat holatiga qarab almashadi:
+ * salomlashish → o'ylash → gapirish → kutish.
  */
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AlertTriangle, Bot, Send, Sparkles, X } from 'lucide-react';
-import { ROUTES } from '../../config/routes';
 import { useT } from '../../i18n/hooks';
 import { isSupabaseConfigured } from '../../lib/supabase';
-import { useAuthStore } from '../../stores/authStore';
 import { mentorGreeting, useMentorStore } from '../../stores/mentorStore';
 
 const TEASER_KEY = 'keleshek:ai-assistant-teaser:v1';
@@ -28,10 +27,17 @@ const CHIPS = [
   "Qaysi fanlar mening kelajagimga ko'proq kerak bo'ladi?",
 ];
 
+type RobotPhase = 'greeting' | 'thinking' | 'speaking' | 'idle';
+
+const ROBOT_PHASES: RobotPhase[] = ['greeting', 'thinking', 'speaking', 'idle'];
+
+function robotImage(phase: RobotPhase): string {
+  return `${import.meta.env.BASE_URL}mentor/${phase}.png`;
+}
+
 export default function AiAssistantWidget() {
   const t = useT();
   const reduced = useReducedMotion();
-  const user = useAuthStore(s => s.user);
   const { messages, sending, status, notice, remaining, storage, hydrated, hydrate, send, dismissNotice } =
     useMentorStore();
   const [open, setOpen] = useState(false);
@@ -46,7 +52,28 @@ export default function AiAssistantWidget() {
     }
   });
 
-  const blocked = !user || !isSupabaseConfigured;
+  const blocked = !isSupabaseConfigured;
+
+  const [robotPhase, setRobotPhase] = useState<RobotPhase>('greeting');
+  const lastMessage = messages[messages.length - 1];
+
+  useEffect(() => {
+    if (sending) {
+      setRobotPhase('thinking');
+      return;
+    }
+    if (messages.length === 0) {
+      setRobotPhase('greeting');
+      return;
+    }
+    // Javob chiqqach robot 3,5 s «gapiradi», so‘ngra kutish holatiga o‘tadi.
+    if (lastMessage?.role === 'assistant') {
+      setRobotPhase('speaking');
+      const timer = setTimeout(() => setRobotPhase('idle'), 3500);
+      return () => clearTimeout(timer);
+    }
+    setRobotPhase('idle');
+  }, [sending, lastMessage, messages.length]);
 
   useEffect(() => {
     if (!open) return;
@@ -131,21 +158,29 @@ export default function AiAssistantWidget() {
               </button>
             </div>
 
+            {/* Robot — suhbat holatiga qarab rasm almashadi (dekorativ) */}
+            <div className="relative h-24 shrink-0 sm:h-28" aria-hidden="true">
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(139,92,246,0.16),transparent_72%)]" />
+              {ROBOT_PHASES.map(p => (
+                <img
+                  key={p}
+                  src={robotImage(p)}
+                  alt=""
+                  draggable={false}
+                  className={`absolute inset-0 m-auto h-full w-auto object-contain [filter:drop-shadow(0_12px_24px_rgba(91,61,245,0.35))] transition-opacity duration-300 ${
+                    robotPhase === p ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+              ))}
+            </div>
+
             <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
               {blocked && (
                 <div className="rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-3">
                   <p className="flex items-start gap-2 text-xs leading-relaxed text-amber-900">
                     <AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-600" />
-                    {t('AI Mentor ishlashi uchun tizimga kiring — so‘rovlar foydalanuvchi JWT’si bilan tekshiriladi.')}
+                    {t('Backend ulanmagan. Suhbat matnini brauzerda saqlaydi, ammo AI javobi kelmaydi.')}
                   </p>
-                  {!user && (
-                    <Link
-                      to={`${ROUTES.auth}?redirect=${ROUTES.home}`}
-                      className="btn-k btn-primary mt-2.5 flex items-center justify-center rounded-xl px-3 py-2 text-xs font-semibold text-white"
-                    >
-                      {t('Kirish')}
-                    </Link>
-                  )}
                 </div>
               )}
 
@@ -269,7 +304,7 @@ export default function AiAssistantWidget() {
                   }}
                   rows={2}
                   maxLength={1200}
-                  placeholder={blocked ? t('Yuborish uchun tizimga kiring') : t('Savolingizni yozing…')}
+                  placeholder={t('Savolingizni yozing…')}
                   className="min-h-[44px] flex-1 resize-none rounded-2xl border border-keleshek-border bg-keleshek-surface px-3 py-2.5 text-xs text-keleshek-ink outline-none placeholder:text-keleshek-muted/70 focus:border-keleshek-purple"
                 />
                 <button

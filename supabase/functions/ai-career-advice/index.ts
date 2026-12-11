@@ -4,11 +4,15 @@
 // so'rov URL'iga (?key=) yozilardi (loglarga tushadi), limit va token hisobi
 // yo'q edi, "generate_report" esa javoblarga aloqasi bo'lmagan soxta ballarni
 // qaytarardi. Hozir:
-//   1. Foydalanuvchi JWT'si majburiy (anon kalit bilan kelgan so'rov rad etiladi).
-//   2. Kunlik limit DB'dagi ai_rate_limit_remaining() orqali tekshiriladi.
-//   3. Har bir so'rov ai_usage jadvaliga tokenlar bilan yoziladi.
-//   4. Kalit header'da uzatiladi (URL'da emas).
-//   5. AI kaliti bo'lmasa — ma'lumotga asoslangan qoidali javob qaytadi va
+//   1. Foydalanuvchi JWT'si bo'lsa: kunlik limit DB'dagi ai_rate_limit_remaining()
+//      orqali tekshiriladi, so'rov ai_usage jadvaliga tokenlar bilan yoziladi.
+//   2. JWT'siz mehmon so'rovi ham qabul qilinadi — landingdagi AI yordamchini
+//      tizimga kirmagan o'quvchi ham sinab ko'rsin. Mehmon limiti IP bo'yicha
+//      izolyat xotirasida nazorat qilinadi (funksiya bir necha nusxada ishlasa
+//      hisoblagich aniq bo'lmaydi, shuning uchun mehmonga qolgan son
+//      ko'rsatilmaydi); ai_usage'user_id'siz yoziladi.
+//   3. Kalit header'da uzatiladi (URL'da emas).
+//   4. AI kaliti bo'lmasa — ma'lumotga asoslangan qoidali javob qaytadi va
 //      javobda "AI sozlanmagan" e'lon qilinadi (soxta hisobot yozilmaydi).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -233,19 +237,25 @@ Deno.serve(async (req: Request) => {
 
   const authHeader = req.headers.get("Authorization") ?? "";
   const token = authHeader.replace(/^Bearer\s+/i, "");
-  if (!token || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    return json({ error: "Avtorizatsiya talab qilinadi", code: "unauthorized" }, 401);
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    return json({ error: "Server konfiguratsiyasi tugallanmagan", code: "not_configured" }, 503);
   }
 
-  const verify = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    global: { headers: { Authorization: authHeader } },
-    auth: { persistSession: false },
-  });
-  const { data: authData, error: authError } = await verify.auth.getUser();
-  if (authError || !authData.user) {
-    return json({ error: "Sessiya yaroqsiz", code: "unauthorized" }, 401);
+  // Mehmon: supabase-js sessiyasiz invoke anon kalitni Bearer qilib yuboradi —
+  // u ham, header umuman bo'lmasa ham mehmon yo'li. Haqiqiy JWT bo'lsa tekshiriladi.
+  let verify: ReturnType<typeof createClient> | null = null;
+  let userId: string | null = null;
+  if (token && token !== SUPABASE_ANON_KEY) {
+    verify = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false },
+    });
+    const { data: authData, error: authError } = await verify.auth.getUser();
+    if (authError || !authData.user) {
+      return json({ error: "Sessiya yaroqsiz", code: "unauthorized" }, 401);
+    }
+    userId = authData.user.id;
   }
-  const userId = authData.user.id;
 
   let payload: RequestPayload;
   try {
@@ -262,9 +272,16 @@ Deno.serve(async (req: Request) => {
     : "career_advice";
 
   // --- kunlik limit ---------------------------------------------------------
-  const { data: remainingRaw } = await verify.rpc("ai_rate_limit_remaining", { p_user_id: userId });
-  const remaining = typeof remainingRaw === "number" ? remainingRaw : null;
-  if (remaining !== null && remaining <= 0) {
+  let limited = false;
+  let remaining: number | null = null;
+  if (verify && userId) {
+    const { data: remainingRaw } = await verify.rpc("ai_rate_limit_remaining", { p_user_id: userId });
+    remaining = typeof remainingRaw === "number" ? remainingRaw : null;
+    if (remaining !== null && remaining <= 0) limited = true;
+  } else if (!guestAllowed(lastIp(req))) {
+    limited = true;
+  }
+  if (limited) {
     await logUsage(userId, action, "rate_limited", null, null, null, "daily_limit");
     return json(
       { error: phrases(payload.lang).rate_limited, code: "rate_limited", retryAt: nextMidnight() },
@@ -275,6 +292,8 @@ Deno.serve(async (req: Request) => {
   const started = Date.now();
   const P = phrases(payload.lang);
   const prompt = buildPrompt(action, payload);
+  // Mehmon uchun remaining null — -1 ni uydirmaslik uchun alohida hisoblanadi.
+  const nextRemaining = remaining === null ? null : Math.max(0, remaining - 1);
 
   if (!AI_CONFIGURED) {
     const advice = ruleBased(action, payload, P);
@@ -297,14 +316,14 @@ Deno.serve(async (req: Request) => {
 
     if (action === "generate_report") {
       const parsed = parseJsonBlock(result.text);
-      if (parsed) return json({ report: parsed, source: PROVIDER, configured: true, remaining: (remaining ?? 0) - 1 });
+      if (parsed) return json({ report: parsed, source: PROVIDER, configured: true, remaining: nextRemaining });
       return json({
         report: structuredFallback(payload, P),
         advice: result.text,
         source: "rules",
         configured: true,
         message: P.no_json,
-        remaining: (remaining ?? 0) - 1,
+        remaining: nextRemaining,
       });
     }
     return json({
@@ -312,7 +331,7 @@ Deno.serve(async (req: Request) => {
       reply: result.text,
       source: PROVIDER,
       configured: true,
-      remaining: (remaining ?? 0) - 1,
+      remaining: nextRemaining,
     });
   } catch (err) {
     await logUsage(userId, action, "error", null, null, Date.now() - started, "provider_error");
@@ -337,8 +356,39 @@ function nextMidnight(): string {
   return d.toISOString();
 }
 
+// --- mehmon (JWT'siz) limit -------------------------------------------------
+// Izolyat xotirasida: har bir IP kuniga GUEST_DAILY_LIMIT so'rov. Funksiya
+// bir necha nusxada ishlashi mumkin — hisoblagich aniq emas, shuning uchun
+// mehmonga qolgan son raqami qaytarilmaydi (remaining: null).
+const GUEST_DAILY_LIMIT = 20;
+const guestHits = new Map<string, { day: string; count: number }>();
+
+function lastIp(req: Request): string {
+  const parts = (req.headers.get("x-forwarded-for") ?? "")
+    .split(",")
+    .map(s => s.trim())
+    .filter(Boolean);
+  // Proxy o'z kuzatuvchi IP'sini oxirga qo'shadi — birinchi (mijoz yuborilgan)
+  // ishonchsiz, shuning uchun oxirgisi olinadi.
+  return parts[parts.length - 1] ?? "unknown";
+}
+
+function guestAllowed(ip: string): boolean {
+  const day = new Date().toISOString().slice(0, 10);
+  const rec = guestHits.get(ip);
+  if (!rec || rec.day !== day) {
+    if (guestHits.size > 10_000) {
+      for (const [key, value] of guestHits) if (value.day !== day) guestHits.delete(key);
+    }
+    guestHits.set(ip, { day, count: 1 });
+    return true;
+  }
+  rec.count += 1;
+  return rec.count <= GUEST_DAILY_LIMIT;
+}
+
 async function logUsage(
-  userId: string,
+  userId: string | null,
   functionName: string,
   status: "ok" | "rate_limited" | "unconfigured" | "error",
   promptTokens: number | null,

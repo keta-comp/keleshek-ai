@@ -59,7 +59,7 @@ export default function AiMentor() {
 
   const context = useMemo(() => buildContext(results, scoring, answers), [results, scoring, answers]);
   const chips = useMemo(() => suggestionChips(context), [context]);
-  const blocked = !user || !isSupabaseConfigured;
+  const blocked = !isSupabaseConfigured;
 
   const submit = (text: string) => {
     const value = text.trim();
@@ -109,18 +109,8 @@ export default function AiMentor() {
         <div className="flex flex-wrap items-center gap-3 rounded-3xl border border-amber-200 bg-amber-50 px-5 py-4">
           <PlugZap size={17} className="text-amber-600" />
           <p className="flex-1 text-sm text-amber-900">
-            {!user
-              ? t('AI Mentor ishlashi uchun tizimga kiring — so‘rovlar foydalanuvchi JWT’si bilan tekshiriladi.')
-              : t('Backend ulanmagan. Suhbat matnini brauzerda saqlaydi, ammo AI javobi kelmaydi.')}
+            {t('Backend ulanmagan. Suhbat matnini brauzerda saqlaydi, ammo AI javobi kelmaydi.')}
           </p>
-          {!user && (
-            <Link
-              to={`${ROUTES.auth}?redirect=${ROUTES.mentor}`}
-              className="btn-k btn-primary rounded-xl px-4 py-2 text-xs font-semibold text-white"
-            >
-              {t('Kirish')}
-            </Link>
-          )}
         </div>
       )}
 
@@ -244,7 +234,7 @@ export default function AiMentor() {
                 }}
                 rows={2}
                 maxLength={1200}
-                placeholder={blocked ? t('Yuborish uchun tizimga kiring') : t('Savolingizni yozing… (Enter — yuborish, Shift+Enter — yangi qator)')}
+                placeholder={t('Savolingizni yozing… (Enter — yuborish, Shift+Enter — yangi qator)')}
                 className="min-h-[52px] flex-1 resize-none rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3 text-sm text-keleshek-ink outline-none placeholder:text-keleshek-muted/70 focus:border-keleshek-purple"
               />
               <button

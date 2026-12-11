@@ -41,6 +41,7 @@ import { useT } from '../i18n/hooks';
 import { useTestStore } from '../stores/testStore';
 import Reveal from '../components/shared/Reveal';
 import ScrollPath from '../components/shared/ScrollPath';
+import AiAssistantWidget from '../components/shared/AiAssistantWidget';
 
 const careerIcons: Record<string, typeof Target> = {
   shifokor: Stethoscope,
@@ -998,6 +999,9 @@ export default function Home() {
           </div>
         </Reveal>
       </section>
+
+      {/* Suzuvchi AI yordamchi — chat paneli Mentor sahifasi bilan bitta suhbatni bo'lishadi */}
+      <AiAssistantWidget />
     </div>
   );
 }

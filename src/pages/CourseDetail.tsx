@@ -622,6 +622,15 @@ export default function CourseDetail() {
                   {t('{percent}% · {done}/{total} dars bajarilgan', { percent: progress, done: doneSet.size, total: lessonIds.length })}
                 </p>
               </div>
+              {progress === 100 && course.hasCertificate && (
+                <Link
+                  to={ROUTES.certificates}
+                  className="flex items-center gap-2 rounded-2xl bg-keleshek-purple-glow px-3 py-2.5 text-sm font-semibold text-keleshek-purple-dark transition-colors hover:bg-keleshek-purple/10"
+                >
+                  <GraduationCap size={16} className="shrink-0" />
+                  {t('Kurs yakunlandi! Sertifikatni koʻrish')}
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => void drop(course.id).then(refreshCourse)}

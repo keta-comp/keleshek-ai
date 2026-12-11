@@ -80,6 +80,7 @@ export const market: Record<string, string> = {
   'Kursga yozilgansiz': 'Kursqa jazılǵansız',
   '{percent}% · {done}/{total} dars bajarilgan': '{percent}% · {done}/{total} sabaq orınlanǵan',
   'Yozuvidan chiqish': 'Jazbadan shıǵıw',
+  'Kurs yakunlandi! Sertifikatni koʻrish': 'Kurs juwmaqlandı! Sertifikattı kóriw',
   'Sotib olish uchun tizimga kiring': 'Satıp alıw ushın tizimge kiriń',
   'To\'lov so\'rovi hisobingizga bog\'lanadi, shuning uchun avval kiring. Pul birinchi bosishda yechilmaydi — administrator tasdig\'igacha kurs yopiq qoladi.': 'Tólem sorawı esabıńızǵa baylanıladı, sonlıqtan aldın kiriń. Birinshi basıwda pul túsirilmeydi — ádmin tastıyıqlaǵansha kurs jabıq qaladı.',
   'Kursga yozilish': 'Kursqa jazılıw',

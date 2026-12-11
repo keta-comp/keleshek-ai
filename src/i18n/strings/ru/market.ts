@@ -80,6 +80,7 @@ export const market: Record<string, string> = {
   'Kursga yozilgansiz': 'Вы записаны на курс',
   '{percent}% · {done}/{total} dars bajarilgan': '{percent}% · выполнено уроков {done}/{total}',
   'Yozuvidan chiqish': 'Отменить запись',
+  'Kurs yakunlandi! Sertifikatni koʻrish': 'Курс завершён! Посмотреть сертификат',
   'Sotib olish uchun tizimga kiring': 'Войдите, чтобы купить',
   'To\'lov so\'rovi hisobingizga bog\'lanadi, shuning uchun avval kiring. Pul birinchi bosishda yechilmaydi — administrator tasdig\'igacha kurs yopiq qoladi.': 'Запрос на оплату привязывается к вашему аккаунту, поэтому сначала войдите. Деньги при первом нажатии не списываются — курс остаётся закрытым до подтверждения администратором.',
   'Kursga yozilish': 'Записаться на курс',

@@ -80,6 +80,7 @@ export const market: Record<string, string> = {
   'Kursga yozilgansiz': 'You are enrolled in this course',
   '{percent}% · {done}/{total} dars bajarilgan': '{percent}% · {done}/{total} lessons done',
   'Yozuvidan chiqish': 'Unenrol',
+  'Kurs yakunlandi! Sertifikatni koʻrish': 'Course completed! View your certificate',
   'Sotib olish uchun tizimga kiring': 'Sign in to buy',
   'To\'lov so\'rovi hisobingizga bog\'lanadi, shuning uchun avval kiring. Pul birinchi bosishda yechilmaydi — administrator tasdig\'igacha kurs yopiq qoladi.': 'The payment request is linked to your account, so sign in first. No money is taken on the first click — the course stays closed until an administrator confirms it.',
   'Kursga yozilish': 'Enrol in the course',

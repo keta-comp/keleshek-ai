@@ -33,5 +33,5 @@ export const detail: Record<string, string> = {
   '{count} ta': '{count} dane',
   Mentorlar: 'Ustazlar',
   Mentor: 'Ustaz',
-  Universitet: 'Unibersitet',
+  Universitet: 'Universitet',
 };

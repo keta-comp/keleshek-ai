@@ -17,7 +17,7 @@ export const marketplace: Record<string, string> = {
     '{sourced}/{total} jazba rásmiy derek siltemesi menen kelgen, biraq hali administrator tekseriwinen ótpegen — sanlardı kepillengen dep qabıl etpeń.',
   'Hozircha hech bir yozuv manba bilan tasdiqlanmagan — raqamlarni tekshirilgan deb qabul qilmang.':
     'Házirsha birde bir jazba derek menen tastıyıqlanbaǵan — sanlardı tekserilgen dep qabıl etpeń.',
-    Universitet: 'Unibersitet',
+    Universitet: 'Universitet',
 
   // ── Universitetler: tapsırmalar ──────────────────────────────────────────
   '{career} uchun mos OTMlar': '{career} ushın sáykes OTMlar',

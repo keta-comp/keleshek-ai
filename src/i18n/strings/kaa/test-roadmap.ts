@@ -153,4 +153,7 @@ export const testRoadmap: Record<string, string> = {
   'Mentor bilan muhokama': 'Mentor menen taldlayıw',
   'Backend ulangach reja {tables} jadvallariga yoziladi.':
     'Backend ulanǵanda reja {tables} kestelerine jazıladı.',
+  'Natija hozircha faqat shu brauzerda saqlangan — serverga yozib bo‘lmadi. Tizimga kirib qayta urinib ko‘ring.':
+    'Nátiyje házirshe tek bul brauzerde saqlanǵan — serverge jazıp bolmadı. Sistemaǵa kirip qaytadan urınıp kóriń.',
+  'Natija serverga saqlanmadi': 'Nátiyje serverge saqlanmadı',
 };

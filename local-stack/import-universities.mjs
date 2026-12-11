@@ -93,21 +93,19 @@ for (const item of institutions) {
   if (existingId) updated++;
   else inserted++;
 
-  const degreeLevels = Array.isArray(item.degrees) && item.degrees.length
-    ? item.degrees.map(d => (d === 'magistr' ? 'magistr' : 'bakalavr'))
-    : ['bakalavr'];
-
+  // Manba dataset (4-007-0006) faqat bakalavriat yo'nalishlarini beradi —
+  // shuning uchun har bir yo'nalish faqat bakalavr sifatida yoziladi.
+  // Universitetning magistr darajasi borligi u bir yo'nalishda magistratura
+  // ham borligini isbotlamaydi; uydirma bo'lmasligi uchun takrorlanmaydi.
   for (const spec of item.specializations ?? []) {
-    for (const level of [...new Set(degreeLevels)]) {
-      const r = await stack.query(
-        `insert into public.university_programs (
-           university_id, name, degree_level, verification_status, source_url
-         ) values ($1, $2, $3, 'unverified', $4)
-         on conflict (university_id, name, degree_level) do nothing`,
-        [id, spec, level, sourceUrl]
-      );
-      programs += r.affectedRows ?? 0;
-    }
+    const r = await stack.query(
+      `insert into public.university_programs (
+         university_id, name, degree_level, verification_status, source_url
+       ) values ($1, $2, 'bakalavr', 'unverified', $3)
+       on conflict (university_id, name, degree_level) do nothing`,
+      [id, spec, sourceUrl]
+    );
+    programs += r.affectedRows ?? 0;
   }
 }
 

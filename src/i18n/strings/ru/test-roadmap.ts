@@ -153,4 +153,7 @@ export const testRoadmap: Record<string, string> = {
   'Mentor bilan muhokama': 'Обсудить с наставником',
   'Backend ulangach reja {tables} jadvallariga yoziladi.':
     'Когда бэкенд будет подключён, план сохранится в таблицы {tables}.',
+  'Natija hozircha faqat shu brauzerda saqlangan — serverga yozib bo‘lmadi. Tizimga kirib qayta urinib ko‘ring.':
+    'Пока результат сохранён только в этом браузере — записать на сервер не удалось. Войдите и попробуйте ещё раз.',
+  'Natija serverga saqlanmadi': 'Результат не сохранён на сервере',
 };

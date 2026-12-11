@@ -69,4 +69,11 @@ export const authFlow: Record<string, string> = {
   'Parolni o\'zgartirish': 'Изменить пароль',
   'Noma\'lum xato': 'Неизвестная ошибка',
   'Sessiya topilmadi': 'Сессия не найдена',
+  'Parol kamida 8 ta belgidan iborat bo‘lishi kerak': 'Пароль должен содержать не менее 8 символов',
+  'Bu muhitda elektron pochta yuborilmaydi — parolni Sozlamalar sahifasidan o‘zgartirasiz': 'В этом окружении электронная почта не отправляется — измените пароль в разделе «Настройки»',
+  'Bu muhitda parolni tiklab bo‘lmaydi': 'В этом окружении пароль нельзя восстановить',
+  'Elektron pochta ulanishi sozlanmagan, shuning uchun tiklash havolasi ham kelmaydi. Tizimga kirib, Sozlamalar sahifasidan parolni yangilang.': 'Отправка писем не настроена, поэтому ссылка для восстановления не придёт. Войдите в аккаунт и обновите пароль в разделе «Настройки».',
+  'Hisobingiz tayyor, panele o‘tkazilmoqda…': 'Аккаунт готов, перенаправляем в панель…',
+  'Kamida 8 ta belgi': 'Минимум 8 символов',
+  'Yangi parol kamida 8 ta belgidan iborat bo‘lishi kerak': 'Новый пароль должен содержать не менее 8 символов',
 };

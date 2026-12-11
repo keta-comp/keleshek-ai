@@ -69,4 +69,11 @@ export const authFlow: Record<string, string> = {
   'Parolni o\'zgartirish': 'Paroldı ózgertiw',
   'Noma\'lum xato': 'Belgisiz qátelik',
   'Sessiya topilmadi': 'Sessiya tabılmadı',
+  'Parol kamida 8 ta belgidan iborat bo‘lishi kerak': 'Parol keminde 8 belgiden turıwı kerek',
+  'Bu muhitda elektron pochta yuborilmaydi — parolni Sozlamalar sahifasidan o‘zgartirasiz': 'Bul muhitte elektron pošta jiberilmeydi — paroldı Sozlamalar betinen ózgertiń',
+  'Bu muhitda parolni tiklab bo‘lmaydi': 'Bul muhitte paroldı tiklew múmkin emes',
+  'Elektron pochta ulanishi sozlanmagan, shuning uchun tiklash havolasi ham kelmaydi. Tizimga kirib, Sozlamalar sahifasidan parolni yangilang.': 'Elektron pošta ulanısı ornatılmagan, sonlıqtan tiklew siltemesi de kelmeydi. Kiriń da, paroldı Sozlamalar betinen jańalań.',
+  'Hisobingiz tayyor, panele o‘tkazilmoqda…': 'Hisapıń tayar, panelge ótkazılmaqda…',
+  'Kamida 8 ta belgi': 'Keminde 8 belgi',
+  'Yangi parol kamida 8 ta belgidan iborat bo‘lishi kerak': 'Jańa parol keminde 8 belgiden turıwı kerek',
 };

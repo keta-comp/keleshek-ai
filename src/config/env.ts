@@ -25,6 +25,16 @@ export const env = {
 export const isSupabaseConfigured =
   isRealSupabaseUrl(SUPABASE_URL) && isJwt(SUPABASE_ANON_KEY);
 
+/**
+ * Faqat hosted Supabase elektron pochta haqiqatan yuboradi. Lokal shimda
+ * (`/auth/v1/recover`) xat jo‘natilmaydi, shuning uchun UI «havola yubordik»
+ * deb da'vo qila olmaydi.
+ */
+export const isHostedSupabase = /^https:\/\/[a-z0-9-]+\.supabase\.(co|in|red)$/i.test(SUPABASE_URL);
+
+// GoTrue va lokal shim bir xil qoida: parol kamida 8 belgi.
+export const MIN_PASSWORD_LENGTH = 8;
+
 export const missingBackendKeys: string[] = [
   ...(!isRealSupabaseUrl(SUPABASE_URL) ? ['VITE_SUPABASE_URL'] : []),
   ...(!isJwt(SUPABASE_ANON_KEY) ? ['VITE_SUPABASE_ANON_KEY'] : []),

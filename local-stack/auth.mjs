@@ -204,7 +204,13 @@ export function createAuth(stack, secret) {
           [email, hashPassword(password), JSON.stringify({ ...metadata, email })]
         );
         const user = rows[0];
-        return json({ ...publicUser(user), session: await tokens(user), confirmed_at: new Date().toISOString() }, 200);
+        // GoTrue avtotasdiq rejimida javob YASSI bo'ladi: `access_token`,
+        // `refresh_token`, `user`. @supabase/auth-js `hasSession()` shu uchta
+        // maydonni tanada izlaydi — ular `{ ..., session }` ichiga qamalsa,
+        // mijoz `session: null` deb hisoblaydi va ro'yxatdan o'tgan odam
+        // kirgan bo'lmay qoladi.
+        const session = await tokens(user);
+        return json({ ...session, confirmed_at: new Date().toISOString() }, 200);
       }
 
       if (path.startsWith('/token') && method === 'POST') {

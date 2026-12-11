@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabase';
 import { useNavigate } from 'react-router-dom';
 import { CITIES, formatGrade, GRADE_OPTIONS, normalizeGrade, REGIONS } from '../config/locality';
 import { ROUTES } from '../config/routes';
+import { MIN_PASSWORD_LENGTH } from '../config/env';
 import { useT } from '../i18n/hooks';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 
@@ -223,8 +224,8 @@ export default function Settings() {
     setPasswordError(null);
     setPasswordSuccess(false);
 
-    if (newPassword.length < 6) {
-      setPasswordError(t('Yangi parol kamida 6 ta belgidan iborat bo‘lishi kerak'));
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      setPasswordError(t('Yangi parol kamida 8 ta belgidan iborat bo‘lishi kerak'));
       return;
     }
     if (newPassword !== confirmNewPassword) {

@@ -69,4 +69,11 @@ export const authFlow: Record<string, string> = {
   'Parolni o\'zgartirish': 'Change password',
   'Noma\'lum xato': 'Unknown error',
     'Sessiya topilmadi': 'Session not found',
+  'Parol kamida 8 ta belgidan iborat bo‘lishi kerak': 'The password must be at least 8 characters long',
+  'Bu muhitda elektron pochta yuborilmaydi — parolni Sozlamalar sahifasidan o‘zgartirasiz': 'Email is not sent in this environment — change your password in Settings',
+  'Bu muhitda parolni tiklab bo‘lmaydi': 'Password recovery is unavailable in this environment',
+  'Elektron pochta ulanishi sozlanmagan, shuning uchun tiklash havolasi ham kelmaydi. Tizimga kirib, Sozlamalar sahifasidan parolni yangilang.': 'Email delivery is not configured, so no reset link will arrive. Sign in and update your password in Settings.',
+  'Hisobingiz tayyor, panele o‘tkazilmoqda…': 'Your account is ready, taking you to the dashboard…',
+  'Kamida 8 ta belgi': 'At least 8 characters',
+  'Yangi parol kamida 8 ta belgidan iborat bo‘lishi kerak': 'The new password must be at least 8 characters long',
 };

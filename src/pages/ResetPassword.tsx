@@ -4,6 +4,7 @@ import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Lock, ShieldCheck } fro
 import { supabase } from '../lib/supabase';
 import { useAuthStore, passwordStrength } from '../stores/authStore';
 import { ROUTES } from '../config/routes';
+import { MIN_PASSWORD_LENGTH } from '../config/env';
 import { useT } from '../i18n/hooks';
 
 const fieldCls =
@@ -32,7 +33,7 @@ export default function ResetPassword() {
         const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
         if (cancelled) return;
         if (exchangeError) {
-          setError('Havola yaroqsiz yoki muddati tugagan.');
+          setError(t('Havola yaroqsiz yoki muddati tugagan.'));
           setStage('invalid');
           return;
         }
@@ -53,8 +54,8 @@ export default function ResetPassword() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (password.length < 6) return setError('Parol kamida 6 ta belgidan iborat bo‘lishi kerak');
-    if (password !== repeat) return setError('Parollar mos kelmadi');
+    if (password.length < MIN_PASSWORD_LENGTH) return setError(t('Yangi parol kamida 8 ta belgidan iborat bo‘lishi kerak'));
+    if (password !== repeat) return setError(t('Parollar mos kelmadi'));
     setStage('saving');
     const { error: err } = await completePasswordReset(password);
     if (err) {

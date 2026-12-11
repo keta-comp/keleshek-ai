@@ -26,6 +26,7 @@ import { useUniversityCatalog } from '../hooks/useUniversityCatalog';
 import { TOTAL_QUESTIONS } from '../data/assessmentBank';
 import { ROUTES } from '../config/routes';
 import { GRADE_OPTIONS, REGIONS } from '../config/locality';
+import { isHostedSupabase, MIN_PASSWORD_LENGTH } from '../config/env';
 import { formatNumber } from '../i18n';
 import { useT } from '../i18n/hooks';
 
@@ -39,7 +40,7 @@ const errorMessages: Record<string, string> = {
   'Invalid login credentials': "Email yoki parol noto'g'ri",
   'Email not confirmed': 'Email manzilingizni tasdiqlang',
   'User already registered': "Bu email allaqachon ro'yxatdan o'tgan",
-  'Password should be at least': 'Parol kamida 6 ta belgidan iborat bo‘lishi kerak',
+  'Password should be at least': 'Parol juda qisqa — kamida 8 ta belgi kiriting',
   'signup is disabled': "Ro'yxatdan o'tish vaqtincha o‘chirilgan",
   'For more information': '',
   'rate limit': "Juda ko'p urinish — bir necha daqiqadan so'ng qayta urinib ko'ring",
@@ -115,6 +116,7 @@ export default function Auth() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [awaitingEmail, setAwaitingEmail] = useState(false);
 
   const isSignup = mode === 'signup';
   const isRecover = mode === 'recover';
@@ -126,6 +128,7 @@ export default function Auth() {
     setError(null);
     setInfo(null);
     setSuccess(false);
+    setAwaitingEmail(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -141,10 +144,10 @@ export default function Auth() {
     }
 
     if (isSignup) {
-      if (!firstName.trim() || !lastName.trim()) return setError('Ism va familiyangizni kiriting');
-      if (password.length < 6) return setError('Parol kamida 6 ta belgidan iborat bo‘lishi kerak');
-      if (phone.trim().length !== 9) return setError('Telefon raqamini 9 ta raqam bilan kiriting');
-      if (!accepted) return setError('Foydalanish shartlariga rozilik bildiring');
+      if (!firstName.trim() || !lastName.trim()) return setError(t('Ism va familiyangizni kiriting'));
+      if (password.length < MIN_PASSWORD_LENGTH) return setError(t('Parol kamida 8 ta belgidan iborat bo‘lishi kerak'));
+      if (phone.trim().length !== 9) return setError(t('Telefon raqamini 9 ta raqam bilan kiriting'));
+      if (!accepted) return setError(t('Foydalanish shartlariga rozilik bildiring'));
 
       const fullName = `${firstName.trim()} ${lastName.trim()}`;
       sessionStorage.setItem(
@@ -164,6 +167,7 @@ export default function Auth() {
       });
       if (err) return setError(translateError(err));
       setSuccess(true);
+      setAwaitingEmail(Boolean(needsConfirmation));
       if (needsConfirmation) return;
       setTimeout(() => navigate(redirectAfter), 900);
     } else {
@@ -293,13 +297,37 @@ export default function Auth() {
               </h1>
               <p className="mt-1 text-sm text-keleshek-muted">
                 {isRecover
-                  ? t('Email manzilingizni kiriting — tiklash havolasini yuboramiz')
+                  ? isHostedSupabase
+                    ? t('Email manzilingizni kiriting — tiklash havolasini yuboramiz')
+                    : t('Bu muhitda elektron pochta yuborilmaydi — parolni Sozlamalar sahifasidan o‘zgartirasiz')
                   : isSignup
                     ? t("Bir daqiqada ro'yxatdan o'ting va kasb yo'nalishingizni toping")
                     : t('Email va parolingizni kiriting')}
               </p>
 
-              {success ? (
+              {isRecover && !isHostedSupabase ? (
+                <div className="mt-7 rounded-3xl border border-amber-200 bg-amber-50/70 p-6 text-center">
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                    <Mail size={26} />
+                  </span>
+                  <h3 className="mt-4 font-display text-lg font-bold text-keleshek-ink">
+                    {t('Bu muhitda parolni tiklab bo‘lmaydi')}
+                  </h3>
+                  <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-keleshek-muted">
+                    {t(
+                      'Elektron pochta ulanishi sozlanmagan, shuning uchun tiklash havolasi ham kelmaydi. Tizimga kirib, Sozlamalar sahifasidan parolni yangilang.',
+                    )}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => switchMode('signin')}
+                    className="btn-primary mt-5 flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-sm font-semibold text-white"
+                  >
+                    {t('Kirish sahifasiga qaytish')}
+                    <ArrowRight size={16} />
+                  </button>
+                </div>
+              ) : success ? (
                 <div className="mt-8 flex flex-col items-center py-10 text-center">
                   <span className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-500">
                     <CheckCircle2 size={32} />
@@ -314,7 +342,9 @@ export default function Auth() {
                   <p className="mt-1 max-w-xs text-sm text-keleshek-muted">
                     {isRecover
                       ? t('{email} manziliga tiklash havolasi yuborildi. Havolani ochib, yangi parol kiriting.', { email })
-                      : t('Email tasdiqlash so‘ralgan bo‘lishi mumkin — kelgan xatdagi havolani oching.')}
+                      : awaitingEmail
+                        ? t('Email tasdiqlash so‘ralgan bo‘lishi mumkin — kelgan xatdagi havolani oching.')
+                        : t('Hisobingiz tayyor, panele o‘tkazilmoqda…')}
                   </p>
                   {!isRecover && (
                     <button
@@ -418,7 +448,7 @@ export default function Auth() {
                         minLength={6}
                         value={password}
                         onChange={e => setPassword(e.target.value)}
-                        placeholder={isSignup ? t('Kamida 6 ta belgi') : '••••••••'}
+                        placeholder={isSignup ? t('Kamida 8 ta belgi') : '••••••••'}
                         className={`${fieldCls} pl-11 pr-11`}
                       />
                       <button

@@ -40,6 +40,7 @@ import { formatNumber } from '../i18n';
 import { useT } from '../i18n/hooks';
 import { useTestStore } from '../stores/testStore';
 import Reveal from '../components/shared/Reveal';
+import ScrollPath from '../components/shared/ScrollPath';
 
 const careerIcons: Record<string, typeof Target> = {
   shifokor: Stethoscope,
@@ -514,6 +515,7 @@ function MatchPreview({ catalog }: { catalog: CareerCatalog | null }) {
 
 export default function Home() {
   const t = useT();
+  const pageRef = useRef<HTMLDivElement>(null);
   const catalog = useUniversityCatalog();
   const uniList = catalog?.list ?? [];
   const uniCount = catalog ? formatNumber(catalog.list.length) : '—';
@@ -558,7 +560,10 @@ export default function Home() {
   ];
 
   return (
-    <div className="overflow-hidden">
+    <div ref={pageRef} className="relative overflow-hidden">
+      {/* Sahifa bo'ylab scroll bilan chiziladigan "yo'l" — dekorativ qatlam */}
+      <ScrollPath targetRef={pageRef} />
+
       {/* ---------------------------------------------------------- hero */}
       <section className="grain relative pt-28 pb-16 sm:pt-32 lg:pt-36 lg:pb-24">
         <div className="halo -top-24 right-[-6%] h-[520px] w-[520px] bg-keleshek-purple/25" />

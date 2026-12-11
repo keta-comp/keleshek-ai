@@ -7,7 +7,7 @@
  * oʻtdi» demaydi. Progress `lesson_progress` holatidan qayta hisoblanadi —
  * saqlangan foizga ishonilmaydi.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -393,6 +393,7 @@ export default function CourseDetail() {
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const playerRef = useRef<HTMLDivElement | null>(null);
 
   const user = useAuthStore(s => s.user);
   const enrollments = useLearningStore(s => s.enrollments);
@@ -445,6 +446,12 @@ export default function CourseDetail() {
     () => new Set(lessons.filter(l => l.courseId === course?.id && l.completed).map(l => l.lessonId)),
     [lessons, course],
   );
+  // «Boshlash / davom etish» har doim tartibli birinchi bajarilmagan darsni ochadi.
+  const orderedLessons = useMemo(() => (course?.modules ?? []).flatMap(m => m.lessons), [course]);
+  const nextLesson = useMemo(
+    () => orderedLessons.find(l => !doneSet.has(l.id)) ?? orderedLessons[0] ?? null,
+    [orderedLessons, doneSet],
+  );
   // `lessons_select` siyosati yozilmagan o'quvchiga faqat `is_preview` darslarni
   // qaytaradi (`can_view_module`), shuning uchun bepul kurs ham yozilishni kutadi.
   const canView = (lesson: DraftLesson) => lesson.isPreview || hasAccess;
@@ -465,12 +472,21 @@ export default function CourseDetail() {
     );
   }
 
+  // Darsni ochadi va pleerni ko‘rinadigan joyga og‘diradi.
+  const openLesson = (lesson: DraftLesson) => {
+    setActiveLesson(lesson);
+    window.setTimeout(() => playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  };
+
   const handleEnroll = async () => {
     setBusy(true);
     const result = await enroll({ id: course.id, title: course.title, isFree: course.isFree, price: course.price });
     if (result.ok) {
       await refreshCourse();
       setNotice(null);
+      // Yozilgach kurs darhol boshlanadi: birinchi dars ochilib, pleerga scroll.
+      const first = course.modules.flatMap(m => m.lessons)[0];
+      if (first) openLesson(first);
     } else {
       // Store server xabarini saqlaydi (masalan «backend ulangachani…») —
       // shu sababli bu yerda matn ixtiro qilinmaydi. Auth kutilganida esa
@@ -589,6 +605,15 @@ export default function CourseDetail() {
               <div className="flex items-center gap-2 rounded-2xl bg-emerald-50 px-3 py-2.5 text-sm font-semibold text-emerald-700">
                 <CheckCircle2 size={16} /> {t('Kursga yozilgansiz')}
               </div>
+              {nextLesson && (
+                <button
+                  type="button"
+                  onClick={() => openLesson(nextLesson)}
+                  className="btn-primary btn-k w-full rounded-xl py-3 text-sm font-semibold text-white"
+                >
+                  {progress === 0 ? t('Kursni boshlash') : progress === 100 ? t('Kursni qayta ko‘rish') : t('Davom etish')}
+                </button>
+              )}
               <div>
                 <div className="h-2 overflow-hidden rounded-full bg-emerald-100">
                   <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-600 transition-all" style={{ width: `${progress}%` }} />
@@ -662,7 +687,7 @@ export default function CourseDetail() {
       </div>
 
       {activeLesson && (
-        <div>
+        <div ref={playerRef}>
           <h2 className="mb-3 font-display text-lg font-bold text-keleshek-ink">{t('Tanlangan dars')}</h2>
           <LessonPlayer
             lesson={activeLesson}

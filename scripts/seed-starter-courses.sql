@@ -42,9 +42,9 @@ INSERT INTO course_modules (id, course_id, title, description, order_index) VALU
 ('0cb20618-e15e-48dd-8ed8-363171e57732','ff722628-37ea-4e38-a166-9d37644aeddf','O''zingni taniy boshlash','Qiziqish, qobiliyat va qiymatlaringizni ajratib ko''rish',0),
 ('9284daad-7255-4b9e-aec6-3bb098248500','ff722628-37ea-4e38-a166-9d37644aeddf','Kasblar olamini o''rganish','Ma''lumot topish, sohalar bilan tanishish va kasbni sinash',1),
 ('06b33d41-e542-4a9e-81e0-d36ad386bc3c','ff722628-37ea-4e38-a166-9d37644aeddf','Qaror va reja','Tanlovlarni solishtirish va harakat rejasi tuzish',2),
-('7c7c06fb-5779-4500-ae01-30f53db488a3','e24fa831-09b5-4705-a2d4-69eaf425085f','Dasturlash bilan tanishuv','Dastur qanday ishlaydi va dasturchi nima qiladi',0),
-('1752f089-6b66-46b8-afef-a62745c14041','e24fa831-09b5-4705-a2d4-69eaf425085f','Birinchi kodingiz','Brauzerda JavaScript bilan amaliy mashqlar',1),
-('14e99810-e594-49c0-a7f4-8dc77f50a71e','e24fa831-09b5-4705-a2d4-69eaf425085f','Yo''nalish tanlash va reja','Qaysi sohadan boshlash va qanday o''rganish',2),
+('7c7c06fb-5779-4500-ae01-30f53db488a3','e24fa831-09b5-4705-a2d4-69eaf425085f','Dasturlash bilan tanishuv','Dastur qanday ishlaydi va dasturchi nima qiladi',1),
+('1752f089-6b66-46b8-afef-a62745c14041','e24fa831-09b5-4705-a2d4-69eaf425085f','Birinchi kodingiz','Brauzerda JavaScript bilan amaliy mashqlar',2),
+('14e99810-e594-49c0-a7f4-8dc77f50a71e','e24fa831-09b5-4705-a2d4-69eaf425085f','Yo''nalish tanlash va reja','Qaysi sohadan boshlash va qanday o''rganish',3),
 ('ab2b4f61-2425-49f4-accd-7272d0f26467','bacc731f-90d9-4057-87b3-0960d67577d9','Test formatini tushunish','Qoidalar, fanlar va ballar bilan ishlash',0),
 ('19769640-d99e-42c6-9b62-aa3b973faa41','bacc731f-90d9-4057-87b3-0960d67577d9','Samarali tayyorgarlik','Kunlik reja, xatolar daftari va sinov testlari',1),
 ('fb3cabf8-9825-48d6-8b86-45b63343f874','bacc731f-90d9-4057-87b3-0960d67577d9','Test kuni','Vaqt boshqaruvi va hayajon bilan ishlash',2);
@@ -1061,7 +1061,7 @@ Amaliyot: uch haftalik uchta kichik belgi yozing (har hafta bitta, aniq: «kasrl
 INSERT INTO course_modules (id, course_id, title, description, order_index) VALUES
 ('8250646a-5755-4a81-a216-1ac58880ebef','e24fa831-09b5-4705-a2d4-69eaf425085f',
  'Video darslar (YouTube)',
- 'Dasturlash bo''yicha o''zbek tilidagi ochiq video kurslar. Har bir video YouTube''da ommaviy joylashgan — muallif va kanal nomi dars tavsifida ko''rsatiladi.',3);
+ 'Dasturlash bo''yicha o''zbek tilidagi ochiq video kurslar. Har bir video YouTube''da ommaviy joylashgan — muallif va kanal nomi dars tavsifida ko''rsatiladi.',0);
 
 INSERT INTO lessons (id, module_id, title, description, order_index, content_type, text_content, video_url, video_duration, is_preview) VALUES
 ('e84a1923-9542-4ff9-bce6-b6550067186f','8250646a-5755-4a81-a216-1ac58880ebef',

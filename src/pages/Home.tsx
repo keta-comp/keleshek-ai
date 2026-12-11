@@ -1,5 +1,14 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import {
+  motion,
+  MotionConfig,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  type Variants,
+} from 'framer-motion';
 import {
   ArrowRight,
   Bell,
@@ -162,6 +171,161 @@ const faqs = [
   },
 ];
 
+type HeroBadge = {
+  icon: typeof Target;
+  value: string;
+  label: string;
+  position: string;
+  delay: number;
+};
+
+const heroEase: [number, number, number, number] = [0.2, 0.8, 0.25, 1];
+
+const heroRise: Variants = {
+  hidden: { opacity: 0, y: 22, scale: 0.97 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.75, ease: heroEase } },
+};
+
+/**
+ * Hero sahnasi. Rasm kesilgan qirrali (fon shaffof), shuning uchun u
+ * oddiy "kartochka" ichiga emas, halqa + yorugʻlik koʻli ustiga turadi.
+ * Qatlamlar turli chuqurlikda siljiydi: sichqoncha harakati rasmni
+ * sekin, yorliqlarni kuchliroq buradi. Sensorli ekranlarda va
+ * `prefers-reduced-motion` yoqilganda parallax umuman hisoblanmaydi.
+ */
+function HeroStage({ badges }: { badges: HeroBadge[] }) {
+  const t = useT();
+  const reduce = useReducedMotion();
+  const box = useRef<HTMLDivElement>(null);
+
+  const px = useMotionValue(0);
+  const py = useMotionValue(0);
+  const spring = { stiffness: 55, damping: 15, mass: 0.8 };
+  const sx = useSpring(px, spring);
+  const sy = useSpring(py, spring);
+
+  const ringX = useTransform(sx, [-1, 1], [20, -20]);
+  const ringY = useTransform(sy, [-1, 1], [16, -16]);
+  const photoX = useTransform(sx, [-1, 1], [-16, 16]);
+  const photoY = useTransform(sy, [-1, 1], [-10, 10]);
+  const tiltX = useTransform(sy, [-1, 1], [3.5, -3.5]);
+  const tiltY = useTransform(sx, [-1, 1], [-5, 5]);
+  const chipX = useTransform(sx, [-1, 1], [-34, 34]);
+  const chipY = useTransform(sy, [-1, 1], [-22, 22]);
+
+  function onMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (reduce || event.pointerType === 'touch') return;
+    const rect = box.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return;
+    px.set(((event.clientX - rect.left) / rect.width) * 2 - 1);
+    py.set(((event.clientY - rect.top) / rect.height) * 2 - 1);
+  }
+
+  function onLeave() {
+    px.set(0);
+    py.set(0);
+  }
+
+  return (
+    <MotionConfig reducedMotion="user">
+    <div
+      ref={box}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      className="relative mx-auto w-full max-w-[540px] min-w-0 lg:max-w-none"
+      style={{ perspective: '1200px' }}
+    >
+      {/* Yorugʻlik manbai va halqa: rasm orqasidagi chuqurlik */}
+      <motion.div
+        style={{ x: ringX, y: ringY }}
+        className="pointer-events-none absolute inset-0 flex items-center justify-center"
+      >
+        <svg viewBox="0 0 600 600" className="h-[92%] w-[92%] max-w-[560px]" aria-hidden="true">
+          <defs>
+            <linearGradient id="hero-ring-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#a08bff" />
+              <stop offset="52%" stopColor="#7c5cff" />
+              <stop offset="100%" stopColor="#4b2fd6" />
+            </linearGradient>
+            <radialGradient id="hero-core-grad">
+              <stop offset="0%" stopColor="rgba(124, 92, 255, 0.30)" />
+              <stop offset="100%" stopColor="rgba(124, 92, 255, 0)" />
+            </radialGradient>
+          </defs>
+          <circle cx="300" cy="300" r="248" fill="url(#hero-core-grad)" />
+          <circle
+            className="hero-ring"
+            cx="300"
+            cy="300"
+            r="248"
+            fill="none"
+            stroke="url(#hero-ring-grad)"
+            strokeOpacity="0.62"
+            strokeWidth="1.5"
+            pathLength={1}
+          />
+          <g className="hero-orbit">
+            <circle
+              cx="300"
+              cy="300"
+              r="222"
+              fill="none"
+              stroke="#7c5cff"
+              strokeOpacity="0.34"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeDasharray="2 26"
+            />
+          </g>
+        </svg>
+      </motion.div>
+
+      {/* Rasm ostidagi yorugʻlik koʻli — obyekt yerda turgandek */}
+      <div className="hero-pool pointer-events-none absolute bottom-[10%] left-1/2 h-32 w-[70%] -translate-x-1/2" />
+
+      <motion.div variants={heroRise} initial="hidden" animate="show" style={{ x: photoX, y: photoY, rotateX: tiltX, rotateY: tiltY }}>
+        <div className={reduce ? 'relative' : 'animate-float relative'}>
+          <img
+            src="/images/hero-students.webp"
+            alt={t("Ikki o'quvchi qo'lida telefon bilan Keleshek AI interfeysini ko'rmoqda")}
+            width={1200}
+            height={800}
+            className="relative z-10 mx-auto block w-full max-w-[520px] lg:max-w-none"
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+      </motion.div>
+
+      {/* Raqamli yorliqlar — qiymatlar bazadan olinadi, soxta foiz yo'q */}
+      <div className="pointer-events-none absolute inset-0 z-20">
+        {badges.map((badge) => (
+          <div key={badge.label} className={`absolute ${badge.position}`}>
+            <motion.div variants={heroRise} initial="hidden" animate="show" style={{ x: chipX, y: chipY }}>
+              <div className={reduce ? '' : 'animate-drift'} style={{ animationDelay: `${badge.delay}s` }}>
+                <div className="glass flex items-center gap-2.5 rounded-2xl py-2 pl-2 pr-3.5">
+                  <span className="clay-icon h-9 w-9 shrink-0">
+                    <badge.icon size={15} className="text-keleshek-purple-dark" />
+                  </span>
+                  <span className="leading-tight">
+                    <span className="block font-display text-[15px] font-extrabold tracking-tight text-keleshek-ink">
+                      {badge.value}
+                    </span>
+                    <span className="block text-[12.5px] font-medium text-keleshek-muted">
+                      {t(badge.label)}
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        ))}
+      </div>
+      </div>
+    </MotionConfig>
+  );
+}
+
 function HeroPanel() {
   const t = useT();
   const menu = [
@@ -199,7 +363,7 @@ function HeroPanel() {
         </span>
       </div>
 
-      <div className="grid grid-cols-[76px_1fr] gap-3 sm:grid-cols-[104px_1fr]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[104px_1fr]">
         <nav className="hidden flex-col gap-1 rounded-3xl bg-white/55 p-2 sm:flex">
           {menu.map((item) => (
             <span
@@ -236,7 +400,7 @@ function HeroPanel() {
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/25 shadow-[inset_0_1px_2px_rgba(20,6,60,0.45)]">
               <div className="h-full w-[65%] rounded-full bg-gradient-to-r from-white/95 to-keleshek-purple-mist" />
             </div>
-            <div className="mt-3 flex items-center justify-between text-[12.5px] text-white/90">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12.5px] text-white/90">
               <span>{t('Reja: 6 oy')}</span>
               <span>{t('Qolgan vaqt: 2 oy')}</span>
             </div>
@@ -364,6 +528,35 @@ export default function Home() {
     { value: `${BANK_CATEGORIES.length}`, label: 'Test bo\'limi' },
   ];
 
+  /*
+   * Yorliqlardagi raqamlar `stats` bilan bir xil manbadan keladi: katalog
+   * o‘qilganida haqiqiy son, bo‘lmaganda «—». Soxta foiz yoki statistikaga
+   * joy yo‘q.
+   */
+  const heroBadges: HeroBadge[] = [
+    {
+      icon: Briefcase,
+      value: careerCount,
+      label: 'Kasb yo\'nalishi',
+      position: 'left-0 -top-7 lg:-left-[7%] lg:top-[1%]',
+      delay: 0.15,
+    },
+    {
+      icon: GraduationCap,
+      value: uniCount,
+      label: 'Universitet',
+      position: 'right-[2%] top-[62%] lg:-right-[4%] lg:top-[30%]',
+      delay: 0.45,
+    },
+    {
+      icon: ClipboardList,
+      value: `${BANK_CATEGORIES.length}`,
+      label: 'Test bo\'limi',
+      position: 'hidden lg:block lg:-left-[6%] lg:top-[54%]',
+      delay: 0.75,
+    },
+  ];
+
   return (
     <div className="overflow-hidden">
       {/* ---------------------------------------------------------- hero */}
@@ -372,7 +565,7 @@ export default function Home() {
         <div className="halo top-40 left-[-10%] h-[420px] w-[420px] bg-keleshek-purple-light/20" />
 
         <div className="relative mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-10">
-          <div>
+          <div className="min-w-0">
             <motion.span
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -393,7 +586,31 @@ export default function Home() {
               <br />
               {t('ishonchli')}
               <br />
-              <span className="text-keleshek-purple-dark">{t('rejalashtir.')}</span>
+              <span className="relative inline-block text-keleshek-purple-dark">
+                {t('rejalashtir.')}
+                <svg
+                  viewBox="0 0 240 14"
+                  preserveAspectRatio="none"
+                  className="absolute -bottom-2 left-0 h-3 w-full"
+                  aria-hidden="true"
+                >
+                  <path
+                    className="hero-underline"
+                    d="M3 9.5c46-6 92-7 140-4 33 1.7 65 4 94 6.5"
+                    fill="none"
+                    stroke="url(#hero-underline-grad)"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    pathLength={1}
+                  />
+                  <defs>
+                    <linearGradient id="hero-underline-grad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#a08bff" />
+                      <stop offset="100%" stopColor="#5b3df5" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </span>
             </motion.h1>
 
             <motion.p
@@ -428,20 +645,10 @@ export default function Home() {
             </motion.div>
           </div>
 
-          <div className="relative">
-            <div className="relative mx-auto max-w-[420px] lg:max-w-none">
-              <div className="relative overflow-hidden rounded-[2.5rem] shadow-depth-lg">
-                <img
-                  src="/images/hero-student.jpg"
-                  alt={t("Kutubxonada laptop bilan shug'ullanayotgan o'quvchi")}
-                  className="h-[420px] w-full object-cover object-top sm:h-[520px]"
-                  loading="eager"
-                  decoding="async"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-keleshek-purple-deep/45 via-transparent to-transparent" />
-              </div>
-
-              <div className="cast-shadow absolute -bottom-10 right-0 w-[88%] animate-drift sm:right-2 lg:w-[80%]">
+          <div className="relative min-w-0">
+            <HeroStage badges={heroBadges} />
+            <div className="cast-shadow relative z-30 mx-auto -mt-8 w-[94%] sm:-mt-12 sm:w-[84%] lg:ml-auto lg:mr-0 lg:w-[88%]">
+              <div className="animate-drift" style={{ animationDelay: '1.2s' }}>
                 <HeroPanel />
               </div>
             </div>

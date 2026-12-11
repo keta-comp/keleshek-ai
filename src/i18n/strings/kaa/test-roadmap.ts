@@ -56,16 +56,16 @@ export const testRoadmap: Record<string, string> = {
   "Baza kerak — maktab dasturidan tashqari ishlang": 'Baza kerek — mektep dástúrinen tıs isleń',
   'Tavsiyalar {career} kasbi talab qiladigan fanlar asosida tuzildi.':
     'Tavsiyalar {career} kásipi talap etetuǵın pánerler tiykarında dúzildi.',
-  'Keleshek AI tahlili': 'Keleshek AI taldayıwı',
+  'Keleshek AI tahlili': 'Keleshek AI talqılawı',
   'Gemini AI shaxsiylashtirilgan izoh berdi': 'Gemini AI jekelesken izoh berdi',
   'Ochiq AI shaxsiylashtirilgan izoh berdi': 'Ashıq AI jekelesken izoh berdi',
-  'Javoblaringiz asosidagi qoidali tahlil': 'Juwaplarıńız tiykarındagı qoidalı taldayıw',
+  'Javoblaringiz asosidagi qoidali tahlil': 'Juwaplarıńız tiykarındagı qoidalı talqılaw',
   'AI xizmati ulanmagan': 'AI xızmeti ulanbaǵan',
   'Maslahat tayyorlanmoqda...': 'Máslahat tayarlanbaqta...',
   "AI maslahati hozircha mavjud emas — backend sozlangach avtomatik ko'rinadi.":
     'AI máslahatı házirshe mawjud emes — backend sazlanǵanda avtomatlıq kórinedi.',
   'Keyingi qadamlar': 'Kelesi qádemler',
-  'Kasbiy tahlilni o\'qing': 'Kásip taldayıwın oqıń',
+  'Kasbiy tahlilni o\'qing': 'Kásip talqılawın oqıń',
   'Nega aynan shu kasb — javoblaringizdan hisoblangan izoh':
     'Nege dál bul kásip — juwaplarıńızdan esaplangan izoh',
   "Yo'l xaritasini oching": 'Jol kartasın ashıń',

@@ -14,7 +14,7 @@ export const kaa: Record<string, string> = {
   'Test natijalari': 'Test nátijeleri',
   Sozlamalar: 'Sazlawlar',
   'AI Mentor': 'AI mentor',
-  'AI tahlil': 'AI taldayıwı',
+  'AI tahlil': 'AI talqılawı',
   'Mening kurslarim': 'Meniń kurslarım',
     Sertifikatlar: 'Sertifikatlar alıw',
     Mentorlar: 'Ustazlar',

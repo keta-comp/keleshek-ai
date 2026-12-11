@@ -217,9 +217,9 @@ export const kaa: Record<string, string> = {
   'Ha, o\'tkazib yuborish': 'Iya, ótkerip jiberiw',
   'Yo\'q, davom etish': 'Joq, dawam etiw',
   'AI suhbatni o\'tkazib yubormoqchimisiz? Hisobotni keyin «AI tahlil» bo\'limidan olishingiz mumkin.':
-    'AI sáwbetin ótkerip jibermekshisiz ba? Esseyattı keyin «AI taldayıwı» bóliminen alıwıńız múmkin.',
+    'AI sáwbetin ótkerip jibermekshisiz ba? Esseyattı keyin «AI talqılawı» bóliminen alıwıńız múmkin.',
   'Savollarni o\'tkazib yubormoqchimisiz? Keyin dashboardga o\'tasiz — savollarni «AI tahlil» bo\'limidan to\'ldirish mumkin.':
-    'Sorawları ótkerip jibermekshisiz ba? Sonınan panelge ótesiz — sorawlarǵı juwaplardı «AI taldayıwı» bóliminen tolıqtırıw múmkin.',
+    'Sorawları ótkerip jibermekshisiz ba? Sonınan panelge ótesiz — sorawlarǵı juwaplardı «AI talqılawı» bóliminen tolıqtırıw múmkin.',
   'Ortga': 'Artqa',
 
   // Onboarding — AI jaǵdayları (halal eskertpeler)

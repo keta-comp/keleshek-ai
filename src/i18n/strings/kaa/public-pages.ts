@@ -6,7 +6,7 @@ export const publicPages: Record<string, string> = {
   'ishonchli': 'isenimli',
   'rejalashtir.': 'rejelestiriń.',
   "Qobiliyatingizni aniqlang, mos kasbni toping, universitetni tanlang va maqsadingizgacha bo'lgan yo'lni bosqichma-bosqich ko'ring.":
-    'Qábiletińizdi anıqlań, mas kásipti tabıń, universitetti tańlań hám maqsetińizge shekemgi joldı qádamma-qádem kóriń.',
+    'Qábiletińizdi anıqlań, mas kásipti tabıń, universitetti tańlań hám maqsetińizge shekemgi joldı qádembe-qádem kóriń.',
   'Kasb testini boshlash': 'Kásip testin baslaw',
   "Universitetlarni ko'rish": 'Universitetlerdi kóriw',
   "Hozir ro'yxatdan o'ting": 'Házir dizimnen ótiń',
@@ -25,7 +25,7 @@ export const publicPages: Record<string, string> = {
   "Yo'l xaritasi": 'Jol kartası',
   "Ta'lim va kasb tanlovida yagona yordamchi": 'Bilim hám kásip tańlawında jalǵız járdemshi',
   "Qobiliyatingizni aniqlang, maqsadingizni qo'ying va Keleshek AI sizga bosqichma-bosqich yo'l xaritasini tuzsin.":
-    'Qábiletińizdi anıqlań, maqsetińizdi qoyıń hám Keleshek AI sizge qádamma-qádem jol kartasın dussin.',
+    'Qábiletińizdi anıqlań, maqsetińizdi qoyıń hám Keleshek AI sizge qádembe-qádem jol kartasın dussin.',
   'AI kasb testi': 'AI kásip testi',
   "Bir daqiqada ro'yxatdan o'ting va kasb yo'nalishingizni toping": 'Bir minutta dizimnen ótiń hám kásip baǵdarıńızdı tabıń',
   'Kelajagingizni bugundan boshlang': 'Keleshegimdi búginnan baslań',
@@ -33,10 +33,10 @@ export const publicPages: Record<string, string> = {
   "Kasb testi, shaxsiy yo'l xaritasi, universitetlar va kurslar — hammasi bitta platformada.":
     'Kásip testi, jeke jol kartası, universitetler hám kurslar — barlıǵı bir platformada.',
   "Test, tahlil, universitet ma'lumotlari va shaxsiy reja — bittasi uchun boshqa platformani qidirish shart emas.":
-    'Test, taldayıw, universitet maǵlıwmatları hám jeke reja — olardıń hár biri ushın basqa platformanı izlew kerek emes.',
+    'Test, talqılaw, universitet maǵlıwmatları hám jeke reja — olardıń hár biri ushın basqa platformanı izlew kerek emes.',
   "Kasb yo'nalishi": 'Kásip baǵdarları',
   "Universitet ma'lumotlari": 'Universitet maǵlıwmatları',
-  'AI tahlil bosqichi': 'AI taldayıw basqıshı',
+  'AI tahlil bosqichi': 'AI talqılaw basqıshı',
     "Test bo'limi": 'Test bólekleri',
   "Test {n} bo'limdan iborat: qiziqish, fanlar, qobiliyat, ish muhiti, maqsad va shaxsiyat":
     'Test {n} bólimnen turadı: qızıǵıslar, pánler, qábiletler, jumıs ortası, maqset hám shaxsiyat',
@@ -50,11 +50,11 @@ export const publicPages: Record<string, string> = {
   "Sinf, hudud va yo'nalishingizni kiriting. Bu bir daqiqa vaqtni oladi.": 'Klasıńızdı, aymaǵıńızdı hám baǵdarıńızdı kiritiń. Bul bir minut waqıt aladı.',
   'Kasb testini topshiring': 'Kásip testin tapsırıń',
     "Qiziqish, fanlar, qobiliyat, ish muhiti va maqsadlar bo'yicha savollar.": 'Qızıǵıw, pánder, qábiliyat, jumıs ortası hám maqsetler boyınsha sorawlar.',
-  'AI tahlilini oling': 'AI taldayıwın alıń',
+  'AI tahlilini oling': 'AI talqılawın alıń',
   "Sizga mos kasblar, yo'nalishlar va ularning nima uchun mos kelishi izohlanadi.":
     'Sizge sáykes kásipler, baǵdarlar hám olardıń nege sáykes keletini túsindirilgen.',
   "Yo'l xaritasini tuzing": 'Jol kartasın dúziń',
-  'Universitet, imtihon fanlari va kurslar bilan bosqichma-bosqich reja.': 'Universitet, imtixan pánleri hám kurslar menen qádamma-qádem reje.',
+  'Universitet, imtihon fanlari va kurslar bilan bosqichma-bosqich reja.': 'Universitet, imtixan pánleri hám kurslar menen qádembe-qádem reje.',
   'Mos kasb tavsiyasi': 'Mas kásip usınısı',
     "Qobiliyat va qiziqishlaringiz tahlili asosida eng yaqin kasblar ro'yxati.": 'Qábiliyat hám qızıǵıwlarıńızdı taldaǵan tiykarda eń jaqın kásipler dizimi.',
   'Universitet tanlovi': 'Universitet tańlawı',
@@ -66,7 +66,7 @@ export const publicPages: Record<string, string> = {
     "Savollaringizga javob beradi, rejangizni qayta ko'rib chiqadi va yo'naltiradi.": 'Sorawlarıńızǵa juap beredi, rejańızdı qayta kórip shıǵadı hám baǵdar beredi.',
 
   // ——— Home: predzhizn natijalari
-  'Kasb tahlili': 'Kásip taldayıwı',
+  'Kasb tahlili': 'Kásip talqılawı',
   'Sizning natijangiz': 'Siziń nátiyjeńiz',
   'Katalogdan': 'Katalogdan alınǵan',
   "Kasb testi hali topshirilmagan — quyidagilar katalog ro'yxati, moslik foizi emas. Testni topshirgach shu yerda sizning ballaringiz chiqadi.":
@@ -123,7 +123,7 @@ export const publicPages: Record<string, string> = {
   'Savol-javob': 'Soraw-juwap',
   'Platformadan foydalanish bepulmi?': 'Platformadan paydalanıw tegin be?',
   'Ro\'yxatdan o\'tish, onboarding, kasb testi, AI tahlil, yo\'l xaritasi va bepul kurslar — hammasi bepul. To\'lov tizimi hali ulanmagan, shuning uchun kartadan pul yechilmaydi; tarif holatini "Narxlar" sahifasidan ko\'rasiz.':
-    'Dizimnen ótiw, onboarding, kásip testi, AI taldayıwı, jol kartası hám tegin kurslar — barlıǵı tegin. Tólem sisteması háli ulanbaǵan, sonlıqtan kartadan pul alınbaydı; tarif jaǵdayın "Bahalar" betinen kóresiz.',
+    'Dizimnen ótiw, onboarding, kásip testi, AI talqılawı, jol kartası hám tegin kurslar — barlıǵı tegin. Tólem sisteması háli ulanbaǵan, sonlıqtan kartadan pul alınbaydı; tarif jaǵdayın "Bahalar" betinen kóresiz.',
   'Kasb testi qancha vaqt oladi?': 'Kásip testi qansha waqıt aladı?',
   "Test bo'limma-bo'lim topshiriladi va javoblar avtomatik saqlanadi. Bir bo'limni tugatib, davom ettirishni keyinroq ham boshlashingiz mumkin.":
     'Test bólek-bólek tapsırıladı hám juaplar avtomat saqlanadı. Bir bólektti ayaqlap, dawamın keyinirek te baslaý alıńız.',
@@ -371,7 +371,7 @@ export const publicPages: Record<string, string> = {
   'Ta\'lim muddati': 'Oqıw múddeti',
   'Kerakli fanlar': 'Kerekli pánler',
   'AI bilan tekshir': 'AI menen tekseriw',
-  'Bu kasb sening qiziqishlaring va qobiliyatlaringga qanchalik mos kelishini AI tahlildan ko\'r.': 'Bul kásip seniń qızıǵıslarıń hám qábiletlerińe qanshelli mas keletuǵının AI taldayıwınan kóriń.',
-  'AI tahlilga o\'tish': 'AI taldayıwına ótiw',
+  'Bu kasb sening qiziqishlaring va qobiliyatlaringga qanchalik mos kelishini AI tahlildan ko\'r.': 'Bul kásip seniń qızıǵıslarıń hám qábiletlerińe qanshelli mas keletuǵının AI talqılawınan kóriń.',
+  'AI tahlilga o\'tish': 'AI talqılawına ótiw',
   'Bog\'liq bo\'limlar': 'Baylanıslı bólimler',
 };

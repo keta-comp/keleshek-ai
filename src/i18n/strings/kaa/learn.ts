@@ -3,7 +3,7 @@
  * Kalit = o'zbekcha asl matn; bo'sh qator interfeysda o'zbekchada qoladi.
  */
 export const learn: Record<string, string> = {
-  'Hali AI hisoboti yaratilmagan. «AI hisobotini olish» tugmasi test natijangizni haqiqiy ma\'lumot sifatida yuboradi; kalit sozlanmagan bo\'lsa, sahifa buni yashirmaydi va javoblaringizdan hisoblangan qoidali tahlilni ko\'rsatadi.': 'Házirshe AI hisobotı jaratılǵan joq. «AI hisobotın alıw» túymesi test nátiyjeńizdi haqıyqıy maǵlıwmat retinde jiberedi; ashar sazlanbaǵan bolsa, bet bunı jasırmaydı hám juwaplarıńızdan esaplanǵan qoidalı taldayıwdı kórsetedi.',
+  'Hali AI hisoboti yaratilmagan. «AI hisobotini olish» tugmasi test natijangizni haqiqiy ma\'lumot sifatida yuboradi; kalit sozlanmagan bo\'lsa, sahifa buni yashirmaydi va javoblaringizdan hisoblangan qoidali tahlilni ko\'rsatadi.': 'Házirshe AI hisobotı jaratılǵan joq. «AI hisobotın alıw» túymesi test nátiyjeńizdi haqıyqıy maǵlıwmat retinde jiberedi; ashar sazlanbaǵan bolsa, bet bunı jasırmaydı hám juwaplarıńızdan esaplanǵan qoidalı talqılawdı kórsetedi.',
     'Tanlovni tasdiqlash': 'Tańlawdı tasıqlaw',
   '{career} yo\'nalishi test natijangizda {score}% moslik ko\'rsatdi ({riasec}). Tanlovni faktlar bilan mustahkamlaymiz.': '{career} baǵdarı test nátiyjeńizde {score}% sáykeslik kórsetti ({riasec}). Tańlawdı faktler menen bekkemleymiz.',
   '{career} kasb kartasini to\'liq o\'qib chiqish': '{career} kásip kartasın tolıq oqıp shıǵıw',

@@ -193,7 +193,7 @@ export const marketplace: Record<string, string> = {
     "Karyerańızdı rawajlandırıw ushın tolıq imkaniyatlar",
   'AI kasb testi va natijalar tarixi': 'AI kásip testi hám nátiyjeler tarıyxı',
   'Kasb tavsiyalari va moslik izohlari': "Kásip tapsırmaları hám sáykeslik izahları",
-    'AI tahlil sahifasi': 'AI taldayıw beti',
+    'AI tahlil sahifasi': 'AI talqılaw beti',
   "Yo'l xaritasi va vazifa progressi": "Jol kartası hám tapsırma progressi",
   "Universitetlar katalogi va saqlangan ro'yxat": "Universitetler katalogı hám saqlangan dizim",
   "Yo'nalishlar (kasblar) katalogi": "Baǵdarlar (kásipler) katalogı",

@@ -47,6 +47,34 @@ import { useTestStore } from '../stores/testStore';
 
 const PAGE_SIZE = 6;
 
+/**
+ * Ko'rsatiladigan sahifa raqamlari: hozirgi atrofi + birinchi/oxirgi.
+ * To'liq ro'yxat (masalan 37 ta tugma) flex o'ramasdan chiziqli qatorda
+ * turib, ota flex elementning min-width ini kengaytirib qo'yadi — natijada
+ * grid ustunlari ham kengayib, butun sahifa gorizontal oqib ketadi.
+ */
+function pageNumbers(page: number, pages: number): (number | 'ellipsis')[] {
+  const wanted = new Set([1, pages, page - 1, page, page + 1].filter(n => n >= 1 && n <= pages));
+  const out: (number | 'ellipsis')[] = [];
+  let ellipsis = false;
+  for (let n = 1; n <= pages; n++) {
+    if (wanted.has(n)) {
+      out.push(n);
+      ellipsis = false;
+      continue;
+    }
+    // Oradagi faqat bitta tushib qolgan sahifani «…» o'rniga ko'rsatamiz.
+    const bridgesGap = wanted.has(n + 1);
+    if (bridgesGap && out[out.length - 1] !== 'ellipsis') {
+      out.push(n);
+    } else if (!ellipsis) {
+      out.push('ellipsis');
+      ellipsis = true;
+    }
+  }
+  return out;
+}
+
 /** Yo'nalish nomlari apostrofsiz solishtiriladi ("o'qituvchi" → "oqituvchi"). */
 function norm(value: string): string {
   return value
@@ -848,7 +876,7 @@ export default function Universities() {
             )}
 
             {pages > 1 && (
-              <div className="mt-8 flex items-center justify-center gap-2">
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
                   disabled={page === 1}
@@ -857,20 +885,26 @@ export default function Universities() {
                 >
                   <ChevronLeft size={15} />
                 </button>
-                {Array.from({ length: pages }).map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setPage(idx + 1)}
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm font-medium transition-colors ${
-                      page === idx + 1
-                        ? 'bg-[#5B3DF5] text-white'
-                        : 'border border-[#ECECF1] text-keleshek-muted hover:border-[#7C5CFF] hover:text-[#5B3DF5]'
-                    }`}
-                  >
-                    {idx + 1}
-                  </button>
-                ))}
+                {pageNumbers(page, pages).map((item, idx) =>
+                  item === 'ellipsis' ? (
+                    <span key={`gap-${idx}`} className="px-1 text-sm text-keleshek-muted">
+                      …
+                    </span>
+                  ) : (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setPage(item)}
+                      className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm font-medium transition-colors ${
+                        page === item
+                          ? 'bg-[#5B3DF5] text-white'
+                          : 'border border-[#ECECF1] text-keleshek-muted hover:border-[#7C5CFF] hover:text-[#5B3DF5]'
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  ),
+                )}
                 <button
                   type="button"
                   disabled={page === pages}

@@ -17,7 +17,7 @@ export default function Footer() {
   const activeSocials = socials.filter((social) => social.url);
 
   return (
-    <footer className="relative px-4 pb-10 sm:px-6">
+    <footer className="relative px-4 pb-10 pt-10 sm:px-6">
       <div className="glass mx-auto flex max-w-7xl flex-col items-center gap-6 rounded-4xl px-6 py-7 lg:flex-row lg:justify-between lg:px-9">
         <div className="flex flex-col items-center gap-3 lg:items-start">
           <Link to="/" className="flex items-center gap-2.5">

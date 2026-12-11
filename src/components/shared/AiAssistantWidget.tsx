@@ -119,7 +119,7 @@ export default function AiAssistantWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.95 }}
             transition={{ duration: 0.25 }}
-            className="absolute bottom-[78px] right-0 max-w-[230px] rounded-3xl rounded-br-lg border border-keleshek-border bg-white/95 px-3.5 py-2.5 text-xs leading-relaxed text-keleshek-ink shadow-depth-lg"
+            className="absolute bottom-[74px] right-0 max-w-[230px] rounded-3xl rounded-br-lg border border-keleshek-border bg-white/95 px-3.5 py-2.5 text-xs leading-relaxed text-keleshek-ink shadow-depth-lg sm:bottom-[88px]"
           >
             {t('Savolingiz bormi? Men AI mentorman')}
           </motion.div>
@@ -134,7 +134,7 @@ export default function AiAssistantWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.22 }}
-            className="pointer-events-auto absolute bottom-[78px] right-0 flex h-[min(560px,calc(100dvh-7.5rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-4xl border border-keleshek-border bg-white/95 shadow-depth-lg backdrop-blur-xl"
+            className="pointer-events-auto absolute bottom-[74px] right-0 flex h-[min(560px,calc(100dvh-7.5rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-4xl border border-keleshek-border bg-white/95 shadow-depth-lg backdrop-blur-xl sm:bottom-[88px]"
             role="dialog"
             aria-label={t('AI yordamchi')}
           >
@@ -326,22 +326,30 @@ export default function AiAssistantWidget() {
         )}
       </AnimatePresence>
 
-      {/* «Pet» tugma — yumaloq sharning ichida Bot, yengil suzadi */}
+      {/* «Pet» tugma — Bot belgisi o‘rniga haqiqiy robot rasmi suzadi va
+          suhbat holatini ko‘rsatadi (salomlashish/oylash/gapirish/kutish) */}
       <motion.button
         type="button"
         onClick={toggle}
         aria-label={open ? t('AI yordamchini yopish') : t('AI yordamchini ochish')}
         aria-expanded={open}
-        animate={reduced || open ? { y: 0 } : { y: [0, -6, 0] }}
-        transition={reduced || open ? { duration: 0.2 } : { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+        animate={reduced ? { y: 0 } : { y: [0, -6, 0] }}
+        transition={reduced ? { duration: 0.2 } : { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
-        className="pointer-events-auto relative ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-keleshek-purple to-keleshek-purple-dark text-white shadow-[0_10px_30px_rgba(91,61,245,0.4)]"
+        className="pointer-events-auto relative ml-auto h-16 w-16 sm:h-[76px] sm:w-[76px]"
       >
-        <Bot size={24} />
-        <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-keleshek-purple-dark shadow-md">
-          <Sparkles size={11} />
-        </span>
+        {ROBOT_PHASES.map(p => (
+          <img
+            key={p}
+            src={robotImage(p)}
+            alt=""
+            draggable={false}
+            className={`absolute inset-0 m-auto h-full w-auto max-w-none object-contain [filter:drop-shadow(0_10px_22px_rgba(91,61,245,0.45))] transition-opacity duration-300 ${
+              robotPhase === p ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        ))}
       </motion.button>
     </div>
   );

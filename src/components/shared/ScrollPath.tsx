@@ -20,11 +20,11 @@ import {
  * vectorEffect chiziq qalinligini har qanday o‘lchamda tekis saqlaydi.
  */
 const SIDE_PATHS = [
-  // Chap yo‘l (markazi 20%): to‘lqin chetlarga borib qolmasligi uchun
-  // amplitudasi markaziy variantdan kichik (6–34% oralig‘ida).
-  'M 20 0 C 32 110 8 190 20 300 C 34 400 6 490 20 600 C 32 700 8 810 20 930 C 26 965 24 985 20 1000',
+  // Chap yo‘l (markazi 7% — sayt chetiga yaqin): to‘lqin chetdan chiqib
+  // ketmasligi uchun amplitudasi kichik (1–14% oralig‘ida).
+  'M 7 0 C 13 110 2 190 7 300 C 14 400 1 490 7 600 C 13 700 2 810 7 930 C 4 965 6 985 7 1000',
   // O‘ng yo‘l — chapning 50% o‘qi atrofida aksi (x' = 100 − x).
-  'M 80 0 C 68 110 92 190 80 300 C 66 400 94 490 80 600 C 68 700 92 810 80 930 C 74 965 76 985 80 1000',
+  'M 93 0 C 87 110 98 190 93 300 C 86 400 99 490 93 600 C 87 700 98 810 93 930 C 96 965 94 985 93 1000',
 ];
 
 const VIEW_H = 1000;

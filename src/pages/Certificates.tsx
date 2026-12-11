@@ -9,17 +9,22 @@
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, Copy, ExternalLink, ShieldAlert } from 'lucide-react';
+import { Award, Copy, ExternalLink, Eye, ShieldAlert, X } from 'lucide-react';
 import { ROUTES } from '../config/routes';
 import { formatDate } from '../i18n/format';
 import { useT } from '../i18n/hooks';
+import { useAuthStore } from '../stores/authStore';
 import { useCertificates } from '../stores/certificateStore';
+import type { StudentCertificate } from '../lib/certificates';
 import { EmptyState, LoadingState } from '../components/shared/StateViews';
+import CertificateDocument, { CertificateActions, certificateVerifyUrl } from '../components/CertificateDocument';
 
 export default function Certificates() {
   const t = useT();
   const { items, status, loading, notice, load, dismissNotice } = useCertificates();
+  const profile = useAuthStore(s => s.profile);
   const [copied, setCopied] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<StudentCertificate | null>(null);
 
   useEffect(() => {
     void load();
@@ -97,6 +102,13 @@ export default function Certificates() {
               )}
 
               <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setViewing(cert)}
+                  className="btn-primary btn-k inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-white"
+                >
+                  <Eye size={13} /> {t("Sertifikatni ko'rish")}
+                </button>
                 <Link
                   to={`${ROUTES.certificate}/${encodeURIComponent(cert.number)}`}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-keleshek-border bg-white px-3 py-1.5 text-xs font-semibold text-keleshek-purple-dark hover:bg-keleshek-purple-glow"
@@ -113,6 +125,39 @@ export default function Certificates() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+      {viewing && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-keleshek-ink/40 p-4 backdrop-blur-sm sm:items-center"
+          onClick={() => setViewing(null)}
+        >
+          <div
+            className="clay my-auto w-full max-w-4xl rounded-4xl bg-white p-5 sm:p-7"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="font-display text-lg font-bold text-keleshek-ink">
+                {viewing.courseTitle ?? t("Kurs katalogdan o'chirilgan")}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setViewing(null)}
+                aria-label={t('Yopish')}
+                className="clay-icon flex h-9 w-9 items-center justify-center rounded-full text-keleshek-muted hover:text-keleshek-ink"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <CertificateDocument
+              holderName={profile?.full_name ?? t('Ismi kiritilmagan')}
+              courseTitle={viewing.courseTitle}
+              issuedAt={viewing.issuedAt}
+              number={viewing.number}
+              verifyUrl={certificateVerifyUrl(viewing.number)}
+            />
+            <CertificateActions onClose={() => setViewing(null)} />
+          </div>
         </div>
       )}
     </div>

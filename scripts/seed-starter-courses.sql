@@ -28,15 +28,15 @@ INSERT INTO courses (id, teacher_id, title, description, category, price, is_fre
 ('ff722628-37ea-4e38-a166-9d37644aeddf','160a6012-e5a4-4854-afac-d22f1969de3b',
  'Kasbni tanlash asoslari',
  'Kasb tanlovi hayotdagi eng katta qarorlardan biri. Bu kursda o''z qiziqishingiz, qobiliyatingiz va rejalaringizni amaliy mashqlar orqali tahlil qilib, o''zingizga mos yo''nalishni tanlash bosqichlarini bosib o''tasiz. Kurs matn darslardan iborat, har bir darsda kichik amaliyot bor.',
- 'Boshqa', 0, true, false, 'published', 'approved'),
+ 'Boshqa', 0, true, true, 'published', 'approved'),
 ('e24fa831-09b5-4705-a2d4-69eaf425085f','160a6012-e5a4-4854-afac-d22f1969de3b',
  'Dasturlash: birinchi qadamlar',
  'Dasturlash qanday ishlaydi, kompyuter fikrlash nima va zamonaviy yo''nalishlar (web, mobil, ma''lumotlar, AI) bir-biridan nimasi bilan farq qiladi? Hech qanday dastur o''rnatmasdan, oddiy brauzer orqali birinchi kodlaringizni yozib ko''rasiz.',
- 'Dasturlash', 0, true, false, 'published', 'approved'),
+ 'Dasturlash', 0, true, true, 'published', 'approved'),
 ('bacc731f-90d9-4057-87b3-0960d67577d9','160a6012-e5a4-4854-afac-d22f1969de3b',
  'Testga tayyorgarlik: strategiya va rejalar',
  'Katta testlarda muvaffaqiyat faqat bilimga emas — to''g''ri strategiyaga ham bog''liq. Bu kursda test formatini tushunish, kunlik tayyorgarlik rejasini tuzish, xatolar bilan ishlash va test kunida o''zingizni yaxshi his qilish bo''yicha amaliy usullarni o''rganasiz.',
- 'Boshqa', 0, true, false, 'published', 'approved');
+ 'Boshqa', 0, true, true, 'published', 'approved');
 
 INSERT INTO course_modules (id, course_id, title, description, order_index) VALUES
 ('0cb20618-e15e-48dd-8ed8-363171e57732','ff722628-37ea-4e38-a166-9d37644aeddf','O''zingni taniy boshlash','Qiziqish, qobiliyat va qiymatlaringizni ajratib ko''rish',0),
@@ -569,15 +569,15 @@ INSERT INTO courses (id, teacher_id, title, description, category, price, is_fre
 ('265c400c-dd3a-4250-bc05-9edcc068cdc7','160a6012-e5a4-4854-afac-d22f1969de3b',
  'Sun''iy intellekt bilan o''qish va ishlash',
  'Sun''iy intellekt hamma joyda: telefon, tarjimon, qidiruv va platformamizning AI Mentorida. Bu kursda AI nima va nima emasligini, undan o''qishda va kasb tanlashda to''g''ri foydalanishni, javoblariga tanqidiy qanday baholashni va nimalardan ehtiyot bo''lish kerakligini o''rganasiz.',
- 'Dasturlash', 0, true, false, 'published', 'approved'),
+ 'Dasturlash', 0, true, true, 'published', 'approved'),
 ('f0d1ea7a-cd09-42f2-abfa-60e62be90f0d','160a6012-e5a4-4854-afac-d22f1969de3b',
  'Ingliz tili: mustaqil o''rganish tizimi',
  'Ingliz tili o''z-o''zidan emas, tizim bilan o''rganiladi. Bu kursda maqsad va darajani aniqlash, kunlik qisqa mashq rejasi, so''zlarni eslab qolishning ilmiy usuli, grammatikani naqshlar orqali o''zlashtirish va tinglash-gapirishni rivojlantirish tizimini bosqichma-bosqich qurasiz.',
- 'Ingliz tili', 0, true, false, 'published', 'approved'),
+ 'Ingliz tili', 0, true, true, 'published', 'approved'),
 ('66231443-1218-4d87-b1d1-aee0b76b75f9','160a6012-e5a4-4854-afac-d22f1969de3b',
  'Matematika: mustaqil tayyorgarlik',
  'Matematika qobiliyat emas, to''g''ri qurilgan mashq tizimi natijasi. Bu kursda o''z darajangizni aniqlash, asosni mustahkamlash, masalani bosqichma-bosqich yechish, xatolar daftarini yuritish va uzoq muddatli o''sish rejasi tuzishni o''rganasiz.',
- 'Matematika', 0, true, false, 'published', 'approved');
+ 'Matematika', 0, true, true, 'published', 'approved');
 
 INSERT INTO course_modules (id, course_id, title, description, order_index) VALUES
 ('07130d05-8e70-4ff0-a293-39dd6c0afd86','265c400c-dd3a-4250-bc05-9edcc068cdc7','AI bilan tanishuv','Sun''iy intellekt nima, nima emas va qayerlarda uchraydi',0),

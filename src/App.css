@@ -2,3 +2,38 @@
 #root {
   min-height: 100vh;
 }
+
+/* Sertifikatni chop etish: hujjatdan boshqa hamma narsa yashiriladi.
+   Body-ga `print-certificate` klassini printCertificateDocument() qo'yadi. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+
+  body.print-certificate {
+    background: white !important;
+  }
+
+  body.print-certificate * {
+    visibility: hidden !important;
+  }
+
+  body.print-certificate .certificate-print,
+  body.print-certificate .certificate-print * {
+    visibility: visible !important;
+  }
+
+  body.print-certificate .certificate-print {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+  }
+
+  body.print-certificate .certificate-print *,
+  body.print-certificate .certificate-print {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

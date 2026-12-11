@@ -14,6 +14,7 @@ import { formatDate } from '../i18n/format';
 import { useT } from '../i18n/hooks';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { verifyCertificate, type CertificateVerification } from '../lib/certificates';
+import CertificateDocument, { CertificateActions } from '../components/CertificateDocument';
 import { LoadingState } from '../components/shared/StateViews';
 
 export default function CertificateVerify() {
@@ -76,7 +77,17 @@ export default function CertificateVerify() {
 
         {state === 'ready' && result?.valid && (
           <div className="mt-6">
-            <p className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+            <CertificateDocument
+              holderName={result.holderName ?? t('Ismi kiritilmagan')}
+              courseTitle={result.courseTitle}
+              teacherName={result.teacherName}
+              issuedAt={result.issuedAt}
+              number={result.number}
+              verifyUrl={`${window.location.origin}${ROUTES.certificate}/${encodeURIComponent(result.number)}`}
+            />
+            <CertificateActions />
+
+            <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
               <BadgeCheck size={14} /> {t('Raqam maʼlumot bazasida topildi')}
             </p>
             <dl className="mt-5 space-y-3 text-sm">

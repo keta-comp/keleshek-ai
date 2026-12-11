@@ -214,10 +214,12 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 const OPENAI_KEY = Deno.env.get("OPENAI_API_KEY") ?? "";
 const PROVIDER: Provider = OPENAI_KEY && !GEMINI_KEY ? "openai" : "gemini";
-// gemini-flash-latest: Google versiyalarni olib tashlaganda (2.0/2.5 kabi)
-// alias yangi avlodia ko'rsatadi — qotib qolgan model nomiga qaraganda barqaror.
+// gemini-flash-lite-latest: flash'ning "thinking" yoq versiyalari 500+
+// fikrlash tokenini maxOutputTokens'dan yeyib, javobni kesadi va 60-80s
+// kechikish beradi (tekshirildi: 2026-12-11). Lite alias — tez, thinking'siz
+// va Google uni yangi avlodia yangilab turadi.
 const MODEL = Deno.env.get("AI_MODEL") ??
-  (PROVIDER === "openai" ? "gpt-4o-mini" : "gemini-flash-latest");
+  (PROVIDER === "openai" ? "gpt-4o-mini" : "gemini-flash-lite-latest");
 const AI_CONFIGURED = PROVIDER === "openai" ? Boolean(OPENAI_KEY) : Boolean(GEMINI_KEY);
 
 Deno.serve(async (req: Request) => {

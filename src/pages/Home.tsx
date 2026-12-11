@@ -517,6 +517,7 @@ function MatchPreview({ catalog }: { catalog: CareerCatalog | null }) {
 export default function Home() {
   const t = useT();
   const pageRef = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
   const catalog = useUniversityCatalog();
   const uniList = catalog?.list ?? [];
   const uniCount = catalog ? formatNumber(catalog.list.length) : '—';
@@ -555,8 +556,30 @@ export default function Home() {
       icon: ClipboardList,
       value: `${BANK_CATEGORIES.length}`,
       label: 'Test bo\'limi',
-      position: 'hidden lg:block lg:-left-[6%] lg:top-[54%]',
+      position: 'left-[-3%] top-[42%] lg:-left-[6%] lg:top-[54%]',
       delay: 0.75,
+    },
+  ];
+
+  /*
+   * 2xl+ ekranlarda kontent ustunlarining chetidagi och maydonlarga
+   * qo'yiladigan suzuvchi chiplar. Qiymatlar `stats` bilan bir xil
+   * manbadan — katalog o'qilmasa «—», soxta raqam yo'q.
+   */
+  const gutterChips: { side: 'left' | 'right'; items: { icon: typeof Target; value: string; label: string; delay: number }[] }[] = [
+    {
+      side: 'left',
+      items: [
+        { icon: Briefcase, value: careerCount, label: 'Kasb yo\'nalishi', delay: 0.4 },
+        { icon: GraduationCap, value: uniCount, label: 'Universitet', delay: 1.0 },
+      ],
+    },
+    {
+      side: 'right',
+      items: [
+        { icon: Route, value: `${steps.length}`, label: 'AI tahlil bosqichi', delay: 0.7 },
+        { icon: ClipboardList, value: `${BANK_CATEGORIES.length}`, label: 'Test bo\'limi', delay: 1.3 },
+      ],
     },
   ];
 
@@ -569,6 +592,40 @@ export default function Home() {
       <section className="grain relative pt-28 pb-16 sm:pt-32 lg:pt-36 lg:pb-24">
         <div className="halo -top-24 right-[-6%] h-[520px] w-[520px] bg-keleshek-purple/25" />
         <div className="halo top-40 left-[-10%] h-[420px] w-[420px] bg-keleshek-purple-light/20" />
+
+        {gutterChips.map(sideGroup => (
+          <div
+            key={sideGroup.side}
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-0 hidden 2xl:block ${
+              sideGroup.side === 'left' ? 'left-0' : 'right-0'
+            }`}
+          >
+            <div
+              className={`absolute flex flex-col gap-4 ${
+                sideGroup.side === 'left' ? 'left-[1vw] top-[30%] items-start' : 'right-[1vw] top-[38%] items-end'
+              }`}
+            >
+              {sideGroup.items.map(chip => (
+                <div
+                  key={chip.label}
+                  className={`glass w-[96px] rounded-2xl px-2 py-3 text-center ${reduce ? '' : 'animate-drift'}`}
+                  style={{ animationDelay: `${chip.delay}s` }}
+                >
+                  <span className="clay-icon mx-auto h-9 w-9">
+                    <chip.icon size={15} className="text-keleshek-purple-dark" />
+                  </span>
+                  <span className="mt-1.5 block font-display text-[15px] font-extrabold tracking-tight text-keleshek-ink">
+                    {chip.value}
+                  </span>
+                  <span className="mt-0.5 block text-[11px] font-medium leading-tight text-keleshek-muted">
+                    {t(chip.label)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
 
         <div className="relative mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-10">
           <div className="min-w-0">

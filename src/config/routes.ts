@@ -57,6 +57,21 @@ export const STUDENT_NAV_LINKS: NavLink[] = [
   { href: ROUTES.pricing, label: 'Narxlar' },
 ];
 
+/*
+ * Navbar qatori kichikroq noutbuk ekranlarida (1024–1280px) siqilmasligi
+ * uchun ikkilamchi bo'limlar desktopda «Ko'proq» ochiladigan menyusiga
+ * ko'chadi. Mobile menyuda to'liq ro'yxat (NAV_LINKS) ochiq qoladi.
+ */
+export const PUBLIC_NAV_MORE: NavLink[] = [
+  { href: `${ROUTES.home}${HOME_ANCHORS.features}`, label: 'Imkoniyatlar' },
+  { href: `${ROUTES.home}${HOME_ANCHORS.howItWorks}`, label: 'Qanday ishlaydi?' },
+];
+
+export const STUDENT_NAV_MORE: NavLink[] = [
+  { href: ROUTES.myLearning, label: 'Mening kurslarim' },
+  { href: ROUTES.pricing, label: 'Narxlar' },
+];
+
 export const TEACHER_NAV_LINKS: NavLink[] = [
   { href: `${ROUTES.teacherDashboard}?tab=dashboard`, label: 'Umumiy' },
   { href: `${ROUTES.teacherDashboard}?tab=courses`, label: 'Kurslar' },

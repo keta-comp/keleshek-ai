@@ -7,9 +7,11 @@ import { useAuthStore } from '../stores/authStore';
 import LanguageSwitcher from './LanguageSwitcher';
 import {
   PUBLIC_NAV_LINKS,
+  PUBLIC_NAV_MORE,
   ROLE_DASHBOARD,
   ROUTES,
   STUDENT_NAV_LINKS,
+  STUDENT_NAV_MORE,
   TEACHER_NAV_LINKS,
   MENTOR_NAV_LINKS,
   ADMIN_NAV_LINKS,
@@ -42,10 +44,12 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuthStore();
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -56,12 +60,16 @@ export default function Navbar() {
   useEffect(() => {
     setMenuOpen(false);
     setUserMenuOpen(false);
+    setMoreOpen(false);
   }, [location.pathname, location.hash]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
         setUserMenuOpen(false);
+      }
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
+        setMoreOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -99,6 +107,16 @@ export default function Navbar() {
 
   const navLinks = getNavLinks();
 
+  // Ikkilamchi bo'limlar desktopda «Ko'proq» menyusiga ko'chadi — qator
+  // kichikroq noutbuk ekranlarida siqilib qolmasligi uchun. O'qituvchi,
+  // mentor va admin menyulari dashboard tablaridan iborat: birlashtirilmaydi.
+  const moreLinks = !user
+    ? PUBLIC_NAV_MORE
+    : profile?.role === 'teacher' || profile?.role === 'mentor' || profile?.role === 'admin' || profile?.role === 'super_admin'
+      ? []
+      : STUDENT_NAV_MORE;
+  const primaryLinks = navLinks.filter(link => !moreLinks.some(m => m.href === link.href));
+
   const isLinkActive = (href: string) => {
     const [path, query] = href.split('?');
     if (location.pathname !== path && !location.pathname.startsWith(`${path}/`)) return false;
@@ -124,7 +142,7 @@ export default function Navbar() {
 
           {/* Desktop Nav */}
           <nav className="hidden lg:flex items-center gap-0.5">
-            {navLinks.map(link => (
+            {primaryLinks.map(link => (
               <Link
                 key={link.href}
                 to={link.href}
@@ -138,6 +156,51 @@ export default function Navbar() {
                 {t(link.label)}
               </Link>
             ))}
+
+            {moreLinks.length > 0 && (
+              <div className="relative" ref={moreMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen(!moreOpen)}
+                  aria-expanded={moreOpen}
+                  className={`flex items-center gap-1 whitespace-nowrap px-2.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                    moreOpen || moreLinks.some(link => isLinkActive(link.href))
+                      ? 'text-violet-600 bg-violet-50'
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                  }`}
+                >
+                  {t("Ko'proq")}
+                  <ChevronDown size={14} className={`transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                <AnimatePresence>
+                  {moreOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.95, y: -8 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95, y: -8 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute right-0 top-full mt-2 w-48 bg-white rounded-2xl border border-gray-100 shadow-xl py-1.5 overflow-hidden"
+                    >
+                      {moreLinks.map(link => (
+                        <Link
+                          key={link.href}
+                          to={link.href}
+                          onClick={() => setMoreOpen(false)}
+                          className={`flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
+                            isLinkActive(link.href)
+                              ? 'text-violet-600 bg-violet-50'
+                              : 'text-gray-900 hover:bg-gray-50'
+                          }`}
+                        >
+                          {t(link.label)}
+                        </Link>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
           </nav>
 
           {/* Right actions */}

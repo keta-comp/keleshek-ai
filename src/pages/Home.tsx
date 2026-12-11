@@ -35,7 +35,7 @@ import { useCareerCatalog } from '../hooks/useCareerCatalog';
 import { useUniversityCatalog } from '../hooks/useUniversityCatalog';
 import { resolveCareer, type CareerCatalog } from '../lib/careerSource';
 import { BANK_CATEGORIES } from '../lib/assessmentBankMapper';
-import { universityTypeLabel } from '../lib/universitySource';
+import { universityDisplayName, universityTypeLabel } from '../lib/universitySource';
 import { formatNumber } from '../i18n';
 import { useT } from '../i18n/hooks';
 import { useTestStore } from '../stores/testStore';
@@ -526,7 +526,7 @@ export default function Home() {
 
   /* Lenta uchun haqiqiy nomlar: kamida 14 ta yozuv boʻlishi uchun katalog
      takrorlanadi. Hammasi universitetSource dan — soxta roʻyxat yoʻq. */
-  const baseUniNames = uniList.slice(0, 48).map((uni) => uni.name);
+  const baseUniNames = uniList.slice(0, 48).map((uni) => universityDisplayName(uni.name));
   const marqueeUniNames: string[] = [];
   for (let i = 0; baseUniNames.length > 0 && marqueeUniNames.length < 14; i += 1) {
     marqueeUniNames.push(baseUniNames[i % baseUniNames.length]);
@@ -549,7 +549,9 @@ export default function Home() {
       icon: Briefcase,
       value: careerCount,
       label: 'Kasb yo\'nalishi',
-      position: 'left-0 -top-7 lg:-left-[7%] lg:top-[1%]',
+      // Oldin lg:-left-[7%] edi — chip matn ustuni bilan rasm orasidagi
+      // boʻsh joyda «suzib qolardi». Endi kompozitsiya chetiga yopishadi.
+      position: 'left-0 -top-7 lg:left-[1%] lg:top-[2%]',
       delay: 0.15,
     },
     {
@@ -563,7 +565,7 @@ export default function Home() {
       icon: ClipboardList,
       value: `${BANK_CATEGORIES.length}`,
       label: 'Test bo\'limi',
-      position: 'hidden lg:block lg:-left-[6%] lg:top-[54%]',
+      position: 'hidden lg:block lg:left-[2%] lg:top-[55%]',
       delay: 0.75,
     },
   ];
@@ -871,7 +873,7 @@ export default function Home() {
                   </span>
                   <span className="min-w-0">
                     <span className="block font-display text-[14px] font-bold leading-snug">
-                      {uni.name}
+                      {universityDisplayName(uni.name)}
                     </span>
                     <span className="mt-0.5 block text-xs text-keleshek-muted">
                       {uni.city} · {t(universityTypeLabel(uni.type))} ·{' '}

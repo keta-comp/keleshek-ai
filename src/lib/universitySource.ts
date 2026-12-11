@@ -143,6 +143,21 @@ function universityAbbrev(name: string, shortName?: string | null): string {
   return initials.slice(0, 3).join('') || name.slice(0, 2).toUpperCase();
 }
 
+/**
+ * Roʻyxat/lenta uchun ixcham nom: rasmiy nomdagi byurokratik shakl qismi
+ * («Federal davlat byudjeti oliy taʼlim muassasasining …») olib tashlanadi —
+ * u muassasa identifikatsiyasiga aloqador emas va kartochkalarda nomni
+ * 4–5 qatorga choʻzadi. Qolgan qismi oʻzgarmaydi (soxta qisqartirish yoʻq).
+ */
+const LEGAL_FORM_RE = /\s*\b(?:Federal\s+davlat\s+byudjeti\s+)?oliy\s+ta[’'‘]lim\s+muassasas(?:i|ining|ida)\b/gi;
+
+export function universityDisplayName(name: string): string {
+  return name
+    .replace(LEGAL_FORM_RE, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 /** DB'dagi universitetni ilova `University` shakliga keltiradi. */
 function mapRow(row: UniRow, programNames: string[], programGrants: boolean, subjects: string[]): CatalogUniversity {
   return {

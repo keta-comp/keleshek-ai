@@ -14,6 +14,7 @@ import {
   MENTOR_NAV_LINKS,
   ADMIN_NAV_LINKS,
 } from '../config/routes';
+import { formatGrade } from '../config/locality';
 
 interface NavLink {
   href: string;
@@ -74,7 +75,10 @@ export default function Navbar() {
   };
 
   const displayName = profile?.full_name || user?.email?.split('@')[0] || t('Foydalanuvchi');
-  const roleLabel = ROLE_LABEL;
+  // Panel bilan bir xil qoida: avval daraja ("Talaba", "10-sinf"), bo'lmasa rol.
+  const gradeLabel = profile?.grade
+    ? t(formatGrade(profile.grade))
+    : t(ROLE_LABEL[profile?.role || 'student']);
   const initials = displayName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
 
   // Rol bo'yicha yuqori menyuni tanlash
@@ -152,7 +156,7 @@ export default function Navbar() {
                     </div>
                     <div className="flex flex-col items-start">
                       <span className="text-xs font-semibold text-gray-900 leading-none max-w-[80px] truncate">{displayName}</span>
-                      <span className="hidden xl:block text-xs text-gray-500 leading-none">{t(roleLabel[profile?.role || 'student'])}</span>
+                      <span className="hidden xl:block text-xs text-gray-500 leading-none">{gradeLabel}</span>
                     </div>
                     <ChevronDown size={14} className={`text-gray-500 transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
                   </button>

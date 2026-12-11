@@ -566,16 +566,6 @@ export default function Home() {
 
         <div className="relative mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-10">
           <div className="min-w-0">
-            <motion.span
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold text-keleshek-purple-deep"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-keleshek-purple" />
-              {t("O'quvchilar uchun AI platforma")}
-            </motion.span>
-
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}

@@ -365,7 +365,9 @@ function HeroPanel() {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[104px_1fr]">
+      {/* 152px — «Universitetlar» 12.5px shriftida toʻliq sigʻadi; 104px boʻlganda
+          «Menin…», «Univer…» kabi qirqilgan yozuvlar qolardi. */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[152px_1fr]">
         <nav className="hidden flex-col gap-1 rounded-3xl bg-white/55 p-2 sm:flex">
           {menu.map((item) => (
             <span
@@ -524,12 +526,16 @@ export default function Home() {
   const careerList = careerCatalog?.list ?? [];
   const careerCount = careerCatalog ? formatNumber(careerCatalog.list.length) : '—';
 
-  /* Lenta uchun haqiqiy nomlar: kamida 14 ta yozuv boʻlishi uchun katalog
-     takrorlanadi. Hammasi universitetSource dan — soxta roʻyxat yoʻq. */
-  const baseUniNames = uniList.slice(0, 48).map((uni) => universityDisplayName(uni.name));
-  const marqueeUniNames: string[] = [];
-  for (let i = 0; baseUniNames.length > 0 && marqueeUniNames.length < 14; i += 1) {
-    marqueeUniNames.push(baseUniNames[i % baseUniNames.length]);
+  /* Lenta uchun qisqa nomlar: rasmiy nomlar juda uzun — lenta monogramma
+     (universitet qisqartmasi) + shahar bilan yuradi. Toʻliq nomlar yuqoridagi
+     kartochkalarda va katalog sahifasida. Kamida 14 yozuv boʻlishi uchun
+     katalog takrorlanadi — hammasi haqiqiy katalog yozuvlari. */
+  const marqueeUnis = uniList.slice(0, 48).map((uni) => ({
+    short: uni.shortName,
+    city: uni.city,
+  }));
+  while (marqueeUnis.length > 0 && marqueeUnis.length < 14) {
+    marqueeUnis.push(...marqueeUnis.slice(0, 14 - marqueeUnis.length));
   }
 
   const stats = [
@@ -675,9 +681,9 @@ export default function Home() {
           </Reveal>
         </div>
 
-        {/* Haqiqiy universitet nomlari — sekin aylanadigan lenta. Katalog
+        {/* Universitet monogrammalari — sekin aylanadigan lenta. Katalog
             yuklanmagan boʻlsa umuman chizilmaydi (soxta nom koʻrsatilmaydi). */}
-        {marqueeUniNames.length > 0 && (
+        {marqueeUnis.length > 0 && (
           <div
             aria-hidden="true"
             className="marquee-fade relative mt-14 overflow-hidden border-y border-keleshek-border/60 bg-white/35"
@@ -685,13 +691,14 @@ export default function Home() {
             <div className="animate-marquee flex w-max items-center py-3.5">
               {[0, 1].map((half) => (
                 <div key={half} className="flex items-center">
-                  {marqueeUniNames.map((name, i) => (
+                  {marqueeUnis.map((uni, i) => (
                     <span
                       key={`${half}-${i}`}
-                      className="flex items-center whitespace-nowrap text-[12.5px] font-medium text-keleshek-muted"
+                      className="flex items-center whitespace-nowrap text-[12.5px]"
                     >
-                      <span className="px-5">{name}</span>
-                      <span className="h-1 w-1 rounded-full bg-keleshek-purple/40" />
+                      <span className="px-4 font-display font-bold text-keleshek-ink/75">{uni.short}</span>
+                      <span className="text-keleshek-muted">{uni.city}</span>
+                      <span className="mx-4 h-1 w-1 rounded-full bg-keleshek-purple/40" />
                     </span>
                   ))}
                 </div>

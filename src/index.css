@@ -71,11 +71,16 @@
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #f7f5ff;
+    background-color: #f2eeff;
+    /* Nuqtali tekstura birinchi qatlam (eng ustda) — xira olti burchakli
+       boʻsh joylarda ham beton koʻrinadi. Gradientlar 0.20→0.32 chuqurlashtirildi:
+       oldingi versiyada hero atrofidagi guttlar juda «oq» koʻrinar edi. */
     background-image:
-      radial-gradient(1100px 620px at 82% -8%, rgba(124, 92, 255, 0.20), transparent 62%),
-      radial-gradient(760px 520px at 6% 12%, rgba(160, 139, 255, 0.14), transparent 60%),
+      radial-gradient(circle, rgba(91, 61, 245, 0.07) 1px, transparent 1.4px),
+      radial-gradient(1100px 620px at 82% -8%, rgba(124, 92, 255, 0.32), transparent 62%),
+      radial-gradient(760px 520px at 6% 12%, rgba(160, 139, 255, 0.26), transparent 60%),
       linear-gradient(180deg, #fbfaff 0%, #f6f4ff 46%, #ffffff 100%);
+    background-size: 24px 24px, auto, auto, auto;
     background-attachment: fixed;
   }
 
@@ -423,6 +428,23 @@
   animation: k-rise 0.7s cubic-bezier(0.2, 0.8, 0.25, 1) both;
 }
 
+/* Universitet nomlari lentasi: iz kengligining 50% si siljiganda
+   ikkita bir xil yarm aynan almashadi — uzluksiz aylanish. */
+@keyframes k-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: k-marquee 110s linear infinite;
+}
+
+/* lenta chetlarini yumshoq eritish (Safari uchun -webkit nusxasi bilan) */
+.marquee-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -440,6 +462,7 @@
   .animate-drift,
   .animate-rise,
   .animate-float,
+  .animate-marquee,
   .hero-orbit {
     animation: none;
   }

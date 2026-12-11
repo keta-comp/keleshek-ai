@@ -524,6 +524,14 @@ export default function Home() {
   const careerList = careerCatalog?.list ?? [];
   const careerCount = careerCatalog ? formatNumber(careerCatalog.list.length) : '—';
 
+  /* Lenta uchun haqiqiy nomlar: kamida 14 ta yozuv boʻlishi uchun katalog
+     takrorlanadi. Hammasi universitetSource dan — soxta roʻyxat yoʻq. */
+  const baseUniNames = uniList.slice(0, 48).map((uni) => uni.name);
+  const marqueeUniNames: string[] = [];
+  for (let i = 0; baseUniNames.length > 0 && marqueeUniNames.length < 14; i += 1) {
+    marqueeUniNames.push(baseUniNames[i % baseUniNames.length]);
+  }
+
   const stats = [
     { value: careerCount, label: 'Kasb yo\'nalishi' },
     { value: uniCount, label: 'Universitet ma\'lumotlari' },
@@ -664,6 +672,31 @@ export default function Home() {
             ))}
           </Reveal>
         </div>
+
+        {/* Haqiqiy universitet nomlari — sekin aylanadigan lenta. Katalog
+            yuklanmagan boʻlsa umuman chizilmaydi (soxta nom koʻrsatilmaydi). */}
+        {marqueeUniNames.length > 0 && (
+          <div
+            aria-hidden="true"
+            className="marquee-fade relative mt-14 overflow-hidden border-y border-keleshek-border/60 bg-white/35"
+          >
+            <div className="animate-marquee flex w-max items-center py-3.5">
+              {[0, 1].map((half) => (
+                <div key={half} className="flex items-center">
+                  {marqueeUniNames.map((name, i) => (
+                    <span
+                      key={`${half}-${i}`}
+                      className="flex items-center whitespace-nowrap text-[12.5px] font-medium text-keleshek-muted"
+                    >
+                      <span className="px-5">{name}</span>
+                      <span className="h-1 w-1 rounded-full bg-keleshek-purple/40" />
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* ------------------------------------------------------ pillars */}

@@ -75,7 +75,7 @@ export default function Courses() {
     setFilters(prev => ({ ...prev, [key]: value }));
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 pt-24 pb-6 sm:px-6">
       <div className="clay relative overflow-hidden rounded-5xl bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep p-6 text-white sm:p-8">
         <div className="halo pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/[0.12] blur-3xl" />
         <div className="relative">
@@ -188,7 +188,7 @@ export default function Courses() {
           }
         />
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((course, i) => (
             <CourseCard key={course.id} course={course} idx={i} enrolled={enrolledIds.has(course.id)} />
           ))}

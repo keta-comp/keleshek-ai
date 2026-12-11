@@ -10,10 +10,17 @@
   // `not_found_handling` — SPA fallback: `/kurslar/<id>` kabi chuqur
   // manzillarga to'g'ridan-to'g'ri kirish index.html ni oladi (Pages'dagi
   // `_redirects` ning o'rnini bosadi; `_redirects` ham qo'llab-quvvatlanadi).
+  //
+  // `run_worker_first` + `worker.mjs` — /assets/* ichidagi topilmagan
+  // fayllarga SPA fallback HTML berilmasin (immutable kesh bilan «zaharlanadi»);
+  // worker haqiqiy 404 + no-store qaytaradi. Batafsil: worker.mjs.
   "name": "keleshek-ai",
+  "main": "worker.mjs",
   "compatibility_date": "2025-01-01",
   "assets": {
+    "binding": "ASSETS",
     "directory": "dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/assets/*"]
   }
 }

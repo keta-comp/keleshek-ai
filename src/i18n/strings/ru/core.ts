@@ -5,7 +5,7 @@ export const ru: Record<string, string> = {
   // Obolochka / navigatsiya
   'Bosh sahifa': 'Главная',
   'Kasb testi': 'Тест на профессию',
-  'Mening rejaim': 'Мой маршрут',
+  'Mening rejam': 'Мой маршрут',
   Kasblar: 'Профессии',
   Universitetlar: 'Университеты',
   Kurslar: 'Курсы',

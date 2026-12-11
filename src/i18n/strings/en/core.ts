@@ -7,7 +7,7 @@ export const en: Record<string, string> = {
   // Shell / navigatsiya
   'Bosh sahifa': 'Home',
   'Kasb testi': 'Career test',
-  'Mening rejaim': 'My roadmap',
+  'Mening rejam': 'My roadmap',
   Kasblar: 'Careers',
   Universitetlar: 'Universities',
   Kurslar: 'Courses',

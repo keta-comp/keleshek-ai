@@ -7,7 +7,7 @@ export const kaa: Record<string, string> = {
   // Qobırǵaq / navigatsiya
   'Bosh sahifa': 'Tiykarǵı bet',
   'Kasb testi': 'Kásip testi',
-  'Mening rejaim': 'Meniń jol kartam',
+  'Mening rejam': 'Meniń jol kartam',
   Kasblar: 'Kásipler',
   Universitetlar: 'Universitetler',
   Kurslar: 'Kurslar',

@@ -27,6 +27,8 @@ export interface CatalogUniversity extends University {
   imageSourceUrl: string | null;
   /** DB'dan kelgan dasturlar soni (statikda programCount ishlatiladi). */
   programsFromDb: boolean;
+  /** DB `short_name` — admin yozgan rasmiy qisqartma; hisoblangan `shortName`dan farqli. */
+  shortNameOfficial: string | null;
 }
 
 export interface UniversityCatalog {
@@ -158,12 +160,112 @@ export function universityDisplayName(name: string): string {
     .trim();
 }
 
+/*
+ * O'quvchi darhol taniydigan qisqartmalar (TDTU, TATU, WIUT, SamDU kabi).
+ * Faqat umumiy foydalanuvda qo'llaniladigan, ishonchli shakllar — taxminiy
+ * qisqartma o'ylab topilmaydi; moslamagan nomlar lentadan tashqarida qoladi.
+ * Tartib muhim: aniqroq naqshlar birinchi tekshiriladi.
+ */
+const CURATED_ABBREV: [RegExp, string][] = [
+  [/tashkent international university of education/, 'TIUE'],
+  [/tashkent international university/, 'TIU'],
+  [/vestminster|westminster/, 'WIUT'],
+  [/inxa|inha/, 'IUT'],
+  [/singapur menejmentni rivojlantirish|management development institute/, 'MDIST'],
+  [/turin politexnika|torin politexnika/, 'TTPU'],
+  [/vebster|webster/, 'Webster'],
+  [/amiti|amity/, 'Amity'],
+  [/puchon/, 'Puchon'],
+  [/sharda/, 'Sharda'],
+  [/acharya/, 'Acharya'],
+  [/it-park/, 'IT-Park University'],
+  [/tashkent metropolitan|metropolitan universitet/, 'TMU'],
+  [/milliy texnologiya/, 'MISIS'],
+  [/lomonosov|moskva davlat universiteti/, 'MGU'],
+  [/xalqaro munosabatlar/, 'MGIMO'],
+  [/bauman/, 'Bauman'],
+  [/gubkin/, 'Gubkin'],
+  [/pirogov/, 'Pirogov'],
+  [/gersen/, 'Gersen'],
+  [/plexanov/, 'Plexanov'],
+  [/mendeleev/, 'Mendeleev'],
+  [/qozon federal/, 'KFU'],
+  [/sankt-peterburg/, 'SPbGU'],
+  [/axborot texnologiyalari universiteti/, 'TATU'],
+  [/toshkent davlat texnika universiteti/, 'TDTU'],
+  [/toshkent davlat agrar/, 'TDAU'],
+  [/arxitektura-qurilish universiteti/, 'TAQU'],
+  [/toshkent farmatsevtika/, 'TFI'],
+  [/toshkent kimyo-texnologiya/, 'TKTI'],
+  [/to'qimachilik va yengil sanoat/, 'ToshTI'],
+  [/jahon iqtisodiyoti va diplomatiya/, 'JIDU'],
+  [/jahon tillari/, 'Jahon tillari'],
+  [/o'zbekiston milliy universiteti/, "O'zMU"],
+  [/milliy pedagogika/, 'Nizomiy'],
+  [/davlat konservatoriyasi/, 'Konservatoriya'],
+  [/samarqand davlat universiteti/, 'SamDU'],
+  [/andijon davlat universiteti/, 'AndDU'],
+  [/namangan davlat universiteti/, 'NamDU'],
+  [/termiz davlat universiteti/, 'TerDU'],
+  [/qarshi davlat universiteti/, 'QarshiDU'],
+  [/guliston davlat universiteti/, 'GulDU'],
+  [/farg'ona davlat universiteti/, 'FarDU'],
+  [/urganch davlat universiteti/, 'UrDU'],
+  [/navoiy davlat universiteti/, 'NavDU'],
+  [/qo'qon davlat universiteti/, 'QoqonDU'],
+  [/jizzax davlat pedagogika/, 'JDPU'],
+  [/abu rayhon beruniy/, 'Beruniy'],
+  [/al-xorazmiy/, 'Al-Xorazmiy'],
+  [/alfraganus/, 'Alfraganus'],
+  [/ma'mun/, "Ma'mun"],
+  [/angren/, 'Angren'],
+  [/oxus/, 'Oxus'],
+  [/oriental/, 'Oriental'],
+  [/cyber/, 'Cyber'],
+  [/digital university/, 'Digital'],
+  [/diplomat/, 'Diplomat'],
+  [/\bemu\b/, 'EMU'],
+  [/impuls/, 'Impuls'],
+  [/team universiteti/, 'TEAM'],
+  [/\bpdp\b/, 'PDP'],
+  [/perfect/, 'Perfect'],
+  [/\bprofi\b/, 'Profi'],
+  [/renessans/, 'Renessans'],
+  [/sarbon/, 'Sarbon'],
+  [/sharq universiteti/, 'Sharq'],
+  [/yangi asr/, 'Yangi Asr'],
+  [/zarmed/, 'Zarmed'],
+  [/turan international/, 'Turan IU'],
+  [/turon universiteti/, 'Turon'],
+  [/central asian medical/, 'CAMU'],
+  [/central asian university/, 'CAU'],
+];
+
+/**
+ * Marquee (decorativ lenta) uchun taniladigan qisqa nom: rasmiy DB/statik
+ * `short_name` → taniydigan qisqartma → qo'shtirnoq ichidagi xolis nom
+ * (≤26 belgi). Hisoblangan `shortName` (bosh harflar) bu yerga berilmaydi —
+ * u "TIX/YO" kabi tushunarsiz kodlarni beradi. Hech biri mos kelmase null —
+ * chaqiruvchi lenta uchun yozuvni o'tkazib yuboradi.
+ */
+export function universityMarqueeLabel(name: string, shortNameOfficial?: string | null): string | null {
+  const explicit = (shortNameOfficial ?? '').trim();
+  if (explicit) return explicit;
+  const normalized = name.toLowerCase().replace(/[\u02BB\u02BC\u2018\u2019]/g, "'");
+  for (const [re, label] of CURATED_ABBREV) {
+    if (re.test(normalized)) return label;
+  }
+  const quoted = name.match(/[«"]([^«»"]{4,26})[»"]/);
+  return quoted ? quoted[1].trim() : null;
+}
+
 /** DB'dagi universitetni ilova `University` shakliga keltiradi. */
 function mapRow(row: UniRow, programNames: string[], programGrants: boolean, subjects: string[]): CatalogUniversity {
   return {
     id: row.id,
     name: row.name,
     shortName: universityAbbrev(row.name, row.short_name),
+    shortNameOfficial: (row.short_name ?? '').trim() || null,
     city: row.city ?? row.region ?? tr('Aniqlanmagan'),
     type: (row.type === 'davlat' || row.type === 'xususiy' || row.type === 'xorijiy' ? row.type : null),
     logo: row.logo ?? '',
@@ -207,6 +309,7 @@ function fromStatic(): CatalogUniversity[] {
     imageLicense: null,
     imageSourceUrl: null,
     programsFromDb: false,
+    shortNameOfficial: u.shortName || null,
   }));
 }
 

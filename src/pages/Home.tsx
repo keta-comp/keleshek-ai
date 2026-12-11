@@ -35,7 +35,7 @@ import { useCareerCatalog } from '../hooks/useCareerCatalog';
 import { useUniversityCatalog } from '../hooks/useUniversityCatalog';
 import { resolveCareer, type CareerCatalog } from '../lib/careerSource';
 import { BANK_CATEGORIES } from '../lib/assessmentBankMapper';
-import { universityDisplayName, universityTypeLabel } from '../lib/universitySource';
+import { universityDisplayName, universityMarqueeLabel, universityTypeLabel } from '../lib/universitySource';
 import { formatNumber } from '../i18n';
 import { useT } from '../i18n/hooks';
 import { useTestStore } from '../stores/testStore';
@@ -332,7 +332,7 @@ function HeroPanel() {
   const t = useT();
   const menu = [
     { icon: GraduationCap, label: 'Bosh sahifa', active: true },
-    { icon: Route, label: 'Mening rejaim' },
+    { icon: Route, label: 'Mening rejam' },
     { icon: Target, label: 'Kasblar' },
     { icon: Compass, label: 'Universitetlar' },
     { icon: BookOpen, label: 'Kurslar' },
@@ -526,17 +526,24 @@ export default function Home() {
   const careerList = careerCatalog?.list ?? [];
   const careerCount = careerCatalog ? formatNumber(careerCatalog.list.length) : '—';
 
-  /* Lenta uchun qisqa nomlar: rasmiy nomlar juda uzun — lenta monogramma
-     (universitet qisqartmasi) + shahar bilan yuradi. Toʻliq nomlar yuqoridagi
-     kartochkalarda va katalog sahifasida. Kamida 14 yozuv boʻlishi uchun
-     katalog takrorlanadi — hammasi haqiqiy katalog yozuvlari. */
-  const marqueeUnis = uniList.slice(0, 48).map((uni) => ({
-    short: uni.shortName,
+  /* Lenta uchun taniydigan qisqa nomlar: DB qisqa nomi → tanilgan
+     qisqartma (TDTU, WIUT…) → qo'shtirnoq ichidagi nom. Hech biri
+     mos kelmagan yozuvlar lentadan tashqarida qoladi — "TIX/YO"
+     kabi tushunarsiz bosh harflar ko'rsatilmaydi. Kamida 14 yozuv. */
+  const labeledUnis = uniList.map((uni) => ({
+    short: universityMarqueeLabel(uni.name, uni.shortNameOfficial),
     city: uni.city,
   }));
+  let marqueeUnis = labeledUnis.filter((uni) => uni.short);
+  if (marqueeUnis.length < 14) marqueeUnis = labeledUnis;
+  if (marqueeUnis.length > 120) marqueeUnis = marqueeUnis.slice(0, 120);
   while (marqueeUnis.length > 0 && marqueeUnis.length < 14) {
     marqueeUnis.push(...marqueeUnis.slice(0, 14 - marqueeUnis.length));
   }
+  /* Aylanish tezligi bir xil (≈25px/s) qolsin: davomiylik kontent uzunligiga
+     proporsional — 14 yozuv ≈ 110s (CSS default), to'liq ro'yxat ham yugurib
+     ketmaydi. */
+  const marqueeDuration = `${Math.max(90, marqueeUnis.length * 6.7)}s`;
 
   const stats = [
     { value: careerCount, label: 'Kasb yo\'nalishi' },
@@ -688,7 +695,10 @@ export default function Home() {
             aria-hidden="true"
             className="marquee-fade relative mt-14 overflow-hidden border-y border-keleshek-border/60 bg-white/35"
           >
-            <div className="animate-marquee flex w-max items-center py-3.5">
+            <div
+              className="animate-marquee flex w-max items-center py-3.5"
+              style={{ animationDuration: marqueeDuration }}
+            >
               {[0, 1].map((half) => (
                 <div key={half} className="flex items-center">
                   {marqueeUnis.map((uni, i) => (
@@ -697,7 +707,11 @@ export default function Home() {
                       className="flex items-center whitespace-nowrap text-[12.5px]"
                     >
                       <span className="px-4 font-display font-bold text-keleshek-ink/75">{uni.short}</span>
-                      <span className="text-keleshek-muted">{uni.city}</span>
+                      {uni.city &&
+                        uni.city !== 'Aniqlanmagan' &&
+                        !uni.short!.toLowerCase().includes(uni.city.toLowerCase()) && (
+                          <span className="text-keleshek-muted">{uni.city}</span>
+                        )}
                       <span className="mx-4 h-1 w-1 rounded-full bg-keleshek-purple/40" />
                     </span>
                   ))}

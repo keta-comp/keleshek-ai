@@ -36,7 +36,7 @@ interface ShellLink {
 const shellLinks: ShellLink[] = [
   { href: '/dashboard', label: 'Bosh sahifa', icon: Home },
   { href: '/test', label: 'Kasb testi', icon: LayoutDashboard },
-  { href: '/rejaim', label: 'Mening rejaim', icon: Rocket },
+  { href: '/rejaim', label: 'Mening rejam', icon: Rocket },
   { href: '/kasblar', label: 'Kasblar', icon: Briefcase },
   { href: '/universitetlar', label: 'Universitetlar', icon: GraduationCap },
   { href: '/kurslar', label: 'Kurslar', icon: BookOpen },
@@ -229,7 +229,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                           className="flex items-center gap-3 px-4 py-2.5 text-sm text-keleshek-ink hover:bg-keleshek-purple-glow"
                         >
                           <Check size={15} className="text-keleshek-muted" />
-                          {t('Mening rejaim')}
+                          {t('Mening rejam')}
                         </Link>
                         <Link
                           to="/sertifikatlar"

@@ -571,7 +571,7 @@ export default function CourseDetail() {
           </div>
         </div>
 
-        <div className="clay rounded-5xl bg-white p-6">
+        <div className="clay rounded-5xl bg-white p-6 lg:mt-10">
           <p className="font-display text-2xl font-extrabold text-keleshek-purple-dark">
             {course.isFree ? t('Bepul') : formatMoney(course.price)}
           </p>
@@ -687,7 +687,7 @@ export default function CourseDetail() {
       </div>
 
       {activeLesson && (
-        <div ref={playerRef}>
+        <div ref={playerRef} className="mx-auto w-full max-w-3xl">
           <h2 className="mb-3 font-display text-lg font-bold text-keleshek-ink">{t('Tanlangan dars')}</h2>
           <LessonPlayer
             lesson={activeLesson}

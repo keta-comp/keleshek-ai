@@ -27,6 +27,10 @@ export interface CatalogCourse {
   rating: number | null;
   reviewCount: number | null;
   enrollmentCount: number | null;
+  /** Bazadagi haqiqiy darslar soni — RLS clientga faqat ochiq darslarni ko'rsatgani uchun alohida ustundan olinadi. */
+  lessonCount: number | null;
+  /** Darslar davomiyligi yig'indisi (sekund) — xuddi shu sababga ko'ra ustundan olinadi. */
+  totalDurationSec: number | null;
   source: 'db' | 'local';
   modules: DraftModule[];
 }
@@ -77,6 +81,8 @@ function fromLocal(course: TeacherCourse): CatalogCourse {
     rating: null,
     reviewCount: null,
     enrollmentCount: null,
+    lessonCount: course.modules.reduce((sum, m) => sum + m.lessons.length, 0),
+    totalDurationSec: course.modules.reduce((sum, m) => sum + m.lessons.reduce((s, l) => s + l.durationSec, 0), 0),
     source: 'local',
     modules: course.modules,
   };
@@ -105,6 +111,8 @@ function fromDb(row: Record<string, unknown>): CatalogCourse {
     reviewCount,
     enrollmentCount:
       row.enrollment_count === null || row.enrollment_count === undefined ? null : Number(row.enrollment_count),
+    lessonCount: row.lesson_count === null || row.lesson_count === undefined ? null : Number(row.lesson_count),
+    totalDurationSec: row.total_duration_sec === null || row.total_duration_sec === undefined ? null : Number(row.total_duration_sec),
     source: 'db',
     modules: [...modules]
       .sort((a, b) => Number(a.order_index ?? 0) - Number(b.order_index ?? 0))
@@ -161,7 +169,7 @@ export async function loadCourseCatalog(): Promise<CatalogResult> {
 
   const { data, error } = await supabase
     .from('courses')
-    .select('id, title, description, category, price, is_free, has_certificate, status, created_at, teacher_id, enrollment_count, rating, review_count, course_modules(*, lessons(*))')
+    .select('id, title, description, category, price, is_free, has_certificate, status, created_at, teacher_id, enrollment_count, rating, review_count, lesson_count, total_duration_sec, course_modules(*, lessons(*))')
     .eq('status', 'published')
     .order('created_at', { ascending: false })
     .limit(200);
@@ -188,7 +196,7 @@ export async function loadCourseById(id: string): Promise<{ course: CatalogCours
   if (isSupabaseConfigured) {
     const { data, error } = await supabase
       .from('courses')
-      .select('id, title, description, category, price, is_free, has_certificate, status, created_at, teacher_id, enrollment_count, rating, review_count, course_modules(*, lessons(*))')
+      .select('id, title, description, category, price, is_free, has_certificate, status, created_at, teacher_id, enrollment_count, rating, review_count, lesson_count, total_duration_sec, course_modules(*, lessons(*))')
       .eq('id', id)
       .maybeSingle();
     if (!error && data) {
@@ -209,8 +217,10 @@ export function courseStats(course: CatalogCourse) {
   const lessons = allLessons(course);
   return {
     modules: course.modules.length,
-    lessons: lessons.length,
-    minutes: Math.round(lessons.reduce((sum, l) => sum + l.durationSec, 0) / 60),
+    // RLS yozilmagan foydalanuvchiga faqat ochiq darslarni ko'rsatadi, shu
+    // sababli client hisobiga tayanib bo'lmaydi — ustundagi raqam ustun turadi.
+    lessons: course.lessonCount ?? lessons.length,
+    minutes: Math.round((course.totalDurationSec ?? lessons.reduce((sum, l) => sum + l.durationSec, 0)) / 60),
     previews: lessons.filter(l => l.isPreview).length,
   };
 }

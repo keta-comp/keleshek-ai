@@ -17,13 +17,20 @@ Lokal stack (PGlite) bilan bir xil sxema va maʼlumotlarni haqiqiy Supabase loyi
 Fayllar `supabase/generated/` ichida yaratilgan (git'ga kirmaydi). Yetishmasa, yaratish:
 
 ```bash
-node local-stack/supabase-prepare.mjs
+node local-stack/supabase-prepare.mjs          # schema-full.sql + seed-data.sql
+node .cache/split-schema.mjs                   # schema-part-1/2/3.sql (editor uchun)
 ```
 
-Keyin Supabase **SQL Editor**'da **ketma-ket** bajaring:
+Keyin Supabase **SQL Editor**'da **ketma-ket** bajaring (har birini alohida query'da):
 
-1. `supabase/generated/schema-full.sql` — 54 migratsiya + seed.sql (savollar, kasblar, bogʻlamalar, bucketlar, RLS siyosatlari);
-2. `supabase/generated/schema-full.sql` tugagach — `supabase/generated/seed-data.sql` — 217 universitet (slug boʻyicha upsert; rasm atributlari saqlanadi).
+1. `schema-part-1.sql` → Run
+2. `schema-part-2.sql` → Run
+3. `schema-part-3.sql` → Run (bu — seed.sql: savollar, kasblar, bogʻlamalar)
+4. `seed-data.sql` → Run (217 universitet, slug boʻyicha upsert; rasm atributlari saqlanadi)
+
+Butun sxema bitta faylda ham bor: `schema-full.sql` (≈370 KB). Agar SQL editor
+katta pasteni qabul qilsa, shu bitta fayl va `seed-data.sql` ni ketma-ket
+bajarish kifoya. Tartib oʻzgarmasligi kerak: migratsiyalar → seed.sql → universitetlar.
 
 Tekshirish uchun SQL Editor'da:
 

@@ -13,6 +13,9 @@ export const publicPages: Record<string, string> = {
   "Avval testni ko'raman": 'Сначала посмотрю тест',
   'Namoyish': 'Демо',
   "Kutubxonada laptop bilan shug'ullanayotgan o'quvchi": 'Ученик занимается с ноутбуком в библиотеке',
+  "Ikki o'quvchi qo'lida telefon bilan Keleshek AI interfeysini ko'rmoqda":
+    'Двое студентов рассматривают интерфейс Keleshek AI в телефоне',
+  Universitet: 'Университет',
   'Xush kelibsiz!': 'Добро пожаловать!',
   'Kelajagingiz sari navbatdagi qadam': 'Следующий шаг к вашему будущему',
   'Maqsad: universitetga kirish (namuna)': 'Цель: поступление в университет (пример)',

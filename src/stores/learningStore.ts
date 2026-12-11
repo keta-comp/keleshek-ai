@@ -98,6 +98,33 @@ export function watchPayload(userId: string, lessonId: string, seconds: number) 
   };
 }
 
+/**
+ * `lesson_progress`da kurs ustuni yo'q. Serverdagi «bajarilgan» belgisini kursga
+ * bog'lash uchun zanjir qo'lda yig'iladi: `lessons.module_id` →
+ * `course_modules.course_id`. Aks holda hydrate'dan keyin barcha darslar
+ * kursga tegsiz qoladi va sahifa 0% ko'rsatadi.
+ */
+async function lessonCourseIndex(courseIds: string[]): Promise<Map<string, string>> {
+  if (courseIds.length === 0) return new Map();
+  const mods = await supabase
+    .from('course_modules')
+    .select('id, course_id')
+    .in('course_id', courseIds)
+    .limit(2000);
+  if (mods.error || !mods.data) return new Map();
+  const moduleToCourse = new Map(mods.data.map(m => [m.id as string, m.course_id as string]));
+  const moduleIds = [...moduleToCourse.keys()];
+  if (moduleIds.length === 0) return new Map();
+  const les = await supabase.from('lessons').select('id, module_id').in('module_id', moduleIds).limit(5000);
+  if (les.error || !les.data) return new Map();
+  const index = new Map<string, string>();
+  les.data.forEach(l => {
+    const courseId = moduleToCourse.get(l.module_id as string);
+    if (courseId) index.set(l.id as string, courseId);
+  });
+  return index;
+}
+
 export interface LearningState extends LocalShape {
   storage: 'local' | 'server';
   hydrated: boolean;
@@ -147,7 +174,12 @@ export const useLearningStore = create<LearningState>((set, get) => {
       updatedAt: (row.updated_at as string) ?? new Date().toISOString(),
     }));
     const saved = (sav.data ?? []).map(row => row.course_id as string);
-    return { enrollments, lessons, saved };
+    const index = await lessonCourseIndex(enrollments.map(e => e.courseId));
+    return {
+      enrollments,
+      lessons: lessons.map(l => ({ ...l, courseId: index.get(l.lessonId) ?? l.courseId })),
+      saved,
+    };
   };
 
   return {
@@ -164,8 +196,10 @@ export const useLearningStore = create<LearningState>((set, get) => {
       if (userId && isSupabaseConfigured) {
         const server = await loadServer(userId);
         if (server) {
+          // Serverdagi holat asos; brauzerda qolgan, serverda hali yo'q darslar
+          // qo'shiladi (lessonId bo'yicha takrorlanmaydi).
           const localLessons = get().lessons.filter(l => !server.lessons.some(s => s.lessonId === l.lessonId));
-          const merged = { ...server, lessons: [...server.lessons, ...localLessons.filter(l => !l.courseId)] };
+          const merged = { ...server, lessons: [...server.lessons, ...localLessons] };
           set({ ...merged, storage: 'server', hydrated: true });
           persist();
           return;
@@ -383,4 +417,10 @@ bindUserStorage(() => {
     hydrated: false,
     notice: null,
   });
+  // Sahifa sessiya tiklanishidan oldin ochilgan boʻlsa, birinchi hydrate() kirish
+  // holatisiz ishga tushadi va «faqat brauzer»da qoladi. Hisob almashganda server
+  // maʼlumotlarini shu yerda qayta yuklaymiz.
+  if (isSupabaseConfigured && useAuthStore.getState().user?.id) {
+    void useLearningStore.getState().hydrate(true);
+  }
 });

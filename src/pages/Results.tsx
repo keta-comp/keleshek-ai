@@ -60,7 +60,8 @@ const CATEGORY_KEYWORDS: Record<string, string[]> = {
 export default function Results() {
   const t = useT();
   const navigate = useNavigate();
-  const { results, scoring, computeResults, answers, resetTest, loadLatest } = useTestStore();
+  const { results, scoring, computeResults, answers, resetTest, loadLatest, loadBank, sync, syncError } =
+    useTestStore();
   const { user, initialized } = useAuthStore();
   const [aiAdvice, setAiAdvice] = useState<string | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
@@ -80,6 +81,9 @@ export default function Results() {
         return;
       }
       if (Object.keys(answers).length > 0) {
+        // Javoblar kod bo'yicha bog'langan — bank kelmasa savollar soni va
+        // ballar noto'g'ri hisoblanadi.
+        await loadBank();
         computeResults();
         setHistoryLoading(false);
         return;
@@ -93,7 +97,7 @@ export default function Results() {
     return () => {
       cancelled = true;
     };
-  }, [results, answers, computeResults, loadLatest, user, initialized, navigate]);
+  }, [results, answers, computeResults, loadLatest, loadBank, user, initialized, navigate]);
 
   useEffect(() => {
     if (!results || results.length === 0 || aiAdvice || aiLoading) return;
@@ -183,6 +187,15 @@ export default function Results() {
   return (
     <div className="space-y-6">
       <div className="mx-auto w-full max-w-6xl space-y-6">
+        {sync !== 'saved' && (
+          <div className="flex items-start gap-2.5 rounded-3xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-sm text-amber-900">
+            <TriangleAlert size={16} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true" />
+            <p className="min-w-0 leading-relaxed">
+              {syncError ??
+                t('Natija hozircha faqat shu brauzerda saqlangan — serverga yozib bo‘lmadi. Tizimga kirib qayta urinib ko‘ring.')}
+            </p>
+          </div>
+        )}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-purple-dark">

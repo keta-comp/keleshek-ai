@@ -76,6 +76,7 @@ export default function Roadmap() {
   const results = useTestStore(s => s.results);
   const computeResults = useTestStore(s => s.computeResults);
   const loadLatest = useTestStore(s => s.loadLatest);
+  const loadBank = useTestStore(s => s.loadBank);
 
   const {
     roadmap: storedRoadmap,
@@ -98,6 +99,9 @@ export default function Roadmap() {
   useEffect(() => {
     let alive = true;
     (async () => {
+      // Bank oldin kelishi kerak: lokal javoblar kod bo'yicha bog'lanadi va
+      // serverdan tiklangan natijada «N/48 savol» shu bankdan olinadi.
+      await loadBank();
       const local = computeResults();
       if ((!local || local.length === 0) && user && isSupabaseConfigured) await loadLatest(user.id);
       if (alive) await load();
@@ -105,7 +109,7 @@ export default function Roadmap() {
     return () => {
       alive = false;
     };
-  }, [user, computeResults, loadLatest, load]);
+  }, [user, computeResults, loadLatest, loadBank, load]);
 
   const stages = useMemo(() => roadmap?.stages ?? [], [roadmap]);
   const active = stages[Math.min(activeIndex, Math.max(stages.length - 1, 0))] ?? null;

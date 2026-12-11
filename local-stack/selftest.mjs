@@ -46,6 +46,7 @@ let userId = null;
 let createdCourseId = null;
 let createdLessonId = null;
 let secondUserId = null;
+let shapeUserId = null;
 
 await check('anon katalog: published kurslar soni', async () => {
   const { data, error } = await anon.from('universities').select('id').eq('is_active', true);
@@ -70,6 +71,28 @@ await check('signUp (handle_new_user triggeri)', async () => {
   assert(data.user, 'user yoʻq');
   userId = data.user.id;
   return data.user.id;
+});
+
+// GoTrue avtotasdiq rejimida javob YASSI: `access_token` tananing o'zida turadi.
+// @supabase/auth-js `hasSession()` shu uchta maydonni izlaydi — ular boshqa
+// qatlamga ko'chsa, ro'yxatdan o'tgan odam amalda kirmagan qoladi.
+await check('signUp javobi GoTrue shaklida va profil qatorini trigger yaratadi', async () => {
+  const shapeEmail = `selftest-shape-${Date.now()}@example.uz`;
+  const raw = await fetch(`${BASE}/auth/v1/signup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: secret.anonKey },
+    body: JSON.stringify({ email: shapeEmail, password, data: { full_name: 'Selftest shakl' } }),
+  }).then(r => r.json());
+  shapeUserId = raw.user?.id;
+  assert(raw.access_token && raw.refresh_token && shapeUserId, `yassiq maydonlar yoʻq: ${Object.keys(raw).join(',')}`);
+  assert(!raw.session, 'javobda qoʻshimcha { session } qatlami bor — GoTrue shakli buzilgan');
+  const { data: prof, error: pErr } = await service
+    .from('profiles')
+    .select('id, full_name')
+    .eq('id', shapeUserId)
+    .single();
+  assert(!pErr && prof?.full_name === 'Selftest shakl', `handle_new_user profili yaratmadi: ${pErr?.message ?? JSON.stringify(prof)}`);
+  return `profil ${prof.id.slice(0, 8)} / token ${String(raw.access_token).split('.').length} qismli`;
 });
 
 await check('signIn', async () => {
@@ -333,7 +356,7 @@ await check('test javoblari serverda baholanadi, mijozga chiqmaydi', async () =>
     body: JSON.stringify({ email: studentEmail, password, data: { full_name: 'Selftest oʻquvchisi' } }),
   }).then(r => r.json());
   secondUserId = s2.id ?? s2.user?.id;
-  assert(s2.session?.access_token, `ikkinchi foydalanuvchi ochilmadi: ${JSON.stringify(s2).slice(0, 120)}`);
+  assert(s2.access_token, `ikkinchi foydalanuvchi ochilmadi: ${JSON.stringify(s2).slice(0, 120)}`);
 
   // RLS tekshiruvlari to'g'ridan-to'g'ri fetch bilan: supabase-js Node'da
   // sessiya store'i instansiyalar bo'ylab bo'lishiladi, shuning uchun
@@ -354,7 +377,7 @@ await check('test javoblari serverda baholanadi, mijozga chiqmaydi', async () =>
     return { status: res.status, data: await res.json().catch(() => null) };
   };
   const teacherToken = (await userClient.auth.getSession()).data.session?.access_token;
-  const studentToken = s2.session.access_token;
+  const studentToken = s2.access_token;
 
   const asStudent = await readAs(studentToken, 'quiz_answer_keys');
   assert(asStudent.status === 200 || asStudent.status === 403, `oʻquvchi soʻrovi ${asStudent.status}`);
@@ -708,7 +731,7 @@ await check('ishonch ustunlari: foydalanuvchi oʻzini tasdiqlay olmaydi', async 
     headers: { 'Content-Type': 'application/json', apikey: secret.anonKey },
     body: JSON.stringify({ email, password, data: { full_name: 'Selftest ishonch testi' } }),
   }).then(r => r.json());
-  const token = created.session?.access_token;
+  const token = created.access_token;
   const uid = created.id ?? created.user?.id;
   assert(token && uid, `hisob ochilmadi: ${JSON.stringify(created).slice(0, 120)}`);
 
@@ -815,7 +838,7 @@ await check('pullik kurs xaridi: pending niyat, RLS, idempotentlik, admin tasdiq
     body: JSON.stringify({ email: buyerEmail, password, data: { full_name: 'Selftest xaridori' } }),
   }).then(r => r.json());
   const buyerId = created.id ?? created.user?.id;
-  const buyerToken = created.session?.access_token;
+  const buyerToken = created.access_token;
   assert(buyerId && buyerToken, `xaridor hisobi ochilmadi: ${JSON.stringify(created).slice(0, 120)}`);
 
   const buyerHeaders = { 'Content-Type': 'application/json', apikey: secret.anonKey, Authorization: `Bearer ${buyerToken}` };
@@ -961,7 +984,7 @@ await check('kurs bosqichi va video huquqi serverda hisoblanadi', async () => {
     body: JSON.stringify({ email: email3, password, data: { full_name: 'Selftest kuzatuvchisi' } }),
   }).then(r => r.json());
   const uid = s3.id ?? s3.user?.id;
-  const token = s3.session?.access_token;
+  const token = s3.access_token;
   assert(token, `uchinchi hisob ochilmadi: ${JSON.stringify(s3).slice(0, 120)}`);
 
   // Tekshiruv oʻz kursiga ega: moderatsiyadan oʻtgan, bepul, bitta dars va
@@ -1237,7 +1260,7 @@ await check('sertifikat: haqiqiy yakun serverda chiqaradi, mijoz uni yozolmaydi'
     }),
   }).then(r => r.json());
   const uid = s4.id ?? s4.user?.id;
-  const token = s4.session?.access_token;
+  const token = s4.access_token;
   assert(token, `sertifikat hisobi ochilmadi: ${JSON.stringify(s4).slice(0, 120)}`);
   const userHeaders = {
     'Content-Type': 'application/json',
@@ -1416,7 +1439,7 @@ await check('video-upload: JWT, egalik, dars huquqi va chunklar yigʻilishi serv
       body: JSON.stringify({ email: `selftest-vid-${name}-${stamp}@example.uz`, password: 'Selftest-2026!', data: { full_name: 'Selftest ustoz' } }),
     });
     const j = await r.json();
-    return { id: j.id ?? j.user?.id, token: j.session?.access_token };
+    return { id: j.id ?? j.user?.id, token: j.access_token };
   };
   const rowsOf = async (path, init) => {
     const res = await fetch(`${BASE}${path}`, init);
@@ -1548,6 +1571,55 @@ await check('video-upload: JWT, egalik, dars huquqi va chunklar yigʻilishi serv
   }
 });
 
+await check('AI hisoboti manbai (generated_by): default, ruxsat etilgan qiymat, CHECK', async () => {
+  const stamp = Date.now();
+  const s5 = await fetch(`${BASE}/auth/v1/signup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: secret.anonKey },
+    body: JSON.stringify({
+      email: `selftest-report-${stamp}@example.uz`,
+      password,
+      data: { full_name: 'Selftest hisoboti' },
+    }),
+  }).then(r => r.json());
+  const token = s5.access_token;
+  assert(token, `hisobot hisobi ochilmadi: ${JSON.stringify(s5).slice(0, 120)}`);
+  const hdr = {
+    'Content-Type': 'application/json',
+    Prefer: 'return=representation',
+    apikey: secret.anonKey,
+    Authorization: `Bearer ${token}`,
+  };
+  const write = async body => {
+    const res = await fetch(`${BASE}/rest/v1/ai_career_reports?user_id=eq.${s5.id ?? s5.user?.id}`, {
+      method: 'PATCH',
+      headers: hdr,
+      body: JSON.stringify(body),
+    });
+    return { status: res.status, body: await res.json().catch(() => null) };
+  };
+
+  const created = await fetch(`${BASE}/rest/v1/ai_career_reports`, {
+    method: 'POST',
+    headers: hdr,
+    body: JSON.stringify({ personality_type: 'Tekshiruv shaxsi' }),
+  });
+  const createdRows = await created.json().catch(() => null);
+  assert(created.status < 300, `yozuv ochilmadi: ${created.status} ${JSON.stringify(createdRows).slice(0, 160)}`);
+  assert(createdRows?.[0]?.generated_by === 'rules', `default manbel „rules“ emas: ${createdRows?.[0]?.generated_by}`);
+
+  const ok = await write({ generated_by: 'gemini' });
+  assert(ok.status < 300 && ok.body?.[0]?.generated_by === 'gemini', `gemini qabul qilinmadi: ${ok.status}`);
+  const bad = await write({ generated_by: 'AI' });
+  assert(bad.status >= 400, `nomalʼum manbel qabul boʻldi (${bad.status}) — CHECK ishlamayapti`);
+  const back = await fetch(`${BASE}/rest/v1/ai_career_reports?select=generated_by&user_id=eq.${s5.id ?? s5.user?.id}`, {
+    headers: { apikey: secret.anonKey, Authorization: `Bearer ${token}` },
+  }).then(r => r.json());
+  assert(back?.[0]?.generated_by === 'gemini', `rad etilgan yozuv qiymatni buzdi: ${JSON.stringify(back)}`);
+
+  return `default=rules, gemini=200, „AI“=${bad.status}`;
+});
+
 const failed = results.filter(r => r[0] === 'FAIL');
 // Tekshiruv qoldiqlarini bazada qoldirmaymiz: kurs va foydalanuvchi o'chiriladi
 // (courses → course_modules → lessons kaskad orqali ketadi).
@@ -1563,6 +1635,23 @@ try {
     method: 'DELETE',
     headers: { apikey: secret.serviceRoleKey, Authorization: `Bearer ${secret.serviceRoleKey}` },
   });
+  if (shapeUserId) {
+    await fetch(`${BASE}/auth/v1/admin/users/${shapeUserId}`, {
+      method: 'DELETE',
+      headers: { apikey: secret.serviceRoleKey, Authorization: `Bearer ${secret.serviceRoleKey}` },
+    });
+  }
+} catch {
+  /* tozalash ixtiyoriy — natijaga ta'sir qilmaydi */
+}
+// Har bir qoʻshimcha hisob (trust/buyer/watch/cert/shape) shu belgi bilan
+// ochiladi — ularni ham qoldirmaymiz, aks holda lokal baza shishib boradi.
+try {
+  const adminHeaders = { apikey: secret.serviceRoleKey, Authorization: `Bearer ${secret.serviceRoleKey}` };
+  const { users = [] } = await fetch(`${BASE}/auth/v1/admin/users?per_page=200`, { headers: adminHeaders }).then(r => r.json());
+  for (const u of users.filter(x => String(x.email).startsWith('selftest-'))) {
+    await fetch(`${BASE}/auth/v1/admin/users/${u.id}`, { method: 'DELETE', headers: adminHeaders });
+  }
 } catch {
   /* tozalash ixtiyoriy — natijaga ta'sir qilmaydi */
 }

@@ -38,6 +38,14 @@ export interface CatalogResult {
   notice: string | null;
 }
 
+/**
+ * MVP rejasi: hozircha barcha kurs bepul. Real to'lov redirecti yo'q, shuning
+ * uchun narxning ko'rsatilishi foydalanuvchini aldaydi — narx filtri va narx
+ * yozuvlari shu bayroq orqali o'chiriladi. To'lov yoliga qaytayotganda bu
+ * `false` qilinadi, kurs hujjatidagi `price`/`is_free` o'zgarmay qoladi.
+ */
+export const ALL_COURSES_FREE = true;
+
 export const COURSE_CATEGORIES = [
   'Dasturlash',
   'Matematika',
@@ -60,7 +68,7 @@ function fromLocal(course: TeacherCourse): CatalogCourse {
     description: course.description,
     category: course.category,
     price: course.price,
-    isFree: course.isFree,
+    isFree: ALL_COURSES_FREE || course.isFree,
     hasCertificate: course.hasCertificate,
     status: course.status,
     createdAt: course.createdAt,
@@ -87,7 +95,7 @@ function fromDb(row: Record<string, unknown>): CatalogCourse {
     description: (row.description as string) ?? '',
     category: (row.category as string) ?? 'Boshqa',
     price: Number(row.price ?? 0),
-    isFree: Boolean(row.is_free),
+    isFree: ALL_COURSES_FREE || Boolean(row.is_free),
     hasCertificate: Boolean(row.has_certificate),
     status: (row.status as CatalogCourse['status']) ?? 'published',
     createdAt: (row.created_at as string) ?? new Date().toISOString(),

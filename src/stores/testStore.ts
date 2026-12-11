@@ -54,7 +54,11 @@ interface TestState {
   /** Backend bilan urinish ochadi va javoblarni yuboradi. */
   syncAttempt: () => Promise<void>;
   /** Natijani saqlaydi; backend bo'lmasa lokal saqlangan holda qoladi. */
-  finish: () => Promise<{ saved: boolean; message: string | null }>;
+  /**
+   * `saved` — natija serverda; `local` — shu brauzerdagi qoralma saqlangan.
+   * Ikkalasi ham yo'q bo'lsa, Test sahifasi natijalar sahifasiga o'tkazmaydi.
+   */
+  finish: () => Promise<{ saved: boolean; local: boolean; message: string | null }>;
   setUser: (userId: string | null) => void;
   /** Saqlangan natijani serverdan qaytarib o'qiydi (lokal javoblar bo'lmasa). */
   loadLatest: (userId: string) => Promise<boolean>;
@@ -382,12 +386,14 @@ export const useTestStore = create<TestState>((set, get) => ({
 
   finish: async () => {
     const results = get().computeResults();
-    if (!results || results.length === 0) return { saved: false, message: tr('Natija hisoblanmadi') };
+    const local = Boolean(get().savedAt);
+    if (!results || results.length === 0) return { saved: false, local, message: tr('Natija hisoblanmadi') };
 
-    const { userId, attemptId, scoring } = get();
-    if (!userId || !attemptId || !scoring || !isSupabaseConfigured) {
+    const { userId, scoring } = get();
+    if (!userId || !scoring || !isSupabaseConfigured) {
       return {
         saved: false,
+        local,
         message: isSupabaseConfigured
           ? tr('Natija faqat shu brauzerda saqlandi — serverga yozib bo‘lmadi.')
           : tr('Backend ulanmagan: natija faqat shu qurilmada saqlandi.'),
@@ -397,6 +403,12 @@ export const useTestStore = create<TestState>((set, get) => ({
     set({ sync: 'saving' });
     try {
       await get().syncAttempt();
+      // Attempt birinchi marta shu yerda ochiladi: `attemptId` ni oldindan
+      // kutsek, birinchi yakunlashda serverga hech qanday natija yozilmaydi.
+      const attemptId = get().attemptId;
+      const syncFailure = get().syncError;
+      if (syncFailure) throw new Error(syncFailure);
+      if (!attemptId) throw new Error(tr('Urinish ochilmadi'));
       const payload = toResultPayload(scoring);
       const { error: resultError } = await supabase
         .from('assessment_results')
@@ -411,11 +423,11 @@ export const useTestStore = create<TestState>((set, get) => ({
         .eq('id', attemptId);
       if (attemptError) throw new Error(attemptError.message);
       set({ sync: 'saved', syncError: null, attemptId: null });
-      return { saved: true, message: null };
+      return { saved: true, local: true, message: null };
     } catch (error) {
       const message = error instanceof Error ? error.message : tr('Server xatosi');
       set({ sync: 'error', syncError: message });
-      return { saved: false, message };
+      return { saved: false, local, message };
     }
   },
 

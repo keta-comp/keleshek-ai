@@ -6,6 +6,7 @@ export const market: Record<string, string> = {
   'Lokal katalog (backend ulanmagan)': 'Lokal katalog (backend ulanbaǵan)',
     'O\'qituvchilar tayyorlagan kurslar. Ro\'yxat \'courses\' jadvalidan va shu brauzerdagi lokal kurslardan olinadi — bu yerda soxta kurs yoki soxta reyting ko\'rsatilmaydi.': 'Ustazlar tayarlaǵan kurslar. Dizim `courses` keskesinen hám bul brauzerdegi lokal kurslardan alınadı — bul jerde jalǵan kurs yaki jalǵan reyting kórsetilmeydi.',
   'Bepul kurslar': 'Tegin kurslar',
+  "O'qituvchilar": 'Ustazlar',
   'Jami darslar': 'Jámi sabaqlar',
   'Reytingi ko\'rsatilgan': 'Reytingi kórsetilgen',
     'Hech bir kurs baholanmagan — reyting ustuni bo\'sh. Kartadagi «baholanmagan» yozuvini o\'qib chiqing.': 'Hechbir kurs bahalanbaǵan — reyting baganası bos. Kartadaǵı «bahalanbaǵan» jazıwın oqıp shıǵıń.',

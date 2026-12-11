@@ -137,10 +137,13 @@ export async function requestAi(body: AiRequest): Promise<AiResponse> {
 }
 
 /** Model qaytargan JSON'ni faqat jadvalda mavjud ustunlarga aylantiradi. */
-export function reportRow(r: Record<string, unknown>) {
+export function reportRow(r: Record<string, unknown>, source: AiResponse['source'] = null) {
   const arr = (v: unknown) => (Array.isArray(v) ? v : []);
   const str = (v: unknown) => (typeof v === 'string' ? v : null);
   return {
+    // Manbelik: AI kaliti sozlanmagan muhitda qoidalar yozadi — UI buni
+    // «AI hisoboti» deb atay olmaydi.
+    generated_by: source ?? 'rules',
     personality_type: str(r.personality_type) ?? 'Aniqlanmagan',
     personality_summary: str(r.personality_summary) ?? '',
     strengths: arr(r.strengths),

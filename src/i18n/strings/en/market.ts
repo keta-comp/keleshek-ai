@@ -6,6 +6,7 @@ export const market: Record<string, string> = {
   'Lokal katalog (backend ulanmagan)': 'Local catalog (no backend connected)',
     'O\'qituvchilar tayyorlagan kurslar. Ro\'yxat \'courses\' jadvalidan va shu brauzerdagi lokal kurslardan olinadi — bu yerda soxta kurs yoki soxta reyting ko\'rsatilmaydi.': 'Courses prepared by teachers. The list comes from the `courses` table and from local courses in this browser — no fake courses or fake ratings are shown here.',
   'Bepul kurslar': 'Free courses',
+  "O'qituvchilar": 'Teachers',
   'Jami darslar': 'Lessons in total',
   'Reytingi ko\'rsatilgan': 'Rating listed',
     'Hech bir kurs baholanmagan — reyting ustuni bo\'sh. Kartadagi «baholanmagan» yozuvini o\'qib chiqing.': 'No course has been rated — the rating column is empty. Read the "not rated" note on the card.',

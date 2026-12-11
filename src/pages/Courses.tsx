@@ -23,6 +23,7 @@ import { ROUTES } from '../config/routes';
 import { formatMoney } from '../i18n/format';
 import { useT } from '../i18n/hooks';
 import {
+  ALL_COURSES_FREE,
   COURSE_CATEGORIES,
   catalogTotals,
   categoryCounts,
@@ -35,12 +36,6 @@ import {
 import { useLearningStore } from '../stores/learningStore';
 import { EmptyState, LoadingState } from '../components/shared/StateViews';
 import { cn } from '../lib/utils';
-
-const PRICE_LABEL: Record<CourseFilters['price'], string> = {
-  all: 'Bepul va pullik',
-  free: 'Faqat bepul',
-  paid: 'Faqat pullik',
-};
 
 function ratingLabel(course: CatalogCourse) {
   return course.rating === null ? "baholanmagan" : `${course.rating.toFixed(1)} / 5`;
@@ -96,7 +91,9 @@ export default function Courses() {
           <div className="mt-6 grid gap-3 sm:grid-cols-4">
             {[
               { value: totals.total, label: t('Kurslar') },
-              { value: totals.free, label: t('Bepul kurslar') },
+              ALL_COURSES_FREE
+                ? { value: totals.teachers, label: t("O'qituvchilar") }
+                : { value: totals.free, label: t('Bepul kurslar') },
               { value: totals.lessons, label: t("Jami darslar") },
               { value: totals.rated, label: t('Reytingi ko‘rsatilgan') },
             ].map(stat => (
@@ -151,24 +148,6 @@ export default function Courses() {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <div className="flex gap-2">
-            {(['all', 'free', 'paid'] as const).map(p => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => set('price', p)}
-                className={cn(
-                  'rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors',
-                  filters.price === p
-                    ? 'bg-keleshek-purple-glow text-keleshek-purple-dark'
-                    : 'border border-keleshek-border text-keleshek-muted hover:bg-keleshek-surface',
-                )}
-              >
-                {t(PRICE_LABEL[p])}
-              </button>
-            ))}
-          </div>
-
           <label className="ml-auto flex items-center gap-2 text-xs text-keleshek-muted">
             {t('Saralash')}
             <select

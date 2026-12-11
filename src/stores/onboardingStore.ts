@@ -380,7 +380,7 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
         .from('ai_career_reports')
         .upsert(
           {
-            ...reportRow(reportData as unknown as Record<string, unknown>),
+            ...reportRow(reportData as unknown as Record<string, unknown>, res.source),
             user_id: user.id,
             interview_transcript: chatMessages,
             generated_at: new Date().toISOString(),

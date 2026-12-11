@@ -51,6 +51,8 @@ interface StoredReport {
   recommended_subjects: string[] | null;
   recommended_exams: { name: string; score_required?: string; preparation_tips?: string[] }[] | null;
   generated_at: string | null;
+  /** 'rules' — deterministik qoidalar; 'gemini'/'openai' — haqiqiy model. */
+  generated_by?: string | null;
 }
 
 const DEMAND_LABEL: Record<string, string> = {
@@ -61,13 +63,14 @@ const DEMAND_LABEL: Record<string, string> = {
 
 function useAnalysis() {
   const user = useAuthStore(s => s.user);
-  const { results, scoring, computeResults, loadLatest } = useTestStore();
+  const { results, scoring, computeResults, loadLatest, loadBank } = useTestStore();
   const [report, setReport] = useState<StoredReport | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let alive = true;
     (async () => {
+      await loadBank();
       const local = computeResults();
       if ((!local || local.length === 0) && user && isSupabaseConfigured) {
         await loadLatest(user.id);
@@ -85,7 +88,7 @@ function useAnalysis() {
     return () => {
       alive = false;
     };
-  }, [user, computeResults, loadLatest]);
+  }, [user, computeResults, loadLatest, loadBank]);
 
   return { report, setReport, loading, results: results ?? [], scoring };
 }
@@ -150,14 +153,14 @@ export default function AIAnalysis() {
       report: ctx.report,
     });
     if (res.report) {
-      const next = res.report as unknown as StoredReport;
+      const next: StoredReport = { ...(res.report as unknown as StoredReport), generated_by: res.source ?? 'rules' };
       setReport(next);
       const userId = useAuthStore.getState().user?.id;
       if (userId && isSupabaseConfigured) {
         const { error } = await supabase
           .from('ai_career_reports')
           .upsert(
-            { ...reportRow(res.report), user_id: userId, generated_at: new Date().toISOString() },
+            { ...reportRow(res.report, res.source), user_id: userId, generated_at: new Date().toISOString() },
             { onConflict: 'user_id' },
           );
         if (error) setNotice(t('Hisobot tayyor, lekin serverga yozib bo‘lmadi: {message}', { message: error.message }));
@@ -488,7 +491,9 @@ export default function AIAnalysis() {
         <div className="glass rounded-5xl bg-white/70 p-6">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
             <BookOpen size={14} className="text-keleshek-purple" />
-            {t('AI hisoboti')}
+            {report?.generated_by && report.generated_by !== 'rules'
+              ? t('AI hisoboti')
+              : t('Javoblaringiz asosidagi qoidali tahlil')}
           </div>
           {report ? (
             <div className="mt-3 space-y-3 text-sm text-keleshek-ink">

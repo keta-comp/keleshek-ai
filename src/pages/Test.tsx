@@ -105,7 +105,10 @@ export default function Test() {
       return;
     }
     const outcome = await finish();
-    if (outcome.message) setNotice(outcome.message);
+    if (!outcome.saved && !outcome.local) {
+      setNotice(outcome.message ?? t('Natija serverga saqlanmadi'));
+      return;
+    }
     navigate(ROUTES.results);
   };
 

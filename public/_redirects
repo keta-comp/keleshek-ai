@@ -1,0 +1,4 @@
+# SPA fallback — Cloudflare Pages. React Router yo'llari (/kurslar/<id>,
+# /dashboard) brauzerda ochilganda serverda fayl yo'q, 404 o'rniga index.html
+# qaytishi kerak. 200 (emo 301) — shunda URL manzili o'zgarmaydi.
+/*  /index.html  200

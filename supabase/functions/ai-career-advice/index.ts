@@ -242,7 +242,9 @@ Deno.serve(async (req: Request) => {
   }
 
   // Mehmon: supabase-js sessiyasiz invoke anon kalitni Bearer qilib yuboradi —
-  // u ham, header umuman bo'lmasa ham mehmon yo'li. Haqiqiy JWT bo'lsa tekshiriladi.
+  // u ham, header umuman bo'lmasa ham mehmon yo'li. Boshqa token haqiqiy JWT
+  // bo'lsa foydalanuvchi sifatida o'qiladi; yaroqsiz token ham mehmon deb
+  // o'tadi (mehmon yo'li IP bo'yicha cheklangan — xavfsizlik pasaymaydi).
   let verify: ReturnType<typeof createClient> | null = null;
   let userId: string | null = null;
   if (token && token !== SUPABASE_ANON_KEY) {
@@ -251,10 +253,9 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false },
     });
     const { data: authData, error: authError } = await verify.auth.getUser();
-    if (authError || !authData.user) {
-      return json({ error: "Sessiya yaroqsiz", code: "unauthorized" }, 401);
+    if (!authError && authData.user) {
+      userId = authData.user.id;
     }
-    userId = authData.user.id;
   }
 
   let payload: RequestPayload;

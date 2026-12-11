@@ -183,7 +183,7 @@ export default function Courses() {
           }
           action={
             courses.length === 0
-              ? { label: t('O‘qituvchi paneliga o‘tish'), to: ROUTES.teacherDashboard }
+              ? undefined
               : { label: t('Filtrlarni tozalash'), onClick: () => setFilters({ q: '', category: 'Barchasi', price: 'all', sort: 'newest' }) }
           }
         />

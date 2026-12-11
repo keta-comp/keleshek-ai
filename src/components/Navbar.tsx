@@ -110,21 +110,21 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5 group">
             <img src="/images/logo.png" alt="Keleshek AI" className="h-8 w-8 object-contain" />
-            <span className="font-display text-lg font-extrabold tracking-tight">
+            <span className="whitespace-nowrap font-display text-lg font-extrabold tracking-tight">
               <span className="text-keleshek-ink">Keleshek</span>{' '}
               <span className="text-keleshek-purple-dark">AI</span>
             </span>
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-0.5">
             {navLinks.map(link => (
               <Link
                 key={link.href}
                 to={link.href}
-                className={`whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                className={`whitespace-nowrap px-2.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                   isLinkActive(link.href)
                     ? 'text-violet-600 bg-violet-50'
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
@@ -142,7 +142,7 @@ export default function Navbar() {
             {user ? (
               <>
                 {/* User menu */}
-                <div className="relative ml-2 pl-2 border-l border-gray-100" ref={userMenuRef}>
+                <div className="relative ml-2 shrink-0 pl-2 border-l border-gray-100" ref={userMenuRef}>
                   <button
                     onClick={() => setUserMenuOpen(!userMenuOpen)}
                     className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-gray-50 transition-all"
@@ -152,7 +152,7 @@ export default function Navbar() {
                     </div>
                     <div className="flex flex-col items-start">
                       <span className="text-xs font-semibold text-gray-900 leading-none max-w-[80px] truncate">{displayName}</span>
-                      <span className="text-xs text-gray-500 leading-none">{t(roleLabel[profile?.role || 'student'])}</span>
+                      <span className="hidden xl:block text-xs text-gray-500 leading-none">{t(roleLabel[profile?.role || 'student'])}</span>
                     </div>
                     <ChevronDown size={14} className={`text-gray-500 transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
                   </button>

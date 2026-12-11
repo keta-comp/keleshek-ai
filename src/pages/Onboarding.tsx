@@ -8,19 +8,14 @@ import {
 } from 'lucide-react';
 import { useOnboardingStore } from '../stores/onboardingStore';
 import { useAuthStore } from '../stores/authStore';
+import { REGIONS } from '../config/locality';
 import { cn } from '../lib/utils';
 import { refreshAiContext } from '../lib/aiPayload';
 import { requestAi } from '../lib/ai';
 import { useT } from '../i18n/hooks';
 import type { ChatMessage } from '../types';
 
-// Constants
-const REGIONS = [
-  'Toshkent shahri', 'Toshkent viloyati', 'Samarqand viloyati', 'Buxoro viloyati',
-  'Farg\'ona viloyati', 'Namangan viloyati', 'Andijon viloyati', 'Qashqadaryo viloyati',
-  'Surxondaryo viloyati', 'Jizzax viloyati', 'Sirdaryo viloyati', 'Navoiy viloyati',
-  'Xorazm viloyati', 'Qoraqalpog\'iston'
-];
+// Ro'yxat src/config/locality.ts'dan — ro'yxatdan o'tish va sozlamalar bilan bir xil qiymatlar.
 
 const SUBJECTS = [
   'Matematika', 'Fizika', 'Biologiya', 'Kimyo', 'Informatika',
@@ -70,6 +65,7 @@ export default function Onboarding() {
   const [interviewNote, setInterviewNote] = useState<string | null>(null);
   const [skipAsk, setSkipAsk] = useState<null | 'chat' | 'steps'>(null);
   const [skipping, setSkipping] = useState(false);
+  const [stepError, setStepError] = useState<string | null>(null);
   const chatRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -97,16 +93,19 @@ export default function Onboarding() {
   const handleStep1Next = useCallback(async () => {
     const { error } = await saveStep1();
     if (!error) setStep(2);
+    else setStepError(error);
   }, [saveStep1, setStep]);
 
   const handleStep2Next = useCallback(async () => {
     const { error } = await saveStep2();
     if (!error) setStep(3);
+    else setStepError(error);
   }, [saveStep2, setStep]);
 
   const handleStep3Next = useCallback(async () => {
     const { error } = await saveStep3();
     if (!error) setStep(4);
+    else setStepError(error);
   }, [saveStep3, setStep]);
 
   const startAIInterview = useCallback(() => {
@@ -261,6 +260,7 @@ export default function Onboarding() {
   }, [personalityAnswers, setPersonalityAnswer]);
 
   const handleNextStep = useCallback(() => {
+    setStepError(null);
     if (currentStep === 1) handleStep1Next();
     else if (currentStep === 2) handleStep2Next();
     else if (currentStep === 3) handleStep3Next();
@@ -843,6 +843,11 @@ export default function Onboarding() {
             {/* Navigation */}
             {currentStep < 4 && (
               <>
+              {stepError && (
+                <p role="alert" className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  {t('Saqlanmadi: {error}', { error: stepError })}
+                </p>
+              )}
               <div className="flex justify-between mt-8 pt-6 border-t border-gray-100">
                 {currentStep > 1 ? (
                   <button

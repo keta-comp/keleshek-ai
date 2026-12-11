@@ -1,10 +1,12 @@
 /** O’zbekiston hududlari va sinflar — Auth, Settings, Onboarding uchun yagona ro’yxat. */
 
 export const REGIONS = [
-  "Qoraqalpog’iston Respublikasi",
+  // Diqqat: qiymatlar i18n kalitlari bilan bir xil bo'lishi shart —
+  // shuning uchun bu ro'yxatda faqat to'g'ri apostrof (') ishlatiladi.
+  'Qoraqalpog\'iston Respublikasi',
   'Andijon viloyati',
   'Buxoro viloyati',
-  'Farg’ona viloyati',
+  'Farg\'ona viloyati',
   'Jizzax viloyati',
   'Xorazm viloyati',
   'Namangan viloyati',
@@ -24,16 +26,16 @@ export const CITIES = [
   'Buxoro',
   'Andijon',
   'Namangan',
-  'Farg’ona',
+  'Farg\'ona',
   'Qarshi',
   'Jizzax',
   'Guliston',
   'Navoiy',
   'Termiz',
   'Urganch',
-  'Xo’jali',
-  'Qo’qon',
-  'Marg’ilon',
+  'Xo\'jali',
+  'Qo\'qon',
+  'Marg\'ilon',
   'Angren',
   'Chirchiq',
   'Boshqa',

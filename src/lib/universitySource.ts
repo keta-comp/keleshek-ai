@@ -104,12 +104,51 @@ function realPhoto(url: string | null | undefined) {
   return url && !STOCK_RE.test(url) ? url : '';
 }
 
+/** Nomdan bosh harflar yig'ishda tashlab yuboriladigan umumiy so'zlar. */
+const ABBREV_STOP = new Set([
+  'va', 'oliy', "ta'lim", 'talim', 'nomidagi', 'federal', 'byudjeti',
+  'avtonom', 'autonom', 'muassasasi', 'muassasasining', 'universiteti',
+  'universitet', 'university', 'instituti', 'akademiyasi', 'filiali',
+  'shahridagi', 'the', 'of',
+]);
+
+const ABBREV_WORD_RE = /^[A-Za-z\u00C0-\u024F\u0400-\u04FF\u02BB\u02BC'’.-]+$/;
+
+/**
+ * Doira belgisi uchun qisqa nom: `short_name` bo'lmasa nomning bosh harflari.
+ * Avvalgi `name.slice(0, 12)` «Collegium H», «D.I.Mendele» kabi to'qiqmat
+ * hosil qilardi va kartochka doirasidan oqib chiqardi.
+ */
+function universityAbbrev(name: string, shortName?: string | null): string {
+  const explicit = (shortName ?? '').trim();
+  if (explicit) return explicit;
+  // Qo'shtirnoq ichidagi yozma qisqartma birinchi navbatda: "MEI", "MMFI".
+  const quoted = name.match(/[«"]([A-ZА-ЯЁ]{2,6})[»"]/);
+  if (quoted) return quoted[1];
+  const initials: string[] = [];
+  for (const raw of name.split(/[\s,;]+/)) {
+    const word = raw.replace(/^[«"']+|[»"'.…]+$/g, '');
+    if (!word || !ABBREV_WORD_RE.test(word)) continue;
+    // "D.I.Mendeleev" kabi nuqtali qisqartmaning harflari o'zi belgi.
+    if (word.includes('.')) {
+      initials.push(...word.replace(/[^A-Za-zА-Яа-яЁё]/g, '').toUpperCase().split(''));
+      if (initials.length >= 3) break;
+      continue;
+    }
+    const lower = word.toLowerCase().replace(/[\u02BB\u02BC\u2018\u2019`]/g, "'");
+    if (ABBREV_STOP.has(lower) && initials.length) continue;
+    initials.push(word[0].toUpperCase());
+    if (initials.length >= 3) break;
+  }
+  return initials.slice(0, 3).join('') || name.slice(0, 2).toUpperCase();
+}
+
 /** DB'dagi universitetni ilova `University` shakliga keltiradi. */
 function mapRow(row: UniRow, programNames: string[], programGrants: boolean, subjects: string[]): CatalogUniversity {
   return {
     id: row.id,
     name: row.name,
-    shortName: row.short_name ?? row.name.slice(0, 12),
+    shortName: universityAbbrev(row.name, row.short_name),
     city: row.city ?? row.region ?? tr('Aniqlanmagan'),
     type: (row.type === 'davlat' || row.type === 'xususiy' || row.type === 'xorijiy' ? row.type : null),
     logo: row.logo ?? '',

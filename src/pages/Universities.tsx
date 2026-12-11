@@ -638,7 +638,7 @@ export default function Universities() {
                       {compareList.map(u => (
                         <th key={u.id} className="p-3">
                           <div className="flex items-start justify-between gap-2">
-                            <span className="font-semibold text-[#0B0B12]">{u.shortName || u.name}</span>
+                            <span className="font-semibold text-[#0B0B12]" title={u.name}>{u.shortName || u.name}</span>
                             <button
                               type="button"
                               onClick={() => toggleCompare(u.id)}

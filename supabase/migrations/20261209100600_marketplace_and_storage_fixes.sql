@@ -162,7 +162,14 @@ CREATE TRIGGER courses_guard_owner BEFORE UPDATE ON public.courses
 -- ---------------------------------------------------------- 4. Videos bucket
 -- Eski ( noto'g'ri id li ) bucket qatorini o'chirib, siyosatlar kutadigan
 -- id='videos' qatorini qo'yamiz. Bucket yopiq: kirish signed URL orqali.
-DELETE FROM storage.buckets WHERE name = 'videos' AND id <> 'videos';
+-- Hosted Supabase storage jadvallaridan to'g'ridan-to'g'ri DELETE'ni
+-- taqiqlaydi (storage.protect_delete) — yangi loyihada bunday qator bo'lmaydi,
+-- shuning uchun rad etilsa jim o'tkazamiz; lokal stackda esa tozalanadi.
+DO $$
+BEGIN
+  DELETE FROM storage.buckets WHERE name = 'videos' AND id <> 'videos';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
 
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (

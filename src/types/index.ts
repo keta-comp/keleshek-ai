@@ -308,6 +308,7 @@ export interface University {
   /** null — mulkchilik shakli rasmiy manbada ko'rsatilmagan. */
   type: 'davlat' | 'xususiy' | 'xorijiy' | null;
   logo: string;
+  /** Muassasa binosining haqiqiy fotosi (bazada, erkin litsenziya). Stok rasm qoʻyilmaydi. */
   image: string;
   rating: number;
   reviewCount: number;

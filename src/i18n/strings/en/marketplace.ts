@@ -310,4 +310,9 @@ export const marketplace: Record<string, string> = {
   Ingliz: 'English',
   Italyan: 'Italian',
   Koreys: 'Korean',
+  // ── University images ──────────────────────────────────────────────────
+  "Bu muassasa uchun hozircha foto yo‘q": 'No photo of this institution yet',
+  'Rasm manbasi va litsenziyasi': 'Photo source and licence',
+  Foto: 'Photo',
+  'Haqiqiy OTM katalogi: reyestr, dasturlar va grant maʼlumotlari': 'A real university catalogue: registry, programmes and grants',
 };

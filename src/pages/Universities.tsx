@@ -14,6 +14,7 @@ import {
   BadgeCheck,
   Bookmark,
   BookmarkCheck,
+  Building2,
   CalendarClock,
   ChevronLeft,
   ChevronRight,
@@ -402,11 +403,14 @@ export default function Universities() {
             )}
           </div>
           <div className="hidden lg:block">
-            <img
-              src="https://images.pexels.com/photos/1647962/pexels-photo-1647962.jpeg?auto=compress&cs=tinysrgb&w=600"
-              alt={t('Universitet')}
-              className="h-52 w-full rounded-2xl object-cover shadow-2xl"
-            />
+            {/* Dekorativ blok: fotobank surati «shu universitet»dek ko‘rinmasligi
+                uchun stok rasm olib tashlandi. */}
+            <div className="flex h-52 w-full flex-col items-center justify-center gap-3 rounded-2xl bg-gradient-to-br from-[#5B3DF5] via-[#7A5CF7] to-[#9C7BFF] text-white shadow-2xl">
+              <GraduationCap size={44} />
+              <p className="max-w-[70%] text-center text-sm font-semibold leading-snug">
+                {t('Haqiqiy OTM katalogi: reyestr, dasturlar va grant maʼlumotlari')}
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -703,13 +707,35 @@ export default function Universities() {
                     transition={{ delay: i * 0.04 }}
                     className="group overflow-hidden rounded-2xl border border-[#ECECF1] bg-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card-hover"
                   >
-                    <div className="relative h-44 overflow-hidden">
-                      <img
-                        src={uni.image}
-                        alt={uni.name}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
+                    <div className="relative h-44 overflow-hidden bg-[#F4F2FB]">
+                      {uni.image ? (
+                        <img
+                          src={uni.image}
+                          alt={uni.name}
+                          loading="lazy"
+                          onError={ev => {
+                            ev.currentTarget.style.display = 'none';
+                          }}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-b from-[#FAF9FE] to-[#EFEAFB] px-4 text-center text-[#6B6580]">
+                          <Building2 size={24} />
+                          <span className="text-[12.5px] font-medium leading-snug">{t('Bu muassasa uchun hozircha foto yo‘q')}</span>
+                        </div>
+                      )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                      {uni.image && uni.imageCredit && (
+                        <a
+                          href={uni.imageSourceUrl ?? '#'}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={t('Rasm manbasi va litsenziyasi')}
+                          className="absolute bottom-3 right-3 max-w-[55%] truncate rounded-md bg-black/60 px-2 py-1 text-[11px] font-medium text-white hover:bg-black/75"
+                        >
+                          {t('Foto')}: {uni.imageCredit} · {uni.imageLicense ?? 'CC'}
+                        </a>
+                      )}
                       <div
                         className={`absolute left-3 top-3 rounded-lg px-2.5 py-1 text-xs font-semibold text-white ${
                           uni.type === 'davlat' ? 'bg-blue-600' : uni.type === 'xususiy' ? 'bg-emerald-600' : 'bg-purple-600'

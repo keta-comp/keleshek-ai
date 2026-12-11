@@ -17,6 +17,14 @@ export interface CatalogUniversity extends University {
   /** DB'dagi tasdiqlash holati; statik nusxa — 'unverified'. */
   verification: Verification;
   sourceUrl: string | null;
+  /**
+   * `image` erkin litsenziya ostidagi haqiqiy foto boʻlsa — muallif,
+   * litsenziya va fayl sahifasi (CC BY-SA atributsiyani talab qiladi).
+   * Statik katalogda rasm yoʻq, uchala maydon ham null.
+   */
+  imageCredit: string | null;
+  imageLicense: string | null;
+  imageSourceUrl: string | null;
   /** DB'dan kelgan dasturlar soni (statikda programCount ishlatiladi). */
   programsFromDb: boolean;
 }
@@ -61,6 +69,9 @@ interface UniRow {
   type?: string | null;
   logo?: string | null;
   image?: string | null;
+  image_credit?: string | null;
+  image_license?: string | null;
+  image_source_url?: string | null;
   description?: string | null;
   rating?: number | string | null;
   review_count?: number | null;
@@ -78,7 +89,19 @@ interface UniRow {
 }
 
 function asVerification(value: string | null | undefined): Verification {
-  return value === 'verified' || value === 'needs_review' ? value : 'unverified';
+  return value === 'verified' || value === 'unverified' || value === 'needs_review' ? value : 'unverified';
+}
+
+/**
+ * Fotobank (Pexels/Unsplash) rasmlari muassasa binosiga tegishli EMAS.
+ * Ular boʻsh qaytariladi — aks holda kartochka begona kadrdni «shu
+ * universitet» deb koʻrsatardi. `local-stack/fetch-university-images.mjs`
+ * oʻrniga haqiqiy, litsenziyalangan foto topgach yoziladi.
+ */
+const STOCK_RE = /(pexels|unsplash|freepik|shutterstock|gettyimages|123rf)\.com/i;
+
+function realPhoto(url: string | null | undefined) {
+  return url && !STOCK_RE.test(url) ? url : '';
 }
 
 /** DB'dagi universitetni ilova `University` shakliga keltiradi. */
@@ -90,7 +113,10 @@ function mapRow(row: UniRow, programNames: string[], programGrants: boolean, sub
     city: row.city ?? row.region ?? tr('Aniqlanmagan'),
     type: (row.type === 'davlat' || row.type === 'xususiy' || row.type === 'xorijiy' ? row.type : null),
     logo: row.logo ?? '',
-    image: row.image ?? '',
+    image: realPhoto(row.image),
+    imageCredit: realPhoto(row.image) ? row.image_credit ?? null : null,
+    imageLicense: realPhoto(row.image) ? row.image_license ?? null : null,
+    imageSourceUrl: realPhoto(row.image) ? row.image_source_url ?? null : null,
     rating: Number(row.rating ?? 0),
     reviewCount: row.review_count ?? 0,
     programs: programNames,
@@ -116,11 +142,16 @@ function fromStatic(): CatalogUniversity[] {
   // aylantiriladi: «baholanmagan» va «—» ko'rsatiladi.
   return staticUniversities.map(u => ({
     ...u,
+    image: realPhoto(u.image),
+    logo: realPhoto(u.logo),
     rating: 0,
     reviewCount: 0,
     ranking: undefined,
-    verification: 'unverified',
+    verification: 'unverified' as const,
     sourceUrl: u.website || null,
+    imageCredit: null,
+    imageLicense: null,
+    imageSourceUrl: null,
     programsFromDb: false,
   }));
 }
@@ -140,7 +171,7 @@ export async function loadUniversityCatalog(): Promise<UniversityCatalog> {
     const { data: rows, error } = await supabase
       .from('universities')
       .select(
-        'id, slug, name, short_name, city, region, type, logo, image, description, rating, review_count, ranking, established, website, tuition_min, tuition_max, has_grant, languages, verification_status, source_url, university_programs(name, has_grant), university_subjects(subject, is_primary)',
+        'id, slug, name, short_name, city, region, type, logo, image, image_credit, image_license, image_source_url, description, rating, review_count, ranking, established, website, tuition_min, tuition_max, has_grant, languages, verification_status, source_url, university_programs(name, has_grant), university_subjects(subject, is_primary)',
       )
       .eq('is_active', true)
       .order('name')

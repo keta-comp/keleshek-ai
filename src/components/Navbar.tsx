@@ -217,9 +217,9 @@ export default function Navbar() {
                     <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold">
                       {initials}
                     </div>
-                    <div className="flex flex-col items-start">
+                    <div className="flex flex-col items-start gap-[3px]">
                       <span className="text-xs font-semibold text-gray-900 leading-none max-w-[80px] truncate">{displayName}</span>
-                      <span className="hidden xl:block text-xs text-gray-500 leading-none">{gradeLabel}</span>
+                      <span className="hidden xl:block text-[11px] leading-none text-gray-500">{gradeLabel}</span>
                     </div>
                     <ChevronDown size={14} className={`text-gray-500 transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
                   </button>

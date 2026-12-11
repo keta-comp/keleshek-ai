@@ -279,7 +279,7 @@ export const publicPages: Record<string, string> = {
   '10-sinf': '10-sınıf',
   '11-sinf': '11-sınıf',
   'Abituriyent': 'Abiturient',
-  'Talaba': 'Universitet talabası',
+  'Talaba': 'Student',
   'Boshqa': 'Basqasha',
   "Qoraqalpog'iston Respublikasi": 'Qaraqalpaqstan Respublikası',
   'Andijon viloyati': 'Ándijón wálayatı',

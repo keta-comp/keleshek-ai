@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Bell,
   BookOpen,
+  GraduationCap,
   Info,
   Loader2,
   Map,
@@ -11,6 +12,8 @@ import {
   PlayCircle,
   Receipt,
   Sparkles,
+  TrendingUp,
+  UserPlus,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -34,6 +37,9 @@ const KIND_ICON: Record<NotificationKind, LucideIcon> = {
   announcement: Megaphone,
   payment: Receipt,
   system: Info,
+  test_results: TrendingUp,
+  new_mentors: UserPlus,
+  university_news: GraduationCap,
 };
 
 const KIND_LABEL: Record<NotificationKind, string> = {
@@ -44,6 +50,9 @@ const KIND_LABEL: Record<NotificationKind, string> = {
   announcement: 'Eʼlon',
   payment: "Toʻlov",
   system: 'Tizim',
+  test_results: 'Test natijasi',
+  new_mentors: 'Yangi mentor',
+  university_news: 'Universitet',
 };
 
 export default function NotificationBell() {

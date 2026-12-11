@@ -17,7 +17,10 @@ export type NotificationKind =
   | 'lesson'
   | 'announcement'
   | 'payment'
-  | 'system';
+  | 'system'
+  | 'test_results'
+  | 'new_mentors'
+  | 'university_news';
 
 export interface InboxItem {
   id: string;

@@ -56,17 +56,17 @@ export const ru: Record<string, string> = {
   'Aksiyalar va chegirmalar': 'Акции и скидки',
   'Platforma e\'lonlari va kurs aksiyalari (o\'chirsangiz e\'lonlar kelmaydi)': 'Объявления платформы и акции на курсы (отключите — и объявлений не будет)',
   'Yangi mentorlar haqida': 'О новых наставниках',
-  'Sizning yo\'nalishingizdagi yangi mentorlar qo\'shilganda': 'Когда в вашем направлении появятся новые наставники',
-  'Yangi test topshirganingizda xulosa tayyor bo\'lganda': 'Когда будет готов вывод по новому тесту',
+  'Platformaga yangi mentor qo\'shilganda xabar beradi': 'Сообщает, когда на платформе появляется новый наставник',
+  'Yangi tahlil natijasi tayyor bo\'lganda xabar beradi': 'Сообщает, когда будет готов новый результат анализа',
   'Universitetlar yangiliklari': 'Новости университетов',
-  'Saqlagan universitetlaringiz qabul o\'zgarishlari': 'Изменения приёма в сохранённых вами университетах',
+  'Saqlagan universitetlaringiz ma\'lumotlari yangilanganda xabar beradi': 'Сообщает, когда обновляются данные сохранённых вами университетов',
   'AI maslahatlar': 'Советы AI',
   'Haftalik shaxsiy karyera tavsiyalari': 'Еженедельные личные рекомендации по карьере',
   'platforma bu xabarni hozir yubormaydi': 'платформа пока это не рассылает',
   'Bildirishnoma manbai hali yo\'q — tanlama saqlanadi, lekin biror narsani to\'xtatmaydi':
     'Источник такой рассылки ещё не появился — настройка сохранится, но ничего не отключит',
-  'Platforma e\'lonlari shu tanlamalarga qarab serverda filtrlanadi: «Aksiyalar va chegirmalar»ni o\'chirsangiz admin e\'lonlari kelmaydi. Kurs, dars, yo\'l xaritasi va to\'lov bildirishnomalari esa hisobingizdagi haqiqiy o\'zgarishdan yasaladi — ularni o\'chirib bo\'lmaydi, aks holda muhim xabardan voqif bo\'lib qolasiz. Qolgan to\'rt tugma hozircha faqat saqlanadi: bunday bildirishnomaning manbasi hali yo\'q, shuning uchun ular biror narsani to\'xtatmaydi.':
-    'Объявления платформы фильтруются на сервере по этим настройкам: отключите «Акции и скидки» — и объявления администратора перестанут приходить. Уведомления о курсах, занятиях, маршруте и платежах создаются из реальных изменений в вашем аккаунте — их отключить нельзя, иначе вы пропустите важное. Остальные четыре переключателя пока только сохраняются: источника таких уведомлений ещё нет, поэтому они ничего не останавливают.',
+  'Platforma e\'lonlari shu tanlamalarga qarab serverda filtrlanadi: «Aksiyalar va chegirmalar»ni o\'chirsangiz admin e\'lonlari kelmaydi. Kurs, dars, yo\'l xaritasi va to\'lov bildirishnomalari esa hisobingizdagi haqiqiy o\'zgarishdan yasaladi — ularni o\'chirib bo\'lmaydi, aks holda muhim xabardan voqif bo\'lib qolasiz. Test natijalari, yangi mentorlar va universitet yangiliklari ham haqiqiy manbadan keladi va tanlovingiz serverda tekshiriladi. «AI maslahatlar» hozircha faqat saqlanadi: haftalik AI tavsiyalarning manbasi hali yo\'q, shuning uchun bu tugma biror narsani to\'xtatmaydi.':
+    'Объявления платформы фильтруются на сервере по этим настройкам: отключите «Акции и скидки» — и объявления администратора перестанут приходить. Уведомления о курсах, занятиях, маршруте и платежах создаются из реальных изменений в вашем аккаунте — их отключить нельзя, иначе вы пропустите важное. Результаты тестов, новые наставники и новости университетов тоже приходят из реального источника, и настройка проверяется на сервере. «Советы AI» пока только сохраняются: источника еженедельных рекомендаций ещё нет, поэтому этот переключатель ничего не останавливает.',
 
   // Sozlamalar — til bo'limi
   'Til tanlash butun saytga darhol qo\'llanadi; kontent tarjimasi bo\'lmasa asl tilida qoladi.':

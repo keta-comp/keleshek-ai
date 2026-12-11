@@ -19,6 +19,9 @@ export const sharedUi: Record<string, string> = {
   'E\'lon': 'Объявление',
   'To\'lov': 'Платёж',
   Tizim: 'Система',
+  'Test natijasi': 'Результат теста',
+  'Yangi mentor': 'Новый наставник',
+  'Universitet': 'Университет',
 
   // Holat bloklari (StateViews, ErrorBoundary)
   "Ma'lumotni yuklab bo'lmadi": 'Не удалось загрузить данные',

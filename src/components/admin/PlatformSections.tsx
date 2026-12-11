@@ -569,7 +569,7 @@ export function PaymentsSection({ access }: { access: AdminAccess }) {
 }
 
 // ------------------------------------------------------------------- bildirishnomalar
-const KINDS = ['welcome', 'roadmap', 'course', 'lesson', 'announcement', 'payment', 'system'];
+const KINDS = ['welcome', 'roadmap', 'course', 'lesson', 'announcement', 'payment', 'system', 'test_results', 'new_mentors', 'university_news'];
 const KIND_LABEL: Record<string, string> = {
   welcome: 'Xush kelibsiz',
   roadmap: "Yo'l xaritasi",
@@ -578,6 +578,9 @@ const KIND_LABEL: Record<string, string> = {
   announcement: 'Eʼlon',
   payment: 'Toʻlov',
   system: 'Tizim',
+  test_results: 'Test natijasi',
+  new_mentors: 'Yangi mentor',
+  university_news: 'Universitet',
 };
 
 export function NotificationsSection({ access }: { access: AdminAccess }) {

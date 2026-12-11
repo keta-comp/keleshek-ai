@@ -57,17 +57,17 @@ export const kaa: Record<string, string> = {
   'Aksiyalar va chegirmalar': 'Aksiyalar hám shákemeler',
   'Platforma e\'lonlari va kurs aksiyalari (o\'chirsangiz e\'lonlar kelmaydi)': 'Platforma xabarları hám kurs aksiyaları (óshirseńiz xabarlar kelmeydi)',
   'Yangi mentorlar haqida': 'Jańa mentorlar haqqında',
-  'Sizning yo\'nalishingizdagi yangi mentorlar qo\'shilganda': 'Baǵdarıńızda jańa mentorlar qosılǵanda',
-  'Yangi test topshirganingizda xulosa tayyor bo\'lganda': 'Jańa test tapsırǵanıńızda xulosa tayar bolǵanda',
+  'Platformaga yangi mentor qo\'shilganda xabar beradi': 'Platformada jańa mentor payda bolǵanda xabarlaydı',
+  'Yangi tahlil natijasi tayyor bo\'lganda xabar beradi': 'Jańa tahlil nátiyjesi tayar bolǵanda xabarlaydı',
   'Universitetlar yangiliklari': 'Universitetler jańalıkları',
-  'Saqlagan universitetlaringiz qabul o\'zgarishlari': 'Saqlaǵan universitetlerińizdiń qabul ózgerisleri',
+  'Saqlagan universitetlaringiz ma\'lumotlari yangilanganda xabar beradi': 'Saqlaǵan universitetlerińizdiń maǵlıwmatları jańalanganda xabarlaydı',
   'AI maslahatlar': 'AI másláhátları',
   'Haftalik shaxsiy karyera tavsiyalari': 'Aptalıq jeke karyera kesipatları',
   'platforma bu xabarni hozir yubormaydi': 'platforma bul xabardı házirshe jiberpeydi',
   'Bildirishnoma manbai hali yo\'q — tanlama saqlanadi, lekin biror narsani to\'xtatmaydi':
     'Xabarlama teregi háli joq — tanlaw saqlanadı, biraq birer nárseni toqtatpaydı',
-  'Platforma e\'lonlari shu tanlamalarga qarab serverda filtrlanadi: «Aksiyalar va chegirmalar»ni o\'chirsangiz admin e\'lonlari kelmaydi. Kurs, dars, yo\'l xaritasi va to\'lov bildirishnomalari esa hisobingizdagi haqiqiy o\'zgarishdan yasaladi — ularni o\'chirib bo\'lmaydi, aks holda muhim xabardan voqif bo\'lib qolasiz. Qolgan to\'rt tugma hozircha faqat saqlanadi: bunday bildirishnomaning manbasi hali yo\'q, shuning uchun ular biror narsani to\'xtatmaydi.':
-    'Platforma xabarları shu tanlawlarǵa qaray serverde súziledi: «Aksiyalar hám shákemeler»di óshirseńiz ádmin xabarları kelmeydi. Kurs, sabaq, jol kartası hám tólemler haqqındaǵı xabarlamalar esabıńızdaǵı haqıyqıy ózgeristen jaratıladı — olardı óshiriw múmkin emes, bolmasa áhmiyetli xabardan xabarsız qalasız. Qalǵan túrt túyme házirshe tek saqlanadı: bul xabarlama túriniń teregi háli joq, sonlıqtan olar birer nárseni toqtatpaydı.',
+  'Platforma e\'lonlari shu tanlamalarga qarab serverda filtrlanadi: «Aksiyalar va chegirmalar»ni o\'chirsangiz admin e\'lonlari kelmaydi. Kurs, dars, yo\'l xaritasi va to\'lov bildirishnomalari esa hisobingizdagi haqiqiy o\'zgarishdan yasaladi — ularni o\'chirib bo\'lmaydi, aks holda muhim xabardan voqif bo\'lib qolasiz. Test natijalari, yangi mentorlar va universitet yangiliklari ham haqiqiy manbadan keladi va tanlovingiz serverda tekshiriladi. «AI maslahatlar» hozircha faqat saqlanadi: haftalik AI tavsiyalarning manbasi hali yo\'q, shuning uchun bu tugma biror narsani to\'xtatmaydi.':
+    'Platforma xabarları shu tanlawlarǵa qaray serverde súziledi: «Aksiyalar hám shákemeler»di óshirseńiz ádmin xabarları kelmeydi. Kurs, sabaq, jol kartası hám tólemler haqqındaǵı xabarlamalar esabıńızdaǵı haqıyqıy ózgeristen jaratıladı — olardı óshiriw múmkin emes, bolmasa áhmiyetli xabardan xabarsız qalasız. Test nátiyjeleri, jańa mentorlar hám universitet jańalıkları da haqıyqıy teregińnen keledi hám tanlawıńız serverde tekseriledi. «AI másláhátları» házirshe tek saqlanadı: aptalıq kesipatlardıń teregi háli joq, sonlıqtan bul túyme birer nárseni toqtatpaydı.',
 
   // Sazlawlar — til bólimi
   'Til tanlash butun saytga darhol qo\'llanadi; kontent tarjimasi bo\'lmasa asl tilida qoladi.':

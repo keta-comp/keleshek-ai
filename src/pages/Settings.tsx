@@ -37,11 +37,16 @@ const DEFAULT_PREFS: NotifPrefs = {
   offers: true,
 };
 
+/*
+ * `enforced` = xabarning serverda real manbasi bor va tanlova tekshiriladi.
+ * ai_tips hozircha manbasiz: haftalik AI tavsiyalar uchun cron/AI infratuzilmasi
+ * yo'q, shuning uchun tugma o'chiq holatda halol matn bilan turadi.
+ */
 const NOTIF_ITEMS: { key: keyof NotifPrefs; label: string; desc: string; enforced: boolean }[] = [
   { key: 'offers', label: 'Aksiyalar va chegirmalar', desc: 'Platforma eʼlonlari va kurs aksiyalari (oʻchirsangiz eʼlonlar kelmaydi)', enforced: true },
-  { key: 'new_mentors', label: 'Yangi mentorlar haqida', desc: 'Sizning yo‘nalishingizdagi yangi mentorlar qo‘shilganda', enforced: false },
-  { key: 'test_results', label: 'Test natijalari', desc: 'Yangi test topshirganingizda xulosa tayyor bo‘lganda', enforced: false },
-  { key: 'university_news', label: 'Universitetlar yangiliklari', desc: 'Saqlagan universitetlaringiz qabul o‘zgarishlari', enforced: false },
+  { key: 'new_mentors', label: 'Yangi mentorlar haqida', desc: 'Platformaga yangi mentor qoʻshilganda xabar beradi', enforced: true },
+  { key: 'test_results', label: 'Test natijalari', desc: 'Yangi tahlil natijasi tayyor boʻlganda xabar beradi', enforced: true },
+  { key: 'university_news', label: 'Universitetlar yangiliklari', desc: 'Saqlagan universitetlaringiz maʼlumotlari yangilanganda xabar beradi', enforced: true },
   { key: 'ai_tips', label: 'AI maslahatlar', desc: 'Haftalik shaxsiy karyera tavsiyalari', enforced: false },
 ];
 
@@ -567,7 +572,7 @@ export default function Settings() {
                 )}
 
                 <p className="mt-4 text-xs leading-relaxed text-keleshek-muted">
-                  {t('Platforma eʼlonlari shu tanlamalarga qarab serverda filtrlanadi: «Aksiyalar va chegirmalar»ni oʻchirsangiz admin eʼlonlari kelmaydi. Kurs, dars, yoʻl xaritasi va toʻlov bildirishnomalari esa hisobingizdagi haqiqiy oʻzgarishdan yasaladi — ularni oʻchirib boʻlmaydi, aks holda muhim xabardan voqif boʻlib qolasiz. Qolgan toʻrt tugma hozircha faqat saqlanadi: bunday bildirishnomaning manbasi hali yoʻq, shuning uchun ular biror narsani toʻxtatmaydi.')}
+                  {t('Platforma eʼlonlari shu tanlamalarga qarab serverda filtrlanadi: «Aksiyalar va chegirmalar»ni oʻchirsangiz admin eʼlonlari kelmaydi. Kurs, dars, yoʻl xaritasi va toʻlov bildirishnomalari esa hisobingizdagi haqiqiy oʻzgarishdan yasaladi — ularni oʻchirib boʻlmaydi, aks holda muhim xabardan voqif boʻlib qolasiz. Test natijalari, yangi mentorlar va universitet yangiliklari ham haqiqiy manbadan keladi va tanlovingiz serverda tekshiriladi. «AI maslahatlar» hozircha faqat saqlanadi: haftalik AI tavsiyalarning manbasi hali yoʻq, shuning uchun bu tugma biror narsani toʻxtatmaydi.')}
                 </p>
 
                 <div className="flex justify-end pt-4">

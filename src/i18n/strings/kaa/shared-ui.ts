@@ -19,6 +19,9 @@ export const sharedUi: Record<string, string> = {
   'E\'lon': 'Jarıya',
   'To\'lov': 'Tólem',
   Tizim: 'Tizim',
+  'Test natijasi': 'Test nátiyjesi',
+  'Yangi mentor': 'Jańa mentor',
+  'Universitet': 'Universitet',
 
   // Jaǵday blokları (StateViews, ErrorBoundary)
   "Ma'lumotni yuklab bo'lmadi": 'Maǵlıwmattı júklep bolmadı',

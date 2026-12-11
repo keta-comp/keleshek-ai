@@ -19,6 +19,9 @@ export const sharedUi: Record<string, string> = {
   'E\'lon': 'Announcement',
   'To\'lov': 'Payment',
   Tizim: 'System',
+  'Test natijasi': 'Test result',
+  'Yangi mentor': 'New mentor',
+  'Universitet': 'University',
 
   // State blocks (StateViews, ErrorBoundary)
   "Ma'lumotni yuklab bo'lmadi": "Couldn't load the data",

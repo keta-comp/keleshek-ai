@@ -56,17 +56,17 @@ export const en: Record<string, string> = {
   'Aksiyalar va chegirmalar': 'Offers and discounts',
   'Platforma e\'lonlari va kurs aksiyalari (o\'chirsangiz e\'lonlar kelmaydi)': 'Platform announcements and course offers (turn off to stop announcements)',
   'Yangi mentorlar haqida': 'About new mentors',
-  'Sizning yo\'nalishingizdagi yangi mentorlar qo\'shilganda': 'When new mentors are added in your field',
-  'Yangi test topshirganingizda xulosa tayyor bo\'lganda': 'When the summary of a new test is ready',
+  'Platformaga yangi mentor qo\'shilganda xabar beradi': 'Notifies you when a new mentor joins the platform',
+  'Yangi tahlil natijasi tayyor bo\'lganda xabar beradi': 'Notifies you when a new analysis result is ready',
   'Universitetlar yangiliklari': 'University news',
-  'Saqlagan universitetlaringiz qabul o\'zgarishlari': 'Admission changes at the universities you saved',
+  'Saqlagan universitetlaringiz ma\'lumotlari yangilanganda xabar beradi': 'Notifies you when data on your saved universities is updated',
   'AI maslahatlar': 'AI tips',
   'Haftalik shaxsiy karyera tavsiyalari': 'Weekly personal career advice',
   'platforma bu xabarni hozir yubormaydi': 'the platform does not send this yet',
   'Bildirishnoma manbai hali yo\'q — tanlama saqlanadi, lekin biror narsani to\'xtatmaydi':
     'This notification source does not exist yet — the setting is saved but stops nothing',
-  'Platforma e\'lonlari shu tanlamalarga qarab serverda filtrlanadi: «Aksiyalar va chegirmalar»ni o\'chirsangiz admin e\'lonlari kelmaydi. Kurs, dars, yo\'l xaritasi va to\'lov bildirishnomalari esa hisobingizdagi haqiqiy o\'zgarishdan yasaladi — ularni o\'chirib bo\'lmaydi, aks holda muhim xabardan voqif bo\'lib qolasiz. Qolgan to\'rt tugma hozircha faqat saqlanadi: bunday bildirishnomaning manbasi hali yo\'q, shuning uchun ular biror narsani to\'xtatmaydi.':
-    'Platform announcements are filtered on the server by these settings: turn off “Offers and discounts” and admin announcements stop arriving. Course, lesson, roadmap and payment notifications come from real changes in your account and cannot be switched off — otherwise you would miss important news. The remaining four switches are only stored for now: that kind of notification has no source yet, so they stop nothing.',
+  'Platforma e\'lonlari shu tanlamalarga qarab serverda filtrlanadi: «Aksiyalar va chegirmalar»ni o\'chirsangiz admin e\'lonlari kelmaydi. Kurs, dars, yo\'l xaritasi va to\'lov bildirishnomalari esa hisobingizdagi haqiqiy o\'zgarishdan yasaladi — ularni o\'chirib bo\'lmaydi, aks holda muhim xabardan voqif bo\'lib qolasiz. Test natijalari, yangi mentorlar va universitet yangiliklari ham haqiqiy manbadan keladi va tanlovingiz serverda tekshiriladi. «AI maslahatlar» hozircha faqat saqlanadi: haftalik AI tavsiyalarning manbasi hali yo\'q, shuning uchun bu tugma biror narsani to\'xtatmaydi.':
+    'Platform announcements are filtered on the server by these settings: turn off “Offers and discounts” and admin announcements stop arriving. Course, lesson, roadmap and payment notifications come from real changes in your account and cannot be switched off — otherwise you would miss important news. Test results, new mentors and university news also come from a real source, and your preference is checked on the server. “AI tips” is only stored for now: the source of weekly advice does not exist yet, so this switch stops nothing.',
 
   // Settings — language section
   'Til tanlash butun saytga darhol qo\'llanadi; kontent tarjimasi bo\'lmasa asl tilida qoladi.':

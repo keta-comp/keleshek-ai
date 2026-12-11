@@ -214,8 +214,10 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 const OPENAI_KEY = Deno.env.get("OPENAI_API_KEY") ?? "";
 const PROVIDER: Provider = OPENAI_KEY && !GEMINI_KEY ? "openai" : "gemini";
+// gemini-flash-latest: Google versiyalarni olib tashlaganda (2.0/2.5 kabi)
+// alias yangi avlodia ko'rsatadi — qotib qolgan model nomiga qaraganda barqaror.
 const MODEL = Deno.env.get("AI_MODEL") ??
-  (PROVIDER === "openai" ? "gpt-4o-mini" : "gemini-2.0-flash");
+  (PROVIDER === "openai" ? "gpt-4o-mini" : "gemini-flash-latest");
 const AI_CONFIGURED = PROVIDER === "openai" ? Boolean(OPENAI_KEY) : Boolean(GEMINI_KEY);
 
 Deno.serve(async (req: Request) => {

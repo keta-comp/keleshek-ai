@@ -8,28 +8,33 @@ BEGIN;
 DELETE FROM lessons WHERE module_id IN (
   '0cb20618-e15e-48dd-8ed8-363171e57732','9284daad-7255-4b9e-aec6-3bb098248500','06b33d41-e542-4a9e-81e0-d36ad386bc3c',
   '7c7c06fb-5779-4500-ae01-30f53db488a3','1752f089-6b66-46b8-afef-a62745c14041','14e99810-e594-49c0-a7f4-8dc77f50a71e',
-  'ab2b4f61-2425-49f4-accd-7272d0f26467','19769640-d99e-42c6-9b62-aa3b973faa41','fb3cabf8-9825-48d6-8b86-45b63343f874'
+  'ab2b4f61-2425-49f4-accd-7272d0f26467','19769640-d99e-42c6-9b62-aa3b973faa41','fb3cabf8-9825-48d6-8b86-45b63343f874',
+  '07130d05-8e70-4ff0-a293-39dd6c0afd86','a4c14909-5c51-433d-9c76-587a8aa0ae02','cb491392-e314-4f66-8589-771df95de0cf',
+  'f7054061-e715-41cf-bfd0-67c97b4561e0','ff894398-194a-4aea-abaf-d9e310feaa33','dde88047-7084-4f44-8fb0-1d30d2b7f54d',
+  'd1339270-c1ce-44df-b65b-18153d18e933','924797a1-7648-4eae-b386-b38f2d61422b','17e89ac7-e935-4630-b926-7ff3b599f9d3'
 );
 DELETE FROM course_modules WHERE course_id IN (
-  'ff722628-37ea-4e38-a166-9d37644aeddf','e24fa831-09b5-4705-a2d4-69eaf425085f','bacc731f-90d9-4057-87b3-0960d67577d9'
+  'ff722628-37ea-4e38-a166-9d37644aeddf','e24fa831-09b5-4705-a2d4-69eaf425085f','bacc731f-90d9-4057-87b3-0960d67577d9',
+  '265c400c-dd3a-4250-bc05-9edcc068cdc7','f0d1ea7a-cd09-42f2-abfa-60e62be90f0d','66231443-1218-4d87-b1d1-aee0b76b75f9'
 );
 DELETE FROM courses WHERE id IN (
-  'ff722628-37ea-4e38-a166-9d37644aeddf','e24fa831-09b5-4705-a2d4-69eaf425085f','bacc731f-90d9-4057-87b3-0960d67577d9'
+  'ff722628-37ea-4e38-a166-9d37644aeddf','e24fa831-09b5-4705-a2d4-69eaf425085f','bacc731f-90d9-4057-87b3-0960d67577d9',
+  '265c400c-dd3a-4250-bc05-9edcc068cdc7','f0d1ea7a-cd09-42f2-abfa-60e62be90f0d','66231443-1218-4d87-b1d1-aee0b76b75f9'
 );
 
-INSERT INTO courses (id, teacher_id, title, description, category, price, is_free, has_certificate, status) VALUES
+INSERT INTO courses (id, teacher_id, title, description, category, price, is_free, has_certificate, status, moderation_status) VALUES
 ('ff722628-37ea-4e38-a166-9d37644aeddf','160a6012-e5a4-4854-afac-d22f1969de3b',
  'Kasbni tanlash asoslari',
  'Kasb tanlovi hayotdagi eng katta qarorlardan biri. Bu kursda o''z qiziqishingiz, qobiliyatingiz va rejalaringizni amaliy mashqlar orqali tahlil qilib, o''zingizga mos yo''nalishni tanlash bosqichlarini bosib o''tasiz. Kurs matn darslardan iborat, har bir darsda kichik amaliyot bor.',
- 'Boshqa', 0, true, false, 'published'),
+ 'Boshqa', 0, true, false, 'published', 'approved'),
 ('e24fa831-09b5-4705-a2d4-69eaf425085f','160a6012-e5a4-4854-afac-d22f1969de3b',
  'Dasturlash: birinchi qadamlar',
  'Dasturlash qanday ishlaydi, kompyuter fikrlash nima va zamonaviy yo''nalishlar (web, mobil, ma''lumotlar, AI) bir-biridan nimasi bilan farq qiladi? Hech qanday dastur o''rnatmasdan, oddiy brauzer orqali birinchi kodlaringizni yozib ko''rasiz.',
- 'Dasturlash', 0, true, false, 'published'),
+ 'Dasturlash', 0, true, false, 'published', 'approved'),
 ('bacc731f-90d9-4057-87b3-0960d67577d9','160a6012-e5a4-4854-afac-d22f1969de3b',
  'Testga tayyorgarlik: strategiya va rejalar',
  'Katta testlarda muvaffaqiyat faqat bilimga emas — to''g''ri strategiyaga ham bog''liq. Bu kursda test formatini tushunish, kunlik tayyorgarlik rejasini tuzish, xatolar bilan ishlash va test kunida o''zingizni yaxshi his qilish bo''yicha amaliy usullarni o''rganasiz.',
- 'Boshqa', 0, true, false, 'published');
+ 'Boshqa', 0, true, false, 'published', 'approved');
 
 INSERT INTO course_modules (id, course_id, title, description, order_index) VALUES
 ('0cb20618-e15e-48dd-8ed8-363171e57732','ff722628-37ea-4e38-a166-9d37644aeddf','O''zingni taniy boshlash','Qiziqish, qobiliyat va qiymatlaringizni ajratib ko''rish',0),
@@ -556,6 +561,495 @@ Test kuni:
 Testdan keyingi kun ham rejalashtirilgan bo'lsin: natijani kutish davri uzoq his qilinadi — shu davrda odatiy mashg'ulotlar (sport, do'stlar, hobbi) eng yaxshi davolash vositasi.
 
 Amaliyot: test kuningiz uchun shaxsiy «kuni rejasi»ni yozing: bir hafta oldin, test kechqurun, ertalab va test davomida qanday qadamlar bajariladi. Bu reja tayyor bo'lsa — hayajonning katta qismi tartibga aylanadi.$txt$,
+ 360, false);
+
+INSERT INTO courses (id, teacher_id, title, description, category, price, is_free, has_certificate, status, moderation_status) VALUES
+('265c400c-dd3a-4250-bc05-9edcc068cdc7','160a6012-e5a4-4854-afac-d22f1969de3b',
+ 'Sun''iy intellekt bilan o''qish va ishlash',
+ 'Sun''iy intellekt hamma joyda: telefon, tarjimon, qidiruv va platformamizning AI Mentorida. Bu kursda AI nima va nima emasligini, undan o''qishda va kasb tanlashda to''g''ri foydalanishni, javoblariga tanqidiy qanday baholashni va nimalardan ehtiyot bo''lish kerakligini o''rganasiz.',
+ 'Dasturlash', 0, true, false, 'published', 'approved'),
+('f0d1ea7a-cd09-42f2-abfa-60e62be90f0d','160a6012-e5a4-4854-afac-d22f1969de3b',
+ 'Ingliz tili: mustaqil o''rganish tizimi',
+ 'Ingliz tili o''z-o''zidan emas, tizim bilan o''rganiladi. Bu kursda maqsad va darajani aniqlash, kunlik qisqa mashq rejasi, so''zlarni eslab qolishning ilmiy usuli, grammatikani naqshlar orqali o''zlashtirish va tinglash-gapirishni rivojlantirish tizimini bosqichma-bosqich qurasiz.',
+ 'Ingliz tili', 0, true, false, 'published', 'approved'),
+('66231443-1218-4d87-b1d1-aee0b76b75f9','160a6012-e5a4-4854-afac-d22f1969de3b',
+ 'Matematika: mustaqil tayyorgarlik',
+ 'Matematika qobiliyat emas, to''g''ri qurilgan mashq tizimi natijasi. Bu kursda o''z darajangizni aniqlash, asosni mustahkamlash, masalani bosqichma-bosqich yechish, xatolar daftarini yuritish va uzoq muddatli o''sish rejasi tuzishni o''rganasiz.',
+ 'Matematika', 0, true, false, 'published', 'approved');
+
+INSERT INTO course_modules (id, course_id, title, description, order_index) VALUES
+('07130d05-8e70-4ff0-a293-39dd6c0afd86','265c400c-dd3a-4250-bc05-9edcc068cdc7','AI bilan tanishuv','Sun''iy intellekt nima, nima emas va qayerlarda uchraydi',0),
+('a4c14909-5c51-433d-9c76-587a8aa0ae02','265c400c-dd3a-4250-bc05-9edcc068cdc7','To''g''ri savol va tekshirilgan javob','Prompt yozish va AI javobiga tanqidiy baho berish',1),
+('cb491392-e314-4f66-8589-771df95de0cf','265c400c-dd3a-4250-bc05-9edcc068cdc7','Mas''uliyat, xavfsizlik va kelajak','Halollik, shaxsiy ma''lumotlar va kasblarga ta''siri',2),
+('f7054061-e715-41cf-bfd0-67c97b4561e0','f0d1ea7a-cd09-42f2-abfa-60e62be90f0d','Tizimni qurish','Maqsad, daraja va kunlik mashq rejasi',0),
+('ff894398-194a-4aea-abaf-d9e310feaa33','f0d1ea7a-cd09-42f2-abfa-60e62be90f0d','Lug''at va grammatika','So''zlarni eslab qolish va grammatikani naqshlar bilan o''rganish',1),
+('dde88047-7084-4f44-8fb0-1d30d2b7f54d','f0d1ea7a-cd09-42f2-abfa-60e62be90f0d','Tinglash va gapirish','Tilni faol ishlatishga o''tish',2),
+('d1339270-c1ce-44df-b65b-18153d18e933','66231443-1218-4d87-b1d1-aee0b76b75f9','Boshlash va asos','Darajani aniqlash va fundamental bilimlarni mustahkamlash',0),
+('924797a1-7648-4eae-b386-b38f2d61422b','66231443-1218-4d87-b1d1-aee0b76b75f9','Masala yechish tizimi','Bosqichli yechish va xatolar bilan ishlash',1),
+('17e89ac7-e935-4630-b926-7ff3b599f9d3','66231443-1218-4d87-b1d1-aee0b76b75f9','Uzluksiz o''sish','Kunlik mashq, resurslar va uzoq muddatli reja',2);
+
+INSERT INTO lessons (id, module_id, title, description, order_index, content_type, text_content, video_duration, is_preview) VALUES
+-- ===== Kurs 4: Sun'iy intellekt bilan o'qish va ishlash =====
+('bcc8ef5f-d3f0-4dd0-b482-095c5d8bd012','07130d05-8e70-4ff0-a293-39dd6c0afd86',
+ 'Sun''iy intellekt nima va nima emas?',
+ 'AI haqidagi ko''p tushunchalarni to''g''rilaymiz.',
+ 0,'text',
+ $txt$Bu darsda sun'iy intellekt (AI) nima ekanligini oddiy so'zlar bilan aniqlaymiz va uning haqidagi eng ko'p tarqalgan xato tushunchalarni to'g'rilaymiz.
+
+AI nima: katta hajmdagi matn va ma'lumot bilan o'qitilgan tizim. U savolga o'xshash narsalarni ko'rganda, o'qigan namunalariga tayanib javob tuzadi. Bu javoblar ko'p hollarda foydali, chunki namunalar juda ko'p — lekin bu «hamesha to'g'ri» degani emas.
+
+AI nima emas:
+- U odam kabi tushunmaydi. U sizning savolingizning ma'nosini his qilmaydi, matndagi naqshlarni davom ettiradi.
+- U doim haqiqatni aytmaydi. Ba'zan ishonchli eshitilgan, lekin noto'g'ri javob beradi — bunga mualliflar ham «xato javob» deydi.
+- U o'ylaydigan, his qiladigan shaxs emas. «U o'yladi», «u xohlaydi» degan iboralar — qulay metafora, haqiqat emas.
+- U yangi maxfiy bilimga ega emas. Uning bilimlari o'qitilgan ma'lumotlarga bog'liq va cheklangan sanagacha bo'lishi mumkin.
+
+Bu nima uchun muhim? Chunki AI bilan ishlashning asosiy qoidasi shu yerdan kelib chiqadi: AI javobi — boshlang'ich material, tayyor javob emas. Uning javobini odam o'qiydi, tekshiradi va mas'uliyatni o'z zimmasiga oladi. Keyingi darslarda shu qoidani amalda qanday bajarishni o'rganamiz.
+
+Yaxshi tomoni ham bor: AI savol berishga, matn o'rganishga, g'oyani tuzishga yordam beradi — bu yordamdan foydalanmaslik ham noto'g'ri qaror. Muhimi nima uchun, qanday maqsadda va qanday tekshiruv bilan ishlatishni bilishdir.
+
+Amaliyot: har qanday AI xizmatiga uchta savol bering (masalan, «fotografiya bilan shug'ullanishni qanday boshlash kerak?»). Har javobni o'qib, o'zingizga ikki savol bering: qaysi qismi mantiqan ishonchli ko'rinadi va qaysi qismini boshqa manbada tekshirish kerak? Uch savol uchun javoblaringizni yozib qo'ying.$txt$,
+ 420, true),
+('c1de2b77-057a-4901-a97d-cad21d411bd8','07130d05-8e70-4ff0-a293-39dd6c0afd86',
+ 'AI qayerda uchraydi',
+ 'Kundalik hayotdagi AI holatlarini tanib o''rganamiz.',
+ 1,'text',
+ $txt$Ko'pchilik AI bilan «chat» shaklida tanishadi — savol yozasiz, javob olasiz. Lekin AI undan ancha keng: siz allaqachon kundalik hayotda bir necha marta ishlatmoqdasiz, shuni tanib olish darsning maqsadi.
+
+Kundalik hayotdagi AI holatlari:
+- Telefon klaviaturasida so'zlarni taklif qilish va tilda yozish.
+- Tarjima dasturlari: gapni zudlik bilan tarjima qilish — bu ham o'qitilgan model ishidir.
+- Kamera: raqamlarni topish, yuzni aniqlash, rasmdagi matnni o'qish.
+- Qidiruv tizimlari: savolni tushunib, to'g'ridan-to'g'ri javob berishga urinish.
+- Videolar va musiqa tavsiyalari: siz ko'rgan kontentga qarab keyingisini taklif qilish.
+- Yozuvlarni tozalash: uzoq audio yoki maqolani qisqa xulosaga aylantirish.
+
+Platformamizda ham AI bor: AI Mentor sahifasida kasb tanlash bo'yicha savollaringizni bera olasiz, AI tahlil sahifasida test natijalaringiz asosida kengroq tahlil olasiz. Ular bilan ishlash — bu kursning nazariy qismini darhol amalda sinash imkoniyati.
+
+Muhim kuzatish: ushbu barcha holatlarda AI biror «qaror qabul qilmaydi» — u taklif beradi, tahrirlaydi, tushuntiradi. Yakuniy qaror — yozishingiz, tanlovingiz, javobingiz sizniki bo'lib qoladi. Ushbu «yordamchi bo'lish» roli AI bilan ishlashning eng salomat modeli va keyingi modullarda ana shu modelni o'rganamiz: savolni to'g'ri yozish (2-modul), javobni tekshirish (2-modul), chegaralar (3-modul).
+
+Amaliyot: shu kunni eslang va siz ishlatgan AI holatlarini yozing — kamida 5 ta. Ularning ichidan biriga «u menga qanday qarorda yordam berdi?» degan savol bering. AI yo'qligida shu holat qanday kechardi, deb ham yozib chiqing.$txt$,
+ 360, false),
+('1d6b7ddf-cb25-4e38-88c9-9cbb48fa8dad','a4c14909-5c51-433d-9c76-587a8aa0ae02',
+ 'Prompt — savolni to''g''ri yozish',
+ 'Yaxshi savol yaxshi javob olib kelishini o''rganamiz.',
+ 0,'text',
+ $txt$AI xizmatiga yozilgan savol «prompt» deb ataladi. Promptning sifati javobning sifatini bevosita belgilaydi: xuddi o'qituvchiga «buni tushuntir» so'rash bilan «bu mavzuni boshlang'ich darajada, misollar bilan, 10 daqiqada tushuntir» so'rash farqi kabi.
+
+Ishlaydigan promptning to'rt qismi:
+1. Kontekst — kimsiz va nima uchun so'raysiz. «9-sinf o'quvchiman, matematika olgosiga tayyorlanmoqchiman».
+2. Vazifa — aniq nima qilish kerakligi. «Menga haftalik mashq rejasi tuzib ber».
+3. Format — javob qanday ko'rinishda kerak. «Kunlar bo'yicha jadval shaklida, har kunga 40 daqiqa».
+4. Cheklov — nimani hisobga olish kerak. «Kuniga 40 daqiqadan oshirmaslik, darslik mavzulariga tayanish».
+
+Farqni ko'ring. Kuchsiz prompt: «Ingliz tilini qanday o'rganaman?» — javob umumiy bo'ladi, sizning sharoitingizga bog'lanmaydi. Kuchli prompt: «Men 10-sinf o'quvchiman, kuniga 30 daqiqa vaqtim bor, maqsadim bir yilda IELTS 6.0. Menga birinchi oylik mashq rejasi tuz: har kunga uchta kichik vazifa bilan» — javob sizning holatingizga moslashadi.
+
+Yana bir foydali usul — davom ettirish: birinchi javobdan keyin «3-bandni kengaytir», «misollarni o'zbek tilida ber», «buni soddalashtir» kabi davomiy savollar bilan javobni o'zingizga moslaymiz. AI bilan ishlash — bir savol emas, muloqot.
+
+Va bir ogohlantirish: prompt shunchaki aniq bo'lishi kerak, «jonday» yozilishi shart emas. Iltimos, xayrlashuv shart emas — vazifa va format aniq bo'lsa, javob shu darajada aniq keladi.
+
+Amaliyot: uchta kuchsiz prompt yozib ko'ring (bir so'zli yoki juda umumiy), so'ng ularni to'rt qismlik shaklga o'tkazing. Har bir qayta yozilgan promptni AI xizmatiga bering va ikki javobning farqini yozib qo'ying.$txt$,
+ 420, false),
+('ac3447bc-e824-4385-bc4e-44be8a84c057','a4c14909-5c51-433d-9c76-587a8aa0ae02',
+ 'AI javobiga tanqidiy baho berish',
+ 'Javobni qanday tekshirish va qanday savollar berishni o''rganamiz.',
+ 1,'text',
+ $txt$Birinchi modulda AI javobi «boshlang'ich material» ekanligini aytdik. Bu darsda uni qanday tekshirishni tizimlashtiramiz — chunki tekshiruv bilan o'qigan javob xavfsiz, tekshiruvsiz o'qigan javob xavfli bo'lishi mumkin.
+
+Qanday ma'lumotlar eng ko'p xato beradi:
+- Raqamlar va statistika: son, foiz, sana. AI ularni «ishonchli eshitiladigan» shaklda beradi, lekin manba ko'rsatmaydi. Har raqamni rasmiy manbada tekshiring.
+- Tarix va biografiya: sanalar, kim kimdir, kim nimani qilgan — xato tez-tez uchraydi va kimsaga shubha qilinmaydi.
+- Qonun va qoidalar: imtihon qoidalari, hujjat tartibi, muddatlar — har doim rasmiy saytdan tekshiriladi.
+- Kamdan-kam masalalar: keng tarqalgan mavzuda javob barqaror, noyob mavzuda xato ehtimoli oshadi.
+
+Tekshiruv protokoli (uch qadam):
+1. Javobdagi asosiy da'volarni ajratib oling: har javobda «da'vo» (haqiqat deb berilayotgan gap) va «uslub» (qanday qilish bo'yicha tavsiya) bor. Da'volarni tekshirish kerak, uslubni mantiq bilan baholash kerak.
+2. Da'volarni mustaqil manbada solishtiring: rasmiy sayt, darslik, tanilgan ensiklopediya. AI javobiga «u buni bunday dedi» kifoya emas.
+3. Shubhali joyda AI bilan davom eting: «bu raqamni qaysi manbaga asoslab berdingiz?», «boshqa javob ehtimoli bormi?» — AI o'z javobini batafsilashtirishi yoki noaniqligini tan olishi mumkin.
+
+Muhim ko'nikma — «ishonchli eshitilish»ga qaramaslik: javob ravon yozilgan bo'lsa, miya uni to'g'ri deb qabul qilishga moyil. Ravonlik — tekshiruv o'rnini bosmaydi. O'zingizga oddiy qoidani o'rnatib qo'ying: bu javobdan biror narsa yozib olsam yoki amal qilsam — uni tekshirdimmi?
+
+Amaliyot: oldingi darsda yozgan promptlaringizdan birining javobini oling va uch qadamli protokoldan o'tkazing. Da'vo, uslub va tekshirilgan/tekshirilmagan qismlarni ajratib yozing. Bir da'voni mustaqil manbada tekshirib, natijani yozib qo'ying: AI javobi to'g'ri chiqdimi, noto'g'ri chiqdimi, noaniq chiqdimi?$txt$,
+ 420, false),
+('aa81ffe3-5679-48c6-ad8a-ed874aa877c3','cb491392-e314-4f66-8589-771df95de0cf',
+ 'Halollik: AI bilan qilinmaydigan ishlar',
+ 'Yordam va ko''chirish orasidagi chegarani aniqlaymiz.',
+ 0,'text',
+ $txt$AI bilan ishlashda eng muhim masala — halollik. U yer ikki cho'qqa ajratiladi: bir tomonda o'rganishga yordam, ikkinchi tomonda o'z nomidan ko'chirish. Chegara oddiy: AI o'rganish jarayonida yordamchi bo'lsa — bu yordam; AI o'rganish jarayonini o'rnini bosib, natijani siz nomidan beradigan bo'lsa — bu ko'chirish.
+
+Nimalar o'rganishga yordam:
+- Tushunmagan mavzuni boshqacha tushuntirishni so'rash.
+- Yozgan matningizni xatolar bo'yicha sharhlashni so'rash («qaysi gap aniq emas?»).
+- Masalaning o'xshash yechimini misol sifatida ko'rish, so'ng o'z masalangizni o'zingiz yechish.
+- Reja tuzishda, g'oyalar ro'yxatini yig'ishda yordam so'rash.
+
+Nimalar ko'chirish hisoblanadi:
+- Uy ishi yoki inshoni AIga yozdirib, o'z nomingizdan topshirish. Bu sizning o'z-o'zini aldashingiz: bahoning olasiz, bilim olmaysiz va imtihon kuni farq bilinadi.
+- Imtihon davomida AI ishlatish — bu odatda qat'iy taqiqlangan va jiddiy oqibatlarga olib keladi.
+- Testdagi tayyor javoblarni izlab topshirish — o'rganish jarayonini butunlay yo'q qiladi.
+
+Nega bu sizga zarar? Chunki o'qishning maqsadi baholash emas — bilim. Hujjatda «5» olsangiz lekin mavzuni bilmasangiz, shu mavzu keyingi mavzuning asosi bo'lishi kerak edi. Poydevorsiz qavat — keyinchalik qulaydi. AI davrida ham testlar, suhbatlar va ish suhbatlari sizning o'z bilmogingizni tekshiradi.
+
+Har bir o'quv muassasasi va imtihon markazining o'z qoidalari bor. Ularni rasmiy manbadan aniqlang va shu qoidalarga to'liq bo'ysuning. Qoidada AI ishlatishga ruxsat berilgan joyda ham qoidalar sharti bo'ladi (masalan, «AI yordamini ko'rsatib yozing») — ularni aniq bajaring.
+
+Amaliyot: o'zingiz uchun «AI foydalanish qoidalari» ro'yxatini yozing: nimalarda AIga murojaat qilaman, nimalarni o'zim qilaman, qoidani so'radigim holatlar qaysilar. Ro'yxat 5-7 banddan iborat bo'lsin va uni ko'rinadigan joyga qo'ying.$txt$,
+ 360, false),
+('24fdeb81-f99e-4512-8365-aa3c1d52a6fd','cb491392-e314-4f66-8589-771df95de0cf',
+ 'Shaxsiy ma''lumotlar va ehtiyot choralari',
+ 'Nimani yozmaslik kerakligini aniqlaymiz.',
+ 1,'text',
+ $txt$AI xizmatiga yozgan gaplaringiz serverga yuboriladi va ko'pincha saqlanadi. Shu sababli yozishdan oldin bir qoida yodda tutiladi: AIga boshqa odamga ham gapirib qo'ysangiz bezovta bo'lmaydigan narsalarni yozing.
+
+Yozmaslik kerak:
+- Shaxsiy hujjat ma'lumotlari: passport seriyasi, JShShIR, manzil, telefon raqami.
+- Parollar, kartalar, hisob ma'lumotlari — umuman hech qachon.
+- Boshqalarning shaxsiy ma'lumotlari: sinfdosh yoki qarindoshning ismi va hujjat ma'lumotlari.
+- Maxfiy hujjatlar: oilaviy, tibbiy yoki moliyaviy jihatlar shaklsiz tarzda ham zarur emas.
+- Maktab yoki muassasa ichidagi maxfiy ma'lumotlar.
+
+Chunki AI savoli: kerakli ma'lumot odatda shaxsiy ma'lumotni talab qilmaydi. «Imtihonimda qanday reja tuzaman» degan savolda muvaffaqiyat uchun maqsad, mavzular va vaqt kerak — ism va hujjat kerak emas. Shaxsiy ma'lumotsiz ham prompt to'liq ishlaydi.
+
+Yana bir ehtiyot — fayllar va rasmlar: hujjatning bir qismi yoki rasm ichida shaxsiy ma'lumot bo'lishi mumkin. Yuborishdan oldin ko'rib chiqing.
+
+Ovozli yozuv va telefon: AI bilan ovozli muloqot qilayotganda ham xuddi shu qoida yuritiladi — maxfiy gaplar ushbu kanal orqali aytilmaydi.
+
+Va umumiy qoida: har qanday yangi xizmatdan foydalanishdan oldin uning rasmiy qoidalari (maxfiylik siyosati) bilan tanishib qo'ying. Boshqalarga tavsiya qilayotganda ham xuddi shu ehtiyot — o'zingiz ishlatgan xizmat qoidalari sizniki, do'stingizniki boshqacha bo'lishi mumkin.
+
+Amaliyot: o'zingiz uchun uch savolli checklist yozing: «Bu ma'lumot men yoki boshqalar uchun shaxsiymi? U javob uchun zarurmi? U boshqa odam ko'rsa bezovta bo'lamanmi?» Checklistni qog'ozga yoki telefon note'iga yozib qo'ying va keyingi AI muloqotingizda qo'llang.$txt$,
+ 360, false),
+('75b5c60a-c68d-4402-9555-353b5ff50fd9','cb491392-e314-4f66-8589-771df95de0cf',
+ 'AI davrida kasblar qanday o''zgaradi',
+ 'Vazifalar qanday o''zgarishini va sizga nima qolayotganini muhokamalaymiz.',
+ 2,'text',
+ $txt$«AI hamma kasbni olib qo'yadimi?» — bu savol doim yer bo'ylab muhokama qilinadi. To'g'ri javod mavjud: ba'zi vazifalar avtomatlashadi, ba'zi kasblar o'zgaradi, yangi vazifalar paydo bo'ladi. Kengroq tartib:
+
+Qanday vazifalar avtomatlashadi: takrorlanadigan, qoidaga to'liq bo'ysunadigan, matn va raqam bilan bog'liq vazifalar — oddiy yozish, tartiblash, shakl to'ldirish, oddiy xatolarni topish. Bu vazifalar odamlar uchun zerikarli bo'lgani kabi, dasturlarga ham oson.
+
+Qanday kasblar o'zgaradi: kasbning bir qismi avtomatlashsa, kasbning o'zi yo'qolmaydi — vazifalari o'zgaradi. Masalan, tarjimonning bir qismi mashinaga o'tsa, tarjimonning ko'nikmalari tahrirlash, kontekstni aniqlash va madaniy moslashuvga o'tadi. Shifokor, muhandis, o'qituvchi kasblari ham vazifalarini AI yordamida qayta tuzayotgan bo'ladi — lekin mas'uliyat va qaror odamda qoladi.
+
+Eng qimmatli ko'nikmalar qoladi:
+- Tanqidiy fikr: AI javobini baholay oladigan odam — avtomatlashgan dunyoda eng zarur odam.
+- Muloqot va ishonch: odamlar odam bilan ishlashni davom ettiradi — tushuntirish, tinchlantirish, kelishuv.
+- Yangi o'rganish qobiliyati: kasblar o'zgarayotgan dunyoda eng kuchli ko'nikma — tez o'rganishning o'zi.
+
+Shu sababli kasb tanlashda «AI yo'qotadimi?» degan savoldan ko'ra «bu kasbda AI yordamida kuchli ishlay olamanmi?» degan savol to'g'ri keladi. Platformadagi Kasb testi va AI Mentor shu mavzuda savollaringizga javob beradi — AI tahlil sahifasida test natijalaringiz asosida kengroq maslahat olasiz.
+
+Bir ogohlantirish: «kelajak kasblari» haqida aniq raqamlar (qaysi yil qanday kasb yo'qoladi) ko'pincha taxmin. Bunday raqamlarni ko'rsangiz, manbasini so'rang va shubha bilan qabul qiling.
+
+Amaliyot: siz qiziqtirgan sohada AI qaysi vazifalarni o'zgartirishi mumkinligi haqida qisqa yozuv yozing: qaysi vazifalar avtomatlashadi, qaysi ko'nikmalar qimmatlanadi va shu sohada o'qishni davom ettirish uchun nima o'rganish kerak. Bu yozuvni Kasblar sahifasidagi kartochkalar bilan solishtirib ko'ring.$txt$,
+ 420, false),
+-- ===== Kurs 5: Ingliz tili: mustaqil o'rganish tizimi =====
+('2fdc77ee-7645-4a7f-aec7-ab57b4ad9e01','f7054061-e715-41cf-bfd0-67c97b4561e0',
+ 'Maqsad va hozirgi darajani aniqlash',
+ 'Nima uchun o''rganayotganingizni va qayerdan boshlayotganingizni aniqlaymiz.',
+ 0,'text',
+ $txt$Ingliz tilini «hamma bilishi kerak» deb o'rganish uzoq davom etmaydi — maqsad yo'qligi motivatsiyani o'chiradi. Bu darsda aniq maqsad va haqiqiy darajani aniqlaymiz, chunki mashq tizimi ana shu ikkisiga quriladi.
+
+Maqsadni aniqlash. Nima uchun sizga ingliz tili kerak? Variantlar: universitetga o'qishga kirish va IELTS/CEFR sertifikati, kasbiy adabiyot va video darslar, sayohat va muloqot, ish imkoniyatlari. Har maqsad o'z yo'nalishini talab qiladi: IELTS uchun test formati va akademik lug'at, kasbiy maqsad uchun sohangiz matnlari, muloqot uchun tinglash va gapirish ustuvorlik. Maqsadingizni bir gapda yozing: «bir yil ichida IELTS 6.0 olish» yoki «texnik matnlarni lug'atsiz o'qiy olish».
+
+Hozirgi darajani aniqlash. Ikki usul bor:
+- Rasmiy test: bepul onlayn darajani aniqlash testlari (tanilgan til o'quv markazlarining rasmiy saytlarida bo'ladi) yoki mahalliy markazda test topshirish. Natija CEFR shkalasida (A1-C2) keladi.
+- O'z-o'zini tekshirish: oddiy matnni o'qib tushundingizmi? Qisqa javobni eshitib tushundingizmi? O'zingiz haqingda 5 gapli gapira olasizmi? Bu savollarga javoblar darajani taxminiy aniqlaydi.
+
+Ikkala natijani solishtiring: rasmiy test bitta sanada beradi, o'z-o'zini tekshirish kundalik holatni beradi. Farq katta bo'lsa — o'z-o'zini tekshirishga tayanib boshlang, uchinchi oyda yana rasmiy test topshirib o'sishni o'lchang.
+
+Muhim qoida: haqiqiy darajani qabul qilish. A1 darajadagi o'quvchining B2 matn bilan o'qishni boshlashi — farovlash va tushunmaslik. Darajangizga mos material bilan boshlang — bu sust emas, bu to'g'ri yo'l. Daraja o'sadi va materiallar bilan o'sib borasiz.
+
+Amaliyot: uchta yozuv tuzing: (1) maqsad gapingiz; (2) muddati; (3) hozirgi daraja (rasmiy yoki o'z-o'zini tekshiruv natijasi). Uchinchi oyning oxirigacha belgilangan sanada qayta o'lchash sanasini ham yozib qo'ying.$txt$,
+ 420, true),
+('42b8c653-1983-4c14-b786-23dd66dde890','f7054061-e715-41cf-bfd0-67c97b4561e0',
+ 'Kunlik 30 daqiqa — kichik qadamlar tizimi',
+ 'Doimiylikni hajm ustun qilib qo''yishni o''rganamiz.',
+ 1,'text',
+ $txt$Til o'rganishdagi eng katta xato — vaqti-vaqti bilan ko'p mashq qilish. Haftada bir marta 3 soat emas, har kuni 30 daqiqa — til uchun ancha samarali. Chunki miya eslab qolishni takror orqali o'rnatadi: oralar uzun bo'lsa, eslab qolingan so'zlar yo'qoladi.
+
+Kunlik 30 daqiqani uch qismga bo'ling:
+- 10 daqiqa lug'at: yangi so'zlar bilan kartochkalar (keyingi modulda batafsil).
+- 10 daqiqa tinglash: darajangizga mos audio (keyingi modulda batafsil).
+- 10 daqiqa faol ish: gapirish yoki yozish — ovoz chiqarib o'qish, qisqa matn yozish.
+
+Har kuni uch qism ham bormi? Ha — bu tizimning mantiqi: har ko'nikma (eslab qolish, tushunish, faol ishlatish) o'z mashqini talab qiladi va ular almashtirilgan ko'nikma emas. Vaqt qisqasa, har qismni qisqartirib, uch qismni saqlab qoling.
+
+Qachon va qayer? Aniq vaqt belgilang: «kechqurun ovqatdan keyin» yoki «ertalab maktabdan oldin». Aniq vaqt odatni quradi; «ertalab yoki kechqurun, qulay paytda» — odatning dushmani. Joy ham belgilang: stol, yo'lakda eshitish, uyqu oldidan o'qish — har mashqning o'z joyi bo'lsin.
+
+Kuzatuv: kalendar yoki daftarda har kunni belgilang — bajarilgan kunlar zanjirini ko'rish kuchli motivatsiya vositasi. Bir kun o'tkazib yuborilsa — muhim emas, ikki kun ketma-ket o'tkazilmasin. Zanjirni uzilishidan qo'rqib «butunlay tashlab ketish» — eng katta yo'qotish; bir kunlik uzilish zanjirga zarar bermaydi.
+
+Haftada bir kun «engil kun» bo'lsin: faqat sevimli video yoki qo'shiq eshitish bilan. Bu odatni charchatmay saqlaydi.
+
+Amaliyot: o'z kunlik 30 daqiqa jadvalingizni yozing: qaysi soatda, qaysi uch qism, qayerda. Jurnalga yoki kalendarga bir hafta belgilang va bir hafta qo'llab ko'ring — hafta oxirida qaysi qism eng qiyin bo'lganini yozing, keyingi haftada uni moslashtirasiz.$txt$,
+ 420, false),
+('02d4df28-924e-45e1-bf8f-cebc169d305b','ff894398-194a-4aea-abaf-d9e310feaa33',
+ 'So''zlarni eslab qolish: interval takrorlash',
+ 'So''zlarni uzoq eslab qolishning ilmiy usulini o''rganamiz.',
+ 0,'text',
+ $txt$Yigirma so'zni bugun yod olgan o'quvchi bir haftadan keyin ularning ko'p qismini eslay olmaydi — bu oddiy tabiiy jarayon: eslab qolingan narsa vaqt o'tishi bilan kuchsizlanadi. Lekin eslab qolingan so'zni «yo'qolish boshlanishidan oldin» takror qilsangiz — u uzoqroq eslab qolinadi va keyingi takror oralig'i oshadi. Bu usul «interval takrorlash» deb ataladi va til o'rganishda eng kuchli vositadir.
+
+Ishlaydigan interval jadvali (yangi so'z uchun):
+1. Birinchi takror: o'rgangan kunning o'zida yoki ertasi kuni.
+2. Ikkinchi takror: 3 kun o'tgach.
+3. Uchinchi takror: bir hafta o'tgach.
+4. Keyingi: ikki hafta, bir oy.
+
+Har takroda so'z «eslay olaman» va «eslay olmayman» guruhlariga ajratiladi: eslay olmagan so'z oraliqni qisqartiradi, eslagan so'z keyingi oraliqga o'tadi. Shu tartibda so'zlar bir-ikki oyda uzoq muddatli xotiraga o'tadi.
+
+Kartochka formati: bir tomonda inglizcha so'z, ikkinchi tomonda o'zbekcha tarjima emas — so'z ishlatilgan inglizcha gap. Chunki maqsad «tarjimani eslash» emas, so'zni gap ichida ishlatish. Gapni o'zingiz tuzsangiz — yanada kuchli, chunki yaratish eslab qolishni kuchaytiradi.
+
+Vositalar: Anki kabi bepul dasturlar (kompyuter va telefon uchun bepul versiyalari bor) interval jadvalini avtomatik yuritadi. Qog'oz kartochkalar ham ishlaydi — kichik qutida uch bo'lim (har kuni / har hafta / oyda) bilan.
+
+Har kunga qancha yangi so'z? 5-10 ta yangi so'z kifoya: yigirmata yangi so'z kuni takrori bilan birga kunlik 10 daqiqadan oshib ketadi va tizim buziladi. Kam, lekin doimiy — shu tamoyil til o'rganishda ishlaydi.
+
+Amaliyot: 20 ta so'z tanlab kartochka tuzing (har kartochkada gap bilan) va jadvalni qo'llang: bugun, ertaga, 3 kundan keyin, bir haftadan keyin. Hafta oxirida yozib qo'ying: qaysi so'zlar uchta takroda «eslay olaman» darajasiga chiqdi.$txt$,
+ 420, false),
+('42ec6530-f6f4-4a50-9d61-dca4f65a7b71','ff894398-194a-4aea-abaf-d9e310feaa33',
+ 'Grammatika: qoidani yodlash emas, naqshni mashq qilish',
+ 'Grammatikani gap ishlatish orqali o''zlashtirishni o''rganamiz.',
+ 1,'text',
+ $txt$Ko'p o'quvchilar grammatika jadvalini yod oladi va gaplashganda ham bir qiya qiyin qiladi. Masala qoidada emas — mashq turida: grammatika «bilim» emas, «ko'nikma». Xuddi suzish kabi: qoidani bilib suza olmaysiz, suzib suzishni o'rganasiz.
+
+Ishlaydigan yo'l — naqsh mashqi:
+1. Bir grammatik naqsh tanlang: masalan, Present Simple (odatiy harakatlar).
+2. Qoidani bir marta o'qiydilar — 2-3 daqiqa, jadval yodlanmaydi.
+3. O'z hayotingiz haqingda shu naqsh bilan gaplar yozing: «I wake up at 7», «My school starts at 8:30». O'zingiz haqidagi gaplar eng kuchli mashq — ular shaxsiy va eslab qolinadi.
+4. Gaplarni ovoz chiqarib o'qing va keyingi kunlar davomida takrorlang.
+5. Naqshni yangi mavzuda qayta ishlatib ko'ring: do'stlaringiz haqingda, kun tartibi haqingda.
+
+Bitta naqsh uchun 15-20 ta o'z gaplaringiz yozilgan bo'lsa — naqsh gaplash paytida o'zi keladi. Bu «miya naqshi» degan holat: siz qoidani eslab o'tirmaysiz, gap o'zi shu shaklda tuziladi.
+
+Xatolardan qo'rqmang: gapirishda grammatik xato — til o'rganishning odatiy qismi, muvaffaqiyatsizlik belgisi emas. Xato qilmagan o'quvchi — gapirmagan o'quvchi. Xatolaringni yozib qo'ying (xatolar daftari g'oyasi matematika kursida ham bor) va haftada bir marta ko'rib chiqing — eng ko'p takrorlangan xato keyingi hafta mashq mavzusiga aylanadi.
+
+Tartib ham muhim: bir vaqtda uchta zamir jadvali bilan kurashmang. Bir hafta — bitta naqsh. Keyingi hafta — yangi naqsh bilan yangi gaplar va oldingi naqshni davolash. Oyda to'rt naqsh — bu til jadvaliga qaraganda ancha ko'p natija.
+
+Amaliyot: bitta naqsh tanlab (masalan, Present Simple) o'zingiz haqingda 15 gap yozing. Ularni ovoz chiqarib o'qing va ikkinchi kuni eslab qolganlarini yozib qo'ying — farqni ko'rasiz.$txt$,
+ 420, false),
+('847fb845-cc0a-411a-bb62-d3b03f0e60bb','ff894398-194a-4aea-abaf-d9e310feaa33',
+ 'O''z mavzuingiz lug''ati',
+ 'Sohangizga bog''liq so''zlarni to''plashni o''rganamiz.',
+ 2,'text',
+ $txt$Umumiy lug'at 3000 so'z bilan kundalik muloqotni qoplaydi — bu umumiy maqsad. Lekin sizning maqsadingiz o'ziga xos: agar tibbiyotga kirishmoqchi bo'lsangiz, tananing, kasalliklar va davolash so'zlari sizning matnlaringizda doim uchraydi; dasturchi bo'lishni xohlasangiz — texnologiya so'zlari. Bu darsda o'z sohangiz lug'atini to'playmiz.
+
+Qanday tuziladi:
+1. Sohangizni bitta gap bilan aniqlang: «tibbiyot», «dasturlash», «biznes», «dizayn».
+2. Shu sohada eng ko'p o'qiydigan matn turini tanlang: yangiliklar, darslik, video darslar, texnik hujjatlar.
+3. Shu turdagi 5-10 ta matnni o'qib, undan takrorlangan so'zlarni yozib oling: ular sohangizning asosiy lug'ati.
+4. Har so'z uchun gap bilan kartochka tuzing (oldingi darsdagidek) va interval takrorlashga qo'shing.
+
+Sohaviy lug'atning kuchi: umumiy lug'atni o'rganadigan o'quvchi har matnda yangi so'z ko'radi, sohaviy lug'atga ega o'quvchi matnning katta qismini tushunib, faqat yangi tushunchalarga e'tibor beradi. Shu farq «o'qish og'ir» va «o'qish yoqimli» hissi o'rtasidagi farqning asosiy qismi.
+
+Imtihon maqsadida ham shu ishlaydi: IELTS Reading va Listening matnlarida mavzu doiralari takrorlanadi (ta'lim, ekologiya, texnologiya, sog'liqni saqlash). Shu mavzular bo'yicha lug'at yig'ish — testga tayyorgarlikning aniq qismi.
+
+Qayerdan topish: sohangiz haqingda ingliz tilidagi oddiy yangiliklar, Vikipediyaning inglizcha bo'limi, YouTube'dagi darslik videolar — barchasi manba. Matnni tanlashda darajangizni saqlang: har jumlada uchta yangi so'z bo'lgan matn — daraja mos emas, har jumlada bitta yangi so'z — to'g'ri daraja.
+
+Amaliyot: o'z sohangiz bo'yicha 30 so'zlik lug'at yozing (5 matndan yig'ilgan, takrorlanganlar). Ulardan gap bilan kartochkalar tuzing va interval takrorlash tizimingizga qo'shing. Bir haftadan keyin shu so'zlar bilan bitta matnni qayta o'qib, tushunishning qanday o'zgarganini yozib qo'ying.$txt$,
+ 360, false),
+('895e4848-b2a7-4d76-9cd6-363a5fcb9de3','dde88047-7084-4f44-8fb0-1d30d2b7f54d',
+ 'Tinglash: oddiydan murakkabga',
+ 'Tinglashni bosqich bilan rivojlantirishni o''rganamiz.',
+ 0,'text',
+ $txt$Tinglash — tilning «kirish eshigi»: tushunadigan odam gaplashishga osonroq o'tadi. Lekin tinglashning o'zi ham mashq talab qiladi va bu mashq bosqich bilan quriladi.
+
+Bosqich 1 — sekin va aniq nutq. Yangi til uchun tili sekinlashtirilgan o'quv materiallari eng to'g'ri boshlanish: VOA Learning English yangiliklari va BBC Learning English darslari o'quvchilar uchun tayyorlangan, nutq sekin va aniq, matnlari ham beriladi. Bu ikkalasi ham bepul va rasmiy saytlarida mavjud.
+
+Bosqich 2 — matn bilan tinglash. Audio tinglaymiz, so'ng matnini o'qib solishtiramiz: qayerda tushunmaganingiz ko'rinadi va shu joylar lug'atga qo'shiladi. Bu bosqich «eshtish» va «tushunish» orasidagi farqni ochadi: ko'p so'zlar sizga ko'rinadi lekin eshityda taniy olmaysiz — matn bilan solishtirish ana shu farqni yopadi.
+
+Bosqich 3 — matnsiz tinglash. Tanish mavzudagi matnsiz qisqa audio: tushunishning umumiy mazmunini olish maqsadga ega — har so'zni tushunish talab qilmaydi. Native nutq (tez, tabiiy) shu bosqichda kirib keladi.
+
+Ishlaydigan mashq usuli — uch marta tinglash:
+1. Birinchi tinglash: umumiy mazmun — nima haqida gapirilyapti?
+2. Ikkinchi tinglash: tafsilot — 3 ta aniq fakt eshiting va yozing.
+3. Uchinchi tinglash: matn bilan — tushunmagan joylarni toping.
+
+Kunlik 10 daqiqa tinglash kunlik 30 daqiqa rejangizning bir qismi — unga qo'shimcha «hobbiy tinglash» ham foydali: sevimli videolar, qo'shiqlar (so'zlari bilan) — bu majburiy emas, tilni «yoqimli muhit»ga aylantiradi.
+
+Amaliyot: VOA Learning English yoki BBC Learning English'dan bir qisqa audio tanlab, uch marta tinglash mashqini bajaring. Birinchi va uchinchi tinglashdan keyingi tushunishni yozib qo'ying — farqni o'zingiz ko'rasiz. Shu audioni kunlik rejaga kiritib qo'ying.$txt$,
+ 420, false),
+('47311a82-565d-4cae-9395-3de88cab7741','dde88047-7084-4f44-8fb0-1d30d2b7f54d',
+ 'Gapirish: ovoz chiqarib mashq',
+ 'Sheriksiz gapirish mashqlarini o''rganamiz.',
+ 1,'text',
+ $txt$«Gapirish sherik kerak» — ko'p o'quvchining birinchi xato sababi. Sherik tabiiy foydali, lekin gapirishni o'rganishning birinchi bosqichi sheriksiz ham o'tadi: ovoz chiqarib mashq qilish — gapirishning yagona yo'li va u yolg'iz ham ishlaydi.
+
+Sheriksiz mashqlar:
+- Ovoz chiqarib o'qish: tanish matnni baland ovozda o'qish. Bu og'iz mushaklarini yangi tovushlarga o'rgatadi — til o'rganishning jismoniy qismi. Kuniga 5 daqiqa kifoya.
+- O'zingizni yozib olish: telefonda o'zingiz haqingda 1 daqiqalik gap yozing, so'ng eshitib ko'ring. Birinchi eshitish har doim qiyin — bu odatiy holat. Uchinchi yozuvda o'z o'sishingizni eshitasiz.
+- Kunni tavsiflash: nima qilyotganingizni o'zingizga gapirib bering («I am making tea now»). Bu g'alati ko'rinadi, lekin spontan gapirishni o'rgatadi — tayyor gaplarsiz gaplashish.
+- Shadowing: audiodagi gapni deyarli birga takrorlash — nutq ritmini o'rgatadi.
+
+Gapirishda ikki qoida: (1) Aniqroq gap «kichik gap» bilan boshlanadi — qisqa, oddiy gaplar; murakkab gap tuzishga urinish sustlik keltiradi. (2) So'zni bilmaganingizda pauza emas — boshqa yo'l bilan tushuntirish: «the thing you use for...». Bu ko'nikma real muloqotdagi eng zarurlardan biridir.
+
+Sherik bilan mashq: sinfdosh bilan «til daqiqalari» shartnoma qilish (har kun 5 daqiqa faqat inglizcha gap), til klubi yoki onlayn muloqot guruhlari. Bunday sherikning foydasi — majburiy va real muloqot; natijada gapirish «mashq»dan «kerak» holatga o'tadi.
+
+Xatolardan qo'rqish darsning asosiy dushmani: gapirish paytida grammatik xato qilgan o'quvchi muloqotni davom ettiradi va o'rganadi; xatodan qo'rqib jim qolgan o'quvchi mashq qilmaydi va o'rganmaydi. Gapirishning o'zi xatolarni kamaytiradi — teskari emas.
+
+Amaliyot: bugun telefonda o'zingiz haqingda 1 daqiqalik gap yozib oling. Uch kun ketma-ket takrorlang (har kuni yangi mazmun bilan) va uchinchi yozuvni birinchisi bilan solishtiring: qaysi gaplar osonroq chiqdi? Bu natijani kunlik rejada kuzatib boring.$txt$,
+ 420, false),
+('5d756b05-6f6d-4d7f-9d70-1e063edde319','dde88047-7084-4f44-8fb0-1d30d2b7f54d',
+ 'O''qish va yozishni birlashtirish',
+ 'O''qilgan matndan yozishni chiqarishni o''rganamiz.',
+ 2,'text',
+ $txt$O'qish va yozish bir-birini quvvatlaydi: o'qilgan gaplarning naqshlari yozuvga ko'chadi, yozuv esa o'qilgan so'zlarni mustahkamlaydi. Shu sababli ularni bir mashqda birlashtirish — eng samarali til mashqlaridan biri.
+
+Asosiy mashq — xulosa yozish (summarize): qisqa matnni o'qiysiz (yangilik, hikoya bo'lagi), so'ng uni o'z so'zlaringiz bilan 3-4 gapda inglizcha yozasiz. Bu mashqda uch ko'nikma birga ishlaydi: tushunish (matndan asosiy fikrni ajratish), lug'at (o'qilgan so'zlarni qayta ishlatish) va grammatika (o'z gaplarini tuzish).
+
+Tartib:
+1. Darajangizga mos qisqa matn tanlang: yangi boshlagan o'quvchi uchun 100-150 so'zlik oddiy matn, o'rta daraja uchun 200-300 so'zlik yangilik.
+2. Birinchi o'qish: umumiy mazmun.
+3. Ikkinchi o'qish: nazorat ostida — asosiy 3 fikrni belgilang.
+4. Kitobni yoping va o'zingiz yozing: matndan nusxa ko'chirmang — o'z gaplaringiz bilan.
+5. Yozuvni tekshirish: Cambridge'ning bepul Write & Improve xizmati yozgan matningizga daraja bo'yicha sharh beradi va bepul ishlaydi.
+
+Yozuvda oddiy qoida: qisqa va to'g'ri — uzun va xato gaplardan yaxshiroq. Yozgan sari gaplar cho'ziladi — bu o'z-o'zidan bo'ladi, tezlashtirish shart emas.
+
+O'qish darajasi: har jumlada 1-2 yangi so'z bo'lgan matn — to'g'ri daraja (2-moduldagi kabi). Har jumla «lug'at bilan o'qish» mashq emas — zeriktiradi va mazmunga e'tibor qolmaydi. Kunlik 10 daqiqalik faol ish o'rniga shu o'qish-yozish juftligini kunlik rejaga kiritish mumkin: bir kun o'qish-yozish, boshqa kun gapirish mashqi — almashib boradi.
+
+Amaliyot: inglizcha qisqa yangilik matnini tanlab, yuqoridagi 5 bosqichni bajaring: o'qish, fikrlarni belgilash, kitobsiz xulosa yozish va tekshirish. Haftada ikki marta shu mashqni takrorlang va xulosalaringizni bir jildda saqlang — bir oydan keyin yozuvlaringiz o'zgarishini o'zingiz ko'rasiz.$txt$,
+ 360, false),
+-- ===== Kurs 6: Matematika: mustaqil tayyorgarlik =====
+('a916d7a3-b2b9-4691-a6e1-60cf76cc7098','d1339270-c1ce-44df-b65b-18153d18e933',
+ 'Darajani aniqlash: qayerdan boshlaymiz?',
+ 'Matematikadagi haqiqiy darajani aniqlashni o''rganamiz.',
+ 0,'text',
+ $txt$«Matematikadan zaifman» — bu gap darsning maqsadi emas, undan ko'ra aniq savol kerak: qaysi bo'limda, nima darajada? Matematika uzluksiz quriladi: yangi mavzu eski mavzuning ustiga tushadi. Zaif joyni aniqlash — bu darsning asosiy ishi, keyingi darslar ana shu joyga quriladi.
+
+Darajani aniqlash usuli — bo'limlar jadvali:
+1. Asosiy bo'limlarni ro'yxatga yozing: arifmetika va sonlar, foizlar va nisbatlar, algebra (ifodalar, tenglamalar), funksiyalar, geometriya, trigonometriya, matnli masalalar. (Sinf dasturingizga qarab ro'yxatni moslang.)
+2. Har bo'lim uchun 2-3 ta oddiy topshiriq tanlang: darslikning shu bo'limdagi o'rta daraja masalalaridan.
+3. Har topshiriqni vaqt cheklovisiz, sokin muhitda yeching va yechimni yozing — faqat javob emas.
+4. Har bo'limni baholang: «erkin yechaman», «qiyinchilik bor», «nima qilish kerakligini eslay olmayman».
+
+Jadvalni tuzgandan keyin uch guruh bo'ladi: erkin bo'limlar, qiyinchilikli bo'limlar va eslab qilinmagan bo'limlar. Ish tartibi shu yerdan kelib chiqadi: eslab qilinmagan bo'limlar eng avval — ular keyingi mavzular uchun poydevor; keyin qiyinchilikli bo'limlar; erkin bo'limlar faqat takror rejasi bilan saqlanadi.
+
+Muhim ogohlantirish: «eslay olmayman» bo'limlarda kitobdan qoidani o'qib «endisoni bilaman» deb hisoblamang — qoidani o'qish bilan masala yechish orasida katta farq bor. Keyingi darslarda ana shu farqni yopish tizimi bor: masalani yechish bilan asoslash (2-modul).
+
+Darajani aniqlash jarayoni qiyin his qilinishi mumkin — bu oddiy holat va uni «o'zim juda zaif ekanman» deb talqin qilmang. Jadval sizga «zaifman» emas, «mana shu uch bo'limda mashq kerak» degan aniq xaritani beradi. Aniq xarita bilan ishlash «hamma narsani qayta o'qish»dan ancha samarali.
+
+Amaliyot: yuqoridagi bo'limlar jadvalini tuzing (kamida 5 bo'lim), har bo'limni uch guruhdan biriga yozing va qiyinchilik bor bo'limlar uchun aniq mavzularni yozing: «tenglamalarda kasrlar» kabi aniq shaklda. Bu xarita keyingi darslarda ishlatiladi.$txt$,
+ 420, true),
+('fd4543f9-e6a5-431e-8569-f7f0a985fb2a','d1339270-c1ce-44df-b65b-18153d18e933',
+ 'Asosni mustahkamlash: formulalar yodlash emas, tushunish',
+ 'Formulalarni kelib chiqishi bilan o''zlashtirishni o''rganamiz.',
+ 1,'text',
+ $txt$Matematikada eng ko'p uchraydigan mashq usuli — formulalarni yod olish. Bu usul qisqa muddatda ishlaydi: test oldida formulalar eslab qolinadi, lekin bir oydan keyin yo'qoladi va murakkab masalada formula «qachon ishlatiladi» savoliga javob bermaydi. Ishlaydigan usul — formulani kelib chiqishi bilan tushunish.
+
+Misol: kvadrat tenglamaning diskriminant formulasi. Yodlanganda u «qoida» — qachon ishlatish va nima degani noaniq. Kelib chiqishini tushunilganda (tenglamani to'liq kvadratga aylantirishda paydo bo'ladi) u «mantiq»ga aylanadi: diskriminant nol bo'lsa — bir ildiz, chunki kvadrat nolga teng; manfiy bo'lsa — ildiz yo'q, chunki kvadrat manfiy bo'lmaydi. Ana shu mantiqni bilgan o'quvchi formulani yodlashni unutgan holatda ham natijani chiqarib oladi va masalada qanday javob kutishni biladi.
+
+Ishlaydigan usul — formula daftari:
+1. Har formulani o'zingiz yozing (tayyor jadvaldan ko'chirmang — o'z qo'lingiz bilan yozilgan yozuv kuchli eslab qolinadi).
+2. Formula yoniga «bu qanday paydo bo'lgan» degan bir gap yozing.
+3. Uchinchisiga «qachon ishlatiladi» degan bir gap: qanday masalada ushbu formula chiqadi.
+4. Uchinchiga bir oddiy misol.
+
+Bu to'rt qator formulani jadvaldan ko'chirmaydi — uni tushunish vositasiga aylantiradi. Daftar haftada bir marta ko'rib chiqiladi va yangi mavzular bilan o'sadi.
+
+Ta'riflarga ham xuddi shu e'tibor: «nisbat», «foiz», «funksiya» ta'riflarini aniq bilish masalaning mazmunini ochadi. Ko'p «qiyin» masalalar aslida ta'rifni bilmaslikdan qiyin bo'lib qolgan. Ta'rifni o'qiganingizda o'zingizning gaplaringiz bilan bir misol yozing — ta'rif o'zlashtirilgan deb shu holatda hisoblanadi.
+
+Amaliyot: o'zingiz eng ko'p ishlatadigan 10 ta formulani formula daftari shaklida yozing: formula, kelib chiqishi bir gapda, qachon ishlatilishi bir gapda va bir oddiy misol. Keyingi haftada shu daftarni ikki marta ko'rib chiqib, formulalarni eslab yozib ko'ring — qaysilari eslab qolinadi, qaysilari yana kitobga qaytariladi.$txt$,
+ 420, false),
+('558eb0ee-b183-458e-a4cb-e006dd118677','924797a1-7648-4eae-b386-b38f2d61422b',
+ 'Masalani bosqichma-bosqich yechish',
+ 'Yechim tizimini o''rnatishni o''rganamiz.',
+ 0,'text',
+ $txt$«Masalani ko'rsam qayerdan boshlashni bilmayman» — bu holatning sababi tajriba yetishmasligi emas, tizim yo'qligi. Tajribali odam ham masalani «juda bilib» yechmaydi — u o'zining yechish tartibiga tayanadi. Bu darsda ana shu tartibni o'rnatamiz.
+
+Yechishning besh bosqichi:
+1. Ikki marta o'qish: birinchi o'qishda umumiy holat, ikkinchi o'qishda aniqlar (sonlar, shartlar).
+2. Nima berilgan, nima so'ralgan: ikkisini alohida yozing. Masalaning so'ralgan javobi ko'p o'quvchi tomonidan birinchi o'qishda yo'qoladi — «o'rtacha tezlikni top» degan gap «tezlikni top»ga aylanadi.
+3. Reja: qaysi tushuncha yoki formulalar bu masalaga mos keladi? Reja bir-ikki gap bo'lishi mumkin: «avval umumiy yo'lni topaman, so'ng vaqtaga bo'laman».
+4. Yechish: har qadam yoziladi. Faqat javob emas — qadamlar yozilgan bo'lsa, xato topish oson va yechim o'z-o'zidan o'rganiladigan shaklga keladi.
+5. Tekshirish: javob masala mazmuniga mosmi? Manfiy uzunlik, 200% o'sish kabi absurd javoblar — yechimda xato borligi belgisi. Agar vaqt bo'lsa — javobni boshqa usul bilan tekshirish eng kuchli tekshiruv.
+
+Bu tartibning yana bir foydasi: bir masalani bir necha usul bilan yechib ko'rish. O'rtacha darajadagi bitta masalani ikki usul bilan yechish — besh ta oddiy masaladan ko'proq o'rgatadi, chunki usullarning o'xshashliklari va farqlari ko'rinadi.
+
+Va muhim kuzatish: «qiyin masala» ko'pincha uch bosqichli oddiy masalalar zanjiri: bitta katta reja emas — kichik qadamlar. Masalaning uzun shartidan qo'rqmang: uzun shart ko'pincha ko'p berilgan ma'lumot degani, qiyinlik emas.
+
+Amaliyot: besh ta masalani yuqoridagi besh bosqich tartibida yeching va har qadamni yozib boring. Yechimda qaysi bosqich eng ko'p vaqt olishini yozib qo'ying — keyingi darslarda ana shu bosqichni tezlashtirish ustida ishlanadi.$txt$,
+ 420, false),
+('e74ccd15-bdc8-45bb-86e8-bb81c09a1cdd','924797a1-7648-4eae-b386-b38f2d61422b',
+ 'Xatolar daftari — eng kuchli vosita',
+ 'Xatolarni tizimli yig''ishni o''rganamiz.',
+ 1,'text',
+ $txt$Xatolar daftari — matematikada eng kuchli va eng kam ishlatiladigan vosita. Mantiq oddiy: sizning o'sishingiz sizning xatolaringiz yo'qolishi bilan o'lchanadi, shu sababli xatolaringiz sizning eng qimmatli o'quv materialingizdir — ular shaxsiy va boshqaning xatolariga o'xshamaydi.
+
+Xato turlari:
+1. Bilmaganlik: mavzu yoki usul yo'q. Bu mavzuni o'rganish kerakligi belgisi.
+2. Dikkatsizlik: bilasiz, lekin belgi yo'qolgan, kasr tartibi buzilgan, shartni noto'g'ri o'qigan. Bu e'tibor mashqi kerakligi belgisi — mavzu emas.
+3. Vaqt: javobni yakunlab bo'lmagan. Bu vaqt rejasi bilan bog'liq — mavzu emas.
+
+Uch tur alohida saqlanadi, chunki ularning yechimi boshqacha: birinchisi o'rganish, ikkinchisi mashq tartibi, uchinchisi vaqt rejasi. «Barcha xatolar bir xil» degan qarash ishlamaydi.
+
+Daftar formati — har xato uchun to'rt qator:
+1. Masalaning mazmuni (qisqa yozilsa yetadi).
+2. Noto'g'ri yechim siz qayerda noto'g'ri qildingiz.
+3. To'g'ri yechim (yozilgan shaklda — keyin ko'rib chiqish uchun).
+4. Xato sababi va qoidasi: «kasrli tenglamalarda umumiy maxrajni boshida yozaman» kabi aniq qoida shaklida.
+
+Daftar ishlash tartibi: haftada bir marta xatolar daftarini ko'rib chiqing va o'sha haftadagi xato masalalarini yana bir marta yechib ko'ring (shu masalalarni eslab yechish — masalaning o'zini eslab qolishdan kuchli ko'nikma). Ikki haftadan keyin qayta yechilganda to'g'ri chiqqan masalalar daftarda «yopilgan» deb belgilanadi.
+
+Bu tizim natijasi ko'rinadi: bir oyda «dikkatsizlik» xatolari sezilarli kamayadi (chunki ularning qoidalari odatga aylanadi) va «bilmaganlik» xatolari aniq mavzular ro'yxatiga aylanadi — siz qayerda o'sish kerakligini aniq bilasiz.
+
+Amaliyot: bugundan xatolar daftari boshlang: formatni tuzib, oxirgi haftadagi 3 ta xatoni to'rt qatorli shakl bilan yozing. Har xato uchun «qoida» gapini aniq yozing — bu gap keyingi mashqlarda sizning qoidangiz bo'ladi.$txt$,
+ 420, false),
+('1850ec33-f182-451f-9ec9-964db134f9f2','17e89ac7-e935-4630-b926-7ff3b599f9d3',
+ 'Kunlik mashq va haftalik takror',
+ 'Uzluksiz o''sish rejasi qurishni o''rganamiz.',
+ 0,'text',
+ $txt$Matematikada hajm emas, doimiylik natija beradi: haftada bir marta besh soat o'tirib yechishdan ko'ra, har kuni 40 daqiqa ancha samarali. Chunki masala yechish ko'nikma — ko'nikma esa muntazam mashq bilan o'sadi va uzilish bilan kuchsizlanadi.
+
+Kunlik 40 daqiqani bo'lish:
+- 15 daqiqa yangi mavzu yoki qiyin bo'lim: bo'limlar xaritasidagi zaif joylaringiz.
+- 15 daqiqa oddiy masalalar: allaqachon o'zlashtirgan mavzular — tezlik va aniqlik mashqi.
+- 10 daqiqa xatolar daftari: oldingi xatolar qoidalarini ko'rib chiqish.
+
+Haftalik takror: eslab qolish vaqt bilan kuchsizlanadi — matematikada ham shu qoida. Shu sababli haftada bir marta eski mavzular aralashmasi yechiladi: 2-3 hafta oldin o'zlashtirilgan mavzudan masalalar. «Aralash» muhim: bitta mavzuning 20 masalasini ketma-ket yechish mavzuni eslab qoladi, lekin testdagi mavzular aralash kelganda qiyinlik paydo bo'ladi. Aralash mashq — haqiqiy test sharoitiga eng yaqin mashq.
+
+O'sishni kuzatish: har hafta oxirida bir necha qator yozing: qaysi bo'limda yechim tezlashdi, qaysi xato turi kamaydi, qaysi mavzu hali qiyin. Bu kuzatuv ikki maqsadga xizmat qiladi: o'sishni ko'rasiz (motivatsiya) va rejangizni moslashtirasiz (keyingi hafta qayerga e'tibor).
+
+Va reja bo'yicha bir ogohlantirish: kunlik mashqni ortiqcha kengaytirmang. 40 daqiqa doimiy bajariladigan rejadir; 2 soatlik reja uch kun bajarilib, to'rtinchi kuni tashlanadi. Reja «bajariladigan» darajada qoladi — o'sish shu yerdan keladi. Vaqt ko'psa — mashqni qiyinlashtiring, hajmini oshirmang.
+
+Amaliyot: ikki haftalik mashq rejasi yozing: har kun uchun uch qism va hafta oxiriga aralash takror. Kalendar belgilang va ikki hafta davomida bajarilgan kunlarni belgilab boring — hafta oxirida o'sish kuzatuv yozuvini yozing.$txt$,
+ 420, false),
+('12aba783-67e7-46a4-b566-db08aa163ecf','17e89ac7-e935-4630-b926-7ff3b599f9d3',
+ 'Resurslar va o''z-o''zini tekshirish',
+ 'Bepul manbalar va o''z natijasini o''lchashni o''rganamiz.',
+ 1,'text',
+ $txt$Mustaqil tayyorgarlikda ikki savol doim bor: nimalardan o'qish va natijamni qanday bilaman? Bu darsda ikkisini ham tartibga solamiz.
+
+Manbalar (haqiqiy, bepul):
+- Sinf dasturingizning darsligi — asosiy manba: test shu dastur asosida quriladi. Darslikdagi masalalar bilan ishlash «xaridor o'quvchisi» kitoblaridan samarali.
+- Khan Academy — bepul onlayn darslar va mashqlar (ingliz yoki rus tilida): tushunmagan mavzuni video bilan ko'rib, mashq topshiriqlarini bajara olasiz.
+- O'tgan yillardagi sinov topshiriqlari — rasmiy manbadan olingan nusxalar: test formatiga moslashuvning eng yaqin vositasi. Rasmiy manbadan olinganiga ishonchingiz komil bo'lsin — internetda noto'g'ri javobli «testlar» ko'p.
+- O'qituvchi va sinfdoshlar: tushunmagan joyda savol berish — mustaqil ishlashning bir qismi, undan salbiy emas.
+
+O'z-o'zini tekshirish tartibi:
+1. Haftada bir marta vaqt bilan mashq: masalalar ro'yxatini vaqt qo'yib yeching — testdagi vaqt holatiga yaqin sharoit.
+2. Natijani yozing: to'g'ri javoblar soni, qaysi mavzuda xatolar.
+3. Natijani xatolar daftari bilan bog'lang: yangi xatolar daftarga tushadi.
+4. Bir oyda bir marta bo'limlar xaritasini yangilang: qaysi «qiyin» bo'lim «erkin» guruhga o'tdi?
+
+O'z-o'zini tekshirishda muhim ogohlantirish: bir mashqning yomon natijasi — maslahat, hukm emas. Natija emas, natijalarning yo'nalishi o'sishni ko'rsatadi: uch haftalik natijalar ko'tarilib ketyaptimi — tizim ishlayapti; turg'un bo'lsa — reja yoki mashq turida moslashuv kerak.
+
+Va bir zarur qoida: rasmiy imtihon qoidalarini har doim rasmiy manbadan tekshiring — imtihon formati, fanlar va ball tizimi o'zgarishi mumkin. Platformadagi «Testga tayyorgarlik» kursida strategiya va reja masalalari kengroq yoritilgan.
+
+Amaliyot: o'z resurs ro'yxatingizni yozing (darslik, Khan Academy mavzusi, o'tgan yil topshiriqlari manbasi) va haftada bir marta vaqt bilan mashq sanasini belgilang. Bir oyda bir marta bo'limlar xaritasini yangilash kalendarga yoziladi.$txt$,
+ 360, false),
+('89bb5e55-875c-4de0-a676-5d0b0572d7e3','17e89ac7-e935-4630-b926-7ff3b599f9d3',
+ 'Motivatsiya va uzoq muddatli reja',
+ 'Uzoq yurishda davom etish tizimini quramiz.',
+ 2,'text',
+ $txt$Matematikada tayyorgarlik uzoq yurish — bir necha oy. Shu yo'lda eng katta xavf bilim emas, motivatsiya: boshlanishda ishtiyoq baland, ikki-uch haftadan keyin natija sekin his qilinadi va mashq sustlashadi. Bu darsda uzoq yurishni qo'llaydigan tizimni quramiz.
+
+Uch asosiy vosita:
+
+1. Kichik muddatli belgilar. «Oy oxirigacha algebra bo'limini tugataman» degan belgi — bitta katta maqsadga qaraganda kuchli, chunki uni bajarish ko'rinadi va bajarilganda «tugadi» hissi beriladi. Har hafta bitta kichik belgi yozing va bajarilganda belgilang.
+
+2. O'sish kuzatuvi. Natijalar daftarini ko'rib chiqing: birinchi haftadagi natija va joriy haftadagi natija. O'sish sekin — bu odatiy holat, lekin sekin o'sish nolga qaraganda katta farq. O'sishni ko'rsatadigan daftar — eng kuchli motivatsiya vositasi, chunki u «men o'rganayapman» degan hisni emas, fakt ko'rsatadi.
+
+3. Sust davrlarga reja. Sustlik keladi — bu odatiy holat va reja bo'lmasa, sustlik «butunlay tashlab ketish»ga aylanadi. Sust davri uchun qisqa reja: kunlik 15 daqiqalik engil mashq (faqat oddiy masalar) bir hafta. Bu davomiylikni saqlaydi va to'liq uzilishni oldini oladi. Keyin hajm qayta oshiriladi.
+
+Yana bir muhim narsa — taqqoslash yo'nalishi: o'zingizni boshqalar bilan emas, o'zingizning o'tgan holatingiz bilan solishtiring. Boshqalar bilan taqqoslash — motivatsiyaning eng tez yo'qotiladigan yo'li, chunki boshqalarning boshlanish sharti sizniki bilan farq qiladi. O'tgan o'zingiz — adolatli taqqoslash va u doim o'sishni ko'rsatadi.
+
+Va oxirgi gap: matematika qobiliyat emas, mashq natijasi. «Matematikaga qobiliyatim yo'q» degan gap — odatda «menda poydevor yo'q edi, endi uni qurib boraman» degan gapning noto'g'ri shakli. Poydevorni qurish tizimi — shu kursning barcha darslari va uni qurgan o'quvchi natijani ko'radi.
+
+Amaliyot: uch haftalik uchta kichik belgi yozing (har hafta bitta, aniq: «kasrli tenglamalardan 10 masala yechaman» shaklida) va sust davri uchun 15 daqiqalik engil reja yozib qo'ying. Belgilar bajarilganda kalendarda belgilang — kuzatuvda o'sishni ko'rasiz.$txt$,
  360, false);
 
 COMMIT;

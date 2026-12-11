@@ -507,7 +507,7 @@ export default function CourseDetail() {
       </Link>
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <div className="clay relative overflow-hidden rounded-5xl bg-white p-6 lg:col-span-2">
+        <div className="clay relative overflow-hidden rounded-5xl bg-white p-6 lg:col-span-2 lg:mt-10">
           <div className="halo pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-keleshek-purple/20 blur-3xl" />
           <div className="relative">
             <div className="flex flex-wrap items-center gap-2 text-xs">

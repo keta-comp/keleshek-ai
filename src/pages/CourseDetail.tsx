@@ -501,7 +501,7 @@ export default function CourseDetail() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 pt-2 sm:px-6">
       <Link to={ROUTES.courses} className="inline-flex items-center gap-1.5 text-sm font-medium text-keleshek-purple-dark hover:underline">
         <ArrowLeft size={14} /> {t('Kurslar')}
       </Link>

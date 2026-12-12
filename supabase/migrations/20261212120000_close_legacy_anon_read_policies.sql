@@ -18,6 +18,16 @@
 --    saqlaydi va serverga yozmaydi; yozuvlar assessment_results jadvalida.
 --
 -- Natijada: anon faqat katalog (careers/universities/courses/...) o'qiydi.
+--
+-- Tekshirilgan holat (2026-12-12):
+--   * hosting: anon so'rovlar profiles va test_results'da 0 qator qaytaradi
+--     (careers 11 / universities 217 / courses 6 — sanov usuli ishlashi
+--     tekshirildi), ya'ni bu muhitda siyosatlar allaqachon yopiq va
+--     `IF EXISTS` tufayli migratsiya hech narsani o'zgartirmaydi.
+--   * lokal snapshot (pgdata): bu siyosatlar bor edi — ular shu yerda
+--     tushiriladi, yangi o'rnatish ham to'g'ri sxemaga tushadi.
+--   * mijoz kodi `test_results` jadvaliga umula murojaat qilmaydi, shuning
+--     uchun INSERT siyosatini o'chirish birorta oqimni buzmaydi.
 -- ============================================================================
 
 DROP POLICY IF EXISTS "profiles_select_public" ON public.profiles;

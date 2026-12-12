@@ -199,9 +199,17 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   onClick={() => setMenuOpen(open => !open)}
                   className="flex items-center gap-2.5 rounded-2xl px-2 py-1.5 transition-colors hover:bg-keleshek-purple-glow"
                 >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep text-xs font-bold text-white">
-                    {initials}
-                  </span>
+                  {profile?.avatar_url ? (
+                    <img
+                      src={profile.avatar_url}
+                      alt=""
+                      className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-keleshek-purple/25"
+                    />
+                  ) : (
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep text-xs font-bold text-white">
+                      {initials}
+                    </span>
+                  )}
                   <span className="hidden flex-col items-start leading-tight sm:flex">
                     <span className="text-sm font-semibold text-keleshek-ink">{fullName}</span>
                     <span className="text-xs text-keleshek-muted">{gradeLabel}</span>

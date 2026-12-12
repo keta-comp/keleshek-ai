@@ -56,9 +56,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Uchala funksiya ham `npm:@supabase/supabase-js@2` import qiladi. Deno 2
+      # npm: maxrajlarini node_modules'dan oladi, shuning uchun oldidan
+      # bog'liqliklar o'rnatiladi (fallback: `deno install`).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
       # `tsconfig.app.json` faqat `src` ni qamrab oladi — supabase/functions
       # dagi Deno kodlari shu yerda tekshiriladi.
-      - run: deno check --remote supabase/functions/ai-career-advice/index.ts supabase/functions/video-playback/index.ts supabase/functions/video-upload/index.ts
+      - run: deno check supabase/functions/ai-career-advice/index.ts supabase/functions/video-playback/index.ts supabase/functions/video-upload/index.ts

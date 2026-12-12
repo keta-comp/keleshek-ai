@@ -34,7 +34,7 @@ const CHIPS = [
  * Har 10 sekundda keyingisi ko'rsatiladi va ro'yxat doira bo'lib davom etadi.
  */
 const SCRIPTED = [
-  'Salom! Men Keleshek AIman',
+  'Salom! Men AI man',
   'Bugungi rejalarimiz qanday?',
   'Kasb testini birga boshlaymizmi?',
   "Mos universitetlarni tekshirib ko'raylikmi?",
@@ -56,7 +56,7 @@ function robotImage(phase: RobotPhase): string {
 }
 
 function petSize(): number {
-  return window.innerWidth >= 640 ? 96 : 80;
+  return window.innerWidth >= 640 ? 192 : 160;
 }
 
 function clampPos(x: number, y: number, size: number) {
@@ -275,6 +275,12 @@ export default function AiAssistantWidget() {
     ...(alignRight ? { right: 0 } : { left: 0 }),
   });
 
+  // Robot katta, shuning uchun pufakcha yuqoriga sig'masa pastga chiqadi.
+  const bubbleStyle: React.CSSProperties = {
+    ...(spaceAbove < 96 && spaceBelow > 96 ? { top: size + 6 } : { bottom: size + 10 }),
+    ...(alignRight ? { right: 0 } : { left: 0 }),
+  };
+
   return (
     <div
       className="pointer-events-none fixed z-40"
@@ -289,17 +295,17 @@ export default function AiAssistantWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.95 }}
             transition={{ duration: 0.25 }}
-            style={anchorStyle(10)}
-            className="absolute flex max-w-[min(460px,calc(100vw-2rem))] items-start gap-2 rounded-[28px] border border-keleshek-border bg-white/95 px-5 py-4 text-[15px] leading-relaxed text-keleshek-ink shadow-depth-lg sm:text-base"
+            style={bubbleStyle}
+            className="absolute flex max-w-[230px] items-start gap-1.5 rounded-3xl border border-keleshek-border bg-white/95 px-3.5 py-2.5 text-xs leading-relaxed text-keleshek-ink shadow-depth-lg"
           >
             <p className="flex-1">{t(SCRIPTED[scriptIdx])}</p>
             <button
               type="button"
               onClick={dismissBubble}
               aria-label={t('Yopish')}
-              className="-mr-1.5 mt-1 shrink-0 rounded-xl p-1 text-keleshek-muted transition hover:bg-keleshek-surface hover:text-keleshek-ink"
+              className="-mr-1 mt-0.5 shrink-0 rounded-lg p-0.5 text-keleshek-muted transition hover:bg-keleshek-surface hover:text-keleshek-ink"
             >
-              <X size={16} />
+              <X size={12} />
             </button>
           </motion.div>
         )}

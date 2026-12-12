@@ -290,16 +290,16 @@ export default function AiAssistantWidget() {
             exit={{ opacity: 0, y: 4, scale: 0.95 }}
             transition={{ duration: 0.25 }}
             style={anchorStyle(10)}
-            className="absolute flex max-w-[230px] items-start gap-1.5 rounded-3xl border border-keleshek-border bg-white/95 px-3.5 py-2.5 text-xs leading-relaxed text-keleshek-ink shadow-depth-lg"
+            className="absolute flex max-w-[min(460px,calc(100vw-2rem))] items-start gap-2 rounded-[28px] border border-keleshek-border bg-white/95 px-5 py-4 text-[15px] leading-relaxed text-keleshek-ink shadow-depth-lg sm:text-base"
           >
             <p className="flex-1">{t(SCRIPTED[scriptIdx])}</p>
             <button
               type="button"
               onClick={dismissBubble}
               aria-label={t('Yopish')}
-              className="-mr-1 mt-0.5 shrink-0 rounded-lg p-0.5 text-keleshek-muted transition hover:bg-keleshek-surface hover:text-keleshek-ink"
+              className="-mr-1.5 mt-1 shrink-0 rounded-xl p-1 text-keleshek-muted transition hover:bg-keleshek-surface hover:text-keleshek-ink"
             >
-              <X size={12} />
+              <X size={16} />
             </button>
           </motion.div>
         )}

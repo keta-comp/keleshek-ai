@@ -277,7 +277,9 @@ Deno.serve(async (req: Request) => {
   let limited = false;
   let remaining: number | null = null;
   if (verify && userId) {
-    const { data: remainingRaw } = await verify.rpc("ai_rate_limit_remaining", { p_user_id: userId });
+    const { data: remainingRaw } = await rpcCall(verify, "ai_rate_limit_remaining", {
+      p_user_id: userId,
+    });
     remaining = typeof remainingRaw === "number" ? remainingRaw : null;
     if (remaining !== null && remaining <= 0) limited = true;
   } else if (!guestAllowed(lastIp(req)) || (await guestQuotaExhausted())) {
@@ -429,6 +431,23 @@ async function guestQuotaExhausted(): Promise<boolean> {
   }
   guestQuota = { checkedAt: now, exhausted };
   return exhausted;
+}
+
+/**
+ * RPC chaqiruvi. Deno tomonida generatsiya qilingan Supabase sxema tiplari
+ * yo'q, shuning uchun `client.rpc` ikkinchi argumentni `undefined` deb
+ * kutadi — imzo shu yerda qo'lda ochiladi (`deno check` shartini bajaradi).
+ */
+async function rpcCall(
+  client: ReturnType<typeof createClient>,
+  fn: string,
+  args: Record<string, unknown>,
+): Promise<{ data: unknown; error: { message: string } | null }> {
+  const rpc = client.rpc as unknown as (
+    name: string,
+    params?: Record<string, unknown>,
+  ) => Promise<{ data: unknown; error: { message: string } | null }>;
+  return rpc(fn, args);
 }
 
 async function logUsage(

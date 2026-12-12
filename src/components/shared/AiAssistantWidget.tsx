@@ -1,15 +1,16 @@
 /**
- * Bosh sahifa uchun suzuvchi AI yordamchi — «pet» uslubidagi yumaloq
- * tugma va ochiladigan chat paneli. AI Mentor sahifasi bilan bitta
- * suhbatni (useMentorStore) bo'lishadi: shu yerda yozilgan savol
- * /ai-mentor sahifasida ham ko'rinadi va aksincha.
+ * Suzuvchi AI yordamchi — «pet» uslubidagi robot.
  *
- * Halollik: yuborish haqiqiy so'rovg'a bog'liq — backend ulanmagan bo'lsa,
- * panel buni yashirmaydi. Mehmon ham savol berishi mumkin (limit serverda
- * IP bo'yicha); suhbat tarixi mehmon uchun faqat shu brauzerda qoladi.
- * «Yozmoqda» indikatori faqat so'rov amalda bo'lganda yonadi.
- * Panel tepasidagi robot rasmi suhbat holatiga qarab almashadi:
- * salomlashish → o'ylash → gapirish → kutish.
+ * Robot ekranning istalgan joyiga sudrab qo'yiladi (pozitsiya brauzerda
+ * saqlanadi) va tinch holatda sekin, sal qiyshayib uchadigan animatsiya bilan
+ * turadi. Panel ochilmaganida u oldindan yozilgan (statik) salom va savollarni
+ * har 10 sekundda bir ko'rsatadi — bu xabarlar serverga so'rov yubormaydi,
+ * shuning uchun AI limitini sarflamaydi.
+ *
+ * Chat qismi AI Mentor sahifasi bilan bitta suhbatni (useMentorStore)
+ * bo'lishadi. Halollik: yuborish haqiqiy so'rovg'a bog'liq — backend ulanmagan
+ * bo'lsa panel buni yashirmaydi; «Yozmoqda» indikatori faqat so'rov amalda
+ * bo'lganda yonadi.
  */
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
@@ -19,6 +20,7 @@ import { isSupabaseConfigured } from '../../lib/supabase';
 import { mentorGreeting, useMentorStore } from '../../stores/mentorStore';
 
 const TEASER_KEY = 'keleshek:ai-assistant-teaser:v1';
+const POS_KEY = 'keleshek:ai-assistant-pos:v2';
 
 /** Statik tavsiyalar — katalogda 4 tilga ham tarjimasi bor (engine.ts). */
 const CHIPS = [
@@ -27,12 +29,49 @@ const CHIPS = [
   "Qaysi fanlar mening kelajagimga ko'proq kerak bo'ladi?",
 ];
 
+/**
+ * Robotning «o'rgatilgan» xabarlari — faqat matn, AI so'rovi emas.
+ * Birinchi bo'lib salom, keyin har 10 sekundda keyingi savol.
+ */
+const SCRIPTED = [
+  'Salom! Men Keleshek AIman',
+  'Bugungi rejalarimiz qanday?',
+  'Kasb testini birga boshlaymizmi?',
+  "Mos universitetlarni tekshirib ko'raylikmi?",
+];
+
+const SCRIPT_INTERVAL_MS = 10_000;
+const EDGE = 8;
+
 type RobotPhase = 'greeting' | 'thinking' | 'speaking' | 'idle';
 
 const ROBOT_PHASES: RobotPhase[] = ['greeting', 'thinking', 'speaking', 'idle'];
 
 function robotImage(phase: RobotPhase): string {
   return `${import.meta.env.BASE_URL}mentor/${phase}.png`;
+}
+
+function petSize(): number {
+  return window.innerWidth >= 640 ? 96 : 80;
+}
+
+function clampPos(x: number, y: number, size: number) {
+  const maxX = Math.max(EDGE, window.innerWidth - size - EDGE);
+  const maxY = Math.max(EDGE, window.innerHeight - size - EDGE);
+  return { x: Math.min(Math.max(EDGE, x), maxX), y: Math.min(Math.max(EDGE, y), maxY) };
+}
+
+function loadPos(size: number) {
+  try {
+    const raw = localStorage.getItem(POS_KEY);
+    if (raw) {
+      const p = JSON.parse(raw) as { x?: unknown; y?: unknown };
+      if (typeof p.x === 'number' && typeof p.y === 'number') return clampPos(p.x, p.y, size);
+    }
+  } catch {
+    /* localStorage yopiq buzilgan JSON — standart joyga qaytamiz */
+  }
+  return clampPos(window.innerWidth - size - 16, window.innerHeight - size - 24, size);
 }
 
 export default function AiAssistantWidget() {
@@ -44,13 +83,20 @@ export default function AiAssistantWidget() {
   const [draft, setDraft] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const [teaser] = useState(() => {
+  const [size, setSize] = useState(petSize);
+  const [pos, setPos] = useState(() => loadPos(petSize()));
+  const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight });
+  const drag = useRef<{ dx: number; dy: number; moved: boolean } | null>(null);
+  const clickGuard = useRef(false);
+
+  const [bubbleOn, setBubbleOn] = useState(() => {
     try {
       return localStorage.getItem(TEASER_KEY) !== '1';
     } catch {
       return true;
     }
   });
+  const [scriptIdx, setScriptIdx] = useState(0);
 
   const blocked = !isSupabaseConfigured;
 
@@ -89,6 +135,25 @@ export default function AiAssistantWidget() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  // Oyna o'lchami o'zgarsa robotni ko'rinadigan hudud ichida ushlab turamiz.
+  useEffect(() => {
+    const onResize = () => {
+      const nextSize = petSize();
+      setSize(nextSize);
+      setVp({ w: window.innerWidth, h: window.innerHeight });
+      setPos(p => clampPos(p.x, p.y, nextSize));
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // «O'rgatilgan» xabarlar: panel yopiq bo'lganda har 10 sekundda keyingi matn.
+  useEffect(() => {
+    if (open || !bubbleOn || scriptIdx >= SCRIPTED.length - 1) return;
+    const timer = setTimeout(() => setScriptIdx(i => Math.min(i + 1, SCRIPTED.length - 1)), SCRIPT_INTERVAL_MS);
+    return () => clearTimeout(timer);
+  }, [open, bubbleOn, scriptIdx]);
+
   const toggle = () => {
     const next = !open;
     setOpen(next);
@@ -98,7 +163,75 @@ export default function AiAssistantWidget() {
       } catch {
         /* yopiq localStorage — teaser shu sessiyada yo'qoladi */
       }
+      setBubbleOn(false);
       if (!hydrated) void hydrate();
+    }
+  };
+
+  const dismissBubble = () => {
+    setBubbleOn(false);
+    try {
+      localStorage.setItem(TEASER_KEY, '1');
+    } catch {
+      /* localStorage yopiq — pufakcha shu sessiyada yopiladi */
+    }
+  };
+
+  const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y, moved: false };
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    const next = clampPos(e.clientX - d.dx, e.clientY - d.dy, size);
+    if (Math.hypot(next.x - pos.x, next.y - pos.y) > 2) d.moved = true;
+    setPos(next);
+  };
+
+  const onPointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    if (d.moved) {
+      clickGuard.current = true;
+      try {
+        localStorage.setItem(POS_KEY, JSON.stringify(pos));
+      } catch {
+        /* saqlanmasa ham joriy sessiyada joylashuv esda qoladi */
+      }
+    }
+  };
+
+  const onClick = () => {
+    if (clickGuard.current) {
+      clickGuard.current = false;
+      return;
+    }
+    toggle();
+  };
+
+  // Klaviatura bilan ham ko'chirish mumkin (Shift — tezroq).
+  const onKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    const step = e.shiftKey ? 40 : 16;
+    const delta: Record<string, [number, number]> = {
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+    };
+    const d = delta[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const next = clampPos(pos.x + d[0], pos.y + d[1], size);
+    setPos(next);
+    try {
+      localStorage.setItem(POS_KEY, JSON.stringify(next));
+    } catch {
+      /* yopiq localStorage */
     }
   };
 
@@ -109,19 +242,45 @@ export default function AiAssistantWidget() {
     void send(value);
   };
 
+  // Panel va pufakcha robotning joylashuviga qarab yuqoriga/pastga va
+  // o'ngga/chapga joylashadi — ochiq oynada chekkadan chiqmasligi uchun.
+  const panelH = Math.min(560, vp.h - 136);
+  const spaceAbove = pos.y - 12;
+  const spaceBelow = vp.h - (pos.y + size) - 12;
+  const side = spaceAbove >= panelH ? 'above' : spaceBelow >= panelH ? 'below' : spaceAbove >= spaceBelow ? 'above' : 'below';
+  const alignRight = pos.x + size / 2 >= vp.w / 2;
+
+  const anchorStyle = (gap: number): React.CSSProperties => ({
+    ...(side === 'above' ? { bottom: size + gap } : { top: size + gap }),
+    ...(alignRight ? { right: 0 } : { left: 0 }),
+  });
+
   return (
-    <div className="pointer-events-none fixed bottom-5 right-4 z-40 sm:bottom-6 sm:right-6">
-      {/* Taklif pufakchasi — bir marta ochilguncha ko'rinadi */}
+    <div
+      className="pointer-events-none fixed z-40"
+      style={{ left: pos.x, top: pos.y, width: size, height: size }}
+    >
+      {/* «O'rgatilgan» savollar pufakchasi — AI so'rovi emas, statik matn */}
       <AnimatePresence>
-        {teaser && !open && (
+        {bubbleOn && !open && (
           <motion.div
+            key={`bubble-${scriptIdx}`}
             initial={{ opacity: 0, y: 8, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.95 }}
             transition={{ duration: 0.25 }}
-            className="absolute bottom-[90px] right-0 max-w-[230px] rounded-3xl rounded-br-lg border border-keleshek-border bg-white/95 px-3.5 py-2.5 text-xs leading-relaxed text-keleshek-ink shadow-depth-lg sm:bottom-[106px]"
+            style={anchorStyle(10)}
+            className="absolute flex max-w-[230px] items-start gap-1.5 rounded-3xl border border-keleshek-border bg-white/95 px-3.5 py-2.5 text-xs leading-relaxed text-keleshek-ink shadow-depth-lg"
           >
-            {t('Savolingiz bormi? Men AI mentorman')}
+            <p className="flex-1">{t(SCRIPTED[scriptIdx])}</p>
+            <button
+              type="button"
+              onClick={dismissBubble}
+              aria-label={t('Yopish')}
+              className="-mr-1 mt-0.5 shrink-0 rounded-lg p-0.5 text-keleshek-muted transition hover:bg-keleshek-surface hover:text-keleshek-ink"
+            >
+              <X size={12} />
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -134,7 +293,8 @@ export default function AiAssistantWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.22 }}
-            className="pointer-events-auto absolute bottom-[90px] right-0 flex h-[min(560px,calc(100dvh-8.5rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-4xl border border-keleshek-border bg-white/95 shadow-depth-lg backdrop-blur-xl sm:bottom-[106px]"
+            style={anchorStyle(12)}
+            className="pointer-events-auto absolute flex h-[min(560px,calc(100dvh-8.5rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-4xl border border-keleshek-border bg-white/95 shadow-depth-lg backdrop-blur-xl"
             role="dialog"
             aria-label={t('AI yordamchi')}
           >
@@ -326,30 +486,44 @@ export default function AiAssistantWidget() {
         )}
       </AnimatePresence>
 
-      {/* «Pet» tugma — Bot belgisi o‘rniga haqiqiy robot rasmi suzadi va
-          suhbat holatini ko‘rsatadi (salomlashish/oylash/gapirish/kutish) */}
+      {/* «Pet» robot — sudraladigan; tinch holatda sekin qiyshayib uchadi.
+          Bosish panelni ochadi, sudrish joyini almashtiradi. */}
       <motion.button
         type="button"
-        onClick={toggle}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onClick={onClick}
+        onKeyDown={onKeyDown}
         aria-label={open ? t('AI yordamchini yopish') : t('AI yordamchini ochish')}
         aria-expanded={open}
-        animate={reduced ? { y: 0 } : { y: [0, -6, 0] }}
-        transition={reduced ? { duration: 0.2 } : { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+        style={{ touchAction: 'none' }}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
-        className="pointer-events-auto relative ml-auto h-20 w-20 sm:h-24 sm:w-24"
+        className="pointer-events-auto relative h-full w-full cursor-grab active:cursor-grabbing"
       >
-        {ROBOT_PHASES.map(p => (
-          <img
-            key={p}
-            src={robotImage(p)}
-            alt=""
-            draggable={false}
-            className={`absolute inset-0 m-auto h-full w-auto max-w-none object-contain [filter:drop-shadow(0_10px_22px_rgba(91,61,245,0.45))] transition-opacity duration-300 ${
-              robotPhase === p ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
-        ))}
+        <motion.span
+          className="absolute inset-0 block"
+          animate={
+            reduced
+              ? { y: 0, x: 0, rotate: -3 }
+              : { y: [0, -9, -3, -10, 0], x: [0, 6, -5, 4, 0], rotate: [-3, 3, -6, 1, -3] }
+          }
+          transition={reduced ? { duration: 0.2 } : { duration: 5.4, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          {ROBOT_PHASES.map(p => (
+            <img
+              key={p}
+              src={robotImage(p)}
+              alt=""
+              draggable={false}
+              className={`absolute inset-0 m-auto h-full w-auto max-w-none object-contain [filter:drop-shadow(0_10px_22px_rgba(91,61,245,0.45))] transition-opacity duration-300 ${
+                robotPhase === p ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          ))}
+        </motion.span>
       </motion.button>
     </div>
   );

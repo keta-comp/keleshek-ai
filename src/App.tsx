@@ -12,6 +12,7 @@ import AppShell from './components/AppShell';
 import Footer from './components/Footer';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import ConfigBanner from './components/shared/ConfigBanner';
+import AiAssistantWidget from './components/shared/AiAssistantWidget';
 import { ErrorState, LoadingState } from './components/shared/StateViews';
 import { useAuthStore } from './stores/authStore';
 import { useT } from './i18n/hooks';
@@ -284,6 +285,8 @@ function AppContent() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
+      {/* Suzuvchi AI yordamchi — barcha sahifalarda */}
+      <AiAssistantWidget />
       <ConfigBanner />
     </div>
   );

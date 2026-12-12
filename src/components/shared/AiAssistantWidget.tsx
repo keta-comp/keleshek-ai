@@ -12,14 +12,14 @@
  * bo'lsa panel buni yashirmaydi; «Yozmoqda» indikatori faqat so'rov amalda
  * bo'lganda yonadi.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AlertTriangle, Bot, Send, Sparkles, X } from 'lucide-react';
 import { useT } from '../../i18n/hooks';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { mentorGreeting, useMentorStore } from '../../stores/mentorStore';
 
-const TEASER_KEY = 'keleshek:ai-assistant-teaser:v1';
+const TEASER_KEY = 'keleshek:ai-assistant-bubble:v1';
 const POS_KEY = 'keleshek:ai-assistant-pos:v2';
 
 /** Statik tavsiyalar — katalogda 4 tilga ham tarjimasi bor (engine.ts). */
@@ -31,13 +31,17 @@ const CHIPS = [
 
 /**
  * Robotning «o'rgatilgan» xabarlari — faqat matn, AI so'rovi emas.
- * Birinchi bo'lib salom, keyin har 10 sekundda keyingi savol.
+ * Har 10 sekundda keyingisi ko'rsatiladi va ro'yxat doira bo'lib davom etadi.
  */
 const SCRIPTED = [
   'Salom! Men Keleshek AIman',
   'Bugungi rejalarimiz qanday?',
   'Kasb testini birga boshlaymizmi?',
   "Mos universitetlarni tekshirib ko'raylikmi?",
+  "Test natijangizni birga o'qib chiqaylikmi?",
+  "Sizga mos kurs bormi — tekshirib ko'raymi?",
+  "Imtihonga qaysi fanlardan tayyorlanasiz?",
+  "Savolingiz bo'lsa, menga bosing",
 ];
 
 const SCRIPT_INTERVAL_MS = 10_000;
@@ -102,24 +106,39 @@ export default function AiAssistantWidget() {
 
   const [robotPhase, setRobotPhase] = useState<RobotPhase>('greeting');
   const lastMessage = messages[messages.length - 1];
+  const poseTimer = useRef<number | null>(null);
+
+  /** Pozani bir zumga ko'rsatadi, so'ng kutish holatiga qaytadi (qotib qolmaydi). */
+  const flashPose = useCallback((phase: RobotPhase, ms: number) => {
+    setRobotPhase(phase);
+    if (poseTimer.current) window.clearTimeout(poseTimer.current);
+    poseTimer.current = window.setTimeout(() => setRobotPhase('idle'), ms);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (poseTimer.current) window.clearTimeout(poseTimer.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (sending) {
+      if (poseTimer.current) window.clearTimeout(poseTimer.current);
       setRobotPhase('thinking');
       return;
     }
     if (messages.length === 0) {
-      setRobotPhase('greeting');
+      flashPose('greeting', 3000);
       return;
     }
     // Javob chiqqach robot 3,5 s «gapiradi», so‘ngra kutish holatiga o‘tadi.
     if (lastMessage?.role === 'assistant') {
-      setRobotPhase('speaking');
-      const timer = setTimeout(() => setRobotPhase('idle'), 3500);
-      return () => clearTimeout(timer);
+      flashPose('speaking', 3500);
+      return;
     }
     setRobotPhase('idle');
-  }, [sending, lastMessage, messages.length]);
+  }, [sending, lastMessage, messages.length, flashPose]);
 
   useEffect(() => {
     if (!open) return;
@@ -147,24 +166,25 @@ export default function AiAssistantWidget() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // «O'rgatilgan» xabarlar: panel yopiq bo'lganda har 10 sekundda keyingi matn.
+  // «O'rgatilgan» xabarlar: panel yopiq bo'lganda har 10 sekundda keyingi matn
+  // va shu paytda robot qo'lini ko'tarib salom beradi, so'ng tushiradi.
   useEffect(() => {
-    if (open || !bubbleOn || scriptIdx >= SCRIPTED.length - 1) return;
-    const timer = setTimeout(() => setScriptIdx(i => Math.min(i + 1, SCRIPTED.length - 1)), SCRIPT_INTERVAL_MS);
-    return () => clearTimeout(timer);
-  }, [open, bubbleOn, scriptIdx]);
+    if (open || !bubbleOn) return;
+    const timer = window.setInterval(() => {
+      setScriptIdx(i => (i + 1) % SCRIPTED.length);
+      flashPose('greeting', 2600);
+    }, SCRIPT_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [open, bubbleOn, flashPose]);
 
   const toggle = () => {
     const next = !open;
     setOpen(next);
     if (next) {
-      try {
-        localStorage.setItem(TEASER_KEY, '1');
-      } catch {
-        /* yopiq localStorage — teaser shu sessiyada yo'qoladi */
-      }
-      setBubbleOn(false);
       if (!hydrated) void hydrate();
+    } else {
+      // Panel yopilganda ko‘tarilgan qo‘ shu holatda qotib qolmasin.
+      setRobotPhase('idle');
     }
   };
 

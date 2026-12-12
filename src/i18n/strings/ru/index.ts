@@ -9,6 +9,7 @@ import { chromeText as part_chrome_text } from './chrome-text';
 import { ru as part_account } from './account';
 import { adminB as part_admin_b } from './admin-b';
 import { adminData as part_admin_data } from './admin-data';
+import { adminSuper as part_admin_super } from './admin-super';
 import { adminText as part_admin_text } from './admin-text';
 import { adminUi as part_admin_ui } from './admin-ui';
 import { admin as part_admin } from './admin';
@@ -43,6 +44,7 @@ export const catalog: Record<string, string> = {
   ...part_account,
   ...part_admin_b,
   ...part_admin_data,
+  ...part_admin_super,
   ...part_admin_text,
   ...part_admin_ui,
   ...part_admin,

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Activity,
@@ -15,6 +15,7 @@ import {
   RefreshCw,
   Settings as SettingsIcon,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Users,
   UsersRound,
@@ -45,12 +46,15 @@ import {
   PaymentsSection,
   SettingsSection,
 } from '../components/admin/PlatformSections';
+import SuperSection from '../components/admin/SuperSection';
 
 interface Tab {
   key: string;
   label: string;
   icon: typeof LayoutDashboard;
   group: string;
+  /** Faqat super_admin ko'radi — `admin_can('role_manage')` server javobiga bog'liq. */
+  superOnly?: boolean;
 }
 
 const TABS: Tab[] = [
@@ -70,10 +74,8 @@ const TABS: Tab[] = [
   { key: 'activity', label: 'Faoliyat jurnali', icon: Activity, group: 'AI va tahlil' },
   { key: 'notifications', label: 'Xabarlar', icon: Bell, group: 'Tizim' },
   { key: 'settings', label: 'Sozlamalar', icon: SettingsIcon, group: 'Tizim' },
+  { key: 'super', label: 'Super-admin', icon: ShieldCheck, group: 'Huquq boshqaruvi', superOnly: true },
 ];
-
-const TAB_KEYS = new Set(TABS.map(t => t.key));
-const GROUPS = Array.from(new Set(TABS.map(t => t.group)));
 
 export default function AdminPanel() {
   const t = useT();
@@ -92,8 +94,15 @@ export default function AdminPanel() {
     };
   }, [tick]);
 
+  const visibleTabs = useMemo(
+    () => TABS.filter(tab => !tab.superOnly || access.can.role_manage),
+    [access.can.role_manage]
+  );
+  const visibleKeys = useMemo(() => new Set(visibleTabs.map(tab => tab.key)), [visibleTabs]);
+  const groups = useMemo(() => Array.from(new Set(visibleTabs.map(tab => tab.group))), [visibleTabs]);
+
   const raw = params.get('tab') ?? 'overview';
-  const tabKey = TAB_KEYS.has(raw) ? raw : 'overview';
+  const tabKey = visibleKeys.has(raw) ? raw : 'overview';
 
   const openTab = useCallback(
     (key: string) => {
@@ -105,7 +114,7 @@ export default function AdminPanel() {
     [params, setParams]
   );
 
-  const active = TABS.find(item => item.key === tabKey)!;
+  const active = visibleTabs.find(item => item.key === tabKey) ?? visibleTabs[0];
 
   if (access.loading) {
     return (
@@ -182,12 +191,12 @@ export default function AdminPanel() {
 
       <nav className="sticky top-16 z-30 -mx-4 mt-6 overflow-x-auto border-y border-keleshek-border bg-white/95 px-4 py-3 backdrop-blur-md sm:mx-0 sm:rounded-3xl sm:border sm:px-3">
         <div className="flex min-w-max items-center gap-6">
-          {GROUPS.map(group => (
+          {groups.map(group => (
             <div key={group} className="flex items-center gap-2">
               <span className="px-1 text-[12.5px] font-bold uppercase tracking-wider text-gray-600">
                 {t(group)}
               </span>
-              {TABS.filter(tab => tab.group === group).map(tab => {
+              {visibleTabs.filter(tab => tab.group === group).map(tab => {
                 const Icon = tab.icon;
                 const isActive = tab.key === tabKey;
                 return (
@@ -229,6 +238,7 @@ export default function AdminPanel() {
         {tabKey === 'activity' && <ActivitySection access={access} />}
         {tabKey === 'notifications' && <NotificationsSection access={access} />}
         {tabKey === 'settings' && <SettingsSection access={access} />}
+        {tabKey === 'super' && <SuperSection access={access} onReloadAccess={() => setTick(x => x + 1)} />}
       </div>
 
       <footer className="mt-10 border-t border-keleshek-border pt-5">
@@ -266,6 +276,8 @@ function guardOf(tab: string): string {
       return "require_admin('announce')";
     case 'settings':
       return "require_admin('settings_write')";
+    case 'super':
+      return "require_admin('role_manage')";
     default:
       return "require_admin('view')";
   }

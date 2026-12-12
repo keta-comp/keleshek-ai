@@ -883,6 +883,47 @@ export const listRoles = (userId: string) =>
     supabase.from('user_roles').select('role, granted_at').eq('user_id', userId).order('granted_at')
   );
 
+export interface RoleHolderRow {
+  user_id: string;
+  role: string;
+  granted_at: string;
+  granted_by: string | null;
+}
+
+/**
+ * Rollarning haqiqiy manbai — `user_roles` (`profiles.role` faqat aksidir).
+ * Uni o'qish `user_roles_select_own`/`user_roles_admin_write` siyosati
+ * tufayli faqat admin'ga ruxsat etilgan.
+ *
+ * ESLATMA: `user_roles.user_id` `auth.users`ga bog'langan, `profiles`ga emas
+ * — shuning uchun PostgREST `profiles(...)` embed'ini bajara olmaydi
+ * («tashqi kalit yo'q»). Ismlar keyin `listProfilesByIds`bilan olinadi.
+ */
+export const listRoleHolders = (role: 'admin' | 'super_admin') =>
+  read<RoleHolderRow[]>(() =>
+    supabase
+      .from('user_roles')
+      .select('user_id, role, granted_at, granted_by')
+      .eq('role', role)
+      .order('granted_at', { ascending: true })
+  );
+
+export interface ProfileBriefRow {
+  id: string;
+  full_name: string | null;
+  role: string | null;
+  is_active: boolean;
+}
+
+/** `user_id`/`granted_by` bo'yicha ismlar — alohida so'rov (RLS admin'ga ruxsat beradi). */
+export const listProfilesByIds = (ids: string[]) => {
+  const uniq = [...new Set(ids.filter(Boolean))];
+  if (!uniq.length) return Promise.resolve({ data: [] as ProfileBriefRow[], error: null });
+  return read<ProfileBriefRow[]>(() =>
+    supabase.from('profiles').select('id, full_name, role, is_active').in('id', uniq)
+  );
+};
+
 /** Email faqat admin RPC orqali — `profiles`da yoʻq va ommaviy oʻqilmaydi. */
 export const fetchUserEmails = async (ids: string[]): Promise<Record<string, string>> => {
   const uniq = [...new Set(ids.filter(Boolean))].slice(0, 200);

@@ -7,10 +7,11 @@
 //   1. Foydalanuvchi JWT'si bo'lsa: kunlik limit DB'dagi ai_rate_limit_remaining()
 //      orqali tekshiriladi, so'rov ai_usage jadvaliga tokenlar bilan yoziladi.
 //   2. JWT'siz mehmon so'rovi ham qabul qilinadi — landingdagi AI yordamchini
-//      tizimga kirmagan o'quvchi ham sinab ko'rsin. Mehmon limiti IP bo'yicha
-//      izolyat xotirasida nazorat qilinadi (funksiya bir necha nusxada ishlasa
-//      hisoblagich aniq bo'lmaydi, shuning uchun mehmonga qolgan son
-//      ko'rsatilmaydi); ai_usage'user_id'siz yoziladi.
+//      tizimga kirmagan o'quvchi ham sinab ko'rsin. Mehmon limiti ikki qatlam:
+//      IP bo'yicha izolyat xotira (qulaylik) + ai_usage'dan sanaladigan umumiy
+//      kunlik kvota (almashtirib bo'lmaydigan to'siq). Hisoblagich nusxalar
+//      orasida bo'lingani uchun mehmonga qolgan son ko'rsatilmaydi
+//      (remaining: null); ai_usage'user_id'siz yoziladi.
 //   3. Kalit header'da uzatiladi (URL'da emas).
 //   4. AI kaliti bo'lmasa — ma'lumotga asoslangan qoidali javob qaytadi va
 //      javobda "AI sozlanmagan" e'lon qilinadi (soxta hisobot yozilmaydi).
@@ -279,7 +280,7 @@ Deno.serve(async (req: Request) => {
     const { data: remainingRaw } = await verify.rpc("ai_rate_limit_remaining", { p_user_id: userId });
     remaining = typeof remainingRaw === "number" ? remainingRaw : null;
     if (remaining !== null && remaining <= 0) limited = true;
-  } else if (!guestAllowed(lastIp(req))) {
+  } else if (!guestAllowed(lastIp(req)) || (await guestQuotaExhausted())) {
     limited = true;
   }
   if (limited) {
@@ -358,13 +359,29 @@ function nextMidnight(): string {
 }
 
 // --- mehmon (JWT'siz) limit -------------------------------------------------
-// Izolyat xotirasida: har bir IP kuniga GUEST_DAILY_LIMIT so'rov. Funksiya
-// bir necha nusxada ishlashi mumkin — hisoblagich aniq emas, shuning uchun
-// mehmonga qolgan son raqami qaytarilmaydi (remaining: null).
+// Ikki qatlam:
+//   1) IP bo'yicha — izolyat xotira, har kunga GUEST_DAILY_LIMIT. Qulaylik
+//      uchun: bitta brauzer boshqalarni siqib chiqarmasin. Hisoblagich
+//      nusxalar (cold start) orasida bo'linadi va `x-forwarded-for`ni
+//      almashtirib uni aylanib o'tish mumkin — shuning uchun u yagona
+//      to'siq emas.
+//   2) Umumiy kunlik kvota — ai_usage'dagi `user_id`-siz yozuvlar soni.
+//      Yozuvni faqat server (service_role) qo'yadi, mijoz uni sho'rlay olmaydi,
+//      shuning uchun bu qatlam almashtirib bo'lmaydigan hisob-kitob hisoblanadi
+//      va to'lovli API hisobiga tushadigan xarajatni cheklaydi.
+//      Tekshiruv GUEST_QUOTA_REFRESH_MS davomati bilan sahifalanadi: bir
+//      daqiqadan ko'p og'ish (overshoot) shu oralikda yuz berishi mumkin.
 const GUEST_DAILY_LIMIT = 20;
+const GUEST_DAILY_TOTAL = 200;
+const GUEST_QUOTA_REFRESH_MS = 60_000;
 const guestHits = new Map<string, { day: string; count: number }>();
+let guestQuota: { checkedAt: number; exhausted: boolean } = { checkedAt: 0, exhausted: false };
 
 function lastIp(req: Request): string {
+  // Cloudflare qo'yadigan header mijoz tomonidan soxtalashtirilmaydi;
+  // bo'lmasa proksining qo'shgan oxirgi manziliga tushamiz.
+  const direct = (req.headers.get("cf-connecting-ip") ?? "").trim();
+  if (direct) return direct;
   const parts = (req.headers.get("x-forwarded-for") ?? "")
     .split(",")
     .map(s => s.trim())
@@ -386,6 +403,32 @@ function guestAllowed(ip: string): boolean {
   }
   rec.count += 1;
   return rec.count <= GUEST_DAILY_LIMIT;
+}
+
+/**
+ * Bugun (UTC) JWT'siz yozilgan ai_usage qatorlari umumiy kunlik kvotadan
+ * oshganmi. SERVICE_KEY sozlanmagan yoki so'rov yengilsa — hisoblanmaydi,
+ * IP qatlami baribir ishlaydi.
+ */
+async function guestQuotaExhausted(): Promise<boolean> {
+  if (!SUPABASE_URL || !SERVICE_KEY) return false;
+  const now = Date.now();
+  if (now - guestQuota.checkedAt < GUEST_QUOTA_REFRESH_MS) return guestQuota.exhausted;
+  const day = new Date().toISOString().slice(0, 10);
+  let exhausted = guestQuota.exhausted;
+  try {
+    const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
+    const { count, error } = await admin
+      .from("ai_usage")
+      .select("id", { count: "exact", head: true })
+      .is("user_id", null)
+      .gte("created_at", `${day}T00:00:00Z`);
+    if (!error) exhausted = (count ?? 0) >= GUEST_DAILY_TOTAL;
+  } catch (err) {
+    console.error("mehmon kvotasini sanab bo'lmadi", err);
+  }
+  guestQuota = { checkedAt: now, exhausted };
+  return exhausted;
 }
 
 async function logUsage(

@@ -12,4 +12,14 @@
 - `db:audit` (`local-stack/policy-audit.mjs`) ham shu ogohlantirishga boʻysunadi: u
   `pgdata` nusxasini ochadi, lekin server yozayotgan paytdagi nusxa nomuvofiq boʻlib,
   PGlite `mutex already locked` / `Aborted()` bilan qulaydi. Serverni toʻxtating →
-  audit → serverni qayta ishga tushiring.
+  audit → serverni qayta ishga tushiring. Auditi boshqa katalogda (`KELESHEK_PGDATA`)
+  ochilgan bazani tekshirishi uchun xuddi shu oʻzgaruvchi hurmat qilinadi.
+- Serverni **jarayonni oʻldirib toʻxtatmang** (`taskkill /F`, timeout bilan qattiq kill):
+  PGlite WAL shikastlanadi va keyingi ochish `could not locate a valid checkpoint
+  record` bilan qulaydi (2026-12-12 da `local-stack/pgdata` shu sabab ishlamay qoldi).
+  Toʻxtatish — Ctrl+C (`SIGINT`/`SIGTERM`/`SIGBREAK` yopilishni toza bajaradi).
+- Uzoq muddatli server kerak boʻlmasa, bir martalik yoʻl tanlang: `npm run
+  db:selftest:stack` serverni jarayon ichida ochadi, testlarni yugurtiradi va
+  **toza yopadi**. Migratsiyani tekshirish uchun esa:
+  `cp -r local-stack/pgdata local-stack/pgdata-mtest && KELESHEK_PGDATA=local-stack/pgdata-mtest node local-stack/cli.mjs migrate`
+  — asosiy bazaga tegmaydi.

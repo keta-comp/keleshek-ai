@@ -88,9 +88,14 @@ Gemini kaliti so'rov URL'iga emas, `x-goog-api-key` header'iga yoziladi — logl
 supabase functions deploy ai-career-advice --no-verify-jwt
 ```
 
-Funksiya o'zi foydalanuvchi JWT'sini tekshiradi: `Authorization` header bo'lmasa yoki token
-yaroqsiz bo'lsa `401 { code: "unauthorized" }` qaytadi. Anon kalit bilan istalgan kimsa
-chaqa olmaydi.
+Funksiya o'zi foydalanuvchi JWT'sini tekshiradi (`--no-verify-jwt` bilan deploy qilingani
+uchun gateway tokenni rad etmaydi). Haqiqiy va yaroqli JWT bo'lsa — foydalanuvchi limiti
+`ai_rate_limit_remaining()`dan o'qiladi va qolgan son javobda ko'rsatiladi. `Authorization`
+bo'lmasa, anon kalit bo'lsa yoki token yaroqsiz/chiqqan bo'lsa — funksiya **401 qaytarmaydi**,
+so'rovni **mehmon** sifatida davom ettiradi. Mehmon ikki qatlam bilan cheklangan: IP bo'yicha
+kunlik 20 so'rov (izolyat xotira — qulaylik uchun, almashtirilsa aylanib o'tiladi) va
+`ai_usage`'dagi `user_id`-siz yozuvlardan sanaladigan umumiy kunlik kvota (200 so'rov/kun —
+buni mijoz sho'rlay olmaydi). Ikkalasi ham to'lganda `429 { code: "rate_limited" }`.
 
 ## Ma'lumot bazasi
 
@@ -164,7 +169,8 @@ Server tomonida qat'iy qilinadiganlar (mijoz kodiga ishonilmaydi):
 | Natija — dalilsiz yozilmaydi | `guard_assessment_result_evidence`: urinish va javoblar shart |
 | Test javoblari va baholash | `grade_quiz()` RPC — to'g'ri javob mijozga chiqmaydi |
 | Video tahlili | `video_analytics` INSERT faqat o'z `user_id`si yoki `NULL` |
-| AI limiti, kvota | `ai_usage` (yozuvi faqat Edge Function'da), `ai_rate_limit_remaining()` |
+| AI limiti, kvota | `ai_usage` (yozuvi faqat Edge Function'da), `ai_rate_limit_remaining()`. Mehmon (JWT'siz) limiti ikki qatlam: IP bo'yicha 20/kun + `ai_usage`'dagi `user_id`-siz yozuvlardan sanaladigan 200/kun umumiy kvota — ikkinchisi `x-forwarded-for`ni almashtirib aylanib o'tib bo'lmaydi |
+| Anon o'qish doirasi | `20261212120000_close_legacy_anon_read_policies.sql` — erta bosqichdagi uchta `USING (true)` siyosatni o'chiradi (`profiles_select_public`, `test_results_select_anon`, `test_results_insert_anon`). Keyinroq qo'shilgan cheklovli siyosatlar eski og'ni yopmaydi: Postgres RLS'da bir necha permissive siyosat OR qilinadi, ya'ni bittasi `true` bo'lsa jadval ochiq qoladi |
 
 O'z-o'zini kuzatishdan voz kechilgan chegaralar (mahsulot dizayni mijoz trafigiga
 asoslangan, shuning uchun trigger qilinmagan): `lesson_progress` («darsni bajardim»
@@ -226,27 +232,28 @@ deb yoziladi), «toʻlov muvaffaqiyatli» xabari esa umuman berilmaydi. Real
 Payme/Click/Uzum integratsiyasi Edge Function tomonida redirect + webhook
 qoʻshilguncha tasdiq administrator qoʻlida qoladi.
 
-`notification_preferences` (`20261211008000`) hozircha faqat bitta turda
-ishlaydi: `announcement` (admin eʼlonlari va kurs aksiyalari). «Aksiyalar va
-chegirmalar»ni oʻchirgan hisob `admin_announce()`da server tomonida
-chiqarib tashlanadi va administrator hisobotda qancha kishi olmaganini koʻradi.
-Qolgan tanlamalar (`course`, `lesson`, `payment`, `roadmap`, `mentor`, `system`)
-hozircha hech qayerda oʻqilmaydi — ular bildirishnomani toʻxtatmaydi, chunki bu
-turlar hisobdagi haqiqiy oʻzgarishning natijasi. UI (Sozlamalar → Bildirishnomalar)
-aynan shu chegarani yozadi.
+`notification_preferences` hozir server tomonida to'rt yo'lda o'qiladi:
+`announcement` turidagi xabar `notify_users()` ichida `prefs->>'offers'`ni tekshiradi
+(`20261211008000_announcement_preferences.sql:37-40`), `test_results`, `new_mentors` va
+`university_news` esa `notif_pref_enabled()` orqali
+(`20261211193000_notification_kinds.sql:46, 109, 149`). Tanlovni o'chirgan hisob xabar
+oluvchilar ro'yxatidan chiqarib tashlanadi, administrator esa hisobotda qancha kishi
+olmaganini ko'radi (`20261211008000:130`). `ai_tips` uchun manba yo'q (pg_cron/pg_net yo'q)
+— bu tugma Sozlamalarda bloklangan holatda ko'rsatiladi. Qolgan kalitlar (`course`,
+`lesson`, `payment`, `roadmap`, `mentor`, `system`) hali hech qayerda o'qilmaydi.
 
 ### Sozlamalar — bildirishnoma tanlamalari (`src/pages/Settings.tsx`)
 
 Bu yerda uchta halollik xatosi tuzatildi:
 
 1. **Besh tugmadan toʻrtasi hech narsani toʻxtatmas edi.** `new_mentors`,
-   `test_results`, `university_news` va `ai_tips` qatorga yozilardi, lekin
-   bunday bildirishnomani yaratadigan manba umuman yoʻq (`welcome`,
-   `course`/enrollment, `lesson`, `roadmap`, `milestone`, `payment`,
-   `announcement` — shularning hech biri bu kalitlarni oʻqimaydi). Endi
-   ular oʻchirilgan holatda koʻrsatiladi: yonida «platforma bu xabarni hozir
-   yubormaydi» belgisi, switch bloklangan va `title`da sababi yozilgan.
-   Faqat `offers` haqiqatan ishlaydi.
+   `test_results` va `university_news` qatorga yozilardi, lekin bunday
+   bildirishnomani yaratadigan manba umuman yoʻq edi. Keyinroq ularning
+   uchtasi server tomonida ulandi (`20261211193000_notification_kinds.sql`),
+   shuning uchun interfeysda `enforced: true` belgilangan. Hozir manbasiz
+   qolgan yagona tugma — `ai_tips`: u oʻchirilgan holatda koʻrsatiladi,
+   yonida «platforma bu xabarni hozir yubormaydi» belgisi, switch bloklangan
+   va `title`da sababi yozilgan (`src/pages/Settings.tsx:42-50`).
 2. **Standart qiymat serverga mos kelmas edi.** `offers: false` deb
    koʻrsatilardi, ammo `notify_users()`da qator yoki kalit boʻlmasa xabar
    yuboriladi — yaʼni foydalanuvchi «oʻchirilgan» deb oʻylab yurganida
@@ -539,9 +546,21 @@ npm run verify:roadmap    # reja dvigateli: uzluksiz oynalar, determinizm, soxta
 npm run verify:i18n       # til qatlami: qidiruv, fallback, sana/son formati
 npm run verify:ai         # AI javoblari: manba, limit, «sozlanmagan» holati ochiqmi
 npm run db:selftest       # server + haqiqiy supabase-js: RLS, triggerlar, RPC, storage
+npm run db:selftest:stack # shu testlarni serverni o'zi ochib, TOZA yopib bajaradi
 npm run db:audit          # RLS/guard hisoboti — server to'xtatilgan holda ishga tushiriladi
 npm run build
 ```
+
+`.github/workflows/ci.yml` har push'da quyidagilarni bajardi: `typecheck`, `lint`,
+`build`, `verify:scoring`, `verify:roadmap`, `verify:i18n`, `i18n:audit`, `i18n:content`
+va edge funksiyalar uchun `deno check`. `db:selftest`, `verify:bank`, `verify:ai` va
+`db:audit` CI'da YO'Q — ular lokal PGlite serverini va `local-stack/dev-secret.json`ni
+(repo'da kirmaydi) talab qiladi, shuning uchun mashinada qo'lda ishga tushiriladi.
+
+Serverni qattiq o'ldirish (masalan `taskkill /F`) PGlite WAL'ini buzadi: keyingi ochish
+`could not locate a valid checkpoint record` xatosi bilan qulaydi (2026-12-12 shu bo'ldi,
+`local-stack/pgdata` tiklanmas holga keldi). To'xtatish — Ctrl+C, yoki umuman ochmasdan
+`npm run db:selftest:stack`.
 
 ## Hozircha kerak bo'ladigan tashqi kalitlar
 
@@ -586,9 +605,20 @@ Texnik eslatmalar:
   statik assetlari ham `_redirects`/`_headers` ni qo'llab-quvvatlaydi.
   O'chirilsa, `/kurslar/<id>` yoki `/dashboard` manziliga to'g'ridan-to'g'ri
   kirish 404 beradi.
-- `public/_headers` — `/assets/*` uchun immutable kesh va xavfsizlik
-  sarlavhalari. Content-Security-Policy qasddan qo'shmagan: shriftlar Google
-  Fonts'dan olinadi, qattiy policy ularni o'chirib qo'yadi.
+- `public/_headers` + `worker.mjs` — xavfsizlik sarlavhalari
+  (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, HSTS va
+  `Content-Security-Policy-Report-Only`). Workers asset'lari `_headers`ni
+  qo'llamasligi mumkin, shuning uchun `wrangler.jsonc`da
+  `run_worker_first: ["/*"]` qilingan va sarlavhalar `worker.mjs`da ham
+  qo'yiladi. CSP hozircha Report-Only rejimda: buzilgan resurs sayt
+  ishlashini to'xtatmasin, qoida konsolda tekshirilgach "Report-Only"
+  qismi olib tashlanadi. `script-src 'self' blob:` — pdfmake worker'i
+  blob orqali ochiladi; `style-src 'unsafe-inline'` — framer-motion inline
+  uslub yozadi.
+- `worker.mjs` — `/assets/*` ichida topilmagan faylga SPA fallback
+  (index.html, `immutable` bir yil kesh bilan) berilmasin: HTML JS modul
+  sifatida import bo'lsa brauzer MIME xatosi bilan qulaydi va javob bir
+  yilga keshlanadi. Yo'l haqiqiy `404` + `no-store` oladi.
 - Edge funksiyalar (`supabase/functions/*`) Cloudflare'da EMAS, Supabase'da
   ishga tushiriladi (`supabase functions deploy`). Ularning `SITE_ORIGIN`
   sozlamasiga Cloudflare domeni qo'shilishi kerak, aks holda CORS sababli

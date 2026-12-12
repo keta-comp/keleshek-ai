@@ -11,12 +11,17 @@
 import { cpSync, rmSync, existsSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { openStack } from './db.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+// `KELESHEK_PGDATA` bilan ochilgan bazani tekshirish mumkin bo'lsin —
+// aks holda audit doim `local-stack/pgdata` nusxasini oladi.
+const SOURCE = process.env.KELESHEK_PGDATA
+  ? resolve(process.env.KELESHEK_PGDATA)
+  : join(HERE, 'pgdata');
 const COPY = join(HERE, `pgdata-audit-${randomBytes(4).toString('hex')}`);
-cpSync(join(HERE, 'pgdata'), COPY, { recursive: true });
+cpSync(SOURCE, COPY, { recursive: true });
 const stack = await openStack({ dataDir: COPY });
 const done = code => stack.close().finally(() => rmSync(COPY, { recursive: true, force: true })).then(code);
 

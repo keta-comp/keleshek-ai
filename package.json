@@ -35,7 +35,8 @@
     "i18n:normalize": "node scripts/i18n-normalize.mjs --apply",
     "i18n:todo": "node scripts/i18n-todo.cjs",
     "i18n:placeholders": "node scripts/i18n-placeholders.mjs",
-    "i18n:maps": "node scripts/i18n-maps.mjs"
+    "i18n:maps": "node scripts/i18n-maps.mjs",
+    "db:selftest:stack": "node local-stack/selftest-run.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

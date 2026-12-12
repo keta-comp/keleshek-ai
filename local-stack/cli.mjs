@@ -81,13 +81,20 @@ async function commandStart() {
   console.log('  Toʻxtatish: Ctrl+C');
   console.log('');
 
+  let closing = false;
   const stop = async () => {
+    if (closing) return;
+    closing = true;
     console.log('\nStack yopilmoqda...');
     await running.close();
     process.exit(0);
   };
+  // Majburiy oʻldirish (taskkill /F) WAL'ni buzadi — keyingi ochish
+  // «could not locate a valid checkpoint record» bilan qulaydi. Shu sabab
+  // Windowsʼdagi Ctrl+Break ham bir xil toza yopilishdan oʻtsin.
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
+  process.on('SIGBREAK', stop);
 }
 
 async function commandMigrate() {

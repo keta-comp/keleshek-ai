@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   // `.cache` — `verify:i18n` ning vaqtinchalik bundle chiqindisi.
-  { ignores: ['dist', '.cache'] },
+  // `local-stack/tmp-*` — `.gitignore`dagi lokal zaxira nusxalar (repo'ga kirmaydi).
+  { ignores: ['dist', '.cache', 'local-stack/tmp-*'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],

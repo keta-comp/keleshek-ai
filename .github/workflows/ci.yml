@@ -1,0 +1,64 @@
+# Tekshiruv quvuri — hech narsa deploy qilmaydi, faqat sinaydi.
+#
+# Nima uchun kerak: avval bu loyihada avtomatik tekshiruv umuman yo'q edi
+# (2026-12-12 audit: «0 test, 0 CI»). Regressiyalar — masalan RLS siyosatini
+# ochiq qoldirish yoki i18n kalitini bir tilda unutish — endi push'da
+# ko'rinadi.
+#
+# Nima uchun ba'zi skriptlar YO'Q:
+#   * `db:selftest`, `verify:bank`, `db:audit` — lokal PGlite serveri
+#     (127.0.0.1:54321) va `local-stack/dev-secret.json`ni talab qiladi.
+#     Sir fayli repo'da yo'q, server esa CI'da ishga tushmaydi. Ular
+#     mashinada qo'lda ishga tushiriladi (README → «Tekshiruvlar»).
+#   * `i18n:audit:files` — natijasi hali to'liq toza emas, shuning uchun
+#     darvozaga (gate) qo'yilmadi.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Ilova (typecheck + lint + build + hisob-kitob tekshiruvlari)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      # ESLint standart bo'yicha faqat xatoda qizil bo'ladi (ogohlantirishlar
+      # — masalan react-refresh — hisobga olinmaydi).
+      - run: npm run lint
+      - run: npm run build
+      # Ball berish va yo'l xaritasi dvigatellari — sof funksiyalar, ma'lumot
+      # bazasisiz ishlaydi (savol banki va roadmap qoidalari repo'da).
+      - run: npm run verify:scoring
+      - run: npm run verify:roadmap
+      - run: npm run verify:i18n
+      - run: npm run i18n:audit
+      - run: npm run i18n:content
+
+  functions:
+    name: Edge funksiyalar (Deno)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      # `tsconfig.app.json` faqat `src` ni qamrab oladi — supabase/functions
+      # dagi Deno kodlari shu yerda tekshiriladi.
+      - run: deno check --remote supabase/functions/ai-career-advice/index.ts supabase/functions/video-playback/index.ts supabase/functions/video-upload/index.ts

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useT } from '../i18n/hooks';
 import { useAuthStore } from '../stores/authStore';
 import LanguageSwitcher from './LanguageSwitcher';
+import UserAvatar from './shared/UserAvatar';
 import {
   PUBLIC_NAV_LINKS,
   PUBLIC_NAV_MORE,
@@ -87,7 +88,6 @@ export default function Navbar() {
   const gradeLabel = profile?.grade
     ? t(formatGrade(profile.grade))
     : t(ROLE_LABEL[profile?.role || 'student']);
-  const initials = displayName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
 
   // Rol bo'yicha yuqori menyuni tanlash
   const getNavLinks = () => {
@@ -214,9 +214,12 @@ export default function Navbar() {
                     onClick={() => setUserMenuOpen(!userMenuOpen)}
                     className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-gray-50 transition-all"
                   >
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold">
-                      {initials}
-                    </div>
+                    <UserAvatar
+                      src={profile?.avatar_url}
+                      name={displayName}
+                      gradient="from-violet-500 to-purple-600"
+                      className="h-8 w-8 text-xs"
+                    />
                     <div className="flex flex-col items-start gap-[3px]">
                       <span className="text-xs font-semibold text-gray-900 leading-none max-w-[80px] truncate">{displayName}</span>
                       <span className="hidden xl:block text-[11px] leading-none text-gray-500">{gradeLabel}</span>
@@ -331,9 +334,12 @@ export default function Navbar() {
                 {user ? (
                   <>
                     <div className="flex items-center gap-3 px-3 py-2.5 mb-1">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold">
-                        {initials}
-                      </div>
+                      <UserAvatar
+                        src={profile?.avatar_url}
+                        name={displayName}
+                        gradient="from-violet-500 to-purple-600"
+                        className="h-8 w-8 text-xs"
+                      />
                       <div>
                         <p className="text-sm font-semibold text-gray-900">{displayName}</p>
                         <p className="text-xs text-gray-500">{user.email}</p>

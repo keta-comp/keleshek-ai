@@ -27,6 +27,7 @@ import { useT } from '../i18n/hooks';
 import { useAuthStore } from '../stores/authStore';
 import LanguageSwitcher from './LanguageSwitcher';
 import NotificationBell from './NotificationBell';
+import UserAvatar from './shared/UserAvatar';
 
 interface ShellLink {
   href: string;
@@ -71,9 +72,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
   }, [location.pathname]);
 
   const fullName = profile?.full_name || user?.email?.split('@')[0] || t('Mehmon');
-  const [firstName, ...restNames] = fullName.split(' ');
-  const lastName = restNames.join(' ');
-  const initials = `${firstName?.[0] ?? ''}${lastName?.[0] ?? ''}`.toUpperCase();
   const gradeLabel = profile?.grade
     ? t(formatGrade(profile.grade))
     : t(roleLabel[profile?.role || 'student']);
@@ -199,17 +197,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   onClick={() => setMenuOpen(open => !open)}
                   className="flex items-center gap-2.5 rounded-2xl px-2 py-1.5 transition-colors hover:bg-keleshek-purple-glow"
                 >
-                  {profile?.avatar_url ? (
-                    <img
-                      src={profile.avatar_url}
-                      alt=""
-                      className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-keleshek-purple/25"
-                    />
-                  ) : (
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep text-xs font-bold text-white">
-                      {initials}
-                    </span>
-                  )}
+                  <UserAvatar
+                    src={profile?.avatar_url}
+                    name={fullName}
+                    className="h-9 w-9 text-xs ring-2 ring-keleshek-purple/25"
+                  />
                   <span className="hidden flex-col items-start leading-tight sm:flex">
                     <span className="text-sm font-semibold text-keleshek-ink">{fullName}</span>
                     <span className="text-xs text-keleshek-muted">{gradeLabel}</span>
@@ -229,9 +221,16 @@ export default function AppShell({ children }: { children: ReactNode }) {
                       transition={{ duration: 0.15 }}
                       className="glass absolute right-0 top-full mt-2 w-56 overflow-hidden rounded-3xl bg-white/90 py-1.5 shadow-depth-lg"
                     >
-                      <div className="border-b border-keleshek-border px-4 py-3">
-                        <p className="truncate text-sm font-semibold text-keleshek-ink">{fullName}</p>
-                        <p className="truncate text-xs text-keleshek-muted">{user?.email || t('Tizimga kirmagan')}</p>
+                      <div className="flex items-center gap-2.5 border-b border-keleshek-border px-4 py-3">
+                        <UserAvatar
+                          src={profile?.avatar_url}
+                          name={fullName}
+                          className="h-8 w-8 text-[11px]"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-keleshek-ink">{fullName}</p>
+                          <p className="truncate text-xs text-keleshek-muted">{user?.email || t('Tizimga kirmagan')}</p>
+                        </div>
                       </div>
                       <div className="py-1">
                         <Link

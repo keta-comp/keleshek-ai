@@ -2,8 +2,9 @@
  * Suzuvchi AI yordamchi — «pet» uslubidagi robot.
  *
  * Robot ekranning istalgan joyiga sudrab qo'yiladi (pozitsiya brauzerda
- * saqlanadi) va tinch holatda sekin, sal qiyshayib uchadigan animatsiya bilan
- * turadi. Panel ochilmaganida u oldindan yozilgan (statik) salom va savollarni
+ * saqlanadi), sal qiyshayib tebranadi va har 12 sekundda ekran bo'ylab yangi
+ * nuqtaga sekin suzib boradi. Panel ochilmaganida u oldindan yozilgan
+ * (statik) salom va savollarni
  * har 10 sekundda bir ko'rsatadi — bu xabarlar serverga so'rov yubormaydi,
  * shuning uchun AI limitini sarflamaydi.
  *
@@ -46,6 +47,11 @@ const SCRIPTED = [
 
 const SCRIPT_INTERVAL_MS = 10_000;
 const EDGE = 8;
+
+/** Uchib yurish: har 12 sekundda yangi nuqta, 10 sekundda sekin boradi. */
+const ROAM_STEP_MS = 12_000;
+const ROAM_GLIDE_S = 10;
+const ROAM_BAND = 90;
 
 type RobotPhase = 'greeting' | 'thinking' | 'speaking' | 'idle';
 
@@ -92,6 +98,17 @@ export default function AiAssistantWidget() {
   const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight });
   const drag = useRef<{ dx: number; dy: number; moved: boolean } | null>(null);
   const clickGuard = useRef(false);
+
+  // `pos` — foydalanuvchi qo'ygan joy; `roam` — shu nuqta atrofidagi uchish
+  // siljishi (transform orqali, shuning uchun sudrash aniq ishlaydi).
+  const [roam, setRoam] = useState({ x: 0, y: 0 });
+  const [glide, setGlide] = useState(false);
+  const posRef = useRef(pos);
+  const roamRef = useRef(roam);
+  useEffect(() => {
+    posRef.current = pos;
+    roamRef.current = roam;
+  }, [pos, roam]);
 
   const [bubbleOn, setBubbleOn] = useState(() => {
     try {
@@ -160,7 +177,9 @@ export default function AiAssistantWidget() {
       const nextSize = petSize();
       setSize(nextSize);
       setVp({ w: window.innerWidth, h: window.innerHeight });
-      setPos(p => clampPos(p.x, p.y, nextSize));
+      setGlide(false);
+      setRoam({ x: 0, y: 0 });
+      setPos(p => clampPos(p.x + roamRef.current.x, p.y + roamRef.current.y, nextSize));
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
@@ -177,10 +196,36 @@ export default function AiAssistantWidget() {
     return () => window.clearInterval(timer);
   }, [open, bubbleOn, flashPose]);
 
+  // Ekranning bir chekkasidan ikkinchisiga sekin uchib yuradi — panel ochiq
+  // paytda va sudrayotganda to'xtaydi. Harakat `prefers-reduced-motion`da o'chadi.
+  useEffect(() => {
+    if (reduced || open) return;
+    const timer = window.setInterval(() => {
+      if (drag.current) return;
+      const p = posRef.current;
+      const s = petSize();
+      const minX = EDGE - p.x;
+      const maxX = window.innerWidth - s - EDGE - p.x;
+      const up = Math.min(ROAM_BAND, Math.max(0, p.y - EDGE));
+      const down = Math.min(ROAM_BAND, Math.max(0, window.innerHeight - s - EDGE - p.y));
+      setGlide(true);
+      setRoam({
+        x: Math.round(minX + Math.random() * Math.max(0, maxX - minX)),
+        y: Math.round(Math.random() * (up + down) - up),
+      });
+    }, ROAM_STEP_MS);
+    return () => window.clearInterval(timer);
+  }, [reduced, open]);
+
   const toggle = () => {
     const next = !open;
     setOpen(next);
     if (next) {
+      // Panel ochilganda uchish to'xtaydi: joriy ko'rinadigan joyga qotamiz.
+      const start = clampPos(pos.x + roam.x, pos.y + roam.y, size);
+      setGlide(false);
+      setRoam({ x: 0, y: 0 });
+      setPos(start);
       if (!hydrated) void hydrate();
     } else {
       // Panel yopilganda ko‘tarilgan qo‘ shu holatda qotib qolmasin.
@@ -200,7 +245,13 @@ export default function AiAssistantWidget() {
   const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y, moved: false };
+    // Uchish siljishini asosiy joyga qo'shamiz — shunda robot qo'l ostida
+    // ko'rinadigan joyidan siljiydi.
+    const start = clampPos(posRef.current.x + roam.x, posRef.current.y + roam.y, size);
+    setGlide(false);
+    setRoam({ x: 0, y: 0 });
+    setPos(start);
+    drag.current = { dx: e.clientX - start.x, dy: e.clientY - start.y, moved: false };
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -246,7 +297,10 @@ export default function AiAssistantWidget() {
     const d = delta[e.key];
     if (!d) return;
     e.preventDefault();
-    const next = clampPos(pos.x + d[0], pos.y + d[1], size);
+    const start = clampPos(pos.x + roam.x, pos.y + roam.y, size);
+    setGlide(false);
+    setRoam({ x: 0, y: 0 });
+    const next = clampPos(start.x + d[0], start.y + d[1], size);
     setPos(next);
     try {
       localStorage.setItem(POS_KEY, JSON.stringify(next));
@@ -265,10 +319,11 @@ export default function AiAssistantWidget() {
   // Panel va pufakcha robotning joylashuviga qarab yuqoriga/pastga va
   // o'ngga/chapga joylashadi — ochiq oynada chekkadan chiqmasligi uchun.
   const panelH = Math.min(560, vp.h - 136);
-  const spaceAbove = pos.y - 12;
-  const spaceBelow = vp.h - (pos.y + size) - 12;
+  const visualX = pos.x + roam.x;
+  const spaceAbove = pos.y + roam.y - 12;
+  const spaceBelow = vp.h - (pos.y + roam.y + size) - 12;
   const side = spaceAbove >= panelH ? 'above' : spaceBelow >= panelH ? 'below' : spaceAbove >= spaceBelow ? 'above' : 'below';
-  const alignRight = pos.x + size / 2 >= vp.w / 2;
+  const alignRight = visualX + size / 2 >= vp.w / 2;
 
   const anchorStyle = (gap: number): React.CSSProperties => ({
     ...(side === 'above' ? { bottom: size + gap } : { top: size + gap }),
@@ -282,9 +337,12 @@ export default function AiAssistantWidget() {
   };
 
   return (
-    <div
+    <motion.div
       className="pointer-events-none fixed z-40"
       style={{ left: pos.x, top: pos.y, width: size, height: size }}
+      initial={false}
+      animate={{ x: roam.x, y: roam.y }}
+      transition={glide ? { duration: ROAM_GLIDE_S, ease: 'easeInOut' } : { duration: 0 }}
     >
       {/* «O'rgatilgan» savollar pufakchasi — AI so'rovi emas, statik matn */}
       <AnimatePresence>
@@ -296,16 +354,16 @@ export default function AiAssistantWidget() {
             exit={{ opacity: 0, y: 4, scale: 0.95 }}
             transition={{ duration: 0.25 }}
             style={bubbleStyle}
-            className="absolute flex max-w-[230px] items-start gap-1.5 rounded-3xl border border-keleshek-border bg-white/95 px-3.5 py-2.5 text-xs leading-relaxed text-keleshek-ink shadow-depth-lg"
+            className="absolute flex max-w-[min(460px,calc(100vw-2rem))] items-start gap-2 rounded-[28px] border border-keleshek-border bg-white/95 px-5 py-4 text-[15px] leading-relaxed text-keleshek-ink shadow-depth-lg sm:text-base"
           >
             <p className="flex-1">{t(SCRIPTED[scriptIdx])}</p>
             <button
               type="button"
               onClick={dismissBubble}
               aria-label={t('Yopish')}
-              className="-mr-1 mt-0.5 shrink-0 rounded-lg p-0.5 text-keleshek-muted transition hover:bg-keleshek-surface hover:text-keleshek-ink"
+              className="-mr-1.5 mt-1 shrink-0 rounded-xl p-1 text-keleshek-muted transition hover:bg-keleshek-surface hover:text-keleshek-ink"
             >
-              <X size={12} />
+              <X size={16} />
             </button>
           </motion.div>
         )}
@@ -551,6 +609,6 @@ export default function AiAssistantWidget() {
           ))}
         </motion.span>
       </motion.button>
-    </div>
+    </motion.div>
   );
 }

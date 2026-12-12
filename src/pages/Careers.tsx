@@ -50,7 +50,7 @@ export default function Careers() {
             {catalog.source === 'db' ? t("Ma'lumot bazasidagi katalog") : t('Statik katalog (backend ulanmagan)')}
           </p>
         </div>
-        <Link to="/test" className="btn-primary inline-flex items-center gap-2 text-sm">
+        <Link to="/test" className="btn-k btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm">
           <span>{t('Kasb testini topshirish')}</span>
           <ArrowRight size={15} />
         </Link>

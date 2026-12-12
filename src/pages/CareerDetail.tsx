@@ -90,7 +90,7 @@ export default function CareerDetail() {
             ? t("Bunda slug bilan kasb ma'lumot bazasida yo'q ({count} ta faol karta o'qildi). Yangi kasbni administrator panelidagi «Kasblar» bo'limidan qo'shish kerak.", { count: careerCatalog.list.length })
             : t("Bu slug statik kasblar kartasida yo'q va ma'lumot bazasi ulang holda ham topilmadi.")}
         </p>
-        <Link to="/kasblar" className="btn-primary text-sm">
+        <Link to="/kasblar" className="btn-k btn-primary px-5 py-2.5 text-sm">
           {t("Kasblar ro'yxatiga qaytish")}
         </Link>
       </div>
@@ -533,7 +533,7 @@ export default function CareerDetail() {
                     </div>
                   ))}
                 </div>
-                <Link to="/rejaim" className="btn-primary mt-2 inline-flex items-center gap-2 text-sm">
+                <Link to="/rejaim" className="btn-k btn-primary mt-2 inline-flex items-center gap-2 px-5 py-2.5 text-sm">
                   <span>{t("Rejamga qo'shish")}</span>
                   <ArrowRight size={15} />
                 </Link>

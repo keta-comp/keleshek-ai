@@ -9,7 +9,7 @@ import { useCareerCatalog } from '../hooks/useCareerCatalog';
 import { careerProvenance, findCareer } from '../lib/careerSource';
 import { useUniversityCatalog } from '../hooks/useUniversityCatalog';
 import { recommendUniversities } from '../lib/universitySource';
-import { salaryRangeLabel, studyYearsLabel } from '../lib/utils';
+import { mln, salaryRangeLabel, studyYearsLabel } from '../lib/utils';
 import { useT } from '../i18n/hooks';
 import { formatNumber } from '../i18n';
 import { LoadingState } from '../components/shared/StateViews';
@@ -44,12 +44,6 @@ const importanceStyle: Record<string, string> = {
   "o'rta": 'bg-blue-50 text-blue-700',
   asosiy: 'bg-keleshek-surface text-keleshek-muted',
 };
-
-/** mln birigidagi son: «12» yoki «12.5». Birlik nomi `t` kalitida turadi. */
-function mln(val: number) {
-  const m = val / 1_000_000;
-  return Number.isInteger(m) ? `${m}` : m.toFixed(1);
-}
 
 export default function CareerDetail() {
   const t = useT();

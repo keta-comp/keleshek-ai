@@ -109,7 +109,9 @@ export default function Test() {
       setNotice(outcome.message ?? t('Natija serverga saqlanmadi'));
       return;
     }
-    navigate(ROUTES.results);
+    // `fresh` — natijalar sahifasidagi bosqichli animatsiya faqat shu
+    // topshirishdan keyin o'ynaydi, orqaga qaytilganda emas.
+    navigate(ROUTES.results, { state: { fresh: true } });
   };
 
   const handleSkip = () => {

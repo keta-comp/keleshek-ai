@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
@@ -27,6 +27,7 @@ import type { DomainCode } from '../data/assessmentBank';
 import { useCareerCatalog } from '../hooks/useCareerCatalog';
 import { resolveCareer } from '../lib/careerSource';
 import { useUniversityCatalog } from '../hooks/useUniversityCatalog';
+import type { CatalogUniversity } from '../lib/universitySource';
 import {
   matchMentors,
   mentorInitials,
@@ -41,8 +42,17 @@ import { useAuthStore } from '../stores/authStore';
 import { formatNumber } from '../i18n';
 import { useT } from '../i18n/hooks';
 import { LoadingState } from '../components/shared/StateViews';
+import ResultReveal, { type RevealSubject } from '../components/ResultReveal';
+import { loadCourseCatalog, type CatalogCourse } from '../lib/courseCatalog';
 
 const DOMAIN_CODES: DomainCode[] = ['R', 'I', 'A', 'S', 'E', 'C'];
+
+/**
+ * Yangi topshirilgan testdan keyin ochiladigan bosqichli animatsiya.
+ * Kimlik oxirgi saqlash vaqtiga bog'langan: kurs sahifasidan «orqaga»
+ * qaytilganda qayta o'ynalmaydi, yangi testda esa yana ishga tushadi.
+ */
+let revealedFor: string | null = null;
 
 /** Kontrast yozmasi `savol → javob`: ikkala qism ham katalogda alohida kalit. */
 function contrastLine(item: string, t: (key: string) => string): string {
@@ -67,7 +77,7 @@ const CATEGORY_KEYWORDS: Record<string, string[]> = {
 export default function Results() {
   const t = useT();
   const navigate = useNavigate();
-  const { results, scoring, computeResults, answers, resetTest, loadLatest, loadBank } =
+  const { results, scoring, computeResults, answers, resetTest, loadLatest, loadBank, savedAt } =
     useTestStore();
   const { user, initialized } = useAuthStore();
   const [aiAdvice, setAiAdvice] = useState<string | null>(null);
@@ -147,6 +157,24 @@ export default function Results() {
   const catalog = useUniversityCatalog();
   const uniList = catalog?.list ?? [];
 
+  /** Testni yangi topshirish — bosqichli ochilish faqat shunda yoqiladi. */
+  const location = useLocation();
+  const freshlySubmitted = Boolean((location.state as { fresh?: boolean } | null)?.fresh);
+  const [revealDismissed, setRevealDismissed] = useState(false);
+  const [revealCourses, setRevealCourses] = useState<CatalogCourse[]>([]);
+  const revealKey = savedAt ?? 'lokal-qoralama';
+
+  useEffect(() => {
+    if (!freshlySubmitted || revealedFor === revealKey) return;
+    let cancelled = false;
+    void loadCourseCatalog().then(bundle => {
+      if (!cancelled) setRevealCourses(bundle.courses);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [freshlySubmitted, revealKey]);
+
   useEffect(() => {
     void loadMentors();
   }, [loadMentors]);
@@ -187,6 +215,46 @@ export default function Results() {
     .sort((a, b) => b.matches.length - a.matches.length)
     .slice(0, 3);
   const recommendedMentors = matchMentors(mentorItems, [topCareer.career.category, topCareer.career.title], 3);
+  /**
+   * Bosqichli ochilish ma'lumotlari. `useMemo` ishlatilmaydi: sahifada
+   * shartli return bor, hook qoidasi buzilmasligi kerak.
+   */
+  const revealCareers = matches.slice(0, 3).map(m => ({
+    title: m.career.title,
+    score: m.score,
+    category: m.career.category,
+  }));
+  /** «Yuqori» = katalogda raqami bo'lganlar tepada, qolganlari tartibda. */
+  const rankOf = (uni?: { ranking?: number }) =>
+    typeof uni?.ranking === 'number' && uni.ranking > 0 ? uni.ranking : 9999;
+  const revealUniversities =
+    catalogUnis.length > 0
+      ? [...catalogUnis]
+          .map(entry => ({ name: entry.name, uni: entry.uni, linked: true }))
+          .sort((a, b) => rankOf(a.uni) - rankOf(b.uni))
+          .slice(0, 5)
+      : looseUnis.map(entry => ({
+          name: entry.uni.name,
+          uni: entry.uni as CatalogUniversity | undefined,
+          linked: false,
+        }));
+  const revealSubjects: RevealSubject[] = topCareer.career.subjects
+    .filter(s => s.importance === 'yuqori' || s.importance === "o'rta")
+    .sort((a, b) => (a.importance === 'yuqori' ? 0 : 1) - (b.importance === 'yuqori' ? 0 : 1))
+    .slice(0, 5)
+    .map(s => ({
+      name: s.name,
+      importance: s.importance,
+      requiredBy: revealUniversities.filter(entry =>
+        (entry.uni?.admissionSubjects ?? []).some(subject => subject.trim().toLowerCase() === s.name.trim().toLowerCase()),
+      ).length,
+    }));
+  const revealOpen = freshlySubmitted && revealedFor !== revealKey && !revealDismissed;
+  const closeReveal = () => {
+    revealedFor = revealKey;
+    setRevealDismissed(true);
+    if (freshlySubmitted) navigate(ROUTES.results, { replace: true, state: null });
+  };
   /** Dvigatel dalillari — saralash `results`da saqlanmaydi, scoring'dan olinadi. */
   const scoredTop = scoring?.careers.find(c => c.slug === topCareer.career.slug);
   const confidenceStyles: Record<string, string> = {
@@ -228,6 +296,16 @@ export default function Results() {
 
   return (
     <div className="space-y-6">
+      {revealOpen && (
+        <ResultReveal
+          careers={revealCareers}
+          universities={revealUniversities}
+          subjects={revealSubjects}
+          courses={revealCourses}
+          leadTitle={topCareer.career.title}
+          onDone={closeReveal}
+        />
+      )}
       <div className="mx-auto w-full max-w-6xl space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

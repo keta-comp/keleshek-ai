@@ -167,4 +167,7 @@ export const adminUi: Record<string, string> = {
   'Asosiy rol:': 'Tiykarǵı rol:',
     'Ro\'yxatdagi amallar': 'Dizimdegı ámeller',
   'triggeri bilan ham himoyalangan.': 'triggeri menen de qorǵalǵan.',
+  'Boʻlimlar': 'Bólimler',
+  'Kirilgan hisob': 'Kirgen akkaunt',
+  'Yigʻindi eng soʻnggi {n} ta yozuv boʻyicha hisoblandi — ulardan eski toʻlovlar bu raqamlarga kirmaydi.': 'Jıyındı eń sońǵı {n} jazıw boyınsha esaplandı — bul sanlarǵa sonınan aldınǵı tólemler kirmeydi.',
 };

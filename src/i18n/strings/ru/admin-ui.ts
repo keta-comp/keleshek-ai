@@ -163,4 +163,7 @@ export const adminUi: Record<string, string> = {
   'Asosiy rol:': 'Основная роль:',
     'Ro\'yxatdagi amallar': 'Действия из списка',
     'triggeri bilan ham himoyalangan.': 'также защищена триггером.',
+  'Boʻlimlar': 'Разделы',
+  'Kirilgan hisob': 'Вошёл как',
+  'Yigʻindi eng soʻnggi {n} ta yozuv boʻyicha hisoblandi — ulardan eski toʻlovlar bu raqamlarga kirmaydi.': 'Сумма посчитана по последним {n} записям — более старые платежи в эти цифры не входят.',
 };

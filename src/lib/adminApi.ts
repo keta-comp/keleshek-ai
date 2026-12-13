@@ -737,8 +737,10 @@ export const summarizePayments = async (limit = 500) => {
     .select('id, amount, currency, status, is_test, created_at')
     .order('created_at', { ascending: false })
     .limit(limit);
-  if (error) return { rows: [] as PaymentRow[], totals: null, error: error.message };
+  if (error) return { rows: [] as PaymentRow[], totals: null, capped: false, error: error.message };
   const rows = (data ?? []) as unknown as PaymentRow[];
+  /** `true` — o'qish chegarasi to'ldi, ya'ni undan eski yozuvlar bor bo'lishi mumkin. */
+  const capped = rows.length >= limit;
   const totals = rows.reduce(
     (acc, p) => {
       acc.count += 1;
@@ -754,7 +756,7 @@ export const summarizePayments = async (limit = 500) => {
     },
     { count: 0, captured: 0, capturedTotal: 0, verifiedTotal: 0, pending: 0, refunded: 0, test: 0 }
   );
-  return { rows, totals, error: null };
+  return { rows, totals, capped, error: null };
 };
 
 export interface ReviewRow {

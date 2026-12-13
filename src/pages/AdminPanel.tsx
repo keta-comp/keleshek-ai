@@ -28,6 +28,7 @@ import {
 } from '../lib/adminApi';
 import { ROUTES } from '../config/routes';
 import { useT } from '../i18n/hooks';
+import { useAuthStore } from '../stores/authStore';
 import { Badge, Button, Card, Note } from '../components/admin/ui';
 import { LoadingState } from '../components/shared/StateViews';
 import { OverviewSection } from '../components/admin/OverviewSection';
@@ -192,57 +193,86 @@ export default function AdminPanel() {
         </Button>
       </header>
 
-      <nav className="sticky top-16 z-30 -mx-4 mt-6 overflow-x-auto border-y border-keleshek-border bg-white/95 px-4 py-3 backdrop-blur-md sm:mx-0 sm:rounded-3xl sm:border sm:px-3">
-        <div className="flex min-w-max items-center gap-6">
-          {groups.map(group => (
-            <div key={group} className="flex items-center gap-2">
-              <span className="px-1 text-[12.5px] font-bold uppercase tracking-wider text-gray-600">
-                {t(group)}
-              </span>
-              {visibleTabs.filter(tab => tab.group === group).map(tab => {
-                const Icon = tab.icon;
-                const isActive = tab.key === tabKey;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => openTab(tab.key)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition ${
-                      isActive
-                        ? 'bg-keleshek-purple-dark text-white shadow-sm'
-                        : 'text-gray-600 hover:bg-keleshek-surface hover:text-keleshek-purple-dark'
-                    }`}
-                  >
-                    <Icon size={15} />
-                    {t(tab.label)}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-      </nav>
+      <div className="mt-6 gap-7 lg:grid lg:grid-cols-[276px_minmax(0,1fr)]">
+        <aside className="hidden lg:block">
+          <div className="sticky top-24 rounded-[28px] border border-keleshek-border bg-white/95 p-3 shadow-[0_22px_46px_-32px_rgba(76,47,214,0.5)] backdrop-blur-md">
+            <Whoami />
+            <nav
+              aria-label={t('Boʻlimlar')}
+              className="mt-4 max-h-[calc(100vh-19rem)] space-y-5 overflow-y-auto px-1 pb-1"
+            >
+              {groups.map(group => (
+                <div key={group}>
+                  <p className="px-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-keleshek-muted">
+                    {t(group)}
+                  </p>
+                  <ul className="mt-1.5 space-y-0.5">
+                    {visibleTabs
+                      .filter(tab => tab.group === group)
+                      .map(tab => (
+                        <li key={tab.key}>
+                          <TabButton
+                            tab={tab}
+                            active={tab.key === tabKey}
+                            onOpen={openTab}
+                          />
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+          </div>
+        </aside>
 
-      <div className="mt-6">
-        {tabKey === 'overview' && <OverviewSection onNavigate={openTab} />}
-        {tabKey === 'students' && <UsersSection access={access} mode="students" />}
-        {tabKey === 'teachers' && <TeachersSection access={access} />}
-        {tabKey === 'users' && <UsersSection access={access} mode="all" />}
-        {tabKey === 'universities' && <UniversitiesSection access={access} />}
-        {tabKey === 'careers' && <CareersSection access={access} />}
-        {tabKey === 'questions' && <QuestionsSection access={access} />}
-        {tabKey === 'categories' && <CategoriesSection access={access} />}
-        {tabKey === 'courses' && <CoursesSection access={access} />}
-        {tabKey === 'content' && <ContentSection access={access} />}
-        {tabKey === 'payments' && <PaymentsSection access={access} />}
-        {tabKey === 'ai' && <AiSection access={access} />}
-        {tabKey === 'reports' && <ReportsSection access={access} />}
-        {tabKey === 'activity' && <ActivitySection access={access} />}
-        {tabKey === 'notifications' && <NotificationsSection access={access} />}
-        {tabKey === 'settings' && <SettingsSection access={access} />}
-        {tabKey === 'super' && <SuperSection access={access} onReloadAccess={() => setTick(x => x + 1)} />}
-        {tabKey === 'owner' && <OwnerSection access={access} onReloadAccess={() => setTick(x => x + 1)} />}
+        <div className="min-w-0">
+          <nav
+            aria-label={t('Boʻlimlar')}
+            className="sticky top-16 z-30 -mx-4 overflow-x-auto border-y border-keleshek-border bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden"
+          >
+            <div className="flex min-w-max items-center gap-6">
+              {groups.map(group => (
+                <div key={group} className="flex items-center gap-2">
+                  <span className="px-1 text-[12.5px] font-bold uppercase tracking-wider text-keleshek-muted">
+                    {t(group)}
+                  </span>
+                  {visibleTabs
+                    .filter(tab => tab.group === group)
+                    .map(tab => (
+                      <TabButton
+                        key={tab.key}
+                        tab={tab}
+                        active={tab.key === tabKey}
+                        onOpen={openTab}
+                        variant="chip"
+                      />
+                    ))}
+                </div>
+              ))}
+            </div>
+          </nav>
+
+          <div className="mt-6">
+            {tabKey === 'overview' && <OverviewSection onNavigate={openTab} />}
+            {tabKey === 'students' && <UsersSection access={access} mode="students" />}
+            {tabKey === 'teachers' && <TeachersSection access={access} />}
+            {tabKey === 'users' && <UsersSection access={access} mode="all" />}
+            {tabKey === 'universities' && <UniversitiesSection access={access} />}
+            {tabKey === 'careers' && <CareersSection access={access} />}
+            {tabKey === 'questions' && <QuestionsSection access={access} />}
+            {tabKey === 'categories' && <CategoriesSection access={access} />}
+            {tabKey === 'courses' && <CoursesSection access={access} />}
+            {tabKey === 'content' && <ContentSection access={access} />}
+            {tabKey === 'payments' && <PaymentsSection access={access} />}
+            {tabKey === 'ai' && <AiSection access={access} />}
+            {tabKey === 'reports' && <ReportsSection access={access} />}
+            {tabKey === 'activity' && <ActivitySection access={access} />}
+            {tabKey === 'notifications' && <NotificationsSection access={access} />}
+            {tabKey === 'settings' && <SettingsSection access={access} />}
+            {tabKey === 'super' && <SuperSection access={access} onReloadAccess={() => setTick(x => x + 1)} />}
+            {tabKey === 'owner' && <OwnerSection access={access} onReloadAccess={() => setTick(x => x + 1)} />}
+          </div>
+        </div>
       </div>
 
       <footer className="mt-10 border-t border-keleshek-border pt-5">
@@ -252,6 +282,102 @@ export default function AdminPanel() {
           {t('orqali tekshiriladi. UI gating yozilmasa ham, huquqsiz soʻrov serverda rad etiladi.')}
         </Note>
       </footer>
+    </div>
+  );
+}
+
+/**
+ * Yon menyudagi bo'lim tugmasi. `variant="chip"` — tor ekrandagi gorizontal
+ * chiziqli navigatsiya uchun.
+ */
+function TabButton({
+  tab,
+  active,
+  onOpen,
+  variant = 'sidebar',
+}: {
+  tab: Tab;
+  active: boolean;
+  onOpen: (key: string) => void;
+  variant?: 'sidebar' | 'chip';
+}) {
+  const t = useT();
+  const Icon = tab.icon;
+  const label = t(tab.label);
+
+  if (variant === 'chip') {
+    return (
+      <button
+        type="button"
+        onClick={() => onOpen(tab.key)}
+        aria-current={active ? 'page' : undefined}
+        className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition ${
+          active
+            ? 'bg-keleshek-purple-dark text-white shadow-sm'
+            : 'text-keleshek-muted hover:bg-keleshek-surface hover:text-keleshek-purple-dark'
+        }`}
+      >
+        <Icon size={15} />
+        {label}
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(tab.key)}
+      aria-current={active ? 'page' : undefined}
+      className={`flex w-full items-center gap-2.5 rounded-2xl px-2.5 py-2 text-left text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-keleshek-purple-dark ${
+        active
+          ? 'bg-keleshek-purple-dark text-white shadow-[0_2px_0_rgba(60,36,168,0.35)]'
+          : 'text-keleshek-ink hover:bg-keleshek-purple-glow hover:text-keleshek-purple-dark'
+      }`}
+    >
+      <span
+        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${
+          active ? 'bg-white/18 text-white' : 'bg-keleshek-surface text-keleshek-purple-dark'
+        }`}
+      >
+        <Icon size={15} />
+      </span>
+      <span className="truncate">{label}</span>
+    </button>
+  );
+}
+
+/**
+ * Kim kirgan — `profiles` qatoridagi haqiqiy ism/avl. Profil bo'lmasa blok
+ * butunlay ko'rsatilmaydi (bo'sh joyni soxta "Administrator" bilan to'ldirmaslik
+ * uchun).
+ */
+function Whoami() {
+  const t = useT();
+  const profile = useAuthStore(state => state.profile);
+  const name = (profile?.full_name ?? '').trim();
+  if (!name) return null;
+  const initial = Array.from(name)[0]?.toUpperCase() ?? '';
+  const place = profile?.region || profile?.city || '';
+  return (
+    <div className="flex items-center gap-3 rounded-3xl bg-keleshek-surface px-3 py-3">
+      {profile?.avatar_url ? (
+        <img
+          src={profile.avatar_url}
+          alt=""
+          className="h-10 w-10 shrink-0 rounded-2xl border border-keleshek-border object-cover"
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-keleshek-purple-glow font-display text-base font-extrabold text-keleshek-purple-dark"
+        >
+          {initial}
+        </span>
+      )}
+      <div className="min-w-0">
+        <p className="truncate text-sm font-bold text-keleshek-ink">{name}</p>
+        <p className="mt-0.5 truncate text-xs text-keleshek-muted">{place || t('Kirilgan hisob')}</p>
+      </div>
     </div>
   );
 }

@@ -23,6 +23,7 @@ import {
   Plus,
   Route,
   Scale,
+  ShieldAlert,
   Sprout,
   Stethoscope,
   Target,
@@ -446,6 +447,12 @@ export default function Home() {
     { value: `${BANK_CATEGORIES.length}`, label: 'Test bo\'limi' },
   ];
 
+  /* Katalog bazadan o'qilmasa statik faylga qaytadi. Raqamlar «jonli»
+     ko'rinishi xato — manba ostida ochiq aytiladi (Universities/Careers
+     sahifalari ham shu usulda). */
+  const catalogStatic = catalog?.source === 'static' || careerCatalog?.source === 'static';
+  const catalogNotice = catalogStatic ? catalog?.notice ?? careerCatalog?.notice ?? null : null;
+
   /*
    * Yorliqlardagi raqamlar `stats` bilan bir xil manbadan keladi: katalog
    * o‘qilganida haqiqiy son, bo‘lmaganda «—». Soxta foiz yoki statistikaga
@@ -575,6 +582,12 @@ export default function Home() {
               </div>
             ))}
           </Reveal>
+          {catalogNotice && (
+            <p className="mx-auto mt-3 flex max-w-3xl items-start justify-center gap-2 px-4 text-center text-xs leading-relaxed text-keleshek-muted">
+              <ShieldAlert size={13} className="mt-0.5 shrink-0" />
+              <span>{catalogNotice}</span>
+            </p>
+          )}
         </div>
 
         {/* Universitet monogrammalari — sekin aylanadigan lenta. Katalog

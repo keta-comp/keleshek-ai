@@ -365,7 +365,7 @@ export function PaymentsSection({ access }: { access: AdminAccess }) {
   const list = useAdminLoad(() => listPayments({ status: status || undefined, limit: 40 }), [status]);
   const totals = useAdminLoad(async () => {
     const res = await summarizePayments(500);
-    return { data: res.totals, error: res.error };
+    return { data: { sum: res.totals, capped: res.capped }, error: res.error };
   }, []);
 
   async function submit() {
@@ -379,12 +379,20 @@ export function PaymentsSection({ access }: { access: AdminAccess }) {
     }
   }
 
-  const sum = totals.data;
+  const sum = totals.data?.sum ?? null;
+  /** O'qish oynasi to'lgan — yig'indi butun tarixni emas, shu oynani beradi. */
+  const totalsCapped = totals.data?.capped ?? false;
   const statusOptions = PAYMENT_STATUSES.map(s => ({ value: s, label: t(STATUS_LABEL[s]) }));
 
   return (
     <div className="space-y-5">
       {action.notice && <Note tone={action.notice.tone === 'good' ? 'good' : 'error'}>{action.notice.text}</Note>}
+
+      {totalsCapped && (
+        <Note tone="warn">
+          {t('Yigʻindi eng soʻnggi {n} ta yozuv boʻyicha hisoblandi — ulardan eski toʻlovlar bu raqamlarga kirmaydi.', { n: 500 })}
+        </Note>
+      )}
 
       {sum && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

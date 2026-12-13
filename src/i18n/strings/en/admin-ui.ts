@@ -163,4 +163,7 @@ export const adminUi: Record<string, string> = {
   'Asosiy rol:': 'Primary role:',
     'Ro\'yxatdagi amallar': 'Actions in the list',
     'triggeri bilan ham himoyalangan.': 'is also protected by a trigger.',
+  'Boʻlimlar': 'Sections',
+  'Kirilgan hisob': 'Signed-in account',
+  'Yigʻindi eng soʻnggi {n} ta yozuv boʻyicha hisoblandi — ulardan eski toʻlovlar bu raqamlarga kirmaydi.': 'Totals cover only the latest {n} records — earlier payments are not included.',
 };

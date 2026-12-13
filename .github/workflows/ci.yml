@@ -72,4 +72,4 @@ jobs:
           deno-version: v2.x
       # `tsconfig.app.json` faqat `src` ni qamrab oladi — supabase/functions
       # dagi Deno kodlari shu yerda tekshiriladi.
-      - run: deno check supabase/functions/ai-career-advice/index.ts supabase/functions/video-playback/index.ts supabase/functions/video-upload/index.ts
+      - run: deno check supabase/functions/ai-career-advice/index.ts supabase/functions/video-playback/index.ts supabase/functions/video-upload/index.ts supabase/functions/payment-init/index.ts supabase/functions/payment-webhook/index.ts

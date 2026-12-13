@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BookOpen, ExternalLink, GraduationCap, Search, SlidersHorizontal, X } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, GraduationCap, Search, SlidersHorizontal, X } from 'lucide-react';
 import { EmptyState, LoadingState } from '../components/shared/StateViews';
 import { ROUTES } from '../config/routes';
 import { careers } from '../data/careers';
@@ -18,6 +18,9 @@ import { useT } from '../i18n/hooks';
 import { subjectFrequency, type StudyDirection } from '../lib/directionSource';
 
 const PAGE_SIZE = 12;
+/** Mobil ekranda filtr chiplari natijalarni ekran ostiga itaradi — shuning uchun
+ *  avvalgi bir nechtasi ko'rinadi, qolgani «Ko'proq» bilan ochiladi. */
+const CHIP_LIMIT = 5;
 
 /** Apostrof va koʻrinish belgilari qidiruvga taʼsir qilmasligi uchun. */
 function norm(value: string): string {
@@ -33,29 +36,83 @@ function Chip({
   label,
   count,
   onClick,
+  folded,
 }: {
   active: boolean;
   label: string;
   count?: number;
   onClick: () => void;
+  /** Tanlangan filtr yashirinsa odam nima filtrlanganini ko'rmaydi — shuning uchun faol chip hech qachon buklanmaydi. */
+  folded?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={
-        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ' +
+        'inline-flex min-w-0 items-center justify-between gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition ' +
+        (folded ? ' hidden sm:inline-flex' : '') +
         (active
           ? 'border-keleshek-purple bg-keleshek-purple text-white'
           : 'border-keleshek-line bg-white/80 text-keleshek-ink hover:border-keleshek-purple/60')
       }
     >
-      {label}
+      <span className="truncate">{label}</span>
       {count !== undefined && (
-        <span className={active ? 'text-white/75' : 'text-keleshek-muted'}>{count}</span>
+        <span className={'shrink-0 tabular-nums ' + (active ? 'text-white/75' : 'text-keleshek-muted')}>{count}</span>
       )}
     </button>
   );
+}
+
+/**
+ * Mobilga moʻljallangan ochib-yopuvchi tugma: filtr roʻyxati uzun boʻlsa
+ * natijalar birinchi ekrandan tushib qoladi. Desktopda (`sm:` yuqorida)
+ * chiplar toʻliq koʻrinadi, shuning uchun tugma kerak emas.
+ */
+function FoldButton({
+  open,
+  hidden,
+  onToggle,
+}: {
+  open: boolean;
+  hidden: number;
+  onToggle: () => void;
+}) {
+  const t = useT();
+  if (!hidden) return null;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className="mt-2 text-xs font-semibold text-keleshek-purple-dark hover:underline sm:hidden"
+    >
+      {open ? t('Yashirish') : t("Ko'proq") + ` (+${hidden})`}
+    </button>
+  );
+}
+
+/**
+ * Sahifa raqamlari: mobil ekranlarda 13 tugma qatorga sig'maydi va
+ * gorizontal oqib ketadi — shuning uchun faqat birinchi/oxirgi va hozirgi
+ * atrofidagilari chiqadi.
+ */
+function pageNumbers(page: number, pages: number): (number | 'ellipsis')[] {
+  const wanted = new Set([1, pages, page - 1, page, page + 1].filter(n => n >= 1 && n <= pages));
+  const out: (number | 'ellipsis')[] = [];
+  let ellipsis = false;
+  for (let n = 1; n <= pages; n++) {
+    if (wanted.has(n)) {
+      out.push(n);
+      ellipsis = false;
+      continue;
+    }
+    if (!ellipsis) {
+      out.push('ellipsis');
+      ellipsis = true;
+    }
+  }
+  return out;
 }
 
 export default function Directions() {
@@ -65,6 +122,8 @@ export default function Directions() {
   const [career, setCareer] = useState('Barchasi');
   const [subject, setSubject] = useState('Barchasi');
   const [page, setPage] = useState(1);
+  const [moreCareers, setMoreCareers] = useState(false);
+  const [moreSubjects, setMoreSubjects] = useState(false);
 
   useEffect(() => {
     document.title = t("Rasmiy o'qish yo'nalishlari") + ' — Keleshek AI';
@@ -117,8 +176,8 @@ export default function Directions() {
   if (!catalog) return <LoadingState label={t("Yo'nalishlar yuklanmoqda")} />;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-5xl bg-white/70 p-6 sm:p-8">
+    <div className="mx-auto max-w-6xl px-4 pb-12 pt-24 sm:px-6">
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-5xl bg-white/70 p-5 sm:p-8">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
           <BookOpen size={14} className="text-keleshek-purple" />
           {t("Rasmiy o'qish yo'nalishlari")}
@@ -148,14 +207,14 @@ export default function Directions() {
       </motion.div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
-        <div className="glass rounded-4xl bg-white/70 p-5">
+        <div className="glass rounded-4xl bg-white/70 p-4 sm:p-5">
           <label className="flex items-center gap-2 rounded-2xl border border-keleshek-line bg-white px-4 py-3">
             <Search size={16} className="shrink-0 text-keleshek-purple" />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder={t('Kod, nom yoki fan boʻyicha qidiring — masalan 60610400')}
-              className="w-full bg-transparent text-sm text-keleshek-ink outline-none placeholder:text-keleshek-muted"
+              className="w-full bg-transparent text-base text-keleshek-ink outline-none placeholder:text-keleshek-muted sm:text-sm"
             />
             {search && (
               <button type="button" onClick={() => setSearch('')} className="text-keleshek-muted hover:text-keleshek-ink">
@@ -164,17 +223,61 @@ export default function Directions() {
             )}
           </label>
 
-          <div className="mt-4 flex flex-wrap gap-2">
-            {subjects.map(s => (
+          {/* Kasb filtri mobil ekranda natijalardan yuqorida turishi kerak —
+              sharida esa pastga tushib qoladi va filtrga yetib boʻlmaydi. */}
+          <div className="mt-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
+            <SlidersHorizontal size={14} className="text-keleshek-purple" />
+            {t('Kasb boʻyicha')}
+          </div>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            <Chip
+              active={career === 'Barchasi'}
+              label={t('Barchasi')}
+              count={careerCounts.Barchasi}
+              onClick={() => setCareer('Barchasi')}
+            />
+            {careers.map((c, i) => (
+              <Chip
+                key={c.slug}
+                active={career === c.slug}
+                label={t(c.title)}
+                count={careerCounts[c.slug] ?? 0}
+                folded={i + 1 >= CHIP_LIMIT && !moreCareers && career !== c.slug}
+                onClick={() => setCareer(c.slug)}
+              />
+            ))}
+          </div>
+          {careers.length + 1 > CHIP_LIMIT && (
+            <FoldButton
+              open={moreCareers}
+              hidden={careers.length + 1 - CHIP_LIMIT}
+              onToggle={() => setMoreCareers(v => !v)}
+            />
+          )}
+
+          <div className="mt-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
+            <BookOpen size={14} className="text-keleshek-purple" />
+            {t('Fan boʻyicha')}
+          </div>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            {subjects.map((s, i) => (
               <Chip
                 key={s.subject}
                 active={subject === s.subject}
                 label={s.subject === 'Barchasi' ? t('Barchasi') : t(s.subject)}
                 count={s.count}
+                folded={i + 1 >= CHIP_LIMIT && !moreSubjects && subject !== s.subject}
                 onClick={() => setSubject(s.subject)}
               />
             ))}
           </div>
+          {subjects.length > CHIP_LIMIT && (
+            <FoldButton
+              open={moreSubjects}
+              hidden={subjects.length - CHIP_LIMIT}
+              onToggle={() => setMoreSubjects(v => !v)}
+            />
+          )}
 
           <div className="mt-4 flex items-center justify-between gap-3 text-xs text-keleshek-muted">
             <span>
@@ -220,7 +323,7 @@ export default function Directions() {
                       <Link
                         key={slug}
                         to={`${ROUTES.careers}/${slug}`}
-                        className="font-semibold text-keleshek-purple-dark underline-offset-2 hover:underline"
+                        className="py-1 font-semibold text-keleshek-purple-dark underline-offset-2 hover:underline"
                       >
                         {t(careers.find(c => c.slug === slug)?.title ?? slug)}
                       </Link>
@@ -229,7 +332,7 @@ export default function Directions() {
                       href={dir.sourceUrl}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="ml-auto inline-flex items-center gap-1 text-keleshek-muted hover:text-keleshek-purple-dark hover:underline"
+                      className="ml-auto inline-flex items-center gap-1 py-1 text-keleshek-muted hover:text-keleshek-purple-dark hover:underline"
                     >
                       <ExternalLink size={11} />
                       {dir.sourceYear ? t('Manba · {year}', { year: dir.sourceYear }) : t('Manba')}
@@ -251,44 +354,55 @@ export default function Directions() {
           )}
 
           {pages > 1 && (
-            <div className="mt-5 flex items-center justify-center gap-1.5">
-              {Array.from({ length: pages }, (_, i) => i + 1).map(n => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setPage(n)}
-                  className={
-                    'h-8 w-8 rounded-xl text-xs font-bold transition ' +
-                    (n === page ? 'bg-keleshek-purple text-white' : 'bg-white text-keleshek-muted hover:bg-keleshek-surface')
-                  }
-                >
-                  {n}
-                </button>
-              ))}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page === 1}
+                aria-label={t('Oldingi sahifa')}
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-keleshek-muted disabled:opacity-40"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              {pageNumbers(page, pages).map((n, i) =>
+                n === 'ellipsis' ? (
+                  <span key={`e${i}`} className="px-1 text-xs text-keleshek-muted">
+                    …
+                  </span>
+                ) : (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setPage(n)}
+                    aria-current={n === page ? 'page' : undefined}
+                    className={
+                      'h-9 w-9 rounded-xl text-sm font-bold tabular-nums transition ' +
+                      (n === page ? 'bg-keleshek-purple text-white' : 'bg-white text-keleshek-muted hover:bg-keleshek-surface')
+                    }
+                  >
+                    {n}
+                  </button>
+                ),
+              )}
+              <button
+                type="button"
+                onClick={() => setPage(p => Math.min(pages, p + 1))}
+                disabled={page === pages}
+                aria-label={t('Keyingi sahifa')}
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-keleshek-muted disabled:opacity-40"
+              >
+                <ChevronRight size={16} />
+              </button>
             </div>
+          )}
+          {pages > 1 && (
+            <p className="mt-2 text-center text-[11px] font-semibold text-keleshek-muted">
+              {t('Sahifa {page} / {total}', { page, total: pages })}
+            </p>
           )}
         </div>
 
         <aside className="space-y-4">
-          <div className="glass rounded-4xl bg-white/70 p-5">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
-              <SlidersHorizontal size={14} className="text-keleshek-purple" />
-              {t('Kasb boʻyicha')}
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Chip active={career === 'Barchasi'} label={t('Barchasi')} count={careerCounts.Barchasi} onClick={() => setCareer('Barchasi')} />
-              {careers.map(c => (
-                <Chip
-                  key={c.slug}
-                  active={career === c.slug}
-                  label={t(c.title)}
-                  count={careerCounts[c.slug] ?? 0}
-                  onClick={() => setCareer(c.slug)}
-                />
-              ))}
-            </div>
-          </div>
-
           <div className="rounded-4xl bg-keleshek-purple-glow p-5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-keleshek-purple-dark">
               <GraduationCap size={14} />

@@ -51,6 +51,10 @@ export const directions: Record<string, string> = {
   'Kodni toʻliq yozib koʻring yoki filtrni boʻshatiling — katalogda {count} ta qator bor.':
     'Введите код полностью или сбросьте фильтр — в каталоге {count} строк.',
   'Kasb boʻyicha': 'По профессии',
+  'Fan boʻyicha': 'По предмету',
+  'Oldingi sahifa': 'Предыдущая страница',
+  'Keyingi sahifa': 'Следующая страница',
+  'Sahifa {page} / {total}': 'Страница {page} из {total}',
   'Qanday ishlatish': 'Как пользоваться',
   '1. Kasb testini topshiring — mos kasblar roʻyxati chiqadi.': '1. Пройдите тест на профессию — покажем подходящие направления.',
   '2. Kasbga mos yoʻnalish kodlaridan birini tanlang.': '2. Выберите один из официальных кодов этой профессии.',

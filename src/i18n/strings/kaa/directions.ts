@@ -52,6 +52,10 @@ export const directions: Record<string, string> = {
   'Kodni toʻliq yozib koʻring yoki filtrni boʻshatiling — katalogda {count} ta qator bor.':
     'Kodtı tolıq jazıń yaki filtrlerni bosatıń — katalogda {count} qator bar.',
   'Kasb boʻyicha': 'Kásip boyınsha',
+  'Fan boʻyicha': 'Pán boyınsha',
+  'Oldingi sahifa': 'Aldegi bet',
+  'Keyingi sahifa': 'Kezeginshi bet',
+  'Sahifa {page} / {total}': '{page}-bet / {total}',
   'Qanday ishlatish': 'Qalay paydalanıw',
   '1. Kasb testini topshiring — mos kasblar roʻyxati chiqadi.': '1. Kásip testin tapsırıń — sáykes kásipler dizimi shıǵadı.',
   '2. Kasbga mos yoʻnalish kodlaridan birini tanlang.': '2. Kásiptiń baǵdar kodlarınan birin tańlań.',

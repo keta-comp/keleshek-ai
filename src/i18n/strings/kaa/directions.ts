@@ -1,0 +1,40 @@
+/**
+ * Rasmiy o'qish yo'nalishlari bloki (Qaraqalpaqsha) — `Results.tsx`,
+ * `CareerDetail.tsx`, `ResultReveal.tsx`, `directionSource.ts`.
+ * Kalit = asl ó'zbeksha qator.
+ */
+export const directions: Record<string, string> = {
+  "2-qadam · Yo'nalishlar": '2-qádam · Baǵdarlar',
+  "Qaysi rasmiy yo'nalishga topshirish kerak": 'Qaysı resmıy baǵdarǵa tapsırıw kerek',
+  "8 xonali kod va kirish fanlari — qabul qoidasi jadvalidan olingan, manba ko'rsatilgan.":
+    "8 xanalı kod hám kiriw pánleri — qabıl etiw qag'ıdaları kestesinen alınǵan, dástek kórsetilgen.",
+  "Bu kasb uchun rasmiy yo'nalish hali bog'lanmagan — ro'yxat to'ldirilmoqda.":
+    'Bul kásiip ushın resmıy baǵdar házir baylanıspagan — dizim toltırılmaqta.',
+  "3-qadam · O'quv yurtlari": '3-qádam · Oqıw orınları',
+  '4-qadam · Fanlar': '4-qádam · Pánler',
+  '5-qadam · Tayyorgarlik': '5-qádam · Dárlenneniw',
+  'manba tekshirilmoqda': 'dástek tekserilmaqta',
+  'Fan 1': 'Pán 1',
+  'Fan 2': 'Pán 2',
+  'Manba · {year}': 'Dástek · {year}',
+  "Bu kasb uchun rasmiy yo'nalish kodlari hali kiritilmagan. Katalog bo'limidan yo'nalish qidiring — biz ro'yxatni rasmiy manbalardan to'ldiramiz.":
+    'Bul kásiip ushın resmıy baǵdar kodları házir kiritilmegen. «Katalog» bóliminen baǵdar izlep kiriń — biz dizimdi resmıy dásteklerden toltıramız.',
+  "Bu kasb uchun yo'nalish kodlari hali kiritilmagan — ro'yxat rasmiy manbalardan to'ldirilmoqda.":
+    'Bul kásiip ushın baǵdar kodları házir kiritilmegen — dizim resmıy dásteklerden toltırılmaqta.',
+  "Ma'lumot bazasi ulanmagan — statik yo'nalishlar ro'yxati ko'rsatilmoqda.":
+    'Maǵlıwmatlar bazası jalǵanbaǵan — statikalıq baǵdar dizimi kórsetilmaqta.',
+  "Yo'nalishlar o'qilmadi — statik nusxa ko'rsatilmoqda.":
+    'Baǵdarlar oqılmadı — statikalıq nusqa kórsetilmaqta.',
+  "Bazada hozircha yo'nalish yo'q — statik nusxa ko'rsatilmoqda.":
+    'Bazada házir baǵdar joq — statikalıq nusqa kórsetilmaqta.',
+  "Bazada kasbga bog'langan yo'nalish topilmadi.": 'Bazada kásiipke baylanısqan baǵdar tabılmadı.',
+  "Yo'nalishlar yuklanmadi — statik nusxa ko'rsatilmoqda.":
+    'Baǵdarlar júklenbdi — statikalıq nusqa kórsetilmaqta.',
+  "Rasmiy o'qish yo'nalishlari": 'Resmıy oqıw baǵdarları',
+  '8 xonali kod va kirish fanlari — qabul qoidasi jadvalidan olingan.':
+    '8 xanalı kod hám kiriw pánleri — qabıl etiw qag\'ıdaları kestesinen alınǵan.',
+  'Bazadagi rasmiy tasnif': 'Bazadaǵı resmıy tasnif',
+  'Statik nusxa — baza ulangach yangilanadi': 'Statikalıq nusqa — baza jalǵanǵanda jańalanadı',
+  'Fanlar qabul qoidasi jadvalidagi Fan-1 / Fan-2. Qoraqalpoqistondagi muassasalarda «Ona tili» fani Qoraqalpoq tili hisoblanadi; kod va fanlarni hujjat topshirishdan oldin manbada qayta tekshiring.':
+    'Pánler qabıl etiw qag\'ıdaları kestesindegi Pán-1 / Pán-2. Qaraqalpaqstandaǵı mekemelerde «Ana tili» pán — Qaraqalpaq tili; kod hám pánlerdi hújjet tapsırıwdan aldın dástekte qayta tekseriń.',
+};

@@ -8,6 +8,8 @@ import {
 import { useCareerCatalog } from '../hooks/useCareerCatalog';
 import { careerProvenance, findCareer } from '../lib/careerSource';
 import { useUniversityCatalog } from '../hooks/useUniversityCatalog';
+import { useDirectionCatalog } from '../hooks/useDirectionCatalog';
+import { directionsForCareer } from '../lib/directionSource';
 import { recommendUniversities } from '../lib/universitySource';
 import { mln, salaryRangeLabel, studyYearsLabel } from '../lib/utils';
 import { useT } from '../i18n/hooks';
@@ -61,6 +63,9 @@ export default function CareerDetail() {
 
   const catalog = useUniversityCatalog();
   const catalogUniversities = catalog?.list ?? [];
+  const directionCatalog = useDirectionCatalog();
+  const careerDirections =
+    career && directionCatalog ? directionsForCareer(directionCatalog.list, career.slug) : [];
 
   useEffect(() => {
     void loadMentors();
@@ -459,6 +464,61 @@ export default function CareerDetail() {
               <Link to="/universitetlar" className="mt-6 flex items-center gap-1 text-sm font-medium text-keleshek-purple-dark hover:underline">
                 {t('Barcha universitetlar')} <ChevronRight size={15} />
               </Link>
+            </section>
+          )}
+
+          {activeTab === 'universitetlar' && (
+            <section className="glass rounded-5xl p-6 sm:p-8">
+              <h2 className="mb-1 font-display text-xl font-bold text-keleshek-ink">
+                {t("Rasmiy o'qish yo'nalishlari")}
+              </h2>
+              <p className="mb-6 text-sm text-keleshek-muted">
+                {careerDirections.length
+                  ? t('8 xonali kod va kirish fanlari — qabul qoidasi jadvalidan olingan.')
+                  : t('Bu kasb uchun yo‘nalish kodlari hali kiritilmagan — ro‘yxat rasmiy manbalardan to‘ldirilmoqda.')}
+              </p>
+              {careerDirections.length > 0 && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {careerDirections.map(dir => (
+                    <div key={dir.code} className="rounded-3xl bg-keleshek-surface p-4">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-xl bg-white px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-keleshek-purple-dark">
+                          {dir.code}
+                        </span>
+                        <p className="min-w-0 flex-1 text-sm font-semibold leading-snug text-keleshek-ink">
+                          {t(dir.name)}
+                        </p>
+                        {dir.verification !== 'verified' && (
+                          <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                            {t('manba tekshirilmoqda')}
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-keleshek-ink">
+                        <span className="rounded-full bg-white px-2.5 py-1">
+                          {t('Fan 1')}: {t(dir.fan1)}
+                        </span>
+                        <span className="rounded-full bg-white px-2.5 py-1">
+                          {t('Fan 2')}: {t(dir.fan2)}
+                        </span>
+                      </div>
+                      {dir.note && (
+                        <p className="mt-2 text-xs leading-relaxed text-keleshek-muted">{t(dir.note)}</p>
+                      )}
+                      <a
+                        href={dir.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-keleshek-purple-dark hover:underline"
+                      >
+                        {dir.sourceYear ? t('Manba · {year}', { year: dir.sourceYear }) : t('Manba')}
+                        {dir.sourceRow ? ` · #${dir.sourceRow}` : ''}
+                        <ChevronRight size={13} />
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
           )}
 

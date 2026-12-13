@@ -47,6 +47,9 @@ jobs:
       # bazasisiz ishlaydi (savol banki va roadmap qoidalari repo'da).
       - run: npm run verify:scoring
       - run: npm run verify:roadmap
+      # Rasmiy o'qish yo'nalishlari: 8 xonali kod, fanlar juftligi, manba va
+      # har bir kasb kamida bitta yo'nalishga bog'lanishi.
+      - run: npm run verify:directions
       - run: npm run verify:i18n
       - run: npm run i18n:audit
       - run: npm run i18n:content

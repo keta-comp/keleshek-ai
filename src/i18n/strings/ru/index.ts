@@ -24,6 +24,7 @@ import { careerEnums as part_career_enums } from './career-enums';
 import { dashText as part_dash_text } from './dash-text';
 import { dashboards as part_dashboards } from './dashboards';
 import { detail as part_detail } from './detail';
+import { directions as part_directions } from './directions';
 import { learnText as part_learn_text } from './learn-text';
 import { learn as part_learn } from './learn';
 import { leftovers as part_leftovers } from './leftovers';
@@ -60,6 +61,7 @@ export const catalog: Record<string, string> = {
   ...part_dash_text,
   ...part_dashboards,
   ...part_detail,
+  ...part_directions,
   ...part_learn_text,
   ...part_learn,
   ...part_leftovers,

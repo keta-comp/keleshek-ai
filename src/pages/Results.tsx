@@ -48,6 +48,8 @@ import {
   buildRevealUniversities,
   type RevealSubject,
 } from '../lib/revealData';
+import { useDirectionCatalog } from '../hooks/useDirectionCatalog';
+import { directionsForCareer } from '../lib/directionSource';
 
 const DOMAIN_CODES: DomainCode[] = ['R', 'I', 'A', 'S', 'E', 'C'];
 
@@ -145,6 +147,7 @@ export default function Results() {
   const careerCatalog = useCareerCatalog();
   const catalog = useUniversityCatalog();
   const uniList = catalog?.list ?? [];
+  const directionCatalog = useDirectionCatalog();
 
   /** Testni yangi topshirish — bosqichli ochilish faqat shunda yoqiladi. */
   const location = useLocation();
@@ -203,6 +206,11 @@ export default function Results() {
   }));
   /** Rasmiy bog'lanish + dastur nom mosligi + Qoraqalpoqiston ustuvorligi. */
   const revealUniversities = buildRevealUniversities(topCareer.career, uniList);
+  /** Kasb katalogidagi `career_directions` — 8 xonali kod va Fan-1/Fan-2. */
+  const careerDirections = directionCatalog
+    ? directionsForCareer(directionCatalog.list, topCareer.career.slug)
+    : [];
+  const revealDirections = careerDirections.slice(0, 5);
   const revealMandatory = buildMandatorySubjects(revealUniversities);
   const revealSubjects: RevealSubject[] = topCareer.career.subjects
     .filter(s => s.importance === 'yuqori' || s.importance === "o'rta")
@@ -265,6 +273,7 @@ export default function Results() {
       {revealOpen && (
         <ResultReveal
           careers={revealCareers}
+          directions={revealDirections}
           universities={revealUniversities}
           subjects={revealSubjects}
           mandatorySubjects={revealMandatory}
@@ -616,6 +625,74 @@ export default function Results() {
               </Link>
             ))}
           </div>
+        </div>
+
+        <div className="glass rounded-5xl bg-white/70 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
+              <BookOpen size={14} className="text-keleshek-purple" />
+              {t("Rasmiy o'qish yo'nalishlari")}
+            </div>
+            <span className="text-[11px] font-semibold text-keleshek-muted">
+              {directionCatalog?.source === 'db'
+                ? t('Bazadagi rasmiy tasnif')
+                : t('Statik nusxa — baza ulangach yangilanadi')}
+            </span>
+          </div>
+          {careerDirections.length > 0 ? (
+            <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+              {careerDirections.slice(0, 6).map(dir => (
+                <div key={dir.code} className="rounded-3xl bg-white px-4 py-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-xl bg-keleshek-purple-glow px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-keleshek-purple-dark">
+                      {dir.code}
+                    </span>
+                    <p className="min-w-0 flex-1 text-sm font-semibold leading-snug text-keleshek-ink">
+                      {t(dir.name)}
+                    </p>
+                    {dir.verification !== 'verified' && (
+                      <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                        {t('manba tekshirilmoqda')}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-keleshek-ink">
+                    <span className="rounded-full bg-keleshek-surface px-2.5 py-1">
+                      {t('Fan 1')}: {t(dir.fan1)}
+                    </span>
+                    <span className="rounded-full bg-keleshek-surface px-2.5 py-1">
+                      {t('Fan 2')}: {t(dir.fan2)}
+                    </span>
+                    <a
+                      href={dir.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="ml-auto text-keleshek-purple-dark underline-offset-2 hover:underline"
+                    >
+                      {dir.sourceYear ? t('Manba · {year}', { year: dir.sourceYear }) : t('Manba')}
+                      {dir.sourceRow ? ` · #${dir.sourceRow}` : ''}
+                    </a>
+                  </div>
+                  {dir.note && (
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-keleshek-muted">{t(dir.note)}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-4 rounded-3xl bg-white px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
+              {t(
+                "Bu kasb uchun rasmiy yo'nalish kodlari hali kiritilmagan. Katalog bo'limidan yo'nalish qidiring — biz ro'yxatni rasmiy manbalardan to'ldiramiz.",
+              )}
+            </p>
+          )}
+          {careerDirections.length > 0 && (
+            <p className="mt-3 text-xs leading-relaxed text-keleshek-muted">
+              {t(
+                'Fanlar qabul qoidasi jadvalidagi Fan-1 / Fan-2. Qoraqalpoqistondagi muassasalarda «Ona tili» fani Qoraqalpoq tili hisoblanadi; kod va fanlarni hujjat topshirishdan oldin manbada qayta tekshiring.',
+              )}
+            </p>
+          )}
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">

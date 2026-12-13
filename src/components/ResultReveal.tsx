@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
+  BookMarked,
   BookOpen,
+  ExternalLink,
   GraduationCap,
   MapPin,
   RotateCcw,
@@ -14,11 +16,12 @@ import {
 import { ROUTES } from '../config/routes';
 import { formatNumber, useT } from '../i18n';
 import { recommendCourses, type CatalogCourse } from '../lib/courseCatalog';
+import type { StudyDirection } from '../lib/directionSource';
 import type { RevealCareer, RevealMandatorySubject, RevealSubject, RevealUniversity } from '../lib/revealData';
 import { universityTypeLabel } from '../lib/universitySource';
 
 const EASE: [number, number, number, number] = [0.2, 0.8, 0.25, 1];
-const STAGES = ['careers', 'universities', 'subjects', 'courses'] as const;
+const STAGES = ['careers', 'directions', 'universities', 'subjects', 'courses'] as const;
 type Stage = (typeof STAGES)[number];
 
 /**
@@ -98,6 +101,7 @@ function CareerCard({ career, index, lead }: { career: RevealCareer; index: numb
 
 export default function ResultReveal({
   careers,
+  directions,
   universities,
   subjects,
   mandatorySubjects,
@@ -108,6 +112,7 @@ export default function ResultReveal({
   onDone,
 }: {
   careers: RevealCareer[];
+  directions: StudyDirection[];
   universities: RevealUniversity[];
   subjects: RevealSubject[];
   /** Ko'rsatilgan OTMlarning `is_primary` fanlari — bo'sh bo'lishi ham mumkin. */
@@ -165,9 +170,18 @@ export default function ResultReveal({
         'Foiz — javoblaringizdagi RIASEC profilining kasb profili bilan shakliy mosligi (0–100 shkala). 50 — bu yoʻnalishga ishora yoʻq, yuqori ball — javoblar shu kasb omillariga toʻgʻri keladi. Bu imtihon balli yoki kafolat emas.',
       ),
     },
+    directions: {
+      icon: BookMarked,
+      kicker: t('2-qadam · Yoʻnalishlar'),
+      title: t('Qaysi rasmiy yoʻnalishga topshirish kerak'),
+      note:
+        directions.length > 0
+          ? t('8 xonali kod va kirish fanlari — qabul qoidasi jadvalidan olingan, manba koʻrsatilgan.')
+          : t('Bu kasb uchun rasmiy yoʻnalish hali bogʻlanmagan — roʻyxat toʻldirilmoqda.'),
+    },
     universities: {
       icon: GraduationCap,
-      kicker: t('2-qadam · Oʻquv yurtlari'),
+      kicker: t('3-qadam · Oʻquv yurtlari'),
       title: t('{career} uchun mos oʻquv yurtlari', { career: t(leadTitle) }),
       note: officialLinks
         ? t('Roʻyxat kasb katalogidagi rasmiy bogʻlanishlardan olingan.')
@@ -177,13 +191,13 @@ export default function ResultReveal({
     },
     subjects: {
       icon: BookOpen,
-      kicker: t('3-qadam · Fanlar'),
+      kicker: t('4-qadam · Fanlar'),
       title: t('Bu oʻquv yurtlariga kirishda kuchaytiriladigan fanlar'),
       note: t('Kasb kartasidagi haqiqiy fanlar va ularning ahamiyati.'),
     },
     courses: {
       icon: School,
-      kicker: t('4-qadam · Tayyorgarlik'),
+      kicker: t('5-qadam · Tayyorgarlik'),
       title: t('Fanlardan tayyorlanish va kurslarga oʻtish'),
       note: t('Platformada shu fan boʻyicha ochiq kurs boʻlsa koʻrsatiladi.'),
     },
@@ -290,6 +304,63 @@ export default function ResultReveal({
                     </p>
                   )}
                 </div>
+              )}
+
+              {stage === 'directions' && (
+                directions.length > 0 ? (
+                  <ul className="grid gap-2.5">
+                    {directions.map((dir, index) => (
+                      <motion.li
+                        key={dir.code}
+                        initial={{ opacity: 0, x: reduced ? 0 : -18 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.4, delay: 0.1 + index * 0.09, ease: EASE }}
+                        className="rounded-3xl bg-keleshek-surface px-4 py-3"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-xl bg-white px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-keleshek-purple-dark">
+                            {dir.code}
+                          </span>
+                          <p className="min-w-0 flex-1 text-sm font-semibold leading-snug text-keleshek-ink">
+                            {t(dir.name)}
+                          </p>
+                          {dir.verification !== 'verified' && (
+                            <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900">
+                              {t('manba tekshirilmoqda')}
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                          <span className="rounded-full bg-white px-2.5 py-1 text-keleshek-ink">
+                            {t('Fan 1')}: {t(dir.fan1)}
+                          </span>
+                          <span className="rounded-full bg-white px-2.5 py-1 text-keleshek-ink">
+                            {t('Fan 2')}: {t(dir.fan2)}
+                          </span>
+                          <a
+                            href={dir.sourceUrl}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            className="ml-auto inline-flex items-center gap-1 text-keleshek-purple-dark underline-offset-2 hover:underline"
+                          >
+                            <ExternalLink size={12} />
+                            {dir.sourceYear ? t('Manba · {year}', { year: dir.sourceYear }) : t('Manba')}
+                            {dir.sourceRow ? ` · #${dir.sourceRow}` : ''}
+                          </a>
+                        </div>
+                        {dir.note && (
+                          <p className="mt-1.5 text-[11px] leading-relaxed text-keleshek-muted">{t(dir.note)}</p>
+                        )}
+                      </motion.li>
+                    ))}
+                  </ul>
+                ) : (
+                  <EmptyNote
+                    text={t(
+                      'Bu kasb uchun rasmiy yo‘nalish kodlari hali kiritilmagan. Katalog bo‘limidan yo‘nalish qidiring — biz ro‘yxatni rasmiy manbalardan to‘ldiramiz.',
+                    )}
+                  />
+                )
               )}
 
               {stage === 'universities' && (

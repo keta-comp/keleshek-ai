@@ -37,7 +37,7 @@ const bundle = async entry => {
   return import(pathToFileURL(outfile).href);
 };
 
-const SKIP_FIELD = new Set(['code', 'slug', 'id', 'icon', 'image', 'step', 'salary', 'min', 'max', 'level', 'importance', 'demand', 'key', 'type', 'when']);
+const SKIP_FIELD = new Set(['code', 'slug', 'id', 'icon', 'image', 'step', 'salary', 'min', 'max', 'level', 'importance', 'demand', 'key', 'type', 'when', 'sourceUrl', 'sourceYear', 'degree', 'verification', 'careers', 'priority']);
 const looksText = value =>
   typeof value === 'string' &&
   value.length > 1 &&
@@ -46,16 +46,27 @@ const looksText = value =>
   !/^https?:\/\//.test(value) &&
   !/^\/|\.(jpg|png|svg|webp|jpeg)$/i.test(value);
 
+/**
+ * Har bir manba uchun qo'shimcha maydon cheklovi.
+ *
+ * `studyDirections.name` — davlat tasnifidagi RASMIY nom. Uning rus/ingliz
+ * muqobilini yozish «rasmiy nom tarjimasi bor» degan noto'g'ri taassurot
+ * beradi, shuning uchun kalit umuman yig'ilmaydi: sahifada asl o'zbekcha nom
+ * chiqadi (fallback). Fan nomlari va izohlar esa yig'iladi — ular tarjima
+ * qilinadigan oddiy atamalar.
+ */
+const FILE_SKIP = { 'src/data/studyDirections.ts': new Set(['name']) };
+
 /** Har qanday obyekt/ro'yxatni kezib, matn qiymatlarini yig'adi. */
-function collect(node, into) {
+function collect(node, into, extra) {
   if (Array.isArray(node)) {
-    for (const item of node) collect(item, into);
+    for (const item of node) collect(item, into, extra);
     return;
   }
   if (node && typeof node === 'object') {
     for (const [key, value] of Object.entries(node)) {
-      if (SKIP_FIELD.has(key)) continue;
-      collect(value, into);
+      if (SKIP_FIELD.has(key) || extra?.has(key)) continue;
+      collect(value, into, extra);
     }
     return;
   }
@@ -67,7 +78,7 @@ function collect(node, into) {
 
 const SOURCES = {
   assessment: ['src/data/assessmentBank.ts'],
-  career: ['src/data/careers.ts'],
+  career: ['src/data/careers.ts', 'src/data/studyDirections.ts'],
 };
 
 const groups = {};
@@ -75,9 +86,10 @@ for (const [name, files] of Object.entries(SOURCES)) {
   const found = new Map();
   for (const file of files) {
     const mod = await bundle(file);
+    const extra = FILE_SKIP[file];
     for (const [exportName, value] of Object.entries(mod)) {
       if (exportName.startsWith('default') || typeof value === 'function') continue;
-      collect(value, found);
+      collect(value, found, extra);
     }
   }
   groups[name] = found;

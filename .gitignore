@@ -35,6 +35,8 @@ local-stack/.pgdata-diag/
 
 # Build va tekshiruv keshlari
 .cache/
+# Supabase CLI hol fayllari (versiya belgisi) — repo uchun emas.
+supabase/.temp/
 *.tsbuildinfo
 local-stack/storage/
 

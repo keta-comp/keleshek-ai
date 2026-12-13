@@ -26,7 +26,14 @@ export default function RadarChart({ axes, size = 320, color = '#7C5CFF' }: Rada
   const dataPoints = axes.map((axis, i) => pointAt(i, Math.max(0.04, axis.value / 100)));
 
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={t("Ko'nikmalar radari")}>
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      style={{ maxWidth: size, width: '100%', height: 'auto' }}
+      role="img"
+      aria-label={t("Ko'nikmalar radari")}
+    >
       <title>{t("Ko'nikmalar radari")}</title>
       {rings.map(ratio => (
         <polygon

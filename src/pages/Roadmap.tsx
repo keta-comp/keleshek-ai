@@ -359,9 +359,9 @@ export default function Roadmap() {
 
           <div className="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
             {/* Tanlangan bosqich vazifalari */}
-            <div className="clay clay-flat rounded-4xl bg-white p-6">
+            <div className="clay clay-flat min-w-0 rounded-4xl bg-white p-6">
               <div className="flex items-start justify-between gap-4">
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
                     {stageWindow(active.timeframe)}
                   </p>
@@ -404,7 +404,7 @@ export default function Roadmap() {
                         >
                           {task.isCompleted ? <Check size={17} /> : <Circle size={17} />}
                         </span>
-                        <span className="flex-1">
+                        <span className="min-w-0 flex-1">
                           <span
                             className={`block text-sm ${
                               task.isCompleted
@@ -470,7 +470,7 @@ export default function Roadmap() {
               </div>
             </div>
 
-            <div className="space-y-5">
+            <div className="min-w-0 space-y-5">
               {/* Umumiy holat */}
               <div className="clay clay-flat rounded-4xl bg-white p-6">
                 <h2 className="font-display text-lg font-bold text-keleshek-ink">

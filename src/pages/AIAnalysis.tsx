@@ -360,7 +360,7 @@ export default function AIAnalysis() {
       )}
 
       <div className="grid gap-5 xl:grid-cols-[1fr_0.85fr]">
-        <div className="relative overflow-hidden rounded-4xl bg-keleshek-purple-deep p-7 text-white">
+        <div className="relative min-w-0 overflow-hidden rounded-4xl bg-keleshek-purple-deep p-7 text-white">
                     <div className="relative">
             <div className="flex items-end gap-5">
               <p className="font-display text-7xl font-extrabold leading-none tabular-nums tracking-tight">{top.score}%</p>
@@ -387,7 +387,7 @@ export default function AIAnalysis() {
           </div>
         </div>
 
-        <div className="clay clay-flat rounded-4xl bg-white p-6">
+        <div className="clay clay-flat min-w-0 rounded-4xl bg-white p-6">
           <h2 className="font-display text-lg font-bold text-keleshek-ink">{t('RIASEC profilingiz')}</h2>
           <div className="mt-2 flex justify-center">
             <RadarChart axes={radar} size={330} />

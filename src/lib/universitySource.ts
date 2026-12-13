@@ -29,6 +29,14 @@ export interface CatalogUniversity extends University {
   programsFromDb: boolean;
   /** DB `short_name` — admin yozgan rasmiy qisqartma; hisoblangan `shortName`dan farqli. */
   shortNameOfficial: string | null;
+  /**
+   * DB `region` — Qoraqalpoqiston OTMlarini ajratish uchun kerak: `city`
+   * ba'zan tuman nomi bilan almashgan, `region` esa viloyatni saqlaydi.
+   * Statik katalogda bu maydon yo'q — null.
+   */
+  region: string | null;
+  /** `university_subjects.is_primary = true` fanlar — kirishdagi asosiy fanlar. */
+  primarySubjects: string[];
 }
 
 export interface UniversityCatalog {
@@ -260,12 +268,20 @@ export function universityMarqueeLabel(name: string, shortNameOfficial?: string 
 }
 
 /** DB'dagi universitetni ilova `University` shakliga keltiradi. */
-function mapRow(row: UniRow, programNames: string[], programGrants: boolean, subjects: string[]): CatalogUniversity {
+function mapRow(
+  row: UniRow,
+  programNames: string[],
+  programGrants: boolean,
+  subjects: string[],
+  primarySubjects: string[],
+): CatalogUniversity {
   return {
     id: row.id,
     name: row.name,
     shortName: universityAbbrev(row.name, row.short_name),
     shortNameOfficial: (row.short_name ?? '').trim() || null,
+    region: (row.region ?? '').trim() || null,
+    primarySubjects,
     city: row.city ?? row.region ?? tr('Aniqlanmagan'),
     type: (row.type === 'davlat' || row.type === 'xususiy' || row.type === 'xorijiy' ? row.type : null),
     logo: row.logo ?? '',
@@ -310,6 +326,8 @@ function fromStatic(): CatalogUniversity[] {
     imageSourceUrl: null,
     programsFromDb: false,
     shortNameOfficial: u.shortName || null,
+    region: null,
+    primarySubjects: [],
   }));
 }
 
@@ -353,9 +371,12 @@ export async function loadUniversityCatalog(): Promise<UniversityCatalog> {
       );
       return mapRow(
         row,
-        own.map(p => p?.name).filter((n): n is string => Boolean(n)),
+        // Bir dastur grant + kontrakt qatorlarida takrorlanadi — tartibni
+        // saqlagan holda noyob nomlar qoldiriladi.
+        [...new Set(own.map(p => p?.name).filter((n): n is string => Boolean(n)))],
         own.some(p => Boolean(p?.has_grant)),
-        ownSubjects.map(s => s?.subject).filter((n): n is string => Boolean(n)),
+        [...new Set(ownSubjects.map(s => s?.subject).filter((n): n is string => Boolean(n)))],
+        [...new Set(ownSubjects.filter(s => s?.is_primary).map(s => String(s.subject)).filter(Boolean))],
       );
     });
 

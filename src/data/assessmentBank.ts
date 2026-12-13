@@ -26,7 +26,7 @@ export type CareerSlug =
   | 'tadbirkor'
   | 'agronoom';
 
-export const ENGINE_VERSION = '2026.1';
+export const ENGINE_VERSION = '2026.2';
 
 export interface DomainInfo {
   code: DomainCode;

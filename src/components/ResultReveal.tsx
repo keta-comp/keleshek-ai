@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BookOpen,
   GraduationCap,
+  MapPin,
   RotateCcw,
   School,
   Target,
@@ -13,31 +14,8 @@ import {
 import { ROUTES } from '../config/routes';
 import { formatNumber, useT } from '../i18n';
 import { recommendCourses, type CatalogCourse } from '../lib/courseCatalog';
-import { universityTypeLabel, type CatalogUniversity } from '../lib/universitySource';
-
-/** Kasb kartasidagi fan ahamiyati (`career_subjects.importance`). */
-export type RevealImportance = 'yuqori' | "o'rta" | 'asosiy';
-
-export interface RevealCareer {
-  title: string;
-  score: number;
-  category: string;
-}
-
-export interface RevealUniversity {
-  /** Katalogdagi rasmiy nom (`career_universities` orqali topilgan). */
-  name: string;
-  /** Universitet katalogida ochiq qator bo'lmasa — `undefined`. */
-  uni?: CatalogUniversity;
-  linked: boolean;
-}
-
-export interface RevealSubject {
-  name: string;
-  importance: RevealImportance;
-  /** Bu fanni kirish fani deb ko'rsatgan OTMlar soni (haqiqiy hisob). */
-  requiredBy: number;
-}
+import type { RevealCareer, RevealMandatorySubject, RevealSubject, RevealUniversity } from '../lib/revealData';
+import { universityTypeLabel } from '../lib/universitySource';
 
 const EASE: [number, number, number, number] = [0.2, 0.8, 0.25, 1];
 const STAGES = ['careers', 'universities', 'subjects', 'courses'] as const;
@@ -74,9 +52,10 @@ function useCountUp(target: number, active: boolean, duration = 900): number {
   return value;
 }
 
-function CareerCard({ career, index }: { career: RevealCareer; index: number }) {
+function CareerCard({ career, index, lead }: { career: RevealCareer; index: number; lead: number }) {
   const t = useT();
   const score = useCountUp(career.score, true, 900 + index * 120);
+  const gap = lead - career.score;
   return (
     <motion.div
       initial={{ opacity: 0, y: 26, scale: 0.97 }}
@@ -106,6 +85,13 @@ function CareerCard({ career, index }: { career: RevealCareer; index: number }) 
           transition={{ duration: 0.9, delay: 0.2 + index * 0.14, ease: EASE }}
         />
       </div>
+      <p className="text-[11px] font-semibold text-keleshek-muted">
+        {index === 0
+          ? t('Eng yuqori moslik')
+          : gap <= 0
+            ? t('Birinchi yoʻnalish bilan teng')
+            : t('Birinchi yoʻnalishdan {gap} ball past', { gap })}
+      </p>
     </motion.div>
   );
 }
@@ -114,15 +100,22 @@ export default function ResultReveal({
   careers,
   universities,
   subjects,
+  mandatorySubjects,
   courses,
   leadTitle,
+  confidence,
+  answeredCount,
   onDone,
 }: {
   careers: RevealCareer[];
   universities: RevealUniversity[];
   subjects: RevealSubject[];
+  /** Ko'rsatilgan OTMlarning `is_primary` fanlari — bo'sh bo'lishi ham mumkin. */
+  mandatorySubjects: RevealMandatorySubject[];
   courses: CatalogCourse[];
   leadTitle: string;
+  confidence: 'yuqori' | "o'rtacha" | 'past' | null;
+  answeredCount: number;
   onDone: () => void;
 }) {
   const t = useT();
@@ -156,13 +149,21 @@ export default function ResultReveal({
 
   /** Bog'lanish bo'lmasa ro'yxat so'z mosligi — bu rasmiy tavsiya emas. */
   const officialLinks = universities.length > 0 && universities.every(entry => entry.linked);
+  /** Eng yuqori ball — qolganlariga nisbiy farq shu yerdan hisoblanadi. */
+  const leadScore = careers.reduce((max, career) => Math.max(max, career.score), 0);
+  /** Ko'rsatilgan kasblar orasidagi farq 6 balldan kam bo'lsa profil tekis. */
+  const tailScore = careers.length ? Math.min(...careers.map(career => career.score)) : 0;
+  const flatProfile = careers.length > 1 && leadScore - tailScore < 6;
+  const localUnis = universities.filter(entry => entry.local);
 
   const head = {
     careers: {
       icon: Target,
       kicker: t('1-qadam · Natija'),
       title: t('Sizga bu kasblar mos keldi'),
-      note: t('Foizlar faqat javoblaringizdan hisoblandi — bu kafolat emas, yoʻnalish koʻrsatkichi.'),
+      note: t(
+        'Foiz — javoblaringizdagi RIASEC profilining kasb profili bilan shakliy mosligi (0–100 shkala). 50 — bu yoʻnalishga ishora yoʻq, yuqori ball — javoblar shu kasb omillariga toʻgʻri keladi. Bu imtihon balli yoki kafolat emas.',
+      ),
     },
     universities: {
       icon: GraduationCap,
@@ -252,49 +253,108 @@ export default function ResultReveal({
 
             <div className="mt-5">
               {stage === 'careers' && (
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {careers.map((career, index) => (
-                    <CareerCard key={career.title} career={career} index={index} />
-                  ))}
+                <div>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {careers.map((career, index) => (
+                      <CareerCard key={career.title} career={career} index={index} lead={leadScore} />
+                    ))}
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                    {confidence && (
+                      <span
+                        className={`rounded-full border px-2.5 py-1 ${
+                          confidence === 'yuqori'
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            : confidence === "o'rtacha"
+                              ? 'border-amber-200 bg-amber-50 text-amber-800'
+                              : 'border-rose-200 bg-rose-50 text-rose-700'
+                        }`}
+                      >
+                        {t('Ishonchlilik: {level}', {
+                          level: { yuqori: t('Yuqori'), "o'rtacha": t("O'rtacha"), past: t('Past') }[confidence],
+                        })}
+                      </span>
+                    )}
+                    <span className="rounded-full bg-keleshek-surface px-2.5 py-1 text-keleshek-muted">
+                      {t('{count} ta javob asosida', { count: answeredCount })}
+                    </span>
+                  </div>
+                  {/* Yangi dvigatelda tekis profil ~50% atrofida qoladi — pastlik
+                      emas, kasblar orasidagi farqning yoʻqligi signalni bildiradi. */}
+                  {flatProfile && (
+                    <p className="mt-3 flex items-start gap-2 rounded-3xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
+                      <TriangleAlert size={13} className="mt-0.5 shrink-0" />
+                      {t(
+                        'Profil tekis: javoblaringiz bir nechta yoʻnalishga birdek yaqin, keskin farq ajralib chiqmagan. 50% — «ishora yoʻq» degani; har savolga oʻzingizdek javob bersangiz farq ochiladi.',
+                      )}
+                    </p>
+                  )}
                 </div>
               )}
 
               {stage === 'universities' && (
                 universities.length > 0 ? (
-                  <ul className="grid gap-2.5">
-                    {universities.map((entry, index) => (
-                      <motion.li
-                        key={entry.name}
-                        initial={{ opacity: 0, x: reduced ? 0 : -18 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.4, delay: 0.1 + index * 0.1, ease: EASE }}
-                        className="flex items-center gap-4 rounded-3xl bg-keleshek-surface px-4 py-3"
-                      >
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-keleshek-purple-glow font-display text-xs font-extrabold text-keleshek-purple-dark">
-                          {entry.uni?.shortName ?? entry.name.slice(0, 3).toUpperCase()}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-keleshek-ink">{entry.name}</p>
-                          <p className="mt-0.5 truncate text-xs text-keleshek-muted">
-                            {entry.uni
-                              ? [
-                                  entry.uni.city,
-                                  universityTypeLabel(entry.uni.type),
-                                  entry.uni.hasGrant ? t('Grant bor') : null,
-                                ]
-                                  .filter(Boolean)
-                                  .join(' · ')
-                              : t('Katalog bo‘limida topilmadi')}
-                          </p>
-                        </div>
-                        {typeof entry.uni?.ranking === 'number' && entry.uni.ranking > 0 && (
-                          <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-keleshek-purple-dark">
-                            {t('reytingda {n}-oʻrin', { n: formatNumber(entry.uni.ranking) })}
-                          </span>
-                        )}
-                      </motion.li>
-                    ))}
-                  </ul>
+                  <div>
+                    {localUnis.length > 0 && (
+                      <p className="mb-3 flex items-center gap-2 text-xs font-semibold text-keleshek-purple-dark">
+                        <MapPin size={13} />
+                        {t('Ular orasida Qoraqalpoqistondan {count} ta muassasa bor.', { count: localUnis.length })}
+                      </p>
+                    )}
+                    <ul className="grid gap-2.5">
+                      {universities.map((entry, index) => (
+                        <motion.li
+                          key={entry.name}
+                          initial={{ opacity: 0, x: reduced ? 0 : -18 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ duration: 0.4, delay: 0.1 + index * 0.1, ease: EASE }}
+                          className="rounded-3xl bg-keleshek-surface px-4 py-3"
+                        >
+                          <div className="flex items-center gap-4">
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-keleshek-purple-glow font-display text-xs font-extrabold text-keleshek-purple-dark">
+                              {entry.uni?.shortName ?? entry.name.slice(0, 3).toUpperCase()}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-semibold leading-snug text-keleshek-ink">{entry.name}</p>
+                              <p className="mt-0.5 truncate text-xs text-keleshek-muted">
+                                {entry.uni
+                                  ? [
+                                      entry.uni.city,
+                                      universityTypeLabel(entry.uni.type),
+                                      entry.uni.hasGrant ? t('Grant bor') : null,
+                                    ]
+                                      .filter(Boolean)
+                                      .join(' · ')
+                                  : t('Katalog bo‘limida topilmadi')}
+                              </p>
+                            </div>
+                            {entry.local && (
+                              <span className="shrink-0 rounded-full bg-keleshek-purple-glow px-2.5 py-1 text-[11px] font-bold text-keleshek-purple-dark">
+                                {t('Qoraqalpoqiston')}
+                              </span>
+                            )}
+                            {typeof entry.uni?.ranking === 'number' && entry.uni.ranking > 0 && (
+                              <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-keleshek-purple-dark">
+                                {t('reytingda {n}-oʻrin', { n: formatNumber(entry.uni.ranking) })}
+                              </span>
+                            )}
+                          </div>
+                          {entry.programs.length > 0 && (
+                            <div className="mt-2 flex flex-wrap gap-1.5 pl-[3.75rem]">
+                              {entry.programs.map(program => (
+                                <span
+                                  key={program}
+                                  className="rounded-full border border-keleshek-border bg-white px-2.5 py-1 text-[11px] font-semibold text-keleshek-ink"
+                                >
+                                  {program}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </motion.li>
+                      ))}
+                    </ul>
+                  </div>
                 ) : (
                   <EmptyNote
                     text={t(
@@ -305,34 +365,68 @@ export default function ResultReveal({
               )}
 
               {stage === 'subjects' && (
-                subjects.length > 0 ? (
-                  <ul className="grid gap-2.5 sm:grid-cols-2">
-                    {subjects.map((subject, index) => (
-                      <motion.li
-                        key={subject.name}
-                        initial={{ opacity: 0, y: reduced ? 0 : 16 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.4, delay: 0.1 + index * 0.09, ease: EASE }}
-                        className="flex items-center gap-3 rounded-3xl bg-keleshek-surface px-4 py-3"
-                      >
-                        <Target size={16} className="shrink-0 text-keleshek-purple" />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-keleshek-ink">{t(subject.name)}</p>
-                          <p className="mt-0.5 text-xs text-keleshek-muted">
-                            {subject.requiredBy > 0
-                              ? t('{count} ta OTM kirish fani deb koʻrsatgan', { count: subject.requiredBy })
-                              : t('Kasb kartasida muhim fan deb belgilangan')}
-                          </p>
-                        </div>
-                        <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-keleshek-purple-dark">
-                          {t(subject.importance)}
-                        </span>
-                      </motion.li>
-                    ))}
-                  </ul>
-                ) : (
-                  <EmptyNote text={t('Bu kasb kartasida fanlar hali toʻldirilmagan.')} />
-                )
+                <div>
+                  {mandatorySubjects.length > 0 ? (
+                    <div className="mb-4 rounded-3xl border border-keleshek-purple/30 bg-keleshek-purple-glow p-4">
+                      <p className="text-xs font-bold uppercase tracking-wider text-keleshek-purple-dark">
+                        {t('Kirishda asosiy fanlar')}
+                      </p>
+                      <ul className="mt-2 flex flex-wrap gap-2">
+                        {mandatorySubjects.map(subject => (
+                          <li
+                            key={subject.name}
+                            className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-keleshek-ink"
+                          >
+                            {subject.qqAlias ? t('Ona tili (Qoraqalpoq tili)') : t(subject.name)}
+                            <span className="ml-1 font-normal text-keleshek-muted">
+                              · {t('{count} ta OTMda asosiy', { count: subject.count })}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="mt-2 text-[11px] leading-relaxed text-keleshek-muted">
+                        {t('Yuqoridagi muassasalar katalog qatorida asosiy kirish fani deb belgilangan fanlar.')}
+                        {mandatorySubjects.some(subject => subject.qqAlias) &&
+                          ' ' + t('Qoraqalpoqiston institutlarida «Ona tili» fani Qoraqalpoq tili hisoblanadi.')}
+                      </p>
+                    </div>
+                  ) : (
+                    universities.length > 0 && (
+                      <p className="mb-4 flex items-start gap-2 rounded-3xl bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
+                        <TriangleAlert size={13} className="mt-0.5 shrink-0" />
+                        {t('Katalogda koʻrsatilgan OTMlar uchun asosiy kirish fani hali belgilanmagan — roʻyxat toʻldirilmoqda.')}
+                      </p>
+                    )
+                  )}
+                  {subjects.length > 0 ? (
+                    <ul className="grid gap-2.5 sm:grid-cols-2">
+                      {subjects.map((subject, index) => (
+                        <motion.li
+                          key={subject.name}
+                          initial={{ opacity: 0, y: reduced ? 0 : 16 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.4, delay: 0.1 + index * 0.09, ease: EASE }}
+                          className="flex items-center gap-3 rounded-3xl bg-keleshek-surface px-4 py-3"
+                        >
+                          <Target size={16} className="shrink-0 text-keleshek-purple" />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-semibold text-keleshek-ink">{t(subject.name)}</p>
+                            <p className="mt-0.5 text-xs text-keleshek-muted">
+                              {subject.requiredBy > 0
+                                ? t('{count} ta OTM kirish fani deb koʻrsatgan', { count: subject.requiredBy })
+                                : t('Kasb kartasida muhim fan deb belgilangan')}
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-keleshek-purple-dark">
+                            {t(subject.importance)}
+                          </span>
+                        </motion.li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <EmptyNote text={t('Bu kasb kartasida fanlar hali toʻldirilmagan.')} />
+                  )}
+                </div>
               )}
 
               {stage === 'courses' && (

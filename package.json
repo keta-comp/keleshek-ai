@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "db:up": "node local-stack/cli.mjs start",
+    "db:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File local-stack/stop-stack.ps1",
     "db:migrate": "node local-stack/cli.mjs migrate",
     "db:seed:universities": "node local-stack/cli.mjs seed:universities",
     "db:admin": "node local-stack/cli.mjs admin",

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { CAREER_NAMES, RIASEC_DOMAINS, orderedQuestions } from '../data/assessmentBank';
+import { CAREER_NAMES, ENGINE_VERSION, RIASEC_DOMAINS, orderedQuestions } from '../data/assessmentBank';
 import type { CareerSlug, DomainCode, QuestionDef } from '../data/assessmentBank';
 import { careers as careerCards } from '../data/careers';
 import { tr } from '../i18n';
@@ -166,7 +166,7 @@ async function ensureAttempt(userId: string, attemptId: string | null): Promise<
 
   const { data: created, error } = await supabase
     .from('assessment_attempts')
-    .insert({ user_id: userId, status: 'in_progress', engine_version: '2026.1' })
+    .insert({ user_id: userId, status: 'in_progress', engine_version: ENGINE_VERSION })
     .select('id')
     .single();
   if (error || !created) throw new Error(error?.message || tr('Urinish ochilmadi'));

@@ -269,18 +269,44 @@ function contributionOf(question: QuestionDef, answer: AnswerValue): Contributio
   return { domains, careers, items };
 }
 
-/** Kasbning RIASEC affinitetidan keladigan mosligi (0..100). */
+/** Kasb vektori bilan profil shakli umuman mos kelmasa — shu neytral ball. */
+const NEUTRAL_AFFINITY = 50;
+/** Omillar bo'yicha o'rtacha og'ish shu ballga yetganda yaqinlik to'liq qo'llaniladi. */
+const DISPERSION_FULL_POINTS = 12;
+
+/**
+ * Holland yaqinligi (congruence): kasbning RIASEC vektori bilan o'quvchi
+ * profilining **shakli** solishtiriladi (Pearson r), qiymatlar o'rtachasi emas.
+ *
+ * Avingi formula og'irlikka ko'ra o'rtalgan `Σ(score·w)/Σw` edi: tekis
+ * profil (barcha omil 30-45 atrofida) hamma kasbga bir xil 34-41 ball berardi
+ * — «nega moslik juda kam» degan shikoyatning ildizi shu, javoblar emas.
+ * Endi 50 = «bu kasbga ishora yo'q», profil keskinlashsa farq ochiladi.
+ *
+ * Og'ish kichik bo'lganda r shovqinli — u `DISPERSION_FULL_POINTS`ga nisbatan
+ * 50 ga tortiladi, shuning uchun tekis javoblar sun'iy yuqori ball olmaydi.
+ */
 function affinityScoreFor(slug: CareerSlug, domainScores: Record<DomainCode, number>): number {
   const affinity = CAREER_DOMAIN_AFFINITY[slug];
-  let sum = 0;
-  let weight = 0;
-  for (const code of DOMAIN_ORDER) {
-    const w = affinity[code] ?? 0;
-    if (w <= 0) continue;
-    sum += domainScores[code] * w;
-    weight += w;
+  const xs = DOMAIN_ORDER.map(code => domainScores[code] ?? 0);
+  const ys = DOMAIN_ORDER.map(code => affinity[code] ?? 0);
+  const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
+  const my = ys.reduce((a, b) => a + b, 0) / ys.length;
+  let num = 0;
+  let varX = 0;
+  let varY = 0;
+  for (let i = 0; i < xs.length; i++) {
+    const dx = xs[i] - mx;
+    const dy = ys[i] - my;
+    num += dx * dy;
+    varX += dx * dx;
+    varY += dy * dy;
   }
-  return weight > 0 ? sum / weight : 0;
+  if (varX <= 0 || varY <= 0) return NEUTRAL_AFFINITY;
+  const correlation = num / Math.sqrt(varX * varY);
+  const dispersion = Math.sqrt(varX / xs.length);
+  const shrink = Math.min(1, dispersion / DISPERSION_FULL_POINTS);
+  return clamp(((correlation * shrink + 1) / 2) * 100, 0, 100);
 }
 
 /** Bir javobning kasbga bo'lgan bevosita + affinitet hisasi (izoh saralash uchun). */
@@ -539,7 +565,8 @@ export function scoreAssessment(answers: AnswerMap, questions: QuestionDef[] = o
     ),
   );
   const careers: ScoredCareer[] = CAREER_SLUGS.map(slug => {
-    const affinity = affinityScoreFor(slug, domainScores);
+    /** Javob bo'lmasa «50% ehtimal» deb yozmaymiz — signal umuman yo'q. */
+    const affinity = answeredCount === 0 ? 0 : affinityScoreFor(slug, domainScores);
     // Bevosita ball faqat uni o'lchay oladigan savollar javoblangan bo'lsa hisobga olinadi,
     // aks holda nolga bo'lish xato past natija beradi.
     const direct = measurableCareers.has(slug)

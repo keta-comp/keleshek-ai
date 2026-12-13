@@ -27,7 +27,6 @@ import type { DomainCode } from '../data/assessmentBank';
 import { useCareerCatalog } from '../hooks/useCareerCatalog';
 import { resolveCareer } from '../lib/careerSource';
 import { useUniversityCatalog } from '../hooks/useUniversityCatalog';
-import type { CatalogUniversity } from '../lib/universitySource';
 import {
   matchMentors,
   mentorInitials,
@@ -42,8 +41,13 @@ import { useAuthStore } from '../stores/authStore';
 import { formatNumber } from '../i18n';
 import { useT } from '../i18n/hooks';
 import { LoadingState } from '../components/shared/StateViews';
-import ResultReveal, { type RevealSubject } from '../components/ResultReveal';
+import ResultReveal from '../components/ResultReveal';
 import { loadCourseCatalog, type CatalogCourse } from '../lib/courseCatalog';
+import {
+  buildMandatorySubjects,
+  buildRevealUniversities,
+  type RevealSubject,
+} from '../lib/revealData';
 
 const DOMAIN_CODES: DomainCode[] = ['R', 'I', 'A', 'S', 'E', 'C'];
 
@@ -58,21 +62,6 @@ let revealedFor: string | null = null;
 function contrastLine(item: string, t: (key: string) => string): string {
   return item.split(' → ').map(part => t(part)).join(' → ');
 }
-
-/** Kasb kategoriyasi va universitet yo'nalishlari orasidagi so'z mosligi. */
-const CATEGORY_KEYWORDS: Record<string, string[]> = {
-  Tibbiyot: ['tibbiyot', 'stomatologiya', 'pediatriya', 'davolash'],
-  Texnika: ['muhandislik', 'texnika', 'texnolog', 'mashinasozlik'],
-  IT: ['aqlli', 'dasturiy', 'kompyuter', 'axborot', 'IT', "sun'iy"],
-  Pedagogika: ['pedagogika', 'o\'qitish', 'filolog', 'maktab'],
-  Huquq: ['huquq', 'yuridik'],
-  Arxitektura: ['arxitektura', 'qurilish', 'dizayn'],
-  Iqtisod: ['iqtisod', 'moliya', 'bank', 'buxgalter'],
-  "San'at": ['dizayn', 'san\'at', 'tasviriy', 'media'],
-  Psixologiya: ['psixologiya', 'ijtimoiy'],
-  Biznes: ['biznes', 'iqtisod', 'menejment', 'boshqaruv'],
-  "Qishloq xo'jaligi": ['agronom', 'qishloq', 'veterinar', 'ekolog'],
-};
 
 export default function Results() {
   const t = useT();
@@ -191,7 +180,6 @@ export default function Results() {
   const growth = topCareer.career.subjects
     .filter(s => s.importance === 'yuqori' || s.importance === "o'rta")
     .slice(0, 3);
-  const keywords = CATEGORY_KEYWORDS[topCareer.career.category] ?? [topCareer.career.category.toLowerCase()];
   /**
    * Kasb katalogidagi HAQIQIY bog'lanishlar (`career_universities`). Avval bu
    * yerda faqat kategoriya so'zi dastur nomlaridan qidirilardi — natijada
@@ -203,17 +191,6 @@ export default function Results() {
   const catalogUnis = topCareer.career.universities
     .map(name => ({ name, uni: uniByName[name.trim().toLowerCase()] }))
     .slice(0, 4);
-  /** Bog'lanish bo'lmaganda — faqat nom mosligi, "taxminiy" deb belgilanadi. */
-  const looseUnis = uniList
-    .map(uni => ({
-      uni,
-      matches: uni.programs.filter(p =>
-        keywords.some(k => p.toLowerCase().includes(k.toLowerCase())),
-      ),
-    }))
-    .filter(entry => entry.matches.length > 0)
-    .sort((a, b) => b.matches.length - a.matches.length)
-    .slice(0, 3);
   const recommendedMentors = matchMentors(mentorItems, [topCareer.career.category, topCareer.career.title], 3);
   /**
    * Bosqichli ochilish ma'lumotlari. `useMemo` ishlatilmaydi: sahifada
@@ -224,20 +201,9 @@ export default function Results() {
     score: m.score,
     category: m.career.category,
   }));
-  /** «Yuqori» = katalogda raqami bo'lganlar tepada, qolganlari tartibda. */
-  const rankOf = (uni?: { ranking?: number }) =>
-    typeof uni?.ranking === 'number' && uni.ranking > 0 ? uni.ranking : 9999;
-  const revealUniversities =
-    catalogUnis.length > 0
-      ? [...catalogUnis]
-          .map(entry => ({ name: entry.name, uni: entry.uni, linked: true }))
-          .sort((a, b) => rankOf(a.uni) - rankOf(b.uni))
-          .slice(0, 5)
-      : looseUnis.map(entry => ({
-          name: entry.uni.name,
-          uni: entry.uni as CatalogUniversity | undefined,
-          linked: false,
-        }));
+  /** Rasmiy bog'lanish + dastur nom mosligi + Qoraqalpoqiston ustuvorligi. */
+  const revealUniversities = buildRevealUniversities(topCareer.career, uniList);
+  const revealMandatory = buildMandatorySubjects(revealUniversities);
   const revealSubjects: RevealSubject[] = topCareer.career.subjects
     .filter(s => s.importance === 'yuqori' || s.importance === "o'rta")
     .sort((a, b) => (a.importance === 'yuqori' ? 0 : 1) - (b.importance === 'yuqori' ? 0 : 1))
@@ -301,8 +267,11 @@ export default function Results() {
           careers={revealCareers}
           universities={revealUniversities}
           subjects={revealSubjects}
+          mandatorySubjects={revealMandatory}
           courses={revealCourses}
           leadTitle={topCareer.career.title}
+          confidence={scoring?.confidence.level ?? null}
+          answeredCount={scoring?.answeredCount ?? Object.keys(answers).length}
           onDone={closeReveal}
         />
       )}
@@ -656,41 +625,48 @@ export default function Results() {
               {t("{category} yo'nalishidagi OTMlar", { category: t(topCareer.career.category) })}
             </div>
             <div className="mt-4 space-y-3">
-              {catalogUnis.length > 0 ? (
-                catalogUnis.map(entry => (
-                  <div key={entry.name} className="flex items-center gap-4 rounded-3xl bg-white px-4 py-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-keleshek-purple-glow font-display text-xs font-extrabold text-keleshek-purple-dark">
-                      {entry.uni?.shortName ?? entry.name.slice(0, 3).toUpperCase()}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-keleshek-ink">{entry.name}</p>
-                      <p className="mt-0.5 truncate text-xs text-keleshek-muted">
-                        {entry.uni
-                          ? `${entry.uni.city}${entry.uni.hasGrant ? t(' · grant bor') : ''}`
-                          : t('Katalog bo‘limida topilmadi')}
-                      </p>
+              {revealUniversities.length > 0 ? (
+                revealUniversities.map(entry => (
+                  <div key={entry.name} className="rounded-3xl bg-white px-4 py-3">
+                    <div className="flex items-center gap-4">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-keleshek-purple-glow font-display text-xs font-extrabold text-keleshek-purple-dark">
+                        {entry.uni?.shortName ?? entry.name.slice(0, 3).toUpperCase()}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-keleshek-ink">{entry.name}</p>
+                        <p className="mt-0.5 truncate text-xs text-keleshek-muted">
+                          {entry.uni
+                            ? `${entry.uni.city}${entry.uni.hasGrant ? t(' · grant bor') : ''}`
+                            : t('Katalog bo‘limida topilmadi')}
+                        </p>
+                      </div>
+                      {entry.local && (
+                        <span className="shrink-0 rounded-full bg-keleshek-purple-glow px-2.5 py-1 text-[11px] font-bold text-keleshek-purple-dark">
+                          {t('Qoraqalpoqiston')}
+                        </span>
+                      )}
+                      {entry.linked ? (
+                        <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                          {t('Kasb bilan bog‘langan')}
+                        </span>
+                      ) : (
+                        <span className="shrink-0 text-xs font-semibold text-keleshek-muted">
+                          {t('{count} mos dastur', { count: entry.programs.length })}
+                        </span>
+                      )}
                     </div>
-                    <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-                      {t('Kasb bilan bog‘langan')}
-                    </span>
-                  </div>
-                ))
-              ) : looseUnis.length > 0 ? (
-                looseUnis.map(({ uni, matches }) => (
-                  <div key={uni.id} className="flex items-center gap-4 rounded-3xl bg-white px-4 py-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-keleshek-purple-glow font-display text-xs font-extrabold text-keleshek-purple-dark">
-                      {uni.shortName}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-keleshek-ink">{uni.name}</p>
-                      <p className="mt-0.5 truncate text-xs text-keleshek-muted">
-                        {uni.city} · {matches[0]}
-                        {uni.hasGrant ? t(' · grant bor') : ''}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-xs font-semibold text-keleshek-muted">
-                      {t('{count} mos dastur', { count: matches.length })}
-                    </span>
+                    {entry.programs.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5 pl-[3.75rem]">
+                        {entry.programs.map(program => (
+                          <span
+                            key={program}
+                            className="rounded-full border border-keleshek-border bg-keleshek-surface px-2.5 py-1 text-[11px] font-semibold text-keleshek-ink"
+                          >
+                            {program}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))
               ) : (
@@ -700,7 +676,7 @@ export default function Results() {
               )}
             </div>
             <p className="mt-3 text-xs leading-relaxed text-keleshek-muted">
-              {catalogUnis.length > 0
+              {revealUniversities.length > 0 && revealUniversities.every(entry => entry.linked)
                 ? t('Yashil belgi — kasb katalogidagi rasmiy bog‘lanish. Kirish ballari hali teksharilmagan.')
                 : t('Ro‘yxat dastur nomlaridagi so‘z mosligi bo‘yicha topildi — bu rasmiy tavsiya emas, tekshirish kerak.')}
             </p>

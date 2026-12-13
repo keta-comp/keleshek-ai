@@ -124,7 +124,7 @@ function LessonQuiz({ lesson, onPassed }: { lesson: DraftLesson; onPassed: () =>
     });
     setBusy(false);
     if (error || !data) {
-      setNotice(t('Server baholay olmadi: {message}', { message: error?.message ?? t('nomaʼlum xato') }));
+      setNotice(t('Javoblarni tekshirib bo‘lmadi — qayta urinib ko‘ring.'));
       return;
     }
     const res = data as unknown as {
@@ -140,7 +140,7 @@ function LessonQuiz({ lesson, onPassed }: { lesson: DraftLesson; onPassed: () =>
     } else if (res.total === 0) {
       // `grade_quiz()` `passed=true` deganida ham bu tarmoqqa tushadi:
       // baholaydigan savol yo‘q — «barcha javoblar to‘g‘ri» deb bo‘lmaydi.
-      setNotice(t('Bu darsda baholanadigan savol yo‘q — dasturda javob kaliti belgilanmagan.'));
+      setNotice(t('Bu darsda baholanadigan savol yo‘q.'));
     } else {
       setNotice(
         res.right === 0
@@ -154,7 +154,7 @@ function LessonQuiz({ lesson, onPassed }: { lesson: DraftLesson; onPassed: () =>
   if (state === 'empty') {
     return (
       <p className="p-5 text-sm leading-relaxed text-white/85">
-        {t("Bu darsda test savollari yo‘q yoki ular hali backend’da yaratilmagan. Test savollarini o‘qituvchi «Kurs dasturi» bo‘limidan qo‘shadi.")}
+        {t("Bu dars uchun test savollari yo’q.")}
       </p>
     );
   }
@@ -312,7 +312,7 @@ function LessonPlayer({ lesson, onClose, onToggle, onMarkDone, onProgress, onRef
 
       {checking ? (
         <div className="flex aspect-video items-center justify-center px-6 text-center text-xs text-white/85">
-          {t('Darsga yuklangan video bormi — tekshirilmoqda...')}
+          {t('Video yuklanmoqda...')}
         </div>
       ) : videoFile ? (
         <SecureVideoPlayer
@@ -340,19 +340,11 @@ function LessonPlayer({ lesson, onClose, onToggle, onMarkDone, onProgress, onRef
           {lesson.textContent}
         </div>
       ) : lesson.videoUrl ? (
-        <div className="p-6 text-sm leading-relaxed text-white/85">
-          {t('Video manba:')} <span className="break-all">{lesson.videoUrl}</span>
-          <p className="mt-2 text-xs text-white/85">
-            {t('Bu format brauzer pleyerida ochilmaydi — fayl Supabase Storage orqali berilganda to‘g‘ridan-to‘g‘ri ko‘riladi.')}
-          </p>
-        </div>
+        <div className="p-6 text-sm leading-relaxed text-white/85">{t('Bu videoni ko‘rsatib bo‘lmadi.')}</div>
       ) : (
         <div className="flex flex-col items-center justify-center gap-3 p-10 text-center">
           <FileText className="text-gray-600" size={26} />
           <p className="text-sm text-gray-400">{t('Bu darsda hali fayl yoki matn yo‘q')}</p>
-          <p className="max-w-sm text-xs leading-relaxed text-gray-500">
-            {t("O'qituvchi darsga video, matn yoki test kiritmagunicha bu joy bo‘sh qoladi — «tez orada» degan va'da berilmaydi.")}
-          </p>
         </div>
       )}
 
@@ -361,8 +353,8 @@ function LessonPlayer({ lesson, onClose, onToggle, onMarkDone, onProgress, onRef
       <div className="border-t border-gray-800 px-5 py-4">
         {videoFile ? (
           <p className="text-xs leading-relaxed text-white/85">
-            {t('Bu darsning yakunlanishi serverda hisoblanadi: videoning 95% koʻrilganda «bajarilgan» boʻladi.')}{' '}
-            {completed ? t('Hozir bajarilgan deb belgilangan.') : t('Tugmasini bosib belgilab boʻlmaydi.')}
+            {t('Video 95% ko‘rilganda dars bajarilgan hisoblanadi.')}{' '}
+            {completed ? t('Hozir bajarilgan deb belgilangan.') : t('Qo‘lda belgilab bo‘lmaydi.')}
           </p>
         ) : (
           <button
@@ -386,7 +378,6 @@ export default function CourseDetail() {
   const t = useT();
   const { id } = useParams<{ id: string }>();
   const [course, setCourse] = useState<CatalogCourse | null>(null);
-  const [fromDb, setFromDb] = useState(false);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(true);
   const [activeLesson, setActiveLesson] = useState<DraftLesson | null>(null);
@@ -415,7 +406,6 @@ export default function CourseDetail() {
       const result = await loadCourseById(id);
       if (!alive) return;
       setCourse(result.course);
-      setFromDb(result.fromDb);
       setLoading(false);
     })();
     return () => {
@@ -430,7 +420,6 @@ export default function CourseDetail() {
     if (!id) return;
     const result = await loadCourseById(id);
     setCourse(result.course);
-    setFromDb(result.fromDb);
   }, [id]);
   const stats = useMemo(() => (course ? courseStats(course) : { modules: 0, lessons: 0, minutes: 0, previews: 0 }), [course]);
   const enrollment = useMemo(() => enrollments.find(e => e.courseId === id), [enrollments, id]);
@@ -466,7 +455,7 @@ export default function CourseDetail() {
       <EmptyState
         icon={BookOpen}
         title={t('Kurs topilmadi')}
-        description={t("Bunday identifikatorli kurs maʼlumot bazasida ham, shu brauzerdagi lokal kurslarda ham yo‘q — havolani tekshiring.")}
+        description={t('Bunday kurs topilmadi — havolani tekshiring.')}
         action={{ label: t('Katalogga qaytish'), to: ROUTES.courses }}
       />
     );
@@ -488,13 +477,10 @@ export default function CourseDetail() {
       const first = course.modules.flatMap(m => m.lessons)[0];
       if (first) openLesson(first);
     } else {
-      // Store server xabarini saqlaydi (masalan «backend ulangachani…») —
-      // shu sababli bu yerda matn ixtiro qilinmaydi. Auth kutilganida esa
-      // SQL xatosini koʻrsatish foydasiz: kerakli amal — kirish.
       setNotice(
         result.reason === 'auth_required'
-          ? t('Bu amal uchun tizimga kirish kerak — sessiyangiz eskirgan yoki hisob oʻchirilgan boʻlishi mumkin.')
-          : (useLearningStore.getState().notice ?? t('Amaliyot bajarilmadi, qayta urinib ko‘ring.')),
+          ? t('Bu amal uchun tizimga kirish kerak.')
+          : t('Amal bajarilmadi — qayta urinib ko‘ring.'),
       );
     }
     setBusy(false);
@@ -512,9 +498,6 @@ export default function CourseDetail() {
           <div className="relative">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="rounded-full bg-keleshek-purple-glow px-3 py-1 font-semibold text-keleshek-purple-dark">{t(course.category)}</span>
-              <span className="rounded-full border border-keleshek-border px-3 py-1 text-keleshek-muted">
-                {fromDb ? t('maʼlumot bazasidagi kurs') : t('shu brauzerdagi kurs')}
-              </span>
               {course.hasCertificate && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-keleshek-border px-3 py-1 text-keleshek-muted">
                   <GraduationCap size={13} /> {t('sertifikat beriladi')}
@@ -580,7 +563,7 @@ export default function CourseDetail() {
               ? t('To‘lovsiz yozilish mumkin')
               : isPaymentProviderConfigured
                 ? t('To‘lov provayderi: {provider}', { provider: activePaymentProvider ?? '—' })
-                : t("To‘lov so‘rovi yaratiladi — tasdiq administrator tomonida (test rejimi)")}
+                : t('To‘lov administrator tasdig‘i bilan ochiladi')}
           </p>
 
           {pendingPayment ? (
@@ -590,7 +573,7 @@ export default function CourseDetail() {
                 {t('To‘lov tasdiqlanishi kutilmoqda')}
               </div>
               <p className="text-xs leading-relaxed text-keleshek-muted">
-                {t("{amount} so‘mlik so‘rov yaratildi. Pul hali yechilmadi, darslar hali ochilmadi — administrator to‘lovni tasdiqlagach yozuv «to‘langan»ga o‘tadi va sahifani yangilash kifoya.", { amount: formatNumber(course.price) })}
+                {t("{amount} so‘mlik to‘lov so‘rovi yuborildi — pul hali yechilmadi. Tasdiqlangach darslar ochiladi.", { amount: formatNumber(course.price) })}
               </p>
               <button
                 type="button"
@@ -648,7 +631,7 @@ export default function CourseDetail() {
                 {t('Sotib olish uchun tizimga kiring')}
               </Link>
               <p className="mt-3 text-xs leading-relaxed text-keleshek-muted">
-                {t('Toʻlov soʻrovi hisobingizga bogʻlanadi, shuning uchun avval kiring. Pul birinchi bosishda yechilmaydi — administrator tasdigʻigacha kurs yopiq qoladi.')}
+                {t('Toʻlov hisobingizga bogʻlanadi, shuning uchun avval kiring. Pul administrator tasdiqlaguncha yechilmaydi.')}
               </p>
             </>
           ) : (
@@ -667,7 +650,7 @@ export default function CourseDetail() {
                   <Link to={ROUTES.auth} className="font-semibold text-keleshek-purple-dark hover:underline">
                     {t('tizimga kiring')}
                   </Link>
-                  {t('; aks holda yozuv faqat shu brauzerda qoladi.')}
+                  {t('.')}
                 </p>
               )}
             </>
@@ -727,7 +710,7 @@ export default function CourseDetail() {
 
         {stats.modules === 0 ? (
           <p className="mt-5 rounded-3xl bg-keleshek-surface p-5 text-sm text-keleshek-muted">
-            {t('Bu kursda hali modul va darslar yo‘q. O‘qituvchi «{route}» sahifasidan dasturni to‘ldiradi.', { route: ROUTES.teacherDashboard })}
+            {t('Bu kursda hali modul va darslar yo‘q.')}
           </p>
         ) : (
           <div className="mt-5 space-y-3">

@@ -186,9 +186,7 @@ export default function Directions() {
           {t('Qaysi kodga, qaysi ikki fandan topshiriladi?')}
         </h1>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-keleshek-muted">
-          {t(
-            'Katalog — milliy tasnifdagi 8 xonali yoʻnalish kodlari va ulardagi Fan-1 / Fan-2 juftligi. Har qator qabul qoidasi jadvalidagi oʻz qatori raqami bilan keladi; jadvaldan tashqaridagi maʼlumot qoʻshilmagan.',
-          )}
+          {t('Milliy tasnifdagi 8 xonali yoʻnalish kodlari va ulardagi Fan-1 / Fan-2 juftligi — bir joyda.')}
         </p>
         <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-semibold">
           <span className="rounded-full bg-keleshek-purple-glow px-3 py-1.5 text-keleshek-purple-dark">
@@ -199,9 +197,6 @@ export default function Directions() {
           </span>
           <span className="rounded-full bg-keleshek-surface px-3 py-1.5 text-keleshek-ink">
             {t('{count} ta kasb qamlangan', { count: careers.filter(c => (careerCounts[c.slug] ?? 0) > 0).length })}
-          </span>
-          <span className="rounded-full bg-keleshek-surface px-3 py-1.5 text-keleshek-muted">
-            {catalog.source === 'db' ? t('Bazadagi rasmiy tasnif') : t('Statik nusxa — baza ulangach yangilanadi')}
           </span>
         </div>
       </motion.div>
@@ -300,11 +295,6 @@ export default function Directions() {
                       {dir.code}
                     </span>
                     <p className="min-w-0 flex-1 text-sm font-semibold leading-snug text-keleshek-ink">{t(dir.name)}</p>
-                    {dir.verification !== 'verified' && (
-                      <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900">
-                        {t('manba tekshirilmoqda')}
-                      </span>
-                    )}
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-keleshek-ink">
                     <span className="rounded-full bg-keleshek-surface px-2.5 py-1">
@@ -346,7 +336,7 @@ export default function Directions() {
             <EmptyState
               title={t('Bu shartlar boʻyicha yoʻnalish topilmadi')}
               description={t(
-                'Kodni toʻliq yozib koʻring yoki filtrni boʻshatiling — katalogda {count} ta qator bor.',
+                'Kodni toʻliq yozib koʻring yoki filtrni boʻshatiling — katalogda {count} ta yoʻnalish bor.',
                 { count: list.length },
               )}
               action={{ label: t('Filtrni tozalash'), onClick: reset }}
@@ -414,9 +404,7 @@ export default function Directions() {
               <li>{t('3. Fan-1 va Fan-2 boʻyicha tayyorlaning — ularning ogʻirligi har xil.')}</li>
             </ol>
             <p className="mt-3 text-[11px] leading-relaxed text-keleshek-muted">
-              {t(
-                'Fanlar qabul qoidasi jadvalidagi Fan-1 / Fan-2. Qoraqalpoqistondagi muassasalarda «Ona tili» fani Qoraqalpoq tili hisoblanadi; kod va fanlarni hujjat topshirishdan oldin manbada qayta tekshiring.',
-              )}
+              {t('Qoraqalpoqistondagi muassasalarda «Ona tili» fani Qoraqalpoq tili hisoblanadi.')}
             </p>
             <Link
               to={ROUTES.test}

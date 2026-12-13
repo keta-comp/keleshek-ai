@@ -23,7 +23,6 @@ import {
   Plus,
   Route,
   Scale,
-  ShieldAlert,
   Sprout,
   Stethoscope,
   Target,
@@ -126,9 +125,9 @@ type LandingPlan = {
 };
 
 /**
- * Tarif kartalari. Narx frontend'da yozilmagan — `subscription_plans`
- * jadvalidan keladi (`usePricing`); baza javob bermaganda migratsiyadagi
- * seed qiymati ishlatiladi va manba ostida ochiq aytiladi.
+ * Tarif kartalari. Narx frontend'da yozilmagan — `usePricing` orqali
+ * `subscription_plans` tarifi o'qiladi; baza javob bermaganda
+ * migratsiyadagi seed qiymati ishlatiladi.
  */
 function buildPlans(premiumAmount: number | null): LandingPlan[] {
   const sellable = isPaymentProviderConfigured;
@@ -153,9 +152,7 @@ function buildPlans(premiumAmount: number | null): LandingPlan[] {
       name: 'Premium',
       price: premiumAmount,
       period: "so'm / oy",
-      note: sellable
-        ? 'Oylik obuna — holat faqat to\'lov provayderi tasdig\'i bilan o\'zgaradi.'
-        : 'To\'lov tizimi ulanmagan — hozircha sotib olinmaydi.',
+      note: sellable ? 'Oylik obuna.' : 'To\'lov vaqtincha mavjud emas.',
       features: [
         'Barcha bepul imkoniyatlar',
         'Premium kurslar (hozircha mavjud emas)',
@@ -178,7 +175,7 @@ function schoolPlanLabel(code: string): string {
 const faqs = [
   {
     q: 'Platformadan foydalanish bepulmi?',
-    a: 'Ro\'yxatdan o\'tish, onboarding, kasb testi, AI tahlil, yo\'l xaritasi va bepul kurslar — hammasi bepul. To\'lov tizimi hali ulanmagan, shuning uchun kartadan pul yechilmaydi; tarif holatini "Narxlar" sahifasidan ko\'rasiz.',
+    a: 'Ro\'yxatdan o\'tish, onboarding, kasb testi, AI tahlil, yo\'l xaritasi va bepul kurslar — hammasi bepul. Premium uchun to\'lov vaqtincha mavjud emas.',
   },
   {
     q: 'Kasb testi qancha vaqt oladi?',
@@ -186,11 +183,11 @@ const faqs = [
   },
   {
     q: 'Natijalar qayerda saqlanadi?',
-    a: 'Javob va hisoblangan natijalar profilingizga bog\'lanib, ma\'lumotlar bazasida saqlanadi. Kirish qilgan har qanday qurilmadan "Test natijalari" bo\'limida ko\'rasiz.',
+    a: 'Javob va hisoblangan natijalar profilingizga bog\'lanadi. Kirish qilgan har qanday qurilmadan "Test natijalari" bo\'limida ko\'rasiz.',
   },
   {
     q: 'Universitet ma\'lumotlari qanchalik ishonchli?',
-    a: 'Katalogdagi ma\'lumotlar ochiq manbalardan yig\'ilgan. Qabul narxlari, grant va fan kombinatsiyalari yildan-yilga o\'zgaradi, shuning uchun tanlovdan oldin universitetning rasmiy saytini tekshirishni tavsiya qilamiz.',
+    a: 'Qabul narxlari, grant va fan kombinatsiyalari yildan-yilga o\'zgaradi, shuning uchun tanlovdan oldin universitetning rasmiy saytini tekshirishni tavsiya qilamiz.',
   },
   {
     q: 'Testni qayta topshira olamanmi?',
@@ -391,8 +388,8 @@ function MatchPreview({ catalog }: { catalog: CareerCatalog | null }) {
         </div>
         <p className="mb-4 text-[12.5px] text-keleshek-muted">
           {matches.length > 0
-            ? t("Bu — siz topshirgan testning haqiqiy ballari. Administrator kasb kartasini tahrirlasa, shu ro'yxat ham yangilanadi.")
-            : t("Kasb testi hali topshirilmagan — quyidagilar katalog ro'yxati, moslik foizi emas. Testni topshirgach shu yerda sizning ballaringiz chiqadi.")}
+            ? t("Bu — siz topshirgan testning haqiqiy natijalari.")
+            : t("Kasb testi hali topshirilmagan. Testni topshirgach shu yerda sizning natijalaringiz chiqadi.")}
         </p>
 
         <div className="space-y-2.5">
@@ -478,21 +475,12 @@ export default function Home() {
      ketmaydi. */
   const marqueeDuration = `${Math.max(90, marqueeUnis.length * 6.7)}s`;
 
-  /* `src` — son qayerdan kelishi. Katalog sonlari bazadan o'qiladi (statik
-     nusxaga qaytadi), `ilova` esa sahifaning o'zida belgilangan ro'yxat:
-     buni yashirib "jonli ma'lumot" deb ko'rsatish mumkin emas. */
   const stats = [
-    { value: careerCount, label: 'Kasb yo\'nalishi', src: 'careers' },
-    { value: uniCount, label: 'Universitet ma\'lumotlari', src: 'universities' },
-    { value: `${steps.length}`, label: 'AI tahlil bosqichi', src: 'ilova' },
-    { value: `${BANK_CATEGORIES.length}`, label: 'Test bo\'limi', src: 'test-bank' },
+    { value: careerCount, label: 'Kasb yo\'nalishi' },
+    { value: uniCount, label: 'Universitet ma\'lumotlari' },
+    { value: `${steps.length}`, label: 'AI tahlil bosqichi' },
+    { value: `${BANK_CATEGORIES.length}`, label: 'Test bo\'limi' },
   ];
-
-  /* Katalog bazadan o'qilmasa statik faylga qaytadi. Raqamlar «jonli»
-     ko'rinishi xato — manba ostida ochiq aytiladi (Universities/Careers
-     sahifalari ham shu usulda). */
-  const catalogStatic = catalog?.source === 'static' || careerCatalog?.source === 'static';
-  const catalogNotice = catalogStatic ? catalog?.notice ?? careerCatalog?.notice ?? null : null;
 
   /*
    * Yorliqlardagi raqamlar `stats` bilan bir xil manbadan keladi: katalog
@@ -620,18 +608,9 @@ export default function Home() {
                   {stat.value}
                 </p>
                 <p className="mt-1 text-xs text-keleshek-muted">{t(stat.label)}</p>
-                <p className="mt-1 font-mono text-[10.5px] leading-none text-keleshek-muted">
-                  {t(stat.src)}
-                </p>
               </div>
             ))}
           </Reveal>
-          {catalogNotice && (
-            <p className="mx-auto mt-3 flex max-w-3xl items-start justify-center gap-2 px-4 text-center text-xs leading-relaxed text-keleshek-muted">
-              <ShieldAlert size={13} className="mt-0.5 shrink-0" />
-              <span>{catalogNotice}</span>
-            </p>
-          )}
 
           {/* Real statistika kartalari — o'quvchilar, o'qituvchilar, kurslar.
               Uchala son ham `landing_counters()` agregatidan: baza javob
@@ -997,13 +976,6 @@ export default function Home() {
                 </ul>
               </div>
             </Reveal>
-          )}
-
-          {pricing?.source === 'seed' && pricing.notice && (
-            <p className="mt-4 flex items-start justify-center gap-2 text-center text-[12px] leading-relaxed text-keleshek-muted">
-              <ShieldAlert size={13} className="mt-0.5 shrink-0" />
-              <span>{t(pricing.notice)}</span>
-            </p>
           )}
         </div>
       </section>

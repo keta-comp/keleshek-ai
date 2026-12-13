@@ -185,25 +185,3 @@ export function resolveCareer(career: Career, catalog: CareerCatalog | null): Ca
   if (twin) return { ...twin, verification: 'unverified', sourceUrl: null, fromDb: false };
   return { ...career, verification: 'unverified', sourceUrl: null, fromDb: false };
 }
-
-/**
- * Sahifa ustidagi manba eslatmasi. `level` foizlari — katalogga kiritilgan
- * taxminiy miqyos, o'lchangan natija emas; uni «haqiqiy ball» deb
- * ko'rsatmaymiz.
- */
-export function careerProvenance(catalog: CareerCatalog | null): string {
-  if (!catalog) return '';
-  if (catalog.source === 'static') {
-    return tr(
-      "Kasblar kartasi statik fayldan o'qildi — ma'lumot bazasi ulanganda admin panelidagi tahrirlar shu sahifaga chiqadi.",
-    );
-  }
-  const unverified = catalog.list.filter(c => c.verification !== 'verified').length;
-  if (unverified === 0) {
-    return tr("Kasblar ma'lumot bazasidan o'qildi va administrator tomonidan tasdiqlangan.");
-  }
-  return tr(
-    "Kasblar ma'lumot bazasidan o'qildi. {n} ta karta hali administrator tomonidan tasdiqlanmagan — maosh va ko'nikma foizlari taxminiy.",
-    { n: unverified },
-  );
-}

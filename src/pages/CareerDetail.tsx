@@ -3,10 +3,10 @@ import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight, BarChart3, BookOpen, Briefcase, Building2, Check, ChevronRight,
-  Clock, GraduationCap, Sparkles, Star, TrendingUp, Users, Wallet, ShieldAlert
+  Clock, GraduationCap, Sparkles, Star, TrendingUp, Users, Wallet
 } from 'lucide-react';
 import { useCareerCatalog } from '../hooks/useCareerCatalog';
-import { careerProvenance, findCareer } from '../lib/careerSource';
+import { findCareer } from '../lib/careerSource';
 import { useUniversityCatalog } from '../hooks/useUniversityCatalog';
 import { useDirectionCatalog } from '../hooks/useDirectionCatalog';
 import { directionsForCareer } from '../lib/directionSource';
@@ -85,9 +85,7 @@ export default function CareerDetail() {
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-keleshek-surface px-6 text-center">
         <p className="font-display text-2xl font-bold text-keleshek-ink">{t('Kasb topilmadi')}</p>
         <p className="max-w-md text-sm leading-relaxed text-keleshek-muted">
-          {careerCatalog.source === 'db'
-            ? t("Bunda slug bilan kasb ma'lumot bazasida yo'q ({count} ta faol karta o'qildi). Yangi kasbni administrator panelidagi «Kasblar» bo'limidan qo'shish kerak.", { count: careerCatalog.list.length })
-            : t("Bu slug statik kasblar kartasida yo'q va ma'lumot bazasi ulang holda ham topilmadi.")}
+          {t("Bu so'rov bo'yicha ma'lumot topilmadi.")}
         </p>
         <Link to="/kasblar" className="btn-k btn-primary px-5 py-2.5 text-sm">
           {t("Kasblar ro'yxatiga qaytish")}
@@ -231,25 +229,18 @@ export default function CareerDetail() {
               <section className="glass rounded-5xl p-6 sm:p-8">
                 <h2 className="mb-3 font-display text-xl font-bold text-keleshek-ink">{t('Bu kasb haqida')}</h2>
                 <p className="leading-relaxed text-keleshek-muted">{t(career.longDescription)}</p>
-                <p className="mt-4 flex items-start gap-2 rounded-2xl bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
-                  <ShieldAlert size={14} className="mt-0.5 shrink-0" />
-                  <span>
-                    {careerProvenance(careerCatalog)}
-                    {career.sourceUrl && (
-                      <>
-                        {' '}
-                        <a
-                          href={career.sourceUrl}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="font-semibold text-keleshek-purple-dark hover:underline"
-                        >
-                          {t("Manbani ko'rish")}
-                        </a>
-                      </>
-                    )}
-                  </span>
-                </p>
+                {career.sourceUrl && (
+                  <p className="mt-4 text-xs text-keleshek-muted">
+                    <a
+                      href={career.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="font-semibold text-keleshek-purple-dark hover:underline"
+                    >
+                      {t("Manbani ko'rish")}
+                    </a>
+                  </p>
+                )}
               </section>
 
               <section className="glass rounded-5xl p-6 sm:p-8">
@@ -313,38 +304,33 @@ export default function CareerDetail() {
           {activeTab === 'koknikmalar' && (
             <section className="glass rounded-5xl p-6 sm:p-8">
               <h2 className="mb-1 font-display text-xl font-bold text-keleshek-ink">{t("Kerakli ko'nikmalar")}</h2>
-              <p className="mb-2 text-sm text-keleshek-muted">
+              <p className="mb-6 text-sm text-keleshek-muted">
                 {t("{career} bo'lish uchun rivojlantirishingiz kerak bo'lgan asosiy qobiliyatlar.", { career: t(career.title) })}
               </p>
               {career.skills.length === 0 ? (
-                <p className="mb-6 rounded-2xl bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
-                  {t("Bu kasb uchun bazada hali ko'nikma kiritilmagan — ro'yxatni administrator panelidan to'ldirish kerak.")}
+                <p className="rounded-2xl bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
+                  {t("Ko'nikmalar bo'yicha ma'lumot topilmadi.")}
                 </p>
               ) : (
-                <>
-                  <p className="mb-6 text-xs text-keleshek-muted">
-                    {t('Foizlar — kasb kartasiga kiritilgan taxminiy miqyos, o\'lchangan imtihon natijasi emas.')}
-                  </p>
-                  <div className="space-y-5">
-                    {career.skills.map(skill => (
-                      <div key={skill.name}>
-                        <div className="mb-2 flex items-center justify-between">
-                          <span className="text-sm font-medium text-keleshek-ink">{t(skill.name)}</span>
-                          <span className="text-sm font-bold text-keleshek-purple-dark">{skill.level}%</span>
-                        </div>
-                        <div className="h-2.5 overflow-hidden rounded-full bg-keleshek-surface">
-                          <motion.div
-                            className="h-full rounded-full bg-gradient-to-r from-keleshek-purple to-keleshek-purple-light"
-                            initial={{ width: 0 }}
-                            whileInView={{ width: `${skill.level}%` }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.7 }}
-                          />
-                        </div>
+                <div className="space-y-5">
+                  {career.skills.map(skill => (
+                    <div key={skill.name}>
+                      <div className="mb-2 flex items-center justify-between">
+                        <span className="text-sm font-medium text-keleshek-ink">{t(skill.name)}</span>
+                        <span className="text-sm font-bold text-keleshek-purple-dark">{skill.level}%</span>
                       </div>
-                    ))}
-                  </div>
-                </>
+                      <div className="h-2.5 overflow-hidden rounded-full bg-keleshek-surface">
+                        <motion.div
+                          className="h-full rounded-full bg-gradient-to-r from-keleshek-purple to-keleshek-purple-light"
+                          initial={{ width: 0 }}
+                          whileInView={{ width: `${skill.level}%` }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.7 }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               )}
             </section>
           )}
@@ -356,8 +342,8 @@ export default function CareerDetail() {
                 {t("{career} kasbi uchun maktab va kollej davrida kuchli bilishingiz shart bo'lgan fanlar.", { career: t(career.title) })}
               </p>
               {career.subjects.length === 0 ? (
-                <p className="mb-6 rounded-2xl bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
-                  {t("Bu kasb uchun bazada hali fan kiritilmagan — ularni administrator panelidagi kasb kartasidan qo'shish kerak.")}
+                <p className="rounded-2xl bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
+                  {t("Fanlar bo'yicha ma'lumot topilmadi.")}
                 </p>
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -389,7 +375,7 @@ export default function CareerDetail() {
             <section className="glass rounded-5xl p-6 sm:p-8">
               <h2 className="mb-1 font-display text-xl font-bold text-keleshek-ink">{t("Qayerda o'qish mumkin")}</h2>
               <p className="mb-6 text-sm text-keleshek-muted">
-                {t("Katalogdagi mos muassasalar — ro'yxat tartibi uchun hisoblanadi, kirish kafolati emas.")}
+                {t('Katalogdagi mos muassasalar.')}
               </p>
               {matchedUniversities.length > 0 ? (
                 <div className="space-y-3">
@@ -458,7 +444,7 @@ export default function CareerDetail() {
                 </div>
               ) : (
                 <p className="rounded-2xl bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
-                  {t("Bu kasb kartasiga hali muassasa bog'lanmagan va katalogdan ham mos yozuv chiqmadi — «Universitetlar» sahifasidan yo'nalishlar bo'yicha qidirib ko'ring.")}
+                  {t("Bu kasb bo'yicha muassasa topilmadi — «Universitetlar» sahifasidan yo'nalishlar bo'yicha qidirib ko'ring.")}
                 </p>
               )}
               <Link to="/universitetlar" className="mt-6 flex items-center gap-1 text-sm font-medium text-keleshek-purple-dark hover:underline">
@@ -474,8 +460,8 @@ export default function CareerDetail() {
               </h2>
               <p className="mb-6 text-sm text-keleshek-muted">
                 {careerDirections.length
-                  ? t('8 xonali kod va kirish fanlari — qabul qoidasi jadvalidan olingan.')
-                  : t('Bu kasb uchun yo‘nalish kodlari hali kiritilmagan — ro‘yxat rasmiy manbalardan to‘ldirilmoqda.')}
+                  ? t("Kasbga mos 8 xonali yo'nalish kodlari va kirish fanlari.")
+                  : t("Bu kasb uchun yo'nalish kodlari topilmadi.")}
               </p>
               {careerDirections.length > 0 && (
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -488,11 +474,6 @@ export default function CareerDetail() {
                         <p className="min-w-0 flex-1 text-sm font-semibold leading-snug text-keleshek-ink">
                           {t(dir.name)}
                         </p>
-                        {dir.verification !== 'verified' && (
-                          <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900">
-                            {t('manba tekshirilmoqda')}
-                          </span>
-                        )}
                       </div>
                       <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-keleshek-ink">
                         <span className="rounded-full bg-white px-2.5 py-1">
@@ -527,7 +508,7 @@ export default function CareerDetail() {
               <section className="glass rounded-5xl p-6 sm:p-8">
                 <h2 className="mb-1 font-display text-xl font-bold text-keleshek-ink">{t('Maosh bosqichlari')}</h2>
                 <p className="mb-6 text-sm text-keleshek-muted">
-                  {t("{career} kasbida maosh boshlang‘ich darajadan yuqori lavozimgacha o‘sadi. Quyidagi uchta raqam — kasb uchun keltirilgan maosh oralig‘idan olingan: boshlanish, o‘rtacha va chekka qiymat.", { career: t(career.title) })}
+                  {t("{career} kasbida maosh boshlang‘ich darajadan yuqori lavozimgacha o‘sadi.", { career: t(career.title) })}
                 </p>
                 {salaryLadder.length ? (
                   <div className="grid gap-3 sm:grid-cols-3">
@@ -553,12 +534,9 @@ export default function CareerDetail() {
                   </div>
                 ) : (
                   <p className="rounded-4xl bg-keleshek-surface p-5 text-sm text-keleshek-muted">
-                    {t('Bu kasb uchun maosh oralig‘i ko‘rsatilmagan: daromad sohaning kengligi va loyihadan loyihaga farq qiladi. Aniq raqamni berish uchun mustaqil ma‘lumot kerak.')}
+                    {t('Bu kasb uchun maosh oralig‘i ko‘rsatilmagan.')}
                   </p>
                 )}
-                <p className="mt-4 text-xs leading-relaxed text-keleshek-muted">
-                  {t('Raqamlar kasb kartasidagi ochiq eʼlonlar va umumiy bozor taxminidan olingan — haqiqiy daromad hududga, tajribaga va tashkilotga qarab farq qiladi. Admin panelda bu oraliq yangilanadi.')}
-                </p>
               </section>
 
               <section className="glass rounded-5xl p-6 sm:p-8">
@@ -621,7 +599,7 @@ export default function CareerDetail() {
                       <span className="font-semibold">
                         {t(demandLabel[career.demand] ?? career.demand)}
                       </span>{' '}
-                      {t("deb belgilangan. Aniq foizli prognoz berilmaydi — buncha ma‘lumot manbalarimizda yo‘q.")}
+                      {t('deb belgilangan.')}
                     </p>
                   </div>
                 </div>

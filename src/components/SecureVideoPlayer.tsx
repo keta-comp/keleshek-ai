@@ -3,7 +3,6 @@ import { Play, Pause, Volume2, VolumeX, Maximize, Minimize, Settings, SkipBack, 
 import { cn } from '../lib/utils';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { useT } from '../i18n/hooks';
-import type { Vars } from '../i18n';
 
 interface SecureVideoPlayerProps {
   videoId: string;
@@ -42,25 +41,21 @@ async function callPlayback(action: string, payload: Record<string, unknown> = {
   return { ok: true, status, data: (data as Record<string, unknown>) ?? null, message: null };
 }
 
-/** Xabar kaliti — o'zbekcha asl matn + `{...}` o'rinlari. Render paytida tarjima qilinadi. */
+/** Xabar kaliti — o'zbekcha asl matn. Render paytida tarjima qilinadi. */
 interface PlayerError {
   source: string;
-  vars?: Vars;
 }
 
 /**
  * Xato holati foydalanuvchiga sababi bilan aytiladi — «biror narsa yuklanmoqda» emas.
- * Matn `t()` orqali o'tadi, shuning uchun bu yerda faqat kalit va o'rinlar qaytadi.
+ * Matn `t()` orqali o'tadi, shuning uchun bu yerda faqat kalit qaytadi.
  */
 function playbackErrorText(res: PlaybackResponse): PlayerError {
-  if (res.status === 0) return { source: "Video serveri ulang emas — yuklangan fayl lokal rejimda ko'rsatilmaydi." };
+  if (res.status === 0) return { source: 'Videoni yuklab bo‘lmadi — qayta urinib ko‘ring.' };
   if (res.status === 401) return { source: "Videoni ko'rish uchun tizimga kirish kerak." };
   if (res.status === 403) return { source: "Bu videoni ko'rish huquqingiz yo'q — kursga yozilgach ochiladi." };
-  if (res.status === 404) return { source: 'Bu dars uchun yuklangan video fayli topilmadi.' };
-  return {
-    source: 'Video sessiyasi ochilmadi{detail}.',
-    vars: { detail: res.message ? `: ${res.message.slice(0, 120)}` : '' },
-  };
+  if (res.status === 404) return { source: 'Bu dars uchun video fayli topilmadi.' };
+  return { source: 'Videoni ochib bo‘lmadi — qayta urinib ko‘ring.' };
 }
 
 export default function SecureVideoPlayer({
@@ -368,7 +363,7 @@ export default function SecureVideoPlayer({
       <div className="aspect-video bg-gray-900 flex items-center justify-center rounded-xl">
         <div className="text-center text-white p-8">
           <AlertTriangle className="mx-auto mb-4 text-red-400" size={48} />
-          <p className="text-lg font-medium">{t(error.source, error.vars)}</p>
+          <p className="text-lg font-medium">{t(error.source)}</p>
         </div>
       </div>
     );

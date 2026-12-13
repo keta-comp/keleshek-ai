@@ -2,11 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Clock, CloudOff, Database,
-  Loader2, RefreshCw, Save, Target, TriangleAlert,
+  AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Clock,
+  Loader2, RefreshCw, Target, TriangleAlert,
 } from 'lucide-react';
 import { useTestStore } from '../stores/testStore';
-import { bankProvenance } from '../lib/assessmentSource';
 import { hiddenQuestionCount, visibleQuestions } from '../lib/adaptiveBank';
 import { BANK_CATEGORIES } from '../lib/assessmentBankMapper';
 import type { AnswerMap } from '../lib/assessmentScoring';
@@ -36,8 +35,7 @@ export default function Test() {
   const navigate = useNavigate();
   const {
     index, answers, setAnswer, nextStep, prevStep, goToStep, finish,
-    resetTest, sync, syncError, setUser, hasProgress,
-    questions, bankSource, bankNotice, syncNotice, loadBank,
+    resetTest, sync, setUser, hasProgress, questions, loadBank,
   } = useTestStore();
   const { user, profile, initialized } = useAuthStore();
   const [askingRestart, setAskingRestart] = useState(false);
@@ -53,7 +51,7 @@ export default function Test() {
     setUser(user?.id ?? null);
   }, [user, setUser]);
 
-  // Bank bazadan keladi; kelmasa statik fayl ishlatiladi va sahifa buni yozadi.
+  // Bank bazadan keladi; kelmasa statik fayl ishlatiladi.
   useEffect(() => {
     void loadBank();
   }, [loadBank]);
@@ -165,7 +163,6 @@ export default function Test() {
               <Clock size={14} />
               {t('Taxminiy vaqt: 12–15 daqiqa')}
             </span>
-            <SyncBadge sync={sync} offline={Boolean(syncError)} />
             <button
               onClick={leaveToDashboard}
               title={t('Javoblaringiz saqlanadi — istalgan payt qaytib davom ettirishingiz mumkin.')}
@@ -175,19 +172,6 @@ export default function Test() {
               {t('Testni o‘tkazib yuborish')}
             </button>
           </div>
-        </div>
-
-        <div className="mt-4 space-y-2">
-          <p className="flex items-start gap-2 rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
-            <Database size={14} className="mt-0.5 shrink-0" />
-            {bankProvenance({ questions, source: bankSource, notice: bankNotice })}
-          </p>
-          {syncNotice && (
-            <p className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800">
-              <TriangleAlert size={14} className="mt-0.5 shrink-0" />
-              {syncNotice}
-            </p>
-          )}
         </div>
 
         {askingRestart && (
@@ -468,9 +452,6 @@ export default function Test() {
                   );
                 })}
               </div>
-              <p className="mt-4 text-xs leading-relaxed text-keleshek-muted">
-                {t('Javoblaringiz avtomatik saqlanadi — sahifani yopib, keyinroq davom ettirishingiz mumkin.')}
-              </p>
             </div>
           </div>
         </div>
@@ -522,39 +503,5 @@ function SliderAnswer({
         ))}
       </div>
     </div>
-  );
-}
-
-function SyncBadge({ sync, offline }: { sync: string; offline: boolean }) {
-  const t = useT();
-  if (offline) {
-    return (
-      <span className="flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 font-medium text-amber-700">
-        <CloudOff size={14} />
-        {t('Serverga saqlanmadi')}
-      </span>
-    );
-  }
-  if (sync === 'saving') {
-    return (
-      <span className="flex items-center gap-1.5 rounded-full bg-keleshek-purple-glow px-3 py-1 font-medium text-keleshek-purple-dark">
-        <Loader2 size={14} className="animate-spin" />
-        {t('Saqlanmoqda')}
-      </span>
-    );
-  }
-  if (sync === 'saved') {
-    return (
-      <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 font-medium text-emerald-700">
-        <Save size={14} />
-        {t('Serverda saqlandi')}
-      </span>
-    );
-  }
-  return (
-    <span className="flex items-center gap-1.5 rounded-full bg-keleshek-surface px-3 py-1 font-medium text-keleshek-muted">
-      <Save size={14} />
-      {t('Bu brauzerda saqlanmoqda')}
-    </span>
   );
 }

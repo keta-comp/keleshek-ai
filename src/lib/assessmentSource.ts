@@ -93,19 +93,3 @@ export function loadAssessmentBank(force = false): Promise<AssessmentBank> {
   })();
   return cached;
 }
-
-/**
- * Test sahifasi ustidagi manba eslatmasi. Ballar taxmin emas — ular shu
- * bankning og'irliklaridan hisoblanadi, shuning uchun bank manbani ko'rsatish
- * natijaning qaysi versiyadan kelishini ham aytadi.
- */
-export function bankProvenance(bank: AssessmentBank | null): string {
-  if (!bank) return '';
-  if (bank.source === 'db') {
-    return tr(
-      "Savollar banki ma'lumot bazasidan o'qildi — {count} ta savol. Administrator bankni tahrirlasa, keyingi urinish shu tahrirdan boshlanadi.",
-      { count: bank.questions.length },
-    );
-  }
-  return bank.notice ?? tr("Savollar banki kod ichidagi statik fayldan o'qildi.");
-}

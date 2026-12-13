@@ -371,8 +371,7 @@ export default function Results() {
             </div>
             {scoring && (
               <p className="mt-2 text-center text-xs text-keleshek-muted">
-                {scoring.riasecCode.map(c => t(RIASEC_DOMAINS[c]?.nameUz ?? c)).join(', ')}.{' '}
-                {t("Ko'rsatkichlar javoblaringizdagi og'irliklardan hisoblangan.")}
+                {scoring.riasecCode.map(c => t(RIASEC_DOMAINS[c]?.nameUz ?? c)).join(', ')}
               </p>
             )}
           </div>
@@ -450,15 +449,6 @@ export default function Results() {
                 </ul>
               </div>
             )}
-
-            <p className="mt-4 text-xs leading-relaxed text-keleshek-muted">
-              {t('Katalogda hozircha {count} ta yo‘nalish o‘lchanadi — boshqa kasblar natijada ko‘rinmaydi. Ishonch {percent}% qamrov va {answered}/{total} javobdan hisoblangan.', {
-                count: scoring.careers.length,
-                percent: Math.round((scoredTop?.coverage ?? 0) * 100),
-                answered: scoring.answeredCount,
-                total: scoring.totalQuestions,
-              })}
-            </p>
           </div>
         )}
 
@@ -525,9 +515,6 @@ export default function Results() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-keleshek-muted">
-              {t("Foizlar kasb kartasidagi ko'nikmalar ahamiyati — sizning javoblaringiz emas.")}
-            </p>
           </div>
 
           <div className="glass rounded-5xl bg-white/70 p-6">
@@ -603,7 +590,7 @@ export default function Results() {
               <p className="mt-4 text-sm text-white/75">
                 {aiLoading
                   ? t('Maslahat tayyorlanmoqda...')
-                  : aiNote ?? t("AI maslahati hozircha mavjud emas — backend sozlangach avtomatik ko'rinadi.")}
+                  : aiNote ?? t('AI maslahati hozircha mavjud emas.')}
               </p>
             )}
           </div>
@@ -633,11 +620,6 @@ export default function Results() {
               <BookOpen size={14} className="text-keleshek-purple" />
               {t("Rasmiy o'qish yo'nalishlari")}
             </div>
-            <span className="text-[11px] font-semibold text-keleshek-muted">
-              {directionCatalog?.source === 'db'
-                ? t('Bazadagi rasmiy tasnif')
-                : t('Statik nusxa — baza ulangach yangilanadi')}
-            </span>
           </div>
           {careerDirections.length > 0 ? (
             <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
@@ -650,11 +632,6 @@ export default function Results() {
                     <p className="min-w-0 flex-1 text-sm font-semibold leading-snug text-keleshek-ink">
                       {t(dir.name)}
                     </p>
-                    {dir.verification !== 'verified' && (
-                      <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900">
-                        {t('manba tekshirilmoqda')}
-                      </span>
-                    )}
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-keleshek-ink">
                     <span className="rounded-full bg-keleshek-surface px-2.5 py-1">
@@ -670,7 +647,6 @@ export default function Results() {
                       className="ml-auto py-1 text-keleshek-purple-dark underline-offset-2 hover:underline"
                     >
                       {dir.sourceYear ? t('Manba · {year}', { year: dir.sourceYear }) : t('Manba')}
-                      {dir.sourceRow ? ` · #${dir.sourceRow}` : ''}
                     </a>
                   </div>
                   {dir.note && (
@@ -681,16 +657,7 @@ export default function Results() {
             </div>
           ) : (
             <p className="mt-4 rounded-3xl bg-white px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
-              {t(
-                "Bu kasb uchun rasmiy yo'nalish kodlari hali kiritilmagan. Katalog bo'limidan yo'nalish qidiring — biz ro'yxatni rasmiy manbalardan to'ldiramiz.",
-              )}
-            </p>
-          )}
-          {careerDirections.length > 0 && (
-            <p className="mt-3 text-xs leading-relaxed text-keleshek-muted">
-              {t(
-                'Fanlar qabul qoidasi jadvalidagi Fan-1 / Fan-2. Qoraqalpoqistondagi muassasalarda «Ona tili» fani Qoraqalpoq tili hisoblanadi; kod va fanlarni hujjat topshirishdan oldin manbada qayta tekshiring.',
-              )}
+              {t("Bu kasb uchun rasmiy yo'nalish kodlari hali kiritilmagan.")}
             </p>
           )}
         </div>
@@ -748,15 +715,10 @@ export default function Results() {
                 ))
               ) : (
                 <p className="rounded-3xl bg-white px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
-                  {t('Bu kasb uchun katalogda hali birorta OTM bog‘lanmagan. Umumiy katalogdan yo‘nalish qidiring — biz ro‘yxatni to‘ldirib boramiz.')}
+                  {t('Bu kasb uchun hali birorta OTM bog‘lanmagan.')}
                 </p>
               )}
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-keleshek-muted">
-              {revealUniversities.length > 0 && revealUniversities.every(entry => entry.linked)
-                ? t('Yashil belgi — kasb katalogidagi rasmiy bog‘lanish. Kirish ballari hali teksharilmagan.')
-                : t('Ro‘yxat dastur nomlaridagi so‘z mosligi bo‘yicha topildi — bu rasmiy tavsiya emas, tekshirish kerak.')}
-            </p>
             <Link
               to={ROUTES.universities}
               className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-keleshek-purple-dark hover:underline"
@@ -793,7 +755,7 @@ export default function Results() {
                   </div>
                 )) : (
                   <p className="rounded-3xl bg-white px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
-                    {mentorNotice ?? t("Hozircha backend'da ochiq mentor profili yo'q — AI Mentor darhol javob beradi.")}
+                    {mentorNotice ?? t('Hozircha bu yo‘nalishda mentor profili yo‘q — AI Mentor darhol javob beradi.')}
                   </p>
                 )}
               </div>
@@ -801,10 +763,7 @@ export default function Results() {
             <div className="mt-5 flex items-center gap-4">
               <ProgressRing score={topCareer.score} size={72} strokeWidth={7} />
               <p className="text-sm leading-relaxed text-keleshek-muted">
-                {t('Eng yuqori moslik {score}%. Dvigatel versiyasi: {version}.', {
-                  score: formatNumber(topCareer.score),
-                  version: scoring?.engineVersion ?? '—',
-                })}
+                {t('Eng yuqori moslik {score}%.', { score: formatNumber(topCareer.score) })}
               </p>
             </div>
           </div>

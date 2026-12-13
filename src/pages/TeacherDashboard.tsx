@@ -20,14 +20,11 @@ import {
   ChevronDown,
   ChevronRight,
   CircleDollarSign,
-  ClipboardCheck,
   Clock,
   Copy,
-  Database,
   Eye,
   Film,
   GraduationCap,
-  HardDrive,
   Layers,
   LayoutGrid,
   ListChecks,
@@ -174,7 +171,6 @@ export default function TeacherDashboard() {
   const user = useAuthStore(s => s.user);
   const profile = useAuthStore(s => s.profile);
   const courses = useTeacherCourses(s => s.courses);
-  const storage = useTeacherCourses(s => s.storage);
   const hydrated = useTeacherCourses(s => s.hydrated);
   const notice = useTeacherCourses(s => s.notice);
   const hydrate = useTeacherCourses(s => s.hydrate);
@@ -327,7 +323,7 @@ export default function TeacherDashboard() {
     },
     {
       label: 'Narx yoki bepullik belgilangan',
-      hint: "Pullik kurs uchun to‘lov provayderi sozlanmagan — narx faqat maʼlumot.",
+      hint: "Pullik kurs uchun to‘lov vaqtincha mavjud emas.",
       done: courses.length > 0 && courses.every(c => c.isFree || c.price > 0),
       goto: goFirstDraft,
     },
@@ -403,10 +399,6 @@ export default function TeacherDashboard() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="glass-frost inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-white">
-                {storage === 'server' ? <Database size={12} /> : <HardDrive size={12} />}
-                {storage === 'server' ? t('server bilan sinxron') : t('shu brauzerda saqlanadi')}
-              </span>
               <Link
                 to={ROUTES.courses}
                 className="glass-frost btn-k inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold text-white hover:bg-white/20"
@@ -509,7 +501,6 @@ export default function TeacherDashboard() {
                 value: String(totals.courses),
                 label: t('Kurslarim'),
                 unit: t('{count} tasi eʼlon qilingan', { count: totals.published }),
-                src: 'courses',
                 icon: BookOpen,
                 tone: 'from-violet-400 to-keleshek-purple',
                 chip: 'bg-violet-50 text-violet-600',
@@ -518,16 +509,14 @@ export default function TeacherDashboard() {
                 value: String(totals.lessons),
                 label: t('Darslar'),
                 unit: t('{count} modul', { count: courses.reduce((s, c) => s + c.modules.length, 0) }),
-                src: 'course_modules · lessons',
                 icon: Layers,
                 tone: 'from-sky-400 to-indigo-400',
                 chip: 'bg-sky-50 text-sky-600',
               },
               {
                 value: totals.students === null ? '—' : String(totals.students),
-                label: t("O'quvchilar yozuvi"),
-                unit: totals.students === null ? t('maʼlumot bazasi ulanmagan') : t('jadvaldagi yozuvlar'),
-                src: 'course_enrollments',
+                label: t("O'quvchilar"),
+                unit: totals.students === null ? t('hozircha maʼlumot yoʻq') : t('yozilgan oʻquvchilar'),
                 icon: Users,
                 tone: 'from-emerald-400 to-teal-400',
                 chip: 'bg-emerald-50 text-emerald-600',
@@ -538,8 +527,7 @@ export default function TeacherDashboard() {
                 // aks holda «0 so'mso'm» chiqadi.
                 value: totals.revenue === null ? '—' : formatNumber(totals.revenue),
                 label: t('Daromad'),
-                unit: totals.revenue === null ? t("to'lov yozuvlari yo‘q") : t("so'm (yozuvlar bo'yicha)"),
-                src: 'course_enrollments · amount_paid',
+                unit: totals.revenue === null ? t('hozircha maʼlumot yoʻq') : t("so'm"),
                 icon: CircleDollarSign,
                 tone: 'from-amber-400 to-orange-400',
                 chip: 'bg-amber-50 text-amber-600',
@@ -547,7 +535,7 @@ export default function TeacherDashboard() {
               },
             ].map((card, i) => (
               <motion.div
-                key={card.src}
+                key={card.label}
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, delay: i * 0.06, ease: [0.2, 0.8, 0.25, 1] }}
@@ -570,7 +558,6 @@ export default function TeacherDashboard() {
                 </p>
                 <p className="mt-2 text-[13.5px] font-bold text-keleshek-ink">{card.label}</p>
                 <p className="mt-0.5 text-xs leading-snug text-keleshek-muted">{card.unit}</p>
-                <p className="mt-2.5 font-mono text-[10.5px] leading-none text-keleshek-muted">{card.src}</p>
               </motion.div>
             ))}
           </div>
@@ -649,20 +636,6 @@ export default function TeacherDashboard() {
               </div>
             </div>
           </div>
-
-          <div className="clay clay-flat rounded-4xl bg-white p-5">
-            <p className="flex items-start gap-2.5 text-sm leading-relaxed text-keleshek-muted">
-              <ClipboardCheck size={16} className="mt-0.5 shrink-0 text-keleshek-purple-dark" />
-              <span>
-                {t('Bu sahifadagi raqamlar faqat haqiqiy yozuvlardan hisoblanadi: kurslar —')}{' '}
-                <code className="rounded bg-keleshek-surface px-1.5 py-0.5 text-xs">courses</code>{' '}
-                {t('jadvali yoki shu brauzerdagi lokal kurslar, o\'quvchilar va daromad esa')}{' '}
-                <code className="rounded bg-keleshek-surface px-1.5 py-0.5 text-xs">course_enrollments</code>{' '}
-                {t('bilan')} <code className="rounded bg-keleshek-surface px-1.5 py-0.5 text-xs">teacher_payouts</code>.{' '}
-                {t("Ma'lumot bo'lmasa «—» ko'rsatiladi, nol emas.")}
-              </span>
-            </p>
-          </div>
         </div>
       )}
 
@@ -714,9 +687,6 @@ export default function TeacherDashboard() {
                 {t('Kursga yozilganlar')}
               </h2>
             </div>
-            {/* Ro'yxat `.limit(500)` bilan cheklangan: 500 dan ko'p yozuvda
-                ham sanov shu chegarada qoladi, «jami» deb alday olmaymiz. */}
-            <p className="text-xs font-mono text-keleshek-muted">course_enrollments · ≤500</p>
           </div>
 
           {enrollments && enrollments.length > 0 && (
@@ -751,15 +721,9 @@ export default function TeacherDashboard() {
             </div>
           )}
 
-          {!isSupabaseConfigured ? (
-            <p className="mt-5 rounded-3xl bg-keleshek-surface p-5 text-sm leading-relaxed text-keleshek-muted">
-              {t("O'quvchilar ro'yxati faqat ma'lumot bazasida saqlanadi")} (<code>course_enrollments</code>).{' '}
-              {t("Backend ulanmagan — shu brauzerda yaratilgan kurslarning yozuvchilari bo'lmaydi, chunki ular serverga yuborilmagan.")}
-            </p>
-          ) : !enrollments || enrollments.length === 0 ? (
+          {!enrollments || enrollments.length === 0 ? (
             <p className="mt-5 rounded-3xl bg-keleshek-surface p-5 text-sm text-keleshek-muted">
-              {t("Hozircha birorta o'quvchi yozilmagan.")} {t("Ro'yxat")}{' '}
-              <code>course_enrollments</code> {t("bo'yicha jonli yangilanadi.")}
+              {t("Hozircha birorta o'quvchi yozilmagan.")}
             </p>
           ) : (
             <ul className="mt-5 space-y-2.5">
@@ -827,17 +791,6 @@ export default function TeacherDashboard() {
               })}
             </ul>
           )}
-
-          {enrollments && enrollments.length > 0 && (
-            <p className="mt-5 flex items-start gap-2.5 rounded-3xl bg-keleshek-purple-glow p-4 text-xs leading-relaxed text-keleshek-muted">
-              <ShieldAlert size={14} className="mt-0.5 shrink-0 text-keleshek-purple-dark" />
-              <span>
-                {t("RLS o'quvchining shaxsiy ma'lumotini")} (<code>profiles</code>){' '}
-                {t("o'qituvchiga bermaydi — shuning uchun bu yerda faqat yozuv faktlari ko'rsatiladi.")}{' '}
-                {t("Foizlar sahifani ochish paytida bazadan o‘qilgan qiymatlar; hisoblanmagan yozuvlar nolga aylantirilmaydi.")}
-              </span>
-            </p>
-          )}
         </div>
       )}
 
@@ -849,41 +802,31 @@ export default function TeacherDashboard() {
               <h2 className="mt-1.5 font-display text-xl font-extrabold text-keleshek-ink sm:text-2xl">
                 {t("Daromad va to'lov so'rovlari")}
               </h2>
-              <p className="mt-1.5 max-w-[62ch] text-[13px] leading-relaxed text-keleshek-muted">
-                {t("Bu yerdagi har bir summa yozuvlardan yig‘iladi. Pul harakatlanmagunicha «tushdi» deb yozilmaydi.")}
-              </p>
             </div>
-            <p className="text-xs font-mono text-keleshek-muted">course_enrollments · teacher_payouts</p>
           </div>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             {[
               {
                 k: 'earned',
-                label: t('Yozuvlardan hisoblangan'),
-                src: 'course_enrollments',
+                label: t('Jami daromad'),
                 icon: CircleDollarSign,
                 tone: 'bg-violet-50 text-violet-600',
                 value: !isSupabaseConfigured || totals.revenue === null ? null : totals.revenue,
-                tip: t("To'langan yozuvlarning summasi — baza javob bermasa nol ko‘rsatilmaydi."),
               },
               {
                 k: 'pending',
                 label: t("Navbatdagi so'rovlar"),
-                src: 'teacher_payouts · pending',
                 icon: Clock,
                 tone: 'bg-amber-50 text-amber-600',
                 value: !isSupabaseConfigured || payouts === null ? null : payoutStats.pendingAmount,
-                tip: t("So'rov yuborilgan, lekin admin hali tasdiqlamagan summa."),
               },
               {
                 k: 'paid',
                 label: t("O'tkazilgan deb belgilangan"),
-                src: 'teacher_payouts · paid',
                 icon: BadgeCheck,
                 tone: 'bg-emerald-50 text-emerald-600',
                 value: !isSupabaseConfigured || payouts === null ? null : payoutStats.paidAmount,
-                tip: t("Jadvalda holati paid/completed bo'lgan yozuvlar yig'indisi."),
               },
             ].map(card => {
               const Icon = card.icon;
@@ -906,22 +849,14 @@ export default function TeacherDashboard() {
                   <p className="mt-1 text-[12.5px] font-semibold leading-snug text-keleshek-ink">
                     {card.label}
                   </p>
-                  {/* Hislash tartibi faqat `title`da qolmasin: telefon ekranida
-                      tooltip yoʻq, bu izoh esa koʻrinishi kerak. */}
-                  <p className="mt-1 text-[11.5px] leading-snug text-keleshek-muted">{t(card.tip)}</p>
-                  <p className="mt-1.5 font-mono text-[10.5px] leading-none text-keleshek-muted/85">
-                    {card.src}
-                  </p>
                 </div>
               );
             })}
           </div>
 
           {!isSupabaseConfigured ? (
-            <p className="mt-5 rounded-3xl bg-keleshek-surface p-5 text-sm leading-relaxed text-keleshek-muted">
-              {t("To'lov tizimi sozlanmagan. Haqiqiy provayder (Payme/Click/Uzum) ulangach")}{' '}
-              <code>payments</code> {t('jadvalidagi')} <code>completed</code>{' '}
-              {t("yozuvlar hisobga olinadi — hozircha bu bo'limda hech qanday summa «tushdi» deb ko'rsatilmaydi.")}
+            <p className="mt-5 rounded-3xl bg-keleshek-surface p-5 text-sm text-keleshek-muted">
+              {t("To'lov vaqtincha mavjud emas.")}
             </p>
           ) : (
             <div className="mt-5 rounded-4xl border border-keleshek-border bg-keleshek-surface/60 p-4 sm:p-5">
@@ -929,18 +864,18 @@ export default function TeacherDashboard() {
                 <h3 className="font-display text-[15px] font-extrabold text-keleshek-ink">
                   {t("To'lov so'rovlari")}
                 </h3>
-                <p className="text-xs text-keleshek-muted">
-                  {payouts === null
-                    ? t("soni maʼlum emas — soʻrov yuborilmagan")
-                    : t('{count} yozuv', { count: payoutStats.count })}
-                  {payouts !== null && payoutStats.pending > 0
-                    ? ` · ${t('{count} tasdiqlanmagan', { count: payoutStats.pending })}`
-                    : ''}
-                </p>
+                {payouts !== null && (
+                  <p className="text-xs text-keleshek-muted">
+                    {t('{count} yozuv', { count: payoutStats.count })}
+                    {payoutStats.pending > 0
+                      ? ` · ${t('{count} tasdiqlanmagan', { count: payoutStats.pending })}`
+                      : ''}
+                  </p>
+                )}
               </div>
               {!payouts || payouts.length === 0 ? (
                 <p className="mt-3 rounded-3xl bg-white p-4 text-sm text-keleshek-muted">
-                  <code>teacher_payouts</code> {t("jadvalida so'rov yozuvlari yo'q.")}
+                  {t("So'rov yozuvlari yo'q.")}
                 </p>
               ) : (
                 <ul className="mt-3 space-y-2">
@@ -988,20 +923,6 @@ export default function TeacherDashboard() {
       )}
 
       {activeTab === 'profil' && <TeacherProfilePanel />}
-
-      {storage === 'local' && activeTab === 'courses' && (
-        <p className="clay clay-flat clay-inset flex items-start gap-2.5 rounded-4xl p-5 text-xs leading-relaxed text-keleshek-muted">
-          <HardDrive size={15} className="mt-0.5 shrink-0 text-keleshek-purple-dark" />
-          <span>
-          {t('Lokal rejim: kurslar shu brauzerdagi')} <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px]">keleshek:teacher-courses:v1</code>{' '}
-          {t('da saqlanadi va katalogda «shu brauzerdagi kurs» belgisi bilan chiqadi. Serverga yuborish uchun')}{' '}
-          <Link to={ROUTES.auth} className="font-semibold text-keleshek-purple-dark hover:underline">
-            {t('tizimga kiring')}
-          </Link>{' '}
-          {t('va')} <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px]">VITE_SUPABASE_*</code> {t('kalitlarini sozlang.')}
-          </span>
-        </p>
-      )}
       </div>
     </MotionConfig>
   );
@@ -1059,7 +980,7 @@ function CoursesTab({
         <EmptyState
           icon={BookOpen}
           title={t('Sizda hali kurs yo‘q')}
-          description={t("Kurs yaratib, modul va darslarni qo'shing. Backend sozlanmagan bo'lsa kurs shu brauzerda saqlanadi — biz buni ochiq yozamiz.")}
+          description={t("Kurs yaratib, modul va darslarni qo'shing.")}
           action={{ label: t('Birinchi kursni yaratish'), onClick: onCreate }}
         />
       ) : (
@@ -1126,14 +1047,6 @@ function CoursesTab({
                     {course.hasCertificate && (
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-keleshek-border px-3 py-1.5 font-semibold text-keleshek-muted">
                         <Award size={13} /> {t('Sertifikat beriladi')}
-                      </span>
-                    )}
-                    {!course.synced && (
-                      <span
-                        className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 font-semibold text-amber-800"
-                        title={t('Kurs hali serverga yuborilmagan — katalogda koʻrinmaydi.')}
-                      >
-                        <HardDrive size={13} /> {t('serverga yuborilmagan')}
                       </span>
                     )}
                   </div>
@@ -1358,7 +1271,7 @@ function ManageCourse({
 
   const uploadVideo = async (file: File) => {
     if (!isSupabaseConfigured) {
-      setUploadNote(t('Video faylni serverga yuklab bo‘lmadi — Storage sozlanmagan. Video URL’ini qo‘lda kiriting.'));
+      setUploadNote(t('Video faylni yuklab bo‘lmadi — URL’ini qo‘lda kiriting.'));
       return;
     }
     setUploading(true);
@@ -1373,7 +1286,7 @@ function ManageCourse({
       // `video-playback` edge funksiyasi beradigan signed URL orqali koʻradi,
       // shuning uchun bu yerda faqat obyekt kaliti saqlanadi.
       setUploaded({ path: data.path, filename: file.name, sizeBytes: file.size });
-      setUploadNote(t('Fayl `videos` bucketiga yuklandi — «Darsni qoʻshish» basylsa darsga biriktiriladi.'));
+      setUploadNote(t('Fayl yuklandi — «Darsni qoʻshish» bosilsa darsga biriktiriladi.'));
     }
     setUploading(false);
   };
@@ -1469,7 +1382,7 @@ function ManageCourse({
         {!course.isFree && (
           <p className="mt-4 flex items-start gap-2 rounded-2xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
             <ShieldAlert size={14} className="mt-0.5 shrink-0" />
-            {t("Pullik kurs uchun to'lov provayderi sozlanmagan — o'quvchi «Sotib olish» bosganida pul yechilmaydi va yozuv yaratilmaydi.")}
+            {t("To'lov vaqtincha mavjud emas.")}
           </p>
         )}
       </div>
@@ -1636,16 +1549,10 @@ function ManageCourse({
                                 }}
                               />
                             </label>
-                            <p className="mt-2 text-xs leading-relaxed text-keleshek-muted">
-                              {t('Yuklash faqat')} <code>videos</code>{' '}
-                              {t("bucketi va RLS sozlanganda ishlaydi. Bucket yopiq — o‘quvchi faylni kirish huquqi tekshirilgach berilgan signed URL orqali ko‘radi. Protssent ko‘rsatkichi atayin qo‘yilmagan — Supabase")}{' '}
-                              <code>upload()</code> {t('haqiqiy progress bermaydi, soxta foiz ko‘rsatishdan yozib turamiz.')}
-                            </p>
                             {uploaded && (
                               <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-keleshek-ink">
                                 <Film size={13} />
                                 {uploaded.filename} · {(uploaded.sizeBytes / 1024 / 1024).toFixed(1)} MB
-                                <span className="text-keleshek-muted">{t('(transkod yo‘q — asl fayl bilan o‘ynatiladi)')}</span>
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -1661,11 +1568,6 @@ function ManageCourse({
                             {uploadNote && <p className="mt-2 text-xs text-keleshek-ink">{uploadNote}</p>}
                           </div>
                         </>
-                      )}
-                      {lesson.contentType === 'quiz' && (
-                        <p className="text-xs leading-relaxed text-keleshek-muted sm:col-span-2">
-                          {t("Test savollari {table} jadvalida saqlanadi va ular faqat kurs serverga yuborilgandan keyi qo'shiladi. Hozircha bu dars «test» turi bilan belgilanadi.", { table: 'quiz_questions' })}
-                        </p>
                       )}
                       <label className="text-sm sm:col-span-2">
                         <span className={FIELD_LABEL_CLS}>{t('Qisqa izoh')}</span>
@@ -1751,7 +1653,7 @@ function PayoutRequest({ available, teacherId, onDone }: {
       setNote(t('So‘rov yuborilmadi: {message}', { message: error.message }));
       return;
     }
-    setNote(t('So‘rov `teacher_payouts` jadvaliga «pending» deb yozildi. Pul o‘tkazish admin to‘lov tizimi orqali tasdiqlanadi.'));
+    setNote(t('So‘rov yuborildi — administrator ko‘rib chiqishida.'));
     setAmount('');
     await onDone();
   };
@@ -1762,8 +1664,8 @@ function PayoutRequest({ available, teacherId, onDone }: {
         {t("To'lov so'rovi")}
       </p>
       <p className="mt-1 max-w-[64ch] text-xs leading-relaxed text-keleshek-muted">
-        {t("Hisoblangan summa yozuvlar bo'yicha: {amount}. So'rov yuborish pulni harakatlatmaydi — u faqat navbatga qo'yiladi.", {
-          amount: available === null ? t("maʼlum emas") : formatMoney(available),
+        {t('Mavjud summa: {amount}', {
+          amount: available === null ? t('maʼlum emas') : formatMoney(available),
         })}
       </p>
       <div className="mt-3.5 flex flex-wrap items-end gap-3">

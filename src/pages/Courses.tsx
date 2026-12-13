@@ -15,7 +15,6 @@ import {
   GraduationCap,
   Layers,
   Search,
-  ShieldAlert,
   Star,
   Users,
 } from 'lucide-react';
@@ -44,8 +43,6 @@ function ratingLabel(course: CatalogCourse) {
 export default function Courses() {
   const t = useT();
   const [courses, setCourses] = useState<CatalogCourse[]>([]);
-  const [fromDb, setFromDb] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<CourseFilters>({ q: '', category: 'Barchasi', price: 'all', sort: 'newest' });
 
@@ -56,8 +53,6 @@ export default function Courses() {
     setLoading(true);
     const result = await loadCourseCatalog();
     setCourses(result.courses);
-    setFromDb(result.fromDb);
-    setNotice(result.notice);
     setLoading(false);
   };
 
@@ -79,13 +74,9 @@ export default function Courses() {
       <div className="clay relative overflow-hidden rounded-5xl bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep p-6 text-white sm:p-8">
         <div className="halo pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/[0.12] blur-3xl" />
         <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold">
-            <BookOpen size={13} />
-            {fromDb ? t("Maʼlumot bazasidagi katalog") : t('Lokal katalog (backend ulanmagan)')}
-          </span>
-          <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Kurslar')}</h1>
+          <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Kurslar')}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/85">
-            {t("O'qituvchilar tayyorlagan kurslar. Ro'yxat `courses` jadvalidan va shu brauzerdagi lokal kurslardan olinadi — bu yerda soxta kurs yoki soxta reyting ko'rsatilmaydi.")}
+            {t("O'qituvchilar tayyorlagan kurslar: darslar, testlar va amaliy topshiriqlar bir joyda.")}
           </p>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-4">
@@ -103,13 +94,6 @@ export default function Courses() {
               </div>
             ))}
           </div>
-
-          {totals.rated === 0 && totals.total > 0 && (
-            <p className="mt-4 flex items-start gap-2 rounded-2xl bg-white/10 p-3 text-xs leading-relaxed">
-              <ShieldAlert size={14} className="mt-0.5 shrink-0" />
-              {t("Hech bir kurs baholanmagan — reyting ustuni bo'sh. Kartadagi «baholanmagan» yozuvini o'qib chiqing.")}
-            </p>
-          )}
         </div>
       </div>
 
@@ -177,8 +161,7 @@ export default function Courses() {
           title={courses.length === 0 ? t('Katalogda hozircha kurs yo‘q') : t('Bu filtrlarga mos kurs yo‘q')}
           description={
             courses.length === 0
-              ? notice ??
-                t("Kurslar o'qituvchi panelidan yaratiladi yoki backend ulanganda `courses` jadvalidan olinadi.")
+              ? t('Sahifani yangilab qayta urinib ko‘ring.')
               : t('Filtrlarni tozalab qayta urinib ko‘ring.')
           }
           action={
@@ -193,13 +176,6 @@ export default function Courses() {
             <CourseCard key={course.id} course={course} idx={i} enrolled={enrolledIds.has(course.id)} />
           ))}
         </div>
-      )}
-
-      {notice && (
-        <p className="clay flex items-start gap-2 rounded-3xl bg-amber-50 p-4 text-xs leading-relaxed text-amber-800">
-          <ShieldAlert size={14} className="mt-0.5 shrink-0" />
-          {notice}
-        </p>
       )}
 
       <div className="glass rounded-4xl bg-white/70 p-5 text-sm text-keleshek-muted">
@@ -229,11 +205,6 @@ function CourseCard({ course, idx, enrolled }: { course: CatalogCourse; idx: num
         <span className="rounded-full bg-keleshek-purple-glow px-3 py-1 text-xs font-semibold text-keleshek-purple-dark">
           {t(course.category)}
         </span>
-        {course.source === 'local' && (
-          <span className="rounded-full border border-keleshek-border px-2.5 py-1 text-[12.5px] text-keleshek-muted">
-            {t('shu brauzerdagi kurs')}
-          </span>
-        )}
       </div>
 
       <h2 className="mt-3 font-display text-lg font-bold leading-snug text-keleshek-ink">

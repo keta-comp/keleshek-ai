@@ -9,7 +9,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, Copy, ExternalLink, Eye, ShieldAlert, X } from 'lucide-react';
+import { Award, Copy, ExternalLink, Eye, X } from 'lucide-react';
 import { ROUTES } from '../config/routes';
 import { formatDate } from '../i18n/format';
 import { useT } from '../i18n/hooks';
@@ -21,7 +21,7 @@ import CertificateDocument, { CertificateActions, certificateVerifyUrl } from '.
 
 export default function Certificates() {
   const t = useT();
-  const { items, status, loading, notice, load, dismissNotice } = useCertificates();
+  const { items, status, loading, load } = useCertificates();
   const profile = useAuthStore(s => s.profile);
   const [copied, setCopied] = useState<string | null>(null);
   const [viewing, setViewing] = useState<StudentCertificate | null>(null);
@@ -45,28 +45,15 @@ export default function Certificates() {
       <div className="clay rounded-5xl bg-white p-6">
         <h1 className="font-display text-3xl font-extrabold tracking-tight text-keleshek-ink">{t('Sertifikatlarim')}</h1>
         <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-keleshek-muted">
-          {t('Sertifikat kursning barcha darslari serverda bajarilgan deb hisoblanganda avtomatik chiqariladi. Har bir yozuvning raqami va sanasi maʼlumot bazasida — bu sahifa ularni oʻqiydi, yasamaydi.')}
+          {t('Sertifikat kursning barcha darslarini yakunlaganingizda avtomatik beriladi.')}
         </p>
       </div>
-
-      {notice && (
-        <div className="clay flex items-start gap-3 rounded-3xl bg-amber-50 p-4 text-sm leading-relaxed text-amber-800">
-          <ShieldAlert size={16} className="mt-0.5 shrink-0" />
-          <p className="flex-1">{notice}</p>
-          <button type="button" onClick={dismissNotice} className="text-xs font-semibold underline">
-            {t('Yashirish')}
-          </button>
-        </div>
-      )}
 
       {status !== 'ready' ? (
         <EmptyState
           icon={Award}
           title={t('Sertifikat roʻyxati oʻqilmadi')}
-          description={
-            notice ??
-            t('Backend sozlanmagan yoki sessiya yoʻq — shuning uchun roʻyxat boʻsh. Maʼlumot boʻlmagan joyda soxta sertifikat chiqarilmaydi.')
-          }
+          description={t('Sertifikatlarni yuklab bo‘lmadi — qayta urinib ko‘ring.')}
           action={{ label: t('Kurslarim'), to: ROUTES.myLearning }}
         />
       ) : items.length === 0 ? (
@@ -95,11 +82,6 @@ export default function Certificates() {
               <p className="mt-4 rounded-2xl bg-keleshek-surface px-4 py-3 font-mono text-xs tracking-wider text-keleshek-ink">
                 {cert.number}
               </p>
-              {!cert.courseTitle && (
-                <p className="mt-3 text-xs leading-relaxed text-keleshek-muted">
-                  {t('Kurs oʻchirilgan, lekin sertifikat yozuvi saqlanadi — raqam boʻyicha tasdiq ishlaydi.')}
-                </p>
-              )}
 
               <div className="mt-4 flex flex-wrap gap-2">
                 <button

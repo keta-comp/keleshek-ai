@@ -2,16 +2,14 @@
  * Universitet katalogi.
  *
  * Ma'lumot server sozlangan bo'lsa Supabase'dan, bo'lmasa statik katalogdan
- * olinadi va manba sahifa başida ochiq ko'rsatiladi. Filtrlar, sahifalash,
- * saqlash va solishtirish — barchasi haqiqiy amalni bajaradi; hero statistikasi
- * katalogdan hisoblanadi (qattiq yozilgan "18+" kabi raqamlar yo'q).
+ * olinadi. Filtrlar, sahifalash, saqlash va solishtirish — barchasi haqiqiy
+ * amalni bajaradi; hero statistikasi katalogdan hisoblanadi.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
-  BadgeCheck,
   Bookmark,
   BookmarkCheck,
   Building2,
@@ -21,7 +19,6 @@ import {
   GitCompareArrows,
   Globe,
   GraduationCap,
-  Layers,
   MapPin,
   Search,
   ShieldAlert,
@@ -42,7 +39,6 @@ import {
   type UniversityCatalog,
 } from '../lib/universitySource';
 import { useSavedUniversities } from '../stores/savedUniversitiesStore';
-import { useAuthStore } from '../stores/authStore';
 import { useTestStore } from '../stores/testStore';
 
 const PAGE_SIZE = 6;
@@ -128,11 +124,9 @@ function mlnLabel(value: number, t: TFn): string {
 
 function DetailPanel({
   uni,
-  source,
   onClose,
 }: {
   uni: CatalogUniversity;
-  source: UniversityCatalog['source'];
   onClose: () => void;
 }) {
   const t = useT();
@@ -181,15 +175,6 @@ function DetailPanel({
           ))}
         </dl>
 
-        {uni.verification !== 'verified' && (uni.rating || uni.tuitionMax || uni.ranking) && (
-          <p className="mt-2 text-xs leading-relaxed text-keleshek-muted">
-            {t(
-              'Bu raqamlar katalog yozuvi ({label}) — administrator rasmiy manba bilan solishtirib tasdiqlaguncha kafolatlangan maʼlumot hisoblanmaydi.',
-              { label: verificationLabel(uni.verification).toLowerCase() },
-            )}
-          </p>
-        )}
-
         {uni.admissionSubjects.length > 0 && (
           <div className="mt-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Kirish fanlari')}</p>
@@ -226,19 +211,9 @@ function DetailPanel({
           </div>
         )}
 
-        <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-amber-900">
-            <ShieldAlert size={15} />
-            {t(verificationLabel(uni.verification))}
-          </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-amber-800">
-            {uni.verification === 'verified'
-              ? t('Admin panelda manba bilan solishtirilgan.')
-              : t(
-                  'Kirish ballari, grant joylari va talab summalari rasmiy manbada hali tekshirilmagan. Qabul qilish idorasi e‘lonini asos qiling.',
-                )}
-            {source === 'static' ? t(' Hozirgi ro‘yxat statik katalogdan olingan.') : ''}
-          </p>
+        <div className="mt-5 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+          <ShieldAlert size={15} className="shrink-0" />
+          <span className="text-sm font-semibold text-amber-900">{t(verificationLabel(uni.verification))}</span>
         </div>
 
         {uni.website && (
@@ -277,8 +252,7 @@ export default function Universities() {
 
   const results = useTestStore(s => s.results);
   const computeResults = useTestStore(s => s.computeResults);
-  const user = useAuthStore(s => s.user);
-  const { items: savedItems, notice: savedNotice, hydrate, toggle, dismissNotice } = useSavedUniversities();
+  const { items: savedItems, hydrate, toggle } = useSavedUniversities();
 
   useEffect(() => {
     let alive = true;
@@ -355,8 +329,6 @@ export default function Universities() {
       nukus: list.filter(u => u.city === 'Nukus').length,
       programs,
       grants: list.filter(u => u.hasGrant).length,
-      verified: list.filter(u => u.verification === 'verified').length,
-      sourced: list.filter(u => !!u.sourceUrl).length,
     };
   }, [list]);
 
@@ -387,19 +359,9 @@ export default function Universities() {
         </div>
         <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-2">
           <div>
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/20 px-4 py-1.5 backdrop-blur-sm">
-              {catalog.source === 'db' ? <BadgeCheck size={14} className="text-white" /> : <Layers size={14} className="text-white" />}
-              <span className="text-sm font-medium text-white">
-                {catalog.source === 'db'
-                  ? t('Maʼlumot bazasidagi katalog')
-                  : t('Statik katalog (backend ulanmagan)')}
-              </span>
-            </div>
             <h1 className="mb-3 text-4xl font-bold text-white">{t('Universitetlar')}</h1>
             <p className="mb-6 text-white/90">
-              {t(
-                "Filtrlardan foydalanib, kasb natijangizga mos OTMlarni solishtiring. Har yozuvda tasdiqlash holati ko'rsatilgan.",
-              )}
+              {t('Filtrlardan foydalanib, kasb natijangizga mos OTMlarni solishtiring.')}
             </p>
             {stats && (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -419,16 +381,6 @@ export default function Universities() {
                 ))}
               </div>
             )}
-            {stats && stats.verified === 0 && (
-              <p className="mt-3 text-xs text-white/75">
-                {stats.sourced > 0
-                  ? t(
-                      '{sourced}/{total} yozuv rasmiy manba havolasi bilan kelgan, ammo hali administrator tekshiruvidan oʻtmagan — raqamlarni kafolatlangan deb qabul qilmang.',
-                      { sourced: formatNumber(stats.sourced), total: formatNumber(stats.total) },
-                    )
-                  : t('Hozircha hech bir yozuv manba bilan tasdiqlanmagan — raqamlarni tekshirilgan deb qabul qilmang.')}
-              </p>
-            )}
           </div>
           <div className="hidden lg:block">
             {/* Dekorativ blok: fotobank surati «shu universitet»dek ko‘rinmasligi
@@ -444,13 +396,6 @@ export default function Universities() {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        {catalog.notice && (
-          <p className="mb-5 flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
-            <ShieldAlert size={14} className="mt-0.5 shrink-0" />
-            {t(catalog.notice)}
-          </p>
-        )}
-
         {/* Test natijasi asosidagi tavsiyalar */}
         {results?.length && recommendations.length > 0 && (
           <div className="mb-6 rounded-2xl border border-[#ECECF1] bg-[#FAFAFC] p-5">
@@ -458,11 +403,6 @@ export default function Universities() {
               <Sparkles size={15} className="text-[#5B3DF5]" />
               {t('{career} uchun mos OTMlar', { career: results[0].career.title })}
             </div>
-            <p className="mt-1 text-xs text-keleshek-muted">
-              {t(
-                'Kasb kartasi, kirish fanlari va yo‘nalish nomlari solishtirildi. Ball — faqat tartib uchun, kirish kafolat emas.',
-              )}
-            </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {recommendations.map(rec => (
                 <div key={rec.university.id} className="rounded-xl border border-[#ECECF1] bg-white p-4">
@@ -620,30 +560,10 @@ export default function Universities() {
               <X size={14} />
               {t('Filtrlarni tozalash')}
             </button>
-
-            {!user && (
-              <p className="rounded-xl border border-[#ECECF1] bg-[#FAFAFC] p-4 text-xs leading-relaxed text-keleshek-muted">
-                {t('Saqlangan ro‘yxat hozircha faqat shu brauzerda turadi.')}{' '}
-                <a href={`${ROUTES.auth}?redirect=${ROUTES.universities}`} className="font-semibold text-[#5B3DF5]">
-                  {t('Kirish')}
-                </a>{' '}
-                {t('bilan serverga yoziladi.')}
-              </p>
-            )}
           </div>
 
           {/* Kartalar */}
           <div className="flex-1">
-            {savedNotice && (
-              <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                <ShieldAlert size={15} className="mt-0.5 shrink-0 text-amber-600" />
-                <p className="flex-1">{t(savedNotice)}</p>
-                <button type="button" onClick={dismissNotice} className="text-xs font-semibold text-amber-800">
-                  {t('Yopish')}
-                </button>
-              </div>
-            )}
-
             <div className="mb-4 lg:hidden">
               <div className="relative">
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-keleshek-muted" />
@@ -758,7 +678,6 @@ export default function Universities() {
                           href={uni.imageSourceUrl ?? '#'}
                           target="_blank"
                           rel="noopener noreferrer"
-                          title={t('Rasm manbasi va litsenziyasi')}
                           className="absolute bottom-3 right-3 max-w-[55%] truncate rounded-md bg-black/60 px-2 py-1 text-[11px] font-medium text-white hover:bg-black/75"
                         >
                           {t('Foto')}: {uni.imageCredit} · {uni.imageLicense ?? 'CC'}
@@ -838,7 +757,6 @@ export default function Universities() {
                         {uni.programCount || uni.programs.length
                           ? t('{n} ta yo‘nalish', { n: uni.programCount || uni.programs.length })
                           : t('Yo‘nalishlar soni kiritilmagan')}
-                        {uni.programsFromDb ? t(' (bazadan)') : t(' (statik katalog)')}
                       </p>
                       <div className="mb-4 flex flex-wrap gap-1">
                         {uni.programs.slice(0, 3).map(p => (
@@ -941,7 +859,7 @@ export default function Universities() {
         </div>
       </div>
 
-      {detail && <DetailPanel uni={detail} source={catalog.source} onClose={() => setDetail(null)} />}
+      {detail && <DetailPanel uni={detail} onClose={() => setDetail(null)} />}
     </div>
   );
 }

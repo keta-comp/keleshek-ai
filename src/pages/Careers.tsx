@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, Layers, Search, ShieldAlert, TrendingUp, Wallet } from 'lucide-react';
+import { ArrowRight, Search, TrendingUp, Wallet } from 'lucide-react';
 import { useCareerCatalog } from '../hooks/useCareerCatalog';
-import { careerProvenance } from '../lib/careerSource';
 import { salaryRangeLabel } from '../lib/utils';
 import { useT } from '../i18n/hooks';
 import { LoadingState } from '../components/shared/StateViews';
@@ -13,7 +12,6 @@ export default function Careers() {
   const [category, setCategory] = useState('Barchasi');
   const catalog = useCareerCatalog();
   const list = useMemo(() => catalog?.list ?? [], [catalog]);
-  const provenance = careerProvenance(catalog);
 
   const categories = useMemo(
     () => ['Barchasi', ...Array.from(new Set(list.map(c => c.category)))],
@@ -42,12 +40,6 @@ export default function Careers() {
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-keleshek-ink">{t('Kasblar')}</h1>
           <p className="mt-1 text-sm text-keleshek-muted">
             {t("{count} ta kasb bo'yicha ma'lumot, maosh, fanlar va yo'l xaritasi.", { count: list.length })}
-          </p>
-          <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-keleshek-muted">
-            {catalog.source === 'db'
-              ? <BadgeCheck size={13} className="text-emerald-600" />
-              : <Layers size={13} />}
-            {catalog.source === 'db' ? t("Ma'lumot bazasidagi katalog") : t('Statik katalog (backend ulanmagan)')}
           </p>
         </div>
         <Link to="/test" className="btn-k btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm">
@@ -82,13 +74,6 @@ export default function Careers() {
           ))}
         </div>
       </div>
-
-      {provenance && (
-        <p className="flex items-start gap-2 rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
-          <ShieldAlert size={14} className="mt-0.5 shrink-0" />
-          {provenance}
-        </p>
-      )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {filtered.map(career => (

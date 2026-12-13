@@ -10,18 +10,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  AlertTriangle,
   ArrowRight,
   BookOpen,
   CalendarDays,
   Check,
   Circle,
-  Database,
-  HardDriveDownload,
   RefreshCw,
   Sparkles,
   Target,
-  Trash2,
 } from 'lucide-react';
 import { EmptyState, LoadingState } from '../components/shared/StateViews';
 import { ROUTES } from '../config/routes';
@@ -82,13 +78,10 @@ export default function Roadmap() {
     roadmap: storedRoadmap,
     loading,
     generating,
-    notice,
-    storage,
     load,
     generate,
     toggleTask,
     remove,
-    dismissNotice,
   } = useRoadmapStore();
   const [activeIndex, setActiveIndex] = useState(0);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -241,28 +234,6 @@ export default function Roadmap() {
         </div>
       </div>
 
-      {/* Holat xabarlari */}
-      {notice && (
-        <div className="flex items-start gap-3 rounded-3xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <AlertTriangle size={17} className="mt-0.5 shrink-0 text-amber-600" />
-          <p className="flex-1">{notice}</p>
-          <button type="button" onClick={dismissNotice} className="text-xs font-semibold text-amber-700">
-            {t('Yopish')}
-          </button>
-        </div>
-      )}
-      {roadmap && (
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-keleshek-muted">
-          <span className="inline-flex items-center gap-1.5">
-            {storage === 'server' ? <Database size={13} /> : <HardDriveDownload size={13} />}
-            {storage === 'server'
-              ? t('Reja serverda saqlangan — boshqa qurilmadan ham ko‘rinadi.')
-              : t('Reja faqat shu brauzerda saqlanmoqda (backend ulanmagan yoki kirilmagan).')}
-          </span>
-          <span>{t('Sanalar taxminiy rejadir, rasmiy muddat emas.')}</span>
-        </p>
-      )}
-
       {!roadmap && (
         <EmptyState
           icon={Target}
@@ -270,7 +241,7 @@ export default function Roadmap() {
           description={
             hasResults
               ? t('Test natijangiz va top kasb kartasi asosida bosqichlar, fanlar va hujjat muddatlari tuziladi. Bir tugma bilan boshlang.')
-              : t('Dvigatel natija chiqarmagani uchun reja ham tuzilmaydi. Avval kasb testini yakunlang — soxta reja ko‘rsatilmaydi.')
+              : t('Reja uchun avval kasb testini yakunlang.')
           }
           action={
             hasResults
@@ -487,13 +458,10 @@ export default function Roadmap() {
                         <p className="text-xs text-keleshek-muted">{t("bog'langan OTM")}</p>
                       </div>
                     </div>
-                    <p className="mt-3 text-xs leading-relaxed text-keleshek-muted">
-                      {t('Raqamlar ilovadagi kasb bazasidan olingan, rasmiy manbada hali teksharilmagan.')}
-                    </p>
                   </>
                 ) : (
                   <p className="mt-2 text-sm text-keleshek-muted">
-                    {t("Bu kasb uchun ma'lumot bazada karta topilmadi — raqamlar ko'rsatilmaydi.")}
+                    {t('Bu kasb uchun maʼlumot kiritilmagan.')}
                   </p>
                 )}
                 <Link
@@ -606,15 +574,6 @@ export default function Roadmap() {
                   {t('Mentor bilan muhokama')} <ArrowRight size={15} />
                 </Link>
               </div>
-            </div>
-          )}
-
-          {storage === 'local' && (
-            <div className="flex items-center gap-2 text-xs text-keleshek-muted">
-              <Trash2 size={13} />
-              {t('Backend ulangach reja {tables} jadvallariga yoziladi.', {
-                tables: 'roadmaps / roadmap_stages / roadmap_tasks',
-              })}
             </div>
           )}
         </>

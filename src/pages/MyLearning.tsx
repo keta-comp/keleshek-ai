@@ -7,16 +7,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  Clock,
-  Database,
-  HardDrive,
-  Play,
-  ShieldAlert,
-} from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, Clock, Play } from 'lucide-react';
 import { ROUTES } from '../config/routes';
 import { formatMoney } from '../i18n/format';
 import { useT } from '../i18n/hooks';
@@ -32,10 +23,7 @@ export default function MyLearning() {
   const enrollments = useLearningStore(s => s.enrollments);
   const lessons = useLearningStore(s => s.lessons);
   const savedIds = useLearningStore(s => s.saved);
-  const storage = useLearningStore(s => s.storage);
-  const notice = useLearningStore(s => s.notice);
   const hydrate = useLearningStore(s => s.hydrate);
-  const dismissNotice = useLearningStore(s => s.dismissNotice);
   const toggleSave = useLearningStore(s => s.toggleSave);
 
   useEffect(() => {
@@ -93,19 +81,9 @@ export default function MyLearning() {
     <div className="space-y-6">
       <div className="clay relative overflow-hidden rounded-5xl bg-white p-6">
         <div className="halo pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-keleshek-purple/20 blur-3xl" />
-        <div className="relative flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-keleshek-ink">{t('Mening kurslarim')}</h1>
-            <p className="mt-1.5 text-sm text-keleshek-muted">
-              {t('Yozuvlar va dars bosqichi — {source}.', {
-                source: storage === 'server' ? t('serverdagi maʼlumotlar bilan') : t('faqat shu brauzerda'),
-              })}
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-keleshek-border px-3 py-1.5 text-xs font-semibold text-keleshek-muted">
-            {storage === 'server' ? <Database size={13} /> : <HardDrive size={13} />}
-            {storage === 'server' ? t('server bilan sinxron') : t('lokal saqlash')}
-          </span>
+        <div className="relative">
+          <h1 className="font-display text-3xl font-extrabold tracking-tight text-keleshek-ink">{t('Mening kurslarim')}</h1>
+          <p className="mt-1.5 text-sm text-keleshek-muted">{t('Yozilgan kurslar va ularning bosqichi.')}</p>
         </div>
 
         <div className="relative mt-5 grid gap-3 sm:grid-cols-4">
@@ -123,21 +101,11 @@ export default function MyLearning() {
         </div>
       </div>
 
-      {notice && (
-        <div className="clay flex items-start gap-3 rounded-3xl bg-amber-50 p-4 text-sm leading-relaxed text-amber-800">
-          <ShieldAlert size={16} className="mt-0.5 shrink-0" />
-          <p className="flex-1">{notice}</p>
-          <button type="button" onClick={dismissNotice} className="text-xs font-semibold underline">
-            {t('Yashirish')}
-          </button>
-        </div>
-      )}
-
       {rows.length === 0 ? (
         <EmptyState
           icon={BookOpen}
           title={t('Hali biror kursga yozilmadingiz')}
-          description={t("Katalogdan bepul kurs tanlang — yozuv backend sozlanmagan bo'lsa shu brauzerda saqlanadi va buni ochiq ko'rsatamiz.")}
+          description={t("Katalogdan bepul kurs tanlang va birinchi darsni bugun boshlang.")}
           action={{ label: t('Kurslarni ko‘rish'), to: ROUTES.courses }}
         />
       ) : (
@@ -156,7 +124,6 @@ export default function MyLearning() {
                           teacher: t(row.course.teacherName ?? 'muallif ko‘rsatilmagan'),
                         })
                       : t('Kurs katalogda topilmadi')}
-                    {!row.enrollment.synced && <> · {t('yozuv shu brauzerda')}</>}
                   </p>
                 </div>
                 {row.total > 0 && row.percent === 100 && (
@@ -166,19 +133,13 @@ export default function MyLearning() {
                 )}
               </div>
 
-              {!row.course && (
-                <p className="mt-4 rounded-2xl bg-keleshek-surface p-3 text-xs leading-relaxed text-keleshek-muted">
-                  {t("Bu kurs o'chirilgan yoki katalogdan tushib qolgan — yozuv saqlanib turadi, lekin darslar hisoblanmaydi.")}
-                </p>
-              )}
-
               {row.enrollment.paymentStatus === 'pending' && (
                 <div className="mt-4 rounded-2xl bg-amber-50 p-4">
                   <p className="flex items-center gap-2 text-sm font-semibold text-amber-800">
                     <Clock size={14} /> {t('To‘lov tasdiqlanishi kutilmoqda')}
                   </p>
                   <p className="mt-1.5 text-xs leading-relaxed text-amber-900">
-                    {t('Darslar hali ochilmagan — bosqich hisoblanmaydi va «barcha darslar bajarilgan» deb yozilmaydi. To‘lov tasdiqlangach ro‘yxat to‘ladi.')}
+                    {t('To‘lov tasdiqlangach darslar ochiladi.')}
                   </p>
                 </div>
               )}
@@ -250,14 +211,14 @@ export default function MyLearning() {
                   <p className="truncate text-sm font-semibold text-keleshek-ink">
                     {row.course ? t(row.course.title) : t('Kurs katalogda topilmadi')}
                   </p>
-                  <p className="text-xs text-keleshek-muted">
-                    {row.course
-                      ? t('{category} · {price}', {
-                          category: t(row.course.category),
-                          price: row.course.isFree ? t('bepul') : formatMoney(row.course.price),
-                        })
-                      : t('saqlangan identifikator: {id}', { id: row.id.slice(0, 8) })}
-                  </p>
+                  {row.course && (
+                    <p className="text-xs text-keleshek-muted">
+                      {t('{category} · {price}', {
+                        category: t(row.course.category),
+                        price: row.course.isFree ? t('bepul') : formatMoney(row.course.price),
+                      })}
+                    </p>
+                  )}
                 </div>
                 {row.course ? (
                   <Link
@@ -277,9 +238,6 @@ export default function MyLearning() {
               </div>
             ))}
           </div>
-          <p className="mt-4 text-xs leading-relaxed text-keleshek-muted">
-            {t("Saqlangan ro'yxat tizimga kirilganda `saved_courses` jadvaliga yoziladi; backend sozlanmagan bo'lsa shu brauzerda qoladi.")}
-          </p>
         </div>
       )}
     </div>

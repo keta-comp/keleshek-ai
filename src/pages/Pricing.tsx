@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Clock, Lock, Plug, ShieldAlert, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, Lock, Plug, Sparkles } from 'lucide-react';
 import { ROUTES } from '../config/routes';
 import { formatMoney, formatNumber } from '../i18n';
 import { useT } from '../i18n/hooks';
@@ -33,7 +33,7 @@ interface PlanCard extends CheckoutPlan {
 /**
  * Narx frontend'da yozilmaydi — `subscription_plans` tarifi (`usePricing`)
  * yagona manba. Baza o'qilmagan bo'lsa `SEED` qiymati (migratsiyadagi bilan
- * bir xil) ishlatiladi va sahifa ostida manba ochiq aytiladi.
+ * bir xil) ishlatiladi.
  */
 function buildPlans(premiumAmount: number | null): PlanCard[] {
   return [
@@ -85,12 +85,12 @@ const faqs = [
   {
     question: "Premium hozir sotib olinadimi?",
     answer:
-      "Yo'q. To'lov provayderi hali ulanmagan, shuning uchun kartadan pul yechilmaydi va obuna yoqilmaydi. Tarif ro'yxatidagi «hozircha mavjud emas» belgili bandlar ham shu sababli ishlamaydi. Hozircha platformaning barcha ishlayotgan imkoniyatlari Asosiy tarifda bepul.",
+      "Yo'q — to'lov vaqtincha mavjud emas, kartangizdan pul yechilmaydi. Tarif ro'yxatidagi «hozircha mavjud emas» belgili bandlar ham shu sababli ishlamaydi. Hozir platformaning barcha ishlayotgan imkoniyatlari Asosiy tarifda bepul.",
   },
   {
     question: "Obunani qanday bekor qilaman?",
     answer:
-      "Hozircha bekor qilinadigan obuna yaratilmaydi — to'lov tizimi yo'q. Sozlamalarda ham obuna bo'limi mavjud emas. To'lov ishga tushgach, bekor qilish shu sahifa va sozlamalar orqali ko'rsatiladi.",
+      "Hozircha obuna sotilmaydi, shuning uchun bekor qilinadigan obuna ham yo'q. To'lov ishga tushgach, bekor qilish shu sahifa va sozlamalar orqali ko'rsatiladi.",
   },
   {
     question: 'Maktablar uchun korporativ tarif bormi?',
@@ -100,29 +100,14 @@ const faqs = [
   {
     question: "To'lov qanday amalga oshiriladi?",
     answer:
-      "Hozircha hech qanday to'lov olinmaydi: Payme, Click yoki Uzum ulanmagan. Real ulanishda tugma payments jadvaliga faqat «pending» yozuvini qo'shadi, «to'lov tasdiqlandi» holatini esa faqat provayderning server tasdigi o'zgartiradi.",
+      "Hozircha hech qanday to'lov olinmaydi. To'lov ishga tushganda ham holat faqat provayder tasdig'idan so'ng o'zgaradi.",
   },
   {
     question: 'Premium funksiyalar qachon ishlaydi?',
     answer:
-      "«hozircha mavjud emas» deb belgilangan har bir band ishga tushgach bu sahifada yangilanadi. Biz mavjud bo'lmagan imkoniyatni sotishni yo'l qo'ymaymiz, shuning uchun avval funksiya, keyin tarif.",
+      "«hozircha mavjud emas» deb belgilangan har bir band ishga tushgach bu sahifada yangilanadi — avval funksiya, keyin tarif.",
   },
 ];
-
-function EnvList({ items }: { items: string[] }) {
-  return (
-    <ul className="mt-2 flex flex-wrap gap-1.5">
-      {items.map((item) => (
-        <li
-          key={item}
-          className="rounded-lg bg-white/70 px-2 py-1 font-mono text-[11.5px] text-[#4B3AA0]"
-        >
-          {item}
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function Notice({ plan, data }: { plan: string; data: CheckoutResult }) {
   const t = useT();
@@ -140,15 +125,8 @@ function Notice({ plan, data }: { plan: string; data: CheckoutResult }) {
       <div>
         <p className="font-semibold text-[#0B0B12]">{t("To'lov navbatga qo'yildi — tasdiqlanmagan")}</p>
         <p className="mt-1 text-[13.5px] leading-relaxed text-keleshek-muted">
-          {t('«{plan}» uchun', { plan: t(plan) })}{' '}
-          <code className="rounded bg-white/70 px-1 py-0.5 text-[13px]">payments</code> {t('jadvalida')}{' '}
-          <code className="rounded bg-white/70 px-1 py-0.5 text-[13px]">pending</code> {t('yozuvi bor (ID:')}{' '}
-          <code className="text-[13px]">{data.paymentId.slice(0, 8)}</code>
-          {t(
-            ", {provider}, {amount}). Pul hali yechilmagan va Premium hali yoqilmagan — holat faqat provayder tasdig'idan so'ng o'zgaradi. To'lovni davom ettirish uchun provayderni chaqiruvchi server funktsiyasi kerak; bo'lmasa yozuv",
-            { provider: data.provider, amount: formatMoney(data.amount) },
-          )}{' '}
-          <code className="text-[13px]">pending</code> {t('holatida qoladi.')}
+          {t('«{plan}» — {amount}.', { plan: t(plan), amount: formatMoney(data.amount) })}{' '}
+          {t("Pul hali yechilmagan va obuna hali yoqilmagan — holat to'lov tasdiqlangach yangilanadi.")}
         </p>
       </div>
     );
@@ -159,7 +137,7 @@ function Notice({ plan, data }: { plan: string; data: CheckoutResult }) {
       <div>
         <p className="font-semibold text-[#0B0B12]">{t('Avval tizimga kiring')}</p>
         <p className="mt-1 text-[13.5px] leading-relaxed text-keleshek-muted">
-          {t("To'lov yozuvi profilga bog'lanadi. Pul yechilmadi.")}
+          {t("Davom etish uchun tizimga kiring. Pul yechilmadi.")}
         </p>
         <Link
           to={`${ROUTES.auth}?redirect=${ROUTES.pricing}`}
@@ -175,9 +153,9 @@ function Notice({ plan, data }: { plan: string; data: CheckoutResult }) {
   if (!data.ok && data.kind === 'insert_failed') {
     return (
       <div>
-        <p className="font-semibold text-[#0B0B12]">{t('Yozuv saqlanmadi')}</p>
+        <p className="font-semibold text-[#0B0B12]">{t('Ma\'lumotni saqlab bo\'lmadi')}</p>
         <p className="mt-1 text-[13.5px] leading-relaxed text-keleshek-muted">
-          {t('Pul yechilmadi. Server xabari: {detail}', { detail: data.detail })}
+          {t('Pul yechilmadi — qayta urinib ko\'ring.')}
         </p>
       </div>
     );
@@ -185,21 +163,10 @@ function Notice({ plan, data }: { plan: string; data: CheckoutResult }) {
 
   return (
     <div>
-      <p className="font-semibold text-[#0B0B12]">
-        {t("To'lov tizimi ulanmagan — pul yechilmadi va obuna yoqilmadi")}
-      </p>
+      <p className="font-semibold text-[#0B0B12]">{t("To'lov vaqtincha mavjud emas")}</p>
       <p className="mt-1 text-[13.5px] leading-relaxed text-keleshek-muted">
-        {t(
-          "«{plan}» uchun so'rov yuborildi, lekin to'lov provayderi sozlanmaganligi sababli hech qanday yozuv yaratilmadi va hech qanday pullik funksiya ochilmadi. Real integratsiya uchun quyidagi muhit o'zgaruvchilari kerak:",
-          { plan: t(plan) },
-        )}
+        {t("«{plan}» hozir yoqilmaydi. Pul yechilmadi va obuna yaratilmadi.", { plan: t(plan) })}
       </p>
-      <p className="mt-3 text-[13px] font-semibold text-keleshek-muted">{t('Frontend (.env — faqat ochiq)')}</p>
-      <EnvList items={data.missingEnv.frontend} />
-      <p className="mt-3 text-[13px] font-semibold text-keleshek-muted">
-        {t('Server (Edge Function sirli muhiti — brauzerga tushmaydi)')}
-      </p>
-      <EnvList items={data.missingEnv.server} />
     </div>
   );
 }
@@ -220,11 +187,7 @@ export default function Pricing() {
     if (plan.priceUnknown) {
       /* Narxsiz checkout — `payments` qatoriga 0 yozib, keyin «pul yechilmadi»
          demoqchi emasimiz: so'rov umuman yuborilmaydi. */
-      setBlocked(
-        t(
-          'Tarif narxi maʼlumotlar bazasidan oʻqilmadi — soʻrov yuborilmadi, pul yechilmadi va obuna yoqilmadi.',
-        ),
-      );
+      setBlocked(t('To\'lov vaqtincha mavjud emas — pul yechilmadi va obuna yoqilmadi.'));
       return;
     }
     setRunning(plan.id);
@@ -250,7 +213,7 @@ export default function Pricing() {
               {t("O'zingizga mos tarifni tanlang")}
             </h1>
             <p className="text-keleshek-muted text-lg">
-              {t("Hozircha ishlayotgan barcha imkoniyatlar Asosiy tarifda bepul. Premium tarif to'lov tizimi ulanmaguncha sotib olinmaydi.")}
+              {t("Hozir ishlayotgan barcha imkoniyatlar Asosiy tarifda bepul. Premium — tez orada.")}
             </p>
           </motion.div>
         </div>
@@ -271,7 +234,7 @@ export default function Pricing() {
                 <p className="font-semibold text-[#0B0B12]">{t('Premium hozircha sotilmaydi')}</p>
                 <p className="mt-1 text-[13.5px] leading-relaxed text-keleshek-muted">
                   {t(
-                    "To'lov provayderi (Payme / Click / Uzum) ulanmagan. Kartangizdan pul yechilmaydi va obuna yoqilmaydi. Harakatdagi tugmalar — kasb testi, tahlil, yo'l xaritasi va bepul kurslar — Asosiy tarifda.",
+                    "To'lov vaqtincha mavjud emas. Kartangizdan pul yechilmaydi va obuna yoqilmaydi. Kasb testi, tahlil, yo'l xaritasi va bepul kurslar Asosiy tarifda ishlaydi.",
                   )}
                 </p>
               </div>
@@ -328,12 +291,12 @@ export default function Pricing() {
                   </div>
                   {plan.priceUnknown && (
                     <p className={`text-[12.5px] ${plan.highlight ? 'text-white/85' : 'text-keleshek-muted'}`}>
-                      {t('Narx bazadan oʻqilmadi — quyidagi tugma toʻlov boshlamaydi.')}
+                      {t("Narx hozircha ko'rsatilmagan — to'lov mavjud emas.")}
                     </p>
                   )}
                   {plan.highlight && !plan.priceUnknown && !isPaymentProviderConfigured && (
                     <p className="text-[12.5px] text-white/85">
-                      {t("Hozircha yoqib bo'lmaydi — to'lov tizimi ulanmagan.")}
+                      {t("Hozircha yoqib bo'lmaydi — to'lov vaqtincha mavjud emas.")}
                     </p>
                   )}
                 </div>
@@ -385,19 +348,6 @@ export default function Pricing() {
               </motion.div>
             ))}
           </div>
-
-          <p className="mt-6 text-[12.5px] text-keleshek-muted">
-            {t(
-              "Ba'zi bo'limlar (AI mentor, yo'l xaritasi va test natijalarini serverda saqlash, kursga yozilish) ishlashi uchun tizimga kirish kerak. Backend sozlanmagan bo'lsa ma'lumotlar faqat shu brauzerda saqlanadi va sahifa buni ochiq yozadi.",
-            )}
-          </p>
-
-          {pricing?.source === 'seed' && pricing.notice && (
-            <p className="mt-4 flex items-start gap-2 text-[12.5px] leading-relaxed text-keleshek-muted">
-              <ShieldAlert size={14} className="mt-0.5 shrink-0" />
-              <span>{t(pricing.notice)}</span>
-            </p>
-          )}
 
           {blocked && (
             <motion.div
@@ -462,7 +412,7 @@ export default function Pricing() {
           >
             <h2 className="text-4xl font-bold text-white mb-4">{t('Bugun bepul boshlang')}</h2>
             <p className="text-white/90 mb-8">
-              {t("Karta talab qilinmaydi — hozircha umuman to'lov olinmaydi. Kasb testi, AI tahlili va yo'l xaritasi bepul.")}
+              {t("Karta talab qilinmaydi. Kasb testi, AI tahlili va yo'l xaritasi bepul.")}
             </p>
             <Link
               to={ROUTES.test}

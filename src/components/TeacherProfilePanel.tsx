@@ -167,9 +167,7 @@ export default function TeacherProfilePanel({ onSaved }: { onSaved?: () => void 
     onSaved?.();
     setMessage({
       kind: 'ok',
-      source: verified
-        ? 'Saqlandi. Profil tasdiqlangan holatda qoldi.'
-        : 'Saqlandi. Administrator tekshiruvigacha profil «tasdiqlanmagan» deb ko‘rinadi.',
+      source: verified ? 'Saqlandi. Profil tasdiqlangan holatda qoldi.' : 'Saqlandi.',
     });
   };
 
@@ -177,13 +175,8 @@ export default function TeacherProfilePanel({ onSaved }: { onSaved?: () => void 
     return (
       <div className="clay clay-flat rounded-4xl bg-amber-50 p-6 text-sm leading-relaxed text-amber-900">
         <div className="flex items-center gap-2 font-semibold">
-          <ShieldAlert size={16} /> {t('Kasbiy profil backend ulanganda ishlaydi')}
+          <ShieldAlert size={16} /> {t('Kasbiy profil vaqtincha mavjud emas')}
         </div>
-        <p className="mt-2">
-          {t(
-            "Bu maʼlumotlar ommaviy — «Mentorlar» ro‘yxati va admin panel shundan o‘qiydi. Shuning uchun brauzerga saqlanmaydi: Supabase ulangach sahifani yangilang, so‘ng form ochiladi.",
-          )}
-        </p>
       </div>
     );
   }
@@ -204,8 +197,8 @@ export default function TeacherProfilePanel({ onSaved }: { onSaved?: () => void 
             <h2 className="font-display text-xl font-bold text-keleshek-ink">{t('Kasbiy profil')}</h2>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-keleshek-muted">
               {exists
-                ? t('Bu yozuv «Mentorlar» ro‘yxatida va kurs kartalaridagi muallif bo‘limida ko‘rinadi.')
-                : t('Kasbiy profil yozuvingiz yo‘q: ro‘yxatda ismingiz bilan bo‘sh karta ko‘rinadi.')}
+                ? t('Profil «Mentorlar» ro‘yxatida va kurs kartalaridagi muallif bo‘limida ko‘rinadi.')
+                : t('Kasbiy profilingiz hali to‘ldirilmagan — ro‘yxatda faqat ismingiz ko‘rinadi.')}
             </p>
           </div>
           <span

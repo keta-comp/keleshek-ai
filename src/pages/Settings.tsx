@@ -211,11 +211,7 @@ export default function Settings() {
     setPrefsSaving(false);
     if (readError || !stored) {
       setPrefsStored(false);
-      setPrefsError(
-        readError
-          ? t('Tanlamalar tekshirilmadi: {message}', { message: readError.message })
-          : t('Tanlamalar saqlanmadi — maʼlumot bazasi yozuvni qabul qilmadi. Yana urinib koʻring.'),
-      );
+      setPrefsError(t('Tanlamalar saqlanmadi — qayta urinib koʻring.'));
       return;
     }
     setPrefs({ ...DEFAULT_PREFS, ...(stored.prefs as Partial<NotifPrefs>) });
@@ -534,7 +530,7 @@ export default function Settings() {
                           aria-checked={prefs[item.key]}
                           aria-disabled={!item.enforced || undefined}
                           disabled={!item.enforced}
-                          title={item.enforced ? undefined : t('Bildirishnoma manbai hali yo‘q — tanlama saqlanadi, lekin biror narsani to‘xtatmaydi')}
+                          title={item.enforced ? undefined : t('Bu bildirishnoma hali yuborilmaydi')}
                           onClick={() => setPrefs(p => ({ ...p, [item.key]: !p[item.key] }))}
                           className={`w-11 h-6 rounded-full relative shrink-0 transition-colors ${
                             prefs[item.key] ? 'bg-[#7C5CFF]' : 'bg-[#ECECF1]'
@@ -554,7 +550,7 @@ export default function Settings() {
 
                 {!prefsLoading && !prefsStored && (
                   <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800">
-                    {t('Tanlamalar hali bazada saqlanmagan — quyidagilar standart qiymat. «Saqlash» tugmasini bosing, aks holda o\'zgartirish ishlamaydi.')}
+                    {t('Tanlamalar hali saqlanmagan — «Saqlash» tugmasini bosing.')}
                   </p>
                 )}
 
@@ -567,13 +563,9 @@ export default function Settings() {
                 {prefsSaved && (
                   <div className="mt-4 flex items-center gap-2.5 bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl text-sm">
                     <CheckCircle2 size={15} className="flex-shrink-0" />
-                    {t('Tanlamalar saqlandi — bazadan qayta o‘qib tekshirildi')}
+                    {t('Tanlamalar saqlandi')}
                   </div>
                 )}
-
-                <p className="mt-4 text-xs leading-relaxed text-keleshek-muted">
-                  {t('Platforma eʼlonlari shu tanlamalarga qarab serverda filtrlanadi: «Aksiyalar va chegirmalar»ni oʻchirsangiz admin eʼlonlari kelmaydi. Kurs, dars, yoʻl xaritasi va toʻlov bildirishnomalari esa hisobingizdagi haqiqiy oʻzgarishdan yasaladi — ularni oʻchirib boʻlmaydi, aks holda muhim xabardan voqif boʻlib qolasiz. Test natijalari, yangi mentorlar va universitet yangiliklari ham haqiqiy manbadan keladi va tanlovingiz serverda tekshiriladi. «AI maslahatlar» hozircha faqat saqlanadi: haftalik AI tavsiyalarning manbasi hali yoʻq, shuning uchun bu tugma biror narsani toʻxtatmaydi.')}
-                </p>
 
                 <div className="flex justify-end pt-4">
                   <button

@@ -107,7 +107,7 @@ export default function StudentDashboard() {
     {
       label: 'Saqlangan universitetlar',
       value: String(saved.length),
-      unit: saved.some(s => s.synced) ? t('serverda') : t('shu brauzerda'),
+      unit: saved.length ? t('ta OTM') : t('hali saqlanmagan'),
       icon: GraduationCap,
       tint: 'from-amber-400 to-orange-500',
     },
@@ -152,7 +152,7 @@ export default function StudentDashboard() {
                 {top ? `${top.score}%` : '—'}
               </p>
               <p className="mt-1 text-xs text-keleshek-muted">
-                {top ? t('dvigatel mosligi') : t('test kerak')}
+                {top ? t('kasbga moslik') : t('test kerak')}
               </p>
             </div>
           </div>
@@ -250,7 +250,7 @@ export default function StudentDashboard() {
           {stages.length === 0 ? (
             <p className="mt-5 rounded-3xl bg-keleshek-surface p-5 text-sm text-keleshek-muted">
               {results?.length
-                ? t("Yo‘l xaritasi hali tuzilmagan. «Yo‘l xaritasi» sahifasida bir tugma bilan tuzasiz — biz oldindan bosqich ixtiro qilmaymiz.")
+                ? t("Yo‘l xaritasi hali tuzilmagan. «Yo‘l xaritasi» sahifasida bir tugma bilan tuzasiz.")
                 : t('Bosqichlar kasb testi natijasidan keyin paydo bo‘ladi.')}
             </p>
           ) : (
@@ -348,7 +348,7 @@ export default function StudentDashboard() {
                   : t('Kasb tanlash haqida savol bering')}
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-keleshek-muted">
-                {t("Mentor test javoblaringizni biladi; AI kaliti sozlanmagan bo'lsa qoidali javob beradi va buni ochiq aytadi.")}
+                {t('Mentor test javoblaringizni biladi — maslahat umumiy emas, sizga tegishli bo‘ladi.')}
               </p>
               <Link
                 to={ROUTES.mentor}
@@ -383,9 +383,7 @@ export default function StudentDashboard() {
                     </span>
                     <div className="flex-1">
                       <p className="text-sm font-semibold text-keleshek-ink">{uni.name || t('Nom ma\'lum emas')}</p>
-                      <p className="text-xs text-keleshek-muted">
-                        {uni.city || t('shahar ko‘rsatilmagan')} · {uni.synced ? t('serverda saqlangan') : t('faqat shu brauzerda')}
-                      </p>
+                      <p className="text-xs text-keleshek-muted">{uni.city || t('shahar ko‘rsatilmagan')}</p>
                     </div>
                   </div>
                 </div>

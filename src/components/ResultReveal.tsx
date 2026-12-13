@@ -152,8 +152,6 @@ export default function ResultReveal({
     [subjects, courses],
   );
 
-  /** Bog'lanish bo'lmasa ro'yxat so'z mosligi — bu rasmiy tavsiya emas. */
-  const officialLinks = universities.length > 0 && universities.every(entry => entry.linked);
   /** Eng yuqori ball — qolganlariga nisbiy farq shu yerdan hisoblanadi. */
   const leadScore = careers.reduce((max, career) => Math.max(max, career.score), 0);
   /** Ko'rsatilgan kasblar orasidagi farq 6 balldan kam bo'lsa profil tekis. */
@@ -166,40 +164,26 @@ export default function ResultReveal({
       icon: Target,
       kicker: t('1-qadam · Natija'),
       title: t('Sizga bu kasblar mos keldi'),
-      note: t(
-        'Foiz — javoblaringizdagi RIASEC profilining kasb profili bilan shakliy mosligi (0–100 shkala). 50 — bu yoʻnalishga ishora yoʻq, yuqori ball — javoblar shu kasb omillariga toʻgʻri keladi. Bu imtihon balli yoki kafolat emas.',
-      ),
     },
     directions: {
       icon: BookMarked,
       kicker: t('2-qadam · Yoʻnalishlar'),
       title: t('Qaysi rasmiy yoʻnalishga topshirish kerak'),
-      note:
-        directions.length > 0
-          ? t('8 xonali kod va kirish fanlari — qabul qoidasi jadvalidan olingan, manba koʻrsatilgan.')
-          : t('Bu kasb uchun rasmiy yoʻnalish hali bogʻlanmagan — roʻyxat toʻldirilmoqda.'),
     },
     universities: {
       icon: GraduationCap,
       kicker: t('3-qadam · Oʻquv yurtlari'),
       title: t('{career} uchun mos oʻquv yurtlari', { career: t(leadTitle) }),
-      note: officialLinks
-        ? t('Roʻyxat kasb katalogidagi rasmiy bogʻlanishlardan olingan.')
-        : universities.length > 0
-          ? t('Roʻyxat dastur nomlaridagi soʻz mosligi boʻyicha topildi — bu rasmiy tavsiya emas, tekshirish kerak.')
-          : t('Kasb kartasi boʻyicha — quyidagi boʻshliq haqiqiy, biz uni toʻldirib boramiz.'),
     },
     subjects: {
       icon: BookOpen,
       kicker: t('4-qadam · Fanlar'),
       title: t('Bu oʻquv yurtlariga kirishda kuchaytiriladigan fanlar'),
-      note: t('Kasb kartasidagi haqiqiy fanlar va ularning ahamiyati.'),
     },
     courses: {
       icon: School,
       kicker: t('5-qadam · Tayyorgarlik'),
       title: t('Fanlardan tayyorlanish va kurslarga oʻtish'),
-      note: t('Platformada shu fan boʻyicha ochiq kurs boʻlsa koʻrsatiladi.'),
     },
   }[stage];
 
@@ -263,7 +247,6 @@ export default function ResultReveal({
             <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight text-keleshek-ink sm:text-3xl">
               {head.title}
             </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-keleshek-muted">{head.note}</p>
 
             <div className="mt-5">
               {stage === 'careers' && (
@@ -324,11 +307,6 @@ export default function ResultReveal({
                           <p className="min-w-0 flex-1 text-sm font-semibold leading-snug text-keleshek-ink">
                             {t(dir.name)}
                           </p>
-                          {dir.verification !== 'verified' && (
-                            <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900">
-                              {t('manba tekshirilmoqda')}
-                            </span>
-                          )}
                         </div>
                         <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
                           <span className="rounded-full bg-white px-2.5 py-1 text-keleshek-ink">
@@ -345,7 +323,6 @@ export default function ResultReveal({
                           >
                             <ExternalLink size={12} />
                             {dir.sourceYear ? t('Manba · {year}', { year: dir.sourceYear }) : t('Manba')}
-                            {dir.sourceRow ? ` · #${dir.sourceRow}` : ''}
                           </a>
                         </div>
                         {dir.note && (
@@ -355,11 +332,7 @@ export default function ResultReveal({
                     ))}
                   </ul>
                 ) : (
-                  <EmptyNote
-                    text={t(
-                      'Bu kasb uchun rasmiy yo‘nalish kodlari hali kiritilmagan. Katalog bo‘limidan yo‘nalish qidiring — biz ro‘yxatni rasmiy manbalardan to‘ldiramiz.',
-                    )}
-                  />
+                  <EmptyNote text={t('Bu kasb uchun rasmiy yo‘nalish kodlari hali kiritilmagan.')} />
                 )
               )}
 
@@ -427,11 +400,7 @@ export default function ResultReveal({
                     </ul>
                   </div>
                 ) : (
-                  <EmptyNote
-                    text={t(
-                      'Bu kasb uchun katalogda hali birorta OTM bog‘lanmagan. Umumiy katalogdan yo‘nalish qidiring — biz ro‘yxatni to‘ldirib boramiz.',
-                    )}
-                  />
+                  <EmptyNote text={t('Bu kasb uchun hali birorta OTM bog‘lanmagan.')} />
                 )
               )}
 
@@ -455,17 +424,17 @@ export default function ResultReveal({
                           </li>
                         ))}
                       </ul>
-                      <p className="mt-2 text-[11px] leading-relaxed text-keleshek-muted">
-                        {t('Yuqoridagi muassasalar katalog qatorida asosiy kirish fani deb belgilangan fanlar.')}
-                        {mandatorySubjects.some(subject => subject.qqAlias) &&
-                          ' ' + t('Qoraqalpoqiston institutlarida «Ona tili» fani Qoraqalpoq tili hisoblanadi.')}
-                      </p>
+                      {mandatorySubjects.some(subject => subject.qqAlias) && (
+                        <p className="mt-2 text-[11px] leading-relaxed text-keleshek-muted">
+                          {t('Qoraqalpoqiston institutlarida «Ona tili» fani Qoraqalpoq tili hisoblanadi.')}
+                        </p>
+                      )}
                     </div>
                   ) : (
                     universities.length > 0 && (
                       <p className="mb-4 flex items-start gap-2 rounded-3xl bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
                         <TriangleAlert size={13} className="mt-0.5 shrink-0" />
-                        {t('Katalogda koʻrsatilgan OTMlar uchun asosiy kirish fani hali belgilanmagan — roʻyxat toʻldirilmoqda.')}
+                        {t('Bu OTMlar uchun asosiy kirish fani hali belgilanmagan.')}
                       </p>
                     )
                   )}
@@ -485,7 +454,7 @@ export default function ResultReveal({
                             <p className="mt-0.5 text-xs text-keleshek-muted">
                               {subject.requiredBy > 0
                                 ? t('{count} ta OTM kirish fani deb koʻrsatgan', { count: subject.requiredBy })
-                                : t('Kasb kartasida muhim fan deb belgilangan')}
+                                : t('Bu kasb uchun muhim fan deb belgilangan')}
                             </p>
                           </div>
                           <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-keleshek-purple-dark">
@@ -495,7 +464,7 @@ export default function ResultReveal({
                       ))}
                     </ul>
                   ) : (
-                    <EmptyNote text={t('Bu kasb kartasida fanlar hali toʻldirilmagan.')} />
+                    <EmptyNote text={t('Bu kasb uchun fanlar hali kiritilmagan.')} />
                   )}
                 </div>
               )}
@@ -539,12 +508,12 @@ export default function ResultReveal({
                     {courseGroups.length < subjects.length && (
                       <p className="flex items-start gap-2 rounded-3xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
                         <TriangleAlert size={13} className="mt-0.5 shrink-0" />
-                        {t('Baʼzi fanlar boʻyicha hozircha kurs yoʻq — katalog toʻldirilmoqda.')}
+                        {t('Baʼzi fanlar boʻyicha hozircha kurs yoʻq.')}
                       </p>
                     )}
                   </div>
                 ) : (
-                  <EmptyNote text={t('Bu fanlar boʻyicha hozircha ochiq kurs yoʻq — katalog toʻldirilmoqda.')} />
+                  <EmptyNote text={t('Bu fanlar boʻyicha hozircha ochiq kurs yoʻq.')} />
                 )
               )}
             </div>

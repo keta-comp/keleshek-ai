@@ -81,7 +81,7 @@ function loadPos(size: number) {
 
 export default function AiAssistantWidget() {
   const t = useT();
-  const { messages, sending, status, notice, remaining, storage, hydrated, hydrate, send, dismissNotice } =
+  const { messages, sending, status, notice, remaining, hydrated, hydrate, send, dismissNotice } =
     useMentorStore();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
@@ -375,7 +375,7 @@ export default function AiAssistantWidget() {
                 <div className="rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-3">
                   <p className="flex items-start gap-2 text-xs leading-relaxed text-amber-900">
                     <AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-600" />
-                    {t('Backend ulanmagan. Suhbat matnini brauzerda saqlaydi, ammo AI javobi kelmaydi.')}
+                    {t('AI javobi hozircha mavjud emas.')}
                   </p>
                 </div>
               )}
@@ -438,9 +438,6 @@ export default function AiAssistantWidget() {
                     >
                       {m.error ? m.error : m.content}
                     </div>
-                    {m.localOnly && storage === 'local' && (
-                      <p className="mt-1 text-[10.5px] text-keleshek-muted">{t('faqat shu brauzerda')}</p>
-                    )}
                   </div>
                 </div>
               ))}
@@ -512,11 +509,11 @@ export default function AiAssistantWidget() {
                   <Send size={15} />
                 </button>
               </div>
-              <p className="mt-1.5 text-[10.5px] text-keleshek-muted">
-                {remaining !== null
-                  ? t('Bugun {n} ta AI so‘rovi qolgan.', { n: remaining })
-                  : t('Kunlik limit server tomonida hisoblanadi.')}
-              </p>
+              {remaining !== null && (
+                <p className="mt-1.5 text-[10.5px] text-keleshek-muted">
+                  {t('Bugun {n} ta AI so‘rovi qolgan.', { n: remaining })}
+                </p>
+              )}
             </form>
           </motion.div>
         )}

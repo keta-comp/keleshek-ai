@@ -9,7 +9,7 @@
  */
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Copy, ExternalLink, ShieldAlert, Users } from 'lucide-react';
+import { Copy, ExternalLink, ShieldAlert, Users } from 'lucide-react';
 import { ROUTES } from '../config/routes';
 import { useT } from '../i18n/hooks';
 import { isSupabaseConfigured } from '../lib/supabase';
@@ -38,7 +38,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 export default function MentorDashboard() {
   const t = useT();
   const profile = useAuthStore(s => s.profile);
-  const { items, status, loading, notice, load } = useMentorDirectory();
+  const { items, status, loading, load } = useMentorDirectory();
   const me = useMemo(() => items.find(m => m.id === profile?.id) ?? null, [items, profile?.id]);
 
   useEffect(() => {
@@ -73,9 +73,6 @@ export default function MentorDashboard() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-bold text-keleshek-ink">{t('Roʻyxatdagi holatingiz')}</h2>
-            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-keleshek-muted">
-              {t('Bu qatorlar ommaviy mentorlar roʻyxatidan oʻqiladi — brauzerdagi nusxadan emas.')}
-            </p>
           </div>
           <span
             className={cn(
@@ -89,16 +86,12 @@ export default function MentorDashboard() {
         </div>
 
         {!isSupabaseConfigured ? (
-          <p className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">
-            <span className="flex items-center gap-2 font-semibold">
-              <ShieldAlert size={16} /> {t('Backend ulangani tekshirib boʻlmadi')}
-            </span>
-            {t('Mentorlar roʻyxati serverdagi ochiq profillar jadvalidan oʻqiladi.')}{' '}
-            {t('Ulanmagach roʻyxat boʻsh qoladi — shuning uchun «roʻyxatasiz» deb ham aytmaymiz.')}
+          <p className="mt-4 flex items-center gap-2 rounded-2xl bg-amber-50 px-4 py-3 text-sm font-semibold leading-relaxed text-amber-900">
+            <ShieldAlert size={16} /> {t('Mentorlar roʻyxati vaqtincha mavjud emas.')}
           </p>
         ) : status === 'error' ? (
           <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-700">
-            {notice ?? t("Serverdan mentorlar ro'yxatini o'qib bo'lmadi.")}
+            {t('Maʼlumotni yuklab boʻlmadi — qayta urinib koʻring.')}
           </p>
         ) : me ? (
           <>
@@ -133,26 +126,9 @@ export default function MentorDashboard() {
             description={t('Roʻyxatga faqat roli ustoz/mentor boʻlgan faol hisoblar kiradi. Hisobingiz bloklangan boʻlsa yoki roli boshqacha boʻlsa, yozuv roʻyxatda paydo boʻlmaydi — Sozlamalardan maʼlumotlaringizni tekshiring.')}
           />
         )}
-        {status === 'partial' && notice && (
-          <p className="mt-3 rounded-2xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">{notice}</p>
-        )}
       </div>
 
       <TeacherProfilePanel onSaved={() => void load(true)} />
-
-      <div className="clay rounded-4xl bg-keleshek-surface p-6">
-        <h2 className="font-display text-lg font-bold text-keleshek-ink">{t('Bu panelda ataylab koʻrsatilmaganlar')}</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-keleshek-muted">
-          {t('Sessiya bron qilish, toʻlov va mentor-oʻquvchi chati platformada hali yaratilmagan.')}{' '}
-          {t('Shuning uchun bu yerda «kelgusi uchrashuvlar», «mijozlar soni» yoki daromad grafigi chizilmaydi — bunday raqamlarning ortida haqiqiy yozuv boʻlmagan boʻlardi.')}{' '}
-          {t('Kasbiy profil toʻldirilgach mentor kartasi ochiladi, oʻquvchilar esa «Mentorlar» sahifasidan siz bilan bogʻlanish maʼlumotlarini nusxalaydi.')}
-        </p>
-        {me?.headline && (
-          <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-emerald-700">
-            <Check size={15} /> {t('Kasbiy sarlavha serverda: {headline}', { headline: me.headline })}
-          </p>
-        )}
-      </div>
     </div>
   );
 }

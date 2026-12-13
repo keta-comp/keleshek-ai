@@ -59,7 +59,7 @@ const solutions = (careerCount: string): SolutionCard[] => [
   {
     icon: BookOpenCheck,
     title: 'Katalog, yangilanib boradigan ma\'lumot',
-    text: "Hozirda {n} kasb yo'nalishi kiritilgan; universitetlar ro'yxati «Universitetlar» sahifasidagi katalogda. Son ma'lumot bazasidan o'qiladi va ma'muriy panel orqali to'ldiriladi.",
+    text: "Hozirda {n} kasb yo'nalishi kiritilgan; universitetlar ro'yxati «Universitetlar» sahifasidagi katalogda.",
     vars: { n: careerCount },
   },
   {
@@ -78,7 +78,7 @@ const principles = [
   {
     icon: Lock,
     title: 'O\'quvchi ma\'lumoti himoyasi',
-    text: 'Onboarding javoblari va test natijalari faqat o\'z egasiga ochiq. RLS qoidalari ma\'lumotlar bazasi darajasida qo\'llanadi.',
+    text: 'Onboarding javoblari va test natijalari faqat o\'z egasiga ochiq. Ma\'lumotlaringiz platforma darajasida himoyalanadi.',
   },
   {
     icon: Eye,
@@ -218,7 +218,7 @@ export default function About() {
                   {t("O'zbekistondagi har bir o'rta maktab o'quvchisining shaxsiy karyera mentoridan foydalana olishi.")}
                 </h3>
                 <p className="mt-4 text-[14.5px] leading-relaxed text-keleshek-muted">
-                  {t("Platforma o'zbek tilida ishlaydi va arxitekturasi qoraqalpoq, rus va ingliz tillarini qo'shishga tayyor: barcha matnlar, kasblar va test savollari bir tilga bog'lanmagan holda saqlanadi.")}
+                  {t("Platforma o'zbek tilida ishlaydi; qoraqalpoq, rus va ingliz tillari rejalashtirilgan.")}
                 </p>
                 <div className="mt-6 flex flex-wrap gap-2">
                   {["O'zbek", "Qoraqalpoq", "Русский", "English"].map((lang, i) => (

@@ -442,12 +442,6 @@ export function recommendUniversities(
       reasons.push(tr('Yo‘nalishlar mos keladi: {programs}.', { programs: programHits.slice(0, 2).join(', ') }));
     }
 
-    if (!university.programsFromDb) {
-      reasons.push(tr('Statik katalogdan — rasmiy saytdan tasdiqlang.'));
-    } else if (university.verification !== 'verified') {
-      reasons.push(tr("Ma'lumot hali administrator tomonidan tasdiqlanmagan."));
-    }
-
     return { university, score, reasons };
   });
 

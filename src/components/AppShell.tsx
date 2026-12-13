@@ -134,7 +134,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <p className="font-display text-sm font-bold">Premium</p>
           </div>
           <p className="text-xs leading-relaxed text-white/85">
-            {t('Hozir ishlayotgan barcha imkoniyatlar bepul. Premium — to‘lov provayderi ulanganda premium kurslar, sertifikatlar va mentor chati uchun kerak bo‘ladi.')}
+            {t('Hozir ishlayotgan barcha imkoniyatlar bepul. Premium — tez orada.')}
           </p>
           <Link
             to="/narxlar"

@@ -21,7 +21,6 @@ import {
   Sparkles,
   Target,
   TrendingUp,
-  Wallet,
   X,
 } from 'lucide-react';
 import RadarChart from '../components/RadarChart';
@@ -127,7 +126,6 @@ export default function AIAnalysis() {
           name,
           city: found?.city ?? null,
           programs: found?.programCount ?? null,
-          fromDb: found?.programsFromDb ?? false,
         };
       })
       .slice(0, 4);
@@ -139,10 +137,10 @@ export default function AIAnalysis() {
     const ctx = getAiContext();
     if (!ctx.hasResult) {
       setNotice(
-        t(
-          'Kasb testi yakunlanmagan ({answered}/{total} savol) — hisobot yozilmadi. Yakunlanmagan javoblar asosidagi ball natija emas, shuning uchun uni serverga saqlamaymiz.',
-          { answered: ctx.report.answeredCount ?? 0, total: ctx.report.totalQuestions ?? 0 },
-        ),
+        t('Hisobot uchun testni yakunlang — hozircha {answered}/{total} savolga javob berdingiz.', {
+          answered: ctx.report.answeredCount ?? 0,
+          total: ctx.report.totalQuestions ?? 0,
+        }),
       );
       setBusy(false);
       return;
@@ -164,10 +162,10 @@ export default function AIAnalysis() {
             { ...reportRow(res.report, res.source), user_id: userId, generated_at: new Date().toISOString() },
             { onConflict: 'user_id' },
           );
-        if (error) setNotice(t('Hisobot tayyor, lekin serverga yozib bo‘lmadi: {message}', { message: error.message }));
+        if (error) setNotice(t('Hisobot tayyor, lekin saqlanmadi — qayta urinib ko‘ring.'));
       }
       if (!res.configured) {
-        setNotice(t('AI kaliti sozlanmagan — ko‘rsatilgan tahlil to‘g‘ridan-to‘g‘ri test javoblaringizdan hisoblandi.'));
+        setNotice(t('Tahlil javoblaringiz asosida tuzildi.'));
       }
     } else {
       setNotice(res.message ?? t('AI hisobot qaytarmadi.'));
@@ -212,15 +210,13 @@ export default function AIAnalysis() {
       await downloadAnalysisPdf({
         userName,
         generatedAtLabel: formatDateTime(new Date().toISOString()),
-        engineVersion: scoring.engineVersion ?? null,
+        engineVersion: null,
         answeredCount: scoring.answeredCount,
         totalQuestions: scoring.totalQuestions,
         isTestDone,
         incompleteWarning: isTestDone
           ? null
-          : t(
-              "Quyidagilar kasb katalogidagi ma'lumotlar — javoblaringiz yetarli bo'lmagani uchun bularni sizga mos deb da'vo qilmaymiz.",
-            ),
+          : t('Test yakunlanmagan — ko‘rsatkichlar to‘liq emas.'),
         riasec: radar.map(d => ({ label: d.label, score: d.value })),
         careers: results.map(r => ({
           title: t(r.career.title),
@@ -238,14 +234,7 @@ export default function AIAnalysis() {
         universities: matchedUniversities.map(u => ({
           name: u.name,
           note:
-            [
-              u.city,
-              u.programs
-                ? u.fromDb
-                  ? t('{n} dastur', { n: u.programs })
-                  : t('{n} dastur (statik katalog)', { n: u.programs })
-                : null,
-            ]
+            [u.city, u.programs ? t('{n} dastur', { n: u.programs }) : null]
               .filter(Boolean)
               .join(' · ') || null,
         })),
@@ -310,10 +299,9 @@ export default function AIAnalysis() {
               : t("Katalogdagi yo'nalish: {career}", { career: t(top.career.title) })}
           </h1>
           <p className="mt-1.5 text-sm text-keleshek-muted">
-            {t('{answered}/{total} savolga javob berdingiz · dvigatel versiyasi {version}', {
+            {t('{answered}/{total} savolga javob berdingiz', {
               answered: scoring.answeredCount,
               total: scoring.totalQuestions,
-              version: scoring.engineVersion,
             })}
           </p>
           {!isTestDone && (
@@ -388,7 +376,7 @@ export default function AIAnalysis() {
             <p className="mt-6 max-w-md text-sm leading-relaxed text-white/85">
               {isTestDone
                 ? (report?.personality_summary ?? top.matchReasons[0] ?? t(top.career.description))
-                : t('Siz {n} ta savolga javob bergansiz — bu yetarli emas, shuning uchun moslik bali hisoblanmagan. Roʻyxat kasb katalogidan olindi.', { n: scoring?.answeredCount ?? 0 })}
+                : t('Siz {n} ta savolga javob bergansiz — moslik bali hali hisoblanmagan. Testni yakunlang.', { n: scoring?.answeredCount ?? 0 })}
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {(scoring.strengths.length ? scoring.strengths : [top.career.category]).slice(0, 4).map(s => (
@@ -402,9 +390,6 @@ export default function AIAnalysis() {
 
         <div className="glass rounded-5xl bg-white/70 p-6">
           <h2 className="font-display text-lg font-bold text-keleshek-ink">{t('RIASEC profilingiz')}</h2>
-          <p className="mt-1 text-xs text-keleshek-muted">
-            {t('Ballar 0–100 oraliqda — javob berilgan savollardan hisoblanadi; kam javobda past ko‘rsatkichlar o‘lchov yetishmasligidan bo‘lishi mumkin.')}
-          </p>
           <div className="mt-2 flex justify-center">
             <RadarChart axes={radar} size={330} />
           </div>
@@ -412,16 +397,11 @@ export default function AIAnalysis() {
       </div>
 
       <div>
-        <h2 className="mb-1 font-display text-xl font-bold text-keleshek-ink">
+        <h2 className="mb-4 font-display text-xl font-bold text-keleshek-ink">
           {isTestDone
             ? t('Nega aynan {career}?', { career: t(top.career.title) })
             : t('{career} haqida', { career: t(top.career.title) })}
         </h2>
-        {!isTestDone && (
-          <p className="mb-4 max-w-2xl text-sm leading-relaxed text-amber-800">
-            {t('Quyidagilar kasb katalogidagi maʼlumotlar — javoblaringiz yetarli boʻlmagani uchun bularni sizga mos deb daʼvo qilmaymiz.')}
-          </p>
-        )}
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {top.matchReasons.map((reason, i) => {
             const Icon = [Brain, Target, Lightbulb][i % 3];
@@ -480,9 +460,6 @@ export default function AIAnalysis() {
               <p className="mt-1 font-display text-lg font-extrabold text-keleshek-ink">
                 {salaryRangeLabel(top.career.salary)}
               </p>
-              <p className="mt-1 flex items-center gap-1 text-[12.5px] text-keleshek-muted">
-                <Wallet size={11} /> {t('kasb bazasidagi ko‘rsatkich')}
-              </p>
             </div>
             <div className="rounded-3xl bg-white p-4 shadow-depth-sm">
               <p className="text-xs text-keleshek-muted">{t('Bozordagi talab')}</p>
@@ -525,7 +502,7 @@ export default function AIAnalysis() {
           </div>
           {matchedUniversities.length === 0 ? (
             <p className="mt-4 text-sm text-keleshek-muted">
-              {t('Bu kasb uchun bazada universitet ro‘yxati bog‘lanmagan.')}
+              {t('Bu kasb uchun universitet ro‘yxati hali kiritilmagan.')}
             </p>
           ) : (
             <div className="mt-4 space-y-3">
@@ -542,16 +519,9 @@ export default function AIAnalysis() {
                   <div className="flex-1">
                     <p className="text-sm font-semibold text-keleshek-ink">{u.name}</p>
                     <p className="mt-0.5 text-xs text-keleshek-muted">
-                      {[
-                        u.city,
-                        u.programs
-                          ? u.fromDb
-                            ? t('{n} dastur', { n: u.programs })
-                            : t('{n} dastur (statik katalog)', { n: u.programs })
-                          : null,
-                      ]
+                      {[u.city, u.programs ? t('{n} dastur', { n: u.programs }) : null]
                         .filter(Boolean)
-                        .join(' · ') || t('Baza maʼlumoti cheklangan')}
+                        .join(' · ') || t('Maʼlumot kiritilmagan')}
                     </p>
                   </div>
                   <Link to={ROUTES.universities} className="text-xs font-semibold text-keleshek-purple-dark hover:underline">
@@ -561,9 +531,6 @@ export default function AIAnalysis() {
               ))}
             </div>
           )}
-          <p className="mt-4 text-xs leading-relaxed text-keleshek-muted">
-            {t("Ro'yxat kasb bazasidagi bog'lanishlardan olingan. Kirish ballari va grantlar hali teksharilmagan — rasmiy manbalardan tasdiqlang.")}
-          </p>
         </div>
 
         <div className="glass rounded-5xl bg-white/70 p-6">
@@ -609,7 +576,7 @@ export default function AIAnalysis() {
             </div>
           ) : (
             <p className="mt-3 text-sm leading-relaxed text-keleshek-muted">
-              {t('Hali AI hisoboti yaratilmagan. «AI hisobotini olish» tugmasi test natijangizni haqiqiy ma\'lumot sifatida yuboradi; kalit sozlanmagan bo\'lsa, sahifa buni yashirmaydi va javoblaringizdan hisoblangan qoidali tahlilni ko\'rsatadi.')}
+              {t('Hali AI hisoboti yaratilmagan. «AI hisobotini olish» tugmasi orqali oling.')}
             </p>
           )}
         </div>

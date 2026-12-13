@@ -5,9 +5,7 @@
  * («Frontend narxlarni shu jadvaldan oladi, hardcode qilmaydi»). Baza
  * o'qilmasa (backend sozlanmagan, migratsiya qo'llanmagan, offlayn)
  * quyidagi `SEED_PLANS` ishlatiladi — bu qiymatlar
- * `20261214121000_billing_seed_plans.sql` dagi bilan bir xil va interfeysda
- * «bazadan o'qilmadi» deb ochiq belgilanadi. Soxta narx yoki «kelajakdagi
- * chegirma» yo'q.
+ * `20261214121000_billing_seed_plans.sql` dagi bilan bir xil.
  */
 import { useEffect, useState } from 'react';
 import { isSupabaseConfigured, supabase } from './supabase';
@@ -28,9 +26,6 @@ export interface PlanRow {
 export interface PricingModel {
   student: PlanRow | null;
   schools: PlanRow[];
-  source: 'db' | 'seed';
-  /** `seed` holida ekranda ko'rsatiladigan izoh. */
-  notice: string | null;
 }
 
 /** Migratsiyadagi seed qatorlari — faqat baza o'qilmaganda ishlatiladi. */
@@ -45,16 +40,11 @@ const SEED_PLANS: PlanRow[] = [
 function shape(rows: PlanRow[]): PricingModel {
   const student = rows.find((r) => r.kind === 'student') ?? null;
   const schools = rows.filter((r) => r.kind === 'school');
-  return { student, schools, source: 'db', notice: null };
+  return { student, schools };
 }
 
 function fallback(): PricingModel {
-  const shaped = shape(SEED_PLANS);
-  return {
-    ...shaped,
-    source: 'seed',
-    notice: 'Narxlar maʼlumotlar bazasidan oʻqilmadi — tarif jadvalidagi asosiy qiymatlar koʻrsatildi.',
-  };
+  return shape(SEED_PLANS);
 }
 
 let cached: PricingModel | null = null;

@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
-  AlertTriangle,
   Bot,
   History,
   MessageSquarePlus,
-  PlugZap,
   Send,
   Sparkles,
   Trash2,
@@ -32,8 +30,8 @@ function timeLabel(iso: string): string {
 export default function AiMentor() {
   const t = useT();
   const {
-    messages, sending, status, notice, remaining, storage, conversations,
-    hydrate, send, startNew, openConversation, dismissNotice, clear,
+    messages, sending, remaining, conversations,
+    hydrate, send, startNew, openConversation, clear,
   } = useMentorStore();
   const [draft, setDraft] = useState('');
   const [showHistory, setShowHistory] = useState(false);
@@ -105,35 +103,6 @@ export default function AiMentor() {
         </div>
       </div>
 
-      {blocked && (
-        <div className="flex flex-wrap items-center gap-3 rounded-3xl border border-amber-200 bg-amber-50 px-5 py-4">
-          <PlugZap size={17} className="text-amber-600" />
-          <p className="flex-1 text-sm text-amber-900">
-            {t('Backend ulanmagan. Suhbat matnini brauzerda saqlaydi, ammo AI javobi kelmaydi.')}
-          </p>
-        </div>
-      )}
-
-      <AnimatePresence initial={false}>
-        {notice && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, height: 0 }}
-            className="flex items-start gap-3 rounded-3xl border border-red-100 bg-red-50/70 px-5 py-3.5"
-          >
-            <AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-500" />
-            <p className="flex-1 text-sm text-red-800">
-              {notice}
-              {status === 'rate_limited' && remaining !== null && <> {t('Limit ertaga tiklanadi.')}</>}
-            </p>
-            <button type="button" onClick={dismissNotice} className="text-xs font-semibold text-red-700 hover:underline">
-              {t('Yopish')}
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {showHistory && conversations.length > 1 && (
         <div className="glass rounded-4xl bg-white/70 p-3">
           <div className="flex flex-wrap gap-2">
@@ -186,10 +155,7 @@ export default function AiMentor() {
                   >
                     {m.error ? m.error : m.content}
                   </div>
-                  <p className="mt-1 text-[12.5px] text-keleshek-muted">
-                    {timeLabel(m.createdAt)}
-                    {m.localOnly && storage === 'local' && <> · {t('faqat shu brauzerda')}</>}
-                  </p>
+                  <p className="mt-1 text-[12.5px] text-keleshek-muted">{timeLabel(m.createdAt)}</p>
                 </div>
               </div>
             ))}
@@ -247,13 +213,12 @@ export default function AiMentor() {
               </button>
             </div>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-keleshek-muted">
-              <span>
-                {remaining !== null
-                  ? t('Bugun {n} ta AI so‘rovi qolgan.', { n: remaining })
-                  : t('Kunlik limit server tomonida hisoblanadi.')}
-                {' · '}
-                {storage === 'server' && isSupabaseConfigured ? t('Suhbat serverda saqlanmoqda') : t('Suhbat faqat shu brauzerda saqlanadi')}
-              </span>
+              {remaining !== null && (
+                <span>
+                  {t('Bugun {n} ta AI so‘rovi qolgan.', { n: remaining })}
+                  {remaining === 0 && <> {t('Limit ertaga tiklanadi.')}</>}
+                </span>
+              )}
               {messages.length > 0 && (
                 <button type="button" onClick={clear} className="flex items-center gap-1 hover:text-red-600">
                   <Trash2 size={12} /> {t('Tozalash')}

@@ -86,20 +86,14 @@ export default function Mentors() {
       {/* Hero */}
       <div className="bg-white border-b border-[#ECECF1] py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center">
-          {showGrid ? (
+          {showGrid && (
             <span className="inline-block bg-[#F4F0FF] text-[#5B3DF5] text-sm font-medium px-4 py-1.5 rounded-full mb-4">
               {t('{n} ta ochiq mentor profili', { n: formatNumber(items.length) })}
-            </span>
-          ) : (
-            <span className="inline-block bg-[#F4F0FF] text-[#5B3DF5] text-sm font-medium px-4 py-1.5 rounded-full mb-4">
-              {t("Backend'dagi real profillar")}
             </span>
           )}
           <h1 className="text-4xl font-bold text-[#0B0B12] mb-4">{t('Mentorlar marketplace')}</h1>
           <p className="text-keleshek-muted max-w-lg mx-auto mb-8">
-            {t(
-              "Platformada ro'yxatdan o'tgan ustozlarning ochiq profillari. Ro'yxat to'g'ridan-to'g'ri Supabase bazasidan olinadi — yo'q kishi yoki soxta baho ko'rsatilmaydi.",
-            )}
+            {t("Platformada ro'yxatdan o'tgan ustozlarning ochiq profillari.")}
           </p>
           <div className="relative max-w-md mx-auto">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-keleshek-muted" />
@@ -115,14 +109,18 @@ export default function Mentors() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        {notice && (
+        {notice && status !== 'unconfigured' && (
           <div
             role="status"
             className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3.5"
           >
             <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-600" />
             <div className="min-w-0 flex-1 text-[13px] leading-relaxed text-amber-900">
-              <p>{t(notice)}</p>
+              <p>
+                {status === 'error'
+                  ? t("Ma'lumotni yuklab bo'lmadi — qayta urinib ko'ring.")
+                  : t("Ba'zi ma'lumotlar to'liq yuklanmadi.")}
+              </p>
               {status === 'error' && (
                 <button
                   type="button"
@@ -131,14 +129,6 @@ export default function Mentors() {
                 >
                   <RefreshCw size={12} /> {t('Qayta urinish')}
                 </button>
-              )}
-              {status === 'unconfigured' && (
-                <p className="mt-1 text-amber-700">
-                  <code className="rounded bg-white/70 px-1 py-0.5 text-[13px]">.env</code> {t('faylida')}{' '}
-                  <code className="rounded bg-white/70 px-1 py-0.5 text-[13px]">VITE_SUPABASE_URL</code> {t('va')}{' '}
-                  <code className="rounded bg-white/70 px-1 py-0.5 text-[13px]">VITE_SUPABASE_ANON_KEY</code>{' '}
-                  {t('qiymatlarini kiriting.')}
-                </p>
               )}
             </div>
             <button
@@ -178,7 +168,7 @@ export default function Mentors() {
 
         <p className="text-sm text-keleshek-muted mb-6">
           {loading || !loaded ? (
-            t("Ma'lumotlar serverdan o'qilmoqda...")
+            t('Maʼlumotlar yuklanmoqda...')
           ) : items.length > 0 ? (
             /* Son `t()` ichida — rus/ingliz shakli sondan kelishi uchun. */
             t('{n} ta mentor topildi', { n: filtered.length })
@@ -197,14 +187,12 @@ export default function Mentors() {
           <div className="rounded-2xl border border-[#ECECF1] bg-white px-6 py-16 text-center">
             <BookOpenCheck size={30} className="mx-auto mb-4 text-[#8E86A8]" />
             <p className="text-lg font-semibold text-[#0B0B12] mb-2">
-              {status === 'unconfigured' ? t('Mentorlar bazasi ulanmagan') : t('Ochiq mentor profili yo‘q')}
+              {status === 'unconfigured' ? t('Mentorlar roʻyxati vaqtincha mavjud emas') : t('Ochiq mentor profili yo‘q')}
             </p>
             <p className="mx-auto max-w-md text-sm text-keleshek-muted">
               {status === 'unconfigured'
-                ? t("Mentorlar ro'yxati backend ulanganda paydo bo'ladi — hozircha soxta kishi ko'rsatilmaydi.")
-                : t(
-                    "Backend ulangan, ammo `teacher_profiles`/`public_profiles`da ko'rsatadigan ustoz topilmadi. Ustoz sifatida ro'yxatdan o'tgan foydalanuvchilar shu yerda ko'rinadi.",
-                  )}
+                ? t('Keyinroq qayta urinib koʻring.')
+                : t("Ustoz sifatida ro'yxatdan o'tganlar shu yerda ko'rinadi.")}
             </p>
             {status === 'error' && (
               <button
@@ -318,9 +306,7 @@ export default function Mentors() {
 
         {filtered.length > 0 && (
           <p className="mt-8 rounded-2xl border border-[#ECECF1] bg-white px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
-            {t(
-              "Uchrashuv bron qilish tizimi backend'da hali mavjud emas (mentor band qilish jadvali yo'q), shuning uchun tugma soxta tasdiqlama chiqarmaydi — u tanlangan ustozning ochiq profil ma'lumotini buferga nusxalaydi. Shoshilinch maslahat kerak bo'lsa:",
-            )}{' '}
+            {t("Shoshilinch maslahat kerak bo'lsa:")}{' '}
             <Link to={ROUTES.mentor} className="font-semibold text-[#5B3DF5] hover:underline">
               {t('AI Mentor')}
             </Link>

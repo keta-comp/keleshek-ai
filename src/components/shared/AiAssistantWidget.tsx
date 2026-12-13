@@ -17,6 +17,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, Bot, Send, Sparkles, X } from 'lucide-react';
 import { useT } from '../../i18n/hooks';
+import { useEntitlement } from '../../lib/entitlement';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { mentorGreeting, useMentorStore } from '../../stores/mentorStore';
 
@@ -81,6 +82,7 @@ function loadPos(size: number) {
 
 export default function AiAssistantWidget() {
   const t = useT();
+  const entitlement = useEntitlement();
   const { messages, sending, status, notice, remaining, hydrated, hydrate, send, dismissNotice } =
     useMentorStore();
   const [open, setOpen] = useState(false);
@@ -392,6 +394,9 @@ export default function AiAssistantWidget() {
                     <p className="flex-1 text-xs leading-relaxed text-red-800">
                       {notice}
                       {status === 'rate_limited' && remaining !== null && <> {t('Limit ertaga tiklanadi.')}</>}
+                      {status === 'rate_limited' && !entitlement.premium && entitlement.known && (
+                        <> {t('Premiumda kunlik limit katta.')}</>
+                      )}
                     </p>
                     <button
                       type="button"

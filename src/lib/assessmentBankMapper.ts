@@ -19,6 +19,19 @@ export const BANK_CATEGORIES: QuestionCategory[] = [
   'interests', 'school_subjects', 'skills', 'work_style', 'goals', 'personality',
 ];
 
+/**
+ * Tarif bo'limi: Bepul tarifda shu uch bo'lim topshiriladi — RIASEC omillari
+ * va fan moyilligi shundan hisoblanadi. Qolgan bo'limlar (ko'nikmalar, ish
+ * uslubi, maqsadlar) Premiumda ochiladi va ishonchlilikni ko'taradi.
+ */
+export const BASIC_CATEGORIES: QuestionCategory[] = [
+  'interests', 'school_subjects', 'personality',
+];
+
+export const EXTENDED_CATEGORIES: QuestionCategory[] = BANK_CATEGORIES.filter(
+  cat => !BASIC_CATEGORIES.includes(cat),
+);
+
 export interface OptionRow {
   value_key?: string | null;
   label?: string | null;

@@ -3,10 +3,11 @@
  *
  * Hech qachon to'lov muvaffaqiyatini taqlid qilmaydi: provayder sozlanmagan
  * bo'lsa funksiya `{ ok: false, kind: 'no_provider' }` qaytaradi va UI ochiq
- * tarzda "pul yechilmadi" deb yozadi. Backend sozlangan holatda ham `payments`
- * jadvaliga faqat `pending` yozuvi qo'shiladi — `authorized`/`captured`
- * holatlarini mijoz kodi umuman yozmaydi, ularni faqat provayder tasdigi
- * (server tomoni) o'rnatadi.
+ * tarzda "pul yechilmadi" deb yozadi. Provayder sozlangan holatda ham niyat
+ * server funksiyasi (`premium_checkout_start`) orqali yoziladi — narx
+ * `subscription_plans`dan olinadi, `authorized`/`captured` holatlarini mijoz
+ * kodi umuman yozmaydi, ularni faqat provayder tasdigi (server tomoni)
+ * o'rnatadi.
  */
 import { missingBackendKeys } from '../config/env';
 import { tr } from '../i18n';
@@ -31,9 +32,18 @@ export interface CheckoutEnvDocs {
 
 export type CheckoutResult =
   | { ok: true; kind: 'free' }
-  | { ok: true; kind: 'pending'; paymentId: string; provider: PaymentProvider; amount: number }
+  | {
+      ok: true;
+      kind: 'pending';
+      paymentId: string;
+      provider: PaymentProvider;
+      amount: number;
+      /** `true` — avvalgi tasdiqlanmagan niyat qayta ishlatildi. */
+      reused: boolean;
+    }
   | { ok: false; kind: 'no_provider'; missingEnv: CheckoutEnvDocs }
   | { ok: false; kind: 'auth_required' }
+  | { ok: false; kind: 'covered_by_school'; schoolName: string | null }
   | { ok: false; kind: 'insert_failed'; detail: string };
 
 const rawEnv = import.meta.env as unknown as Record<string, string | undefined>;
@@ -80,35 +90,46 @@ export async function startCheckout(plan: CheckoutPlan): Promise<CheckoutResult>
   const userId = useAuthStore.getState().user?.id;
   if (!userId) return { ok: false, kind: 'auth_required' };
 
-  const { data, error } = await supabase
-    .from('payments')
-    .insert({
-      user_id: userId,
-      course_id: null,
-      amount: plan.amount,
-      currency: 'UZS',
-      provider: activePaymentProvider,
-      status: 'pending',
-      is_test: (rawEnv.VITE_PAYMENTS_LIVE ?? '').trim().toLowerCase() !== 'true',
-      metadata: { plan: plan.id, name: plan.name, period: 'month', source: 'pricing_page' },
-    })
-    .select('id')
-    .single();
+  /**
+   * Narx, maktab litsenziyasi qamrovi va takrorlanmaslik — barchasi
+   * `premium_checkout_start` ichida. Mijoz `payments`ga o'zi qator
+   * qo'shmaydi: shunda summani brauzerdan o'zgartirib bo'lmaydi va
+   * maktabi to'lab bo'lgan o'quvchidan ikkinchi marta undirilmaydi.
+   */
+  const { data, error } = await supabase.rpc('premium_checkout_start', {
+    p_plan_code: 'student_premium',
+    p_provider: activePaymentProvider,
+  });
 
-  if (error || !data) {
+  if (error) {
+    const authIssue = /kirilmagan|faqat tizimga|authorization|jwt|foreign key/i.test(error.message);
+    console.warn('[checkout:premium]', error.message);
     return {
       ok: false,
-      kind: 'insert_failed',
-      detail: error?.message ?? tr("payments jadvaliga yozib bo'lmadi."),
+      kind: authIssue ? 'auth_required' : 'insert_failed',
+      detail: authIssue ? tr('Davom etish uchun tizimga qaytadan kiring.') : error.message,
     };
+  }
+
+  const row = (data ?? {}) as Record<string, unknown>;
+  if (row.kind === 'covered_by_school') {
+    return {
+      ok: false,
+      kind: 'covered_by_school',
+      schoolName: typeof row.school_name === 'string' ? row.school_name : null,
+    };
+  }
+  if (row.ok !== true || typeof row.payment_id !== 'string') {
+    return { ok: false, kind: 'insert_failed', detail: tr("To'lov niyati yaratilmadi.") };
   }
 
   return {
     ok: true,
     kind: 'pending',
-    paymentId: data.id as string,
+    paymentId: row.payment_id,
     provider: activePaymentProvider,
-    amount: plan.amount,
+    amount: Number(row.amount_uzs ?? plan.amount),
+    reused: row.reused === true,
   };
 }
 

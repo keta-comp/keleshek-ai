@@ -333,4 +333,33 @@ export const publicPages: Record<string, string> = {
     'The platform runs in Uzbek, Karakalpak, Russian and English.',
   "Test bepul. Natijalar profilingizda saqlanadi va istalgan vaqtda qayta o'tkazishingiz mumkin.":
     'The test is free. Your results are saved to your profile and you can retake it at any time.',
+
+  // ——— Tariflar: Bepul / Premium chegara matnlari
+  'Profil yaratish': 'Create a profile',
+  'Kasblar katalogi': 'Career catalogue',
+  'Asosiy kasb testi': 'Core career test',
+  "Cheklangan AI so'rovlari": 'Limited AI requests',
+  'Bepul tarifdagi barcha imkoniyatlar': 'Everything in the free plan',
+  "Ko'proq AI so'rovlari": 'More AI requests',
+  "Shaxsiy o'quv yo'l xaritasi": 'Personal study roadmap',
+  'Kengaytirilgan universitet tavsiyalari': 'Expanded university recommendations',
+  "Kengaytirilgan kasb testi, shaxsiy yo'l xaritasi va ko'proq AI so'rovi Premiumda.":
+    'The extended career test, a personal roadmap and more AI requests are in Premium.',
+  "Bepul tarifda kataloglar, asosiy kasb testi va cheklangan AI so'rovlari ishlaydi. Premium — kengaytirilgan test, shaxsiy yo'l xaritasi va ko'proq AI so'rovi.":
+    'The free plan includes the catalogs, the core career test and limited AI requests. Premium adds the extended test, a personal roadmap and more AI requests.',
+  'Karta talab qilinmaydi. Kasb testi, kataloglar va bepul kurslar Bepul tarifda ishlaydi.':
+    'No card required. The career test, the catalogs and free courses work on the free plan.',
+  'Hozircha sotilmaydi': 'Not sold yet',
+  "To'lov vaqtincha mavjud emas. Kartangizdan pul yechilmaydi va obuna yoqilmaydi. Bepul tarifdagi imkoniyatlar — kataloglar, asosiy kasb testi, bepul kurslar va kunlik AI so'rovlari — ishlab turadi.":
+    'Payments are temporarily unavailable. No money is taken from your card and no subscription is activated. The free plan — catalogs, the core career test, free courses and daily AI requests — keeps working.',
+  "To'lov niyati yaratilmadi.": 'The payment intent was not created.',
+  "Bepul tarifga o'tdingiz — panelingizga yo'naltirildi. Kerak bo'lsa kasb testini shu yerdan davom ettiring.":
+    'You switched to the free plan — you are being taken to your dashboard. Continue the career test from here if you need to.',
+  "Avval ochilgan tasdiqlanmagan to'lov davom ettirildi — ikkinchi marta yozuv yaratilmadi.":
+    'Your earlier unconfirmed payment was continued — a second record was not created.',
+  'Maktabingiz obunasi Premiumni qamraydi': 'Your school subscription already covers Premium',
+  "«{school}» litsenziyasi imkoniyatlarni allaqachon ochgan — qo'shimcha to'lov talab qilinmaydi.":
+    'The license of “{school}” has already unlocked these features — no extra payment is needed.',
+  "Faol maktab litsenziyasi Premium imkoniyatlarini qamraydi — qo'shimcha to'lov talab qilinmaydi.":
+    'Your active school license covers the Premium features — no extra payment is needed.',
 };

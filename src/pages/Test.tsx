@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Clock,
+  AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Clock, Lock,
   Loader2, RefreshCw, Target, TriangleAlert,
 } from 'lucide-react';
 import { useTestStore } from '../stores/testStore';
-import { hiddenQuestionCount, visibleQuestions } from '../lib/adaptiveBank';
-import { BANK_CATEGORIES } from '../lib/assessmentBankMapper';
+import { hiddenQuestionCount, tierQuestions, visibleQuestions } from '../lib/adaptiveBank';
+import { BANK_CATEGORIES, BASIC_CATEGORIES } from '../lib/assessmentBankMapper';
+import { useEntitlement } from '../lib/entitlement';
 import type { AnswerMap } from '../lib/assessmentScoring';
 import type { QuestionDef, QuestionCategory } from '../data/assessmentBank';
 import { CATEGORY_LABELS } from '../data/assessmentBank';
@@ -19,7 +20,8 @@ import { cn } from '../lib/utils';
 
 /* Bo'limlar ro'yxati bank bilan bir manbadan keladi — sahifada alohida
    nusxa saqlansa, yangi bo'lim qo'shilganda test uni ko'rsatmay qolardi. */
-const SECTIONS = BANK_CATEGORIES;
+const ALL_SECTIONS = BANK_CATEGORIES;
+const EXTENDED_SECTIONS = ALL_SECTIONS.filter(s => !BASIC_CATEGORIES.includes(s));
 
 const SECTION_LABELS: Record<QuestionCategory, string> = CATEGORY_LABELS;
 
@@ -35,11 +37,19 @@ export default function Test() {
   const navigate = useNavigate();
   const {
     index, answers, setAnswer, nextStep, prevStep, goToStep, finish,
-    resetTest, sync, setUser, hasProgress, questions, loadBank,
+    resetTest, sync, setUser, hasProgress, questions, loadBank, setPremium,
   } = useTestStore();
   const { user, profile, initialized } = useAuthStore();
+  const entitlement = useEntitlement();
+  const sections = entitlement.premium ? ALL_SECTIONS : BASIC_CATEGORIES;
   const [askingRestart, setAskingRestart] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+
+  /* Tarif serverdan o'qiladi: holat kelgach ko'rinadigan ro'yxat va indeks
+     qayta chegaralanadi (store'dagi `shownOf` shu qiymatni ishlatadi). */
+  useEffect(() => {
+    setPremium(entitlement.premium);
+  }, [entitlement.premium, setPremium]);
 
   useEffect(() => {
     if (initialized && user && profile && profile.role !== 'student') {
@@ -57,10 +67,13 @@ export default function Test() {
   }, [loadBank]);
 
   /** Shoxlanish: javoblarga qarab ochiladigan ro'yxat — indeks shu bo'yicha yuradi. */
-  const shown = useMemo(() => visibleQuestions(questions, answers), [questions, answers]);
-  const baseTotal = useMemo(() => questions.filter(q => !q.followUp?.length).length, [questions]);
-  const branchTotal = questions.length - baseTotal;
-  const pendingBranches = useMemo(() => hiddenQuestionCount(questions, answers), [questions, answers]);
+  // Barcha hisoblar tarif ro'yxati ustida: bepul foydalanuvchiga Premiumda
+  // ochiladigan bo'limlarning savol soni «siz kutayotgan» son sifatida ko'rsatilmaydi.
+  const tierList = useMemo(() => tierQuestions(questions, entitlement.premium), [questions, entitlement.premium]);
+  const shown = useMemo(() => visibleQuestions(tierList, answers), [tierList, answers]);
+  const baseTotal = useMemo(() => tierList.filter(q => !q.followUp?.length).length, [tierList]);
+  const branchTotal = tierList.length - baseTotal;
+  const pendingBranches = useMemo(() => hiddenQuestionCount(tierList, answers), [tierList, answers]);
   const total = shown.length;
   const question = shown[Math.min(index, total - 1)];
   const answeredCount = useMemo(
@@ -133,7 +146,7 @@ export default function Test() {
 
   const radius = 52;
   const circumference = radius * 2 * Math.PI;
-  const sectionIndex = SECTIONS.indexOf(question.category);
+  const sectionIndex = sections.indexOf(question.category);
 
   return (
     <div className="space-y-6">
@@ -201,7 +214,7 @@ export default function Test() {
         )}
 
         <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
-          {SECTIONS.map((section, i) => {
+          {sections.map((section, i) => {
             const items = shown.filter(q => q.category === section);
             const done = items.filter(q => answered(answers, q.code)).length;
             const active = section === question.category;
@@ -231,6 +244,17 @@ export default function Test() {
               </button>
             );
           })}
+          {!entitlement.premium &&
+            EXTENDED_SECTIONS.map(section => (
+              <span
+                key={section}
+                className="flex min-w-fit items-center gap-2 rounded-2xl border border-dashed border-keleshek-border bg-keleshek-surface px-4 py-2.5 text-sm font-semibold text-keleshek-muted"
+                title={t('Bu bo‘lim Premium tarifda ochiladi')}
+              >
+                <Lock size={14} />
+                {t(SECTION_LABELS[section])}
+              </span>
+            ))}
           {hasProgress() && (
             <button
               onClick={() => setAskingRestart(v => !v)}
@@ -424,14 +448,14 @@ export default function Test() {
                 </p>
               )}
               <p className="mt-1 text-xs text-keleshek-muted">
-                {t('Bo‘lim: {current}/{total}', { current: sectionIndex + 1, total: SECTIONS.length })}
+                {t('Bo‘lim: {current}/{total}', { current: sectionIndex + 1, total: sections.length })}
               </p>
             </div>
 
             <div className="clay clay-flat rounded-4xl bg-white p-5">
               <p className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Javoblar')}</p>
               <div className="mt-3 space-y-2">
-                {SECTIONS.map(section => {
+                {sections.map(section => {
                   const items = shown.filter(q => q.category === section);
                   const done = items.filter(q => answered(answers, q.code)).length;
                   return (
@@ -456,6 +480,32 @@ export default function Test() {
                 })}
               </div>
             </div>
+
+            {!entitlement.premium && !entitlement.loading && (
+              <div className="clay clay-flat rounded-4xl bg-white p-5">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-keleshek-purple-glow text-keleshek-purple-dark">
+                    <Lock size={16} />
+                  </span>
+                  <p className="font-display text-sm font-bold text-keleshek-ink">
+                    {t('Kengaytirilgan kasb testi')}
+                  </p>
+                </div>
+                <p className="mt-2.5 text-[13px] leading-relaxed text-keleshek-muted">
+                  {t('{n} ta qoʻshimcha boʻlim Premiumda ochiladi: {sections}. Javoblar koʻpaygani sari xulosa aniqroq boʻladi.', {
+                    n: formatNumber(EXTENDED_SECTIONS.length),
+                    sections: EXTENDED_SECTIONS.map(s => t(SECTION_LABELS[s]).toLowerCase()).join(', '),
+                  })}
+                </p>
+                <Link
+                  to={ROUTES.pricing}
+                  className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-keleshek-purple-dark hover:underline"
+                >
+                  {t('Tariflarni ko\'rish')}
+                  <ArrowRight size={14} />
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </div>

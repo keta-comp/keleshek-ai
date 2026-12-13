@@ -6,6 +6,7 @@
  * amalni bajaradi; hero statistikasi katalogdan hisoblanadi.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -33,11 +34,13 @@ import { useT, type TFn } from '../i18n/hooks';
 import {
   loadUniversityCatalog,
   recommendUniversities,
+  recommendationLimit,
   universityTypeLabel,
   verificationLabel,
   type CatalogUniversity,
   type UniversityCatalog,
 } from '../lib/universitySource';
+import { useEntitlement } from '../lib/entitlement';
 import { useSavedUniversities } from '../stores/savedUniversitiesStore';
 import { useTestStore } from '../stores/testStore';
 
@@ -253,6 +256,8 @@ export default function Universities() {
   const results = useTestStore(s => s.results);
   const computeResults = useTestStore(s => s.computeResults);
   const { items: savedItems, hydrate, toggle } = useSavedUniversities();
+  const entitlement = useEntitlement();
+  const recLimit = recommendationLimit(entitlement.premium);
 
   useEffect(() => {
     let alive = true;
@@ -316,8 +321,8 @@ export default function Universities() {
 
   const recommendations = useMemo(() => {
     if (!results?.length) return [];
-    return recommendUniversities(list, results[0].career).slice(0, 3);
-  }, [list, results]);
+    return recommendUniversities(list, results[0].career).slice(0, recLimit);
+  }, [list, results, recLimit]);
 
   const compareList = useMemo(() => list.filter(u => compare.includes(u.id)), [list, compare]);
 
@@ -416,6 +421,14 @@ export default function Universities() {
                 </div>
               ))}
             </div>
+            {!entitlement.premium && recommendations.length >= recLimit && (
+              <p className="mt-3 text-[13px] leading-relaxed text-keleshek-muted">
+                {t('Premiumda bu roʻyxat kengayadi — katalogning oʻzi barcha tariflarga ochiq.')}{' '}
+                <Link to={ROUTES.pricing} className="font-semibold text-[#5B3DF5] hover:underline">
+                  {t('Tariflarni koʻrish')}
+                </Link>
+              </p>
+            )}
           </div>
         )}
 

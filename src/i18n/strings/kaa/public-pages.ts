@@ -380,4 +380,33 @@ export const publicPages: Record<string, string> = {
     'Platforma ózbek, qaraqalpaq, orıs hám inglis tillerinde isleydi.',
   "Test bepul. Natijalar profilingizda saqlanadi va istalgan vaqtda qayta o'tkazishingiz mumkin.":
     'Test tekin. Nátiyjeler profilińizde saqlanadı hám onı qálegen waqıtta qaytadan tapsırıwıńız múmkin.',
+
+  // ——— Tarifler: tegin hám Premium shegarası
+  'Profil yaratish': 'Profil jaratıw',
+  'Kasblar katalogi': 'Kásip katalogı',
+  'Asosiy kasb testi': 'Tiykarǵı kásip testi',
+  "Cheklangan AI so'rovlari": 'Sheklengen AI sorawları',
+  'Bepul tarifdagi barcha imkoniyatlar': 'Tegin tariftegi barlıq imkaniyatlar',
+  "Ko'proq AI so'rovlari": 'Kóbirek AI sorawları',
+  "Shaxsiy o'quv yo'l xaritasi": 'Jeke oqıw jol kartası',
+  'Kengaytirilgan universitet tavsiyalari': 'Kengeytilgen universitet usınısları',
+  "Kengaytirilgan kasb testi, shaxsiy yo'l xaritasi va ko'proq AI so'rovi Premiumda.":
+    'Kengeytilgen kásip testi, jeke jol kartası hám kóbirek AI sorawı Premiumda.',
+  "Bepul tarifda kataloglar, asosiy kasb testi va cheklangan AI so'rovlari ishlaydi. Premium — kengaytirilgan test, shaxsiy yo'l xaritasi va ko'proq AI so'rovi.":
+    'Tegin tarifde kataloglar, tiykarǵı kásip testi hám sheklengen AI sorawları isleydi. Premium — kengeytilgen test, jeke oqıw jol kartası hám kóbirek AI sorawı.',
+  'Karta talab qilinmaydi. Kasb testi, kataloglar va bepul kurslar Bepul tarifda ishlaydi.':
+    'Karta talap etilmeydi. Kásip testi, kataloglar hám tegin kurslar tegin tarifde isleydi.',
+  'Hozircha sotilmaydi': 'Házirsha satılmaydı',
+  "To'lov vaqtincha mavjud emas. Kartangizdan pul yechilmaydi va obuna yoqilmaydi. Bepul tarifdagi imkoniyatlar — kataloglar, asosiy kasb testi, bepul kurslar va kunlik AI so'rovlari — ishlab turadi.":
+    'Tólem waqıtsha múmkin emes. Kartańızdan aqsha alınbaydı hám abonement qosılmaydı. Tegin tarifdegı imkaniyatlar — kataloglar, tiykarǵı kásip testi, tegin kurslar hám kúnlık AI sorawları — islep turadı.',
+  "To'lov niyati yaratilmadi.": 'Tólem niyeti jaratılmadı.',
+  "Bepul tarifga o'tdingiz — panelingizga yo'naltirildi. Kerak bo'lsa kasb testini shu yerdan davom ettiring.":
+    'Siz tegin tarifke óttińiz — panelińizge baǵdarlanbaqdasız. Kerak bolsa kásip testin bul jerden dawam etiriń.',
+  "Avval ochilgan tasdiqlanmagan to'lov davom ettirildi — ikkinchi marta yozuv yaratilmadi.":
+    'Aldın ashılǵan tastıyıqlanbaǵan tólem dawam etirildi — ekkinshi jazba jaratılmadı.',
+  'Maktabingiz obunasi Premiumni qamraydi': 'Mektepińizdiń abunası Premiumdı qamtiydi',
+  "«{school}» litsenziyasi imkoniyatlarni allaqachon ochgan — qo'shimcha to'lov talab qilinmaydi.":
+    '«{school}» litsenziyası imkaniyatlardı aldın ashqan — qosımsha tólem talap etilmeydi.',
+  "Faol maktab litsenziyasi Premium imkoniyatlarini qamraydi — qo'shimcha to'lov talab qilinmaydi.":
+    'Belgilangan mektep litsenziyası Premium imkaniyatların qamtiydi — qosımsha tólem talap etilmeydi.',
 };

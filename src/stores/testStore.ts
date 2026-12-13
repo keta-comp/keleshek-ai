@@ -4,7 +4,7 @@ import type { CareerSlug, DomainCode, QuestionDef } from '../data/assessmentBank
 import { careers as careerCards } from '../data/careers';
 import { tr } from '../i18n';
 import { loadAssessmentBank } from '../lib/assessmentSource';
-import { visibleQuestions } from '../lib/adaptiveBank';
+import { tierQuestions, visibleQuestions } from '../lib/adaptiveBank';
 import { scoreAssessment, toResultPayload } from '../lib/assessmentScoring';
 import type {
   AnswerMap,
@@ -51,6 +51,9 @@ interface TestState {
   /** Javob serverga yuborilmasa — sababi. «Saqlandi» deb yashirmaymiz. */
   syncNotice: string | null;
   userId: string | null;
+  /** `true` — Premium: butun bank. Server javobi kelguncha `false` (asosiy). */
+  premium: boolean;
+  setPremium: (premium: boolean) => void;
   /** Bazadagi savollar bankini bir marta yuklaydi (statik bank — fallback). */
   loadBank: () => Promise<void>;
   setAnswer: (code: string, value: AnswerValue) => void;
@@ -191,13 +194,19 @@ function toCareerMatches(scoring: ScoringResult): CareerMatch[] {
 
 const restored = readPersisted();
 
+/** `setPremium` orqali yoziladi — server javobi kelguncha Bepul deb olinadi. */
+let premiumBank = false;
+
 /**
  * `index` — shoxlanishdan keyingi ro'yxatdagi ordinal, ya'ni javoblarga qarab
  * o'zgaruvchi ko'rinadigan savollar bo'yicha sano'ladi. Shartli savol
  * yashirinsa indeks ro'yxatdan tashqariga chiqmasligi kerak.
+ *
+ * Tarif filtri shu yerdan: Bepul tarifda asosiy bo'limlar topshiriladi,
+ * kengaytirilganlari Premiumda ochiladi.
  */
 function shownOf(questions: QuestionDef[], answers: AnswerMap): QuestionDef[] {
-  return visibleQuestions(questions, answers);
+  return visibleQuestions(tierQuestions(questions, premiumBank), answers);
 }
 
 function clampIndex(index: number, questions: QuestionDef[], answers: AnswerMap): number {
@@ -217,6 +226,7 @@ export const useTestStore = create<TestState>((set, get) => ({
   syncError: null,
   syncNotice: null,
   userId: null,
+  premium: false,
   questions: STATIC_BANK,
   bankSource: 'static',
   bankNotice: null,
@@ -229,6 +239,19 @@ export const useTestStore = create<TestState>((set, get) => ({
       bankNotice: bank.notice,
       // Bank qisqarsa yoki shoxlar yashirinsa saqlangan indeks chegaradan chiqib ketmasligi kerak.
       index: clampIndex(state.index, bank.questions, state.answers),
+    }));
+  },
+
+  /**
+   * Tarif holati o'zgarsa ko'rinadigan ro'yxat uzunlashadi/qisqaradi — indeks
+   * va progress shundan keyin qayta hisoblanadi.
+   */
+  setPremium: premium => {
+    if (premiumBank === premium) return;
+    premiumBank = premium;
+    set(state => ({
+      premium,
+      index: clampIndex(state.index, state.questions, state.answers),
     }));
   },
 

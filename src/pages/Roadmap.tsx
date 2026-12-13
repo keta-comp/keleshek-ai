@@ -15,12 +15,14 @@ import {
   CalendarDays,
   Check,
   Circle,
+  Lock,
   RefreshCw,
   Sparkles,
   Target,
 } from 'lucide-react';
 import { EmptyState, LoadingState } from '../components/shared/StateViews';
 import { ROUTES } from '../config/routes';
+import { useEntitlement } from '../lib/entitlement';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { progressOf, useRoadmapStore, type RoadmapStage } from '../stores/roadmapStore';
 import { useAuthStore } from '../stores/authStore';
@@ -73,6 +75,11 @@ export default function Roadmap() {
   const computeResults = useTestStore(s => s.computeResults);
   const loadLatest = useTestStore(s => s.loadLatest);
   const loadBank = useTestStore(s => s.loadBank);
+  const entitlement = useEntitlement();
+  /* Reja tuzish — Premium imkoniyati. Mavjud rejani o'qish va vazifani
+     belgilash tarifga bog'liq emas: obuna tugasa ham hech kim
+     ma'lumotini yo'qotmaydi. */
+  const canGenerate = entitlement.premium;
 
   const {
     roadmap: storedRoadmap,
@@ -180,6 +187,48 @@ export default function Roadmap() {
     return <LoadingState label={t("Yo'l xaritasi yuklanmoqda…")} />;
   }
 
+  if (!roadmap && !canGenerate) {
+    return (
+      <div className="mx-auto max-w-2xl">
+        <div className="clay clay-flat rounded-4xl bg-white p-7 sm:p-8">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-keleshek-purple-glow text-keleshek-purple-dark">
+              <Lock size={19} />
+            </span>
+            <h1 className="font-display text-xl font-extrabold text-keleshek-ink">
+              {t("Yo'l xaritasi Premium tarifda")}
+            </h1>
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-keleshek-muted">
+            {t(
+              'Kasb natijangiz asosida bosqichlar, oqiladigan fanlar, imtihon muddatlari va haftalik vazifalar rejasi tuziladi — bajarilganligi shu sahifada yuritiladi.',
+            )}
+          </p>
+          {!entitlement.known && (
+            <p className="mt-3 text-[13px] leading-relaxed text-keleshek-muted">
+              {t('Tarif holati tekshirilmadi — sahifani yangilab koʻring.')}
+            </p>
+          )}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              to={ROUTES.pricing}
+              className="btn-primary inline-flex items-center gap-1.5 rounded-2xl px-5 py-3 text-sm font-semibold text-white"
+            >
+              {t('Tariflarni ko\'rish')}
+              <ArrowRight size={15} />
+            </Link>
+            <Link
+              to={ROUTES.test}
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-keleshek-border bg-white px-5 py-3 text-sm font-semibold text-keleshek-ink transition-colors hover:bg-keleshek-purple-glow"
+            >
+              {t('Kasb testini davom ettirish')}
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Sarlavha — faqat hisoblangan ko'rsatkichlar.
@@ -243,10 +292,18 @@ export default function Roadmap() {
                     </button>
                   </div>
                 ) : (
+                  /**
+                   * Qaytadan tuzish — avval reyani o'chirib, yangisini yozadi.
+                   * Bepul tarifda INSERT RLS tomonidan rad etiladi, shuning
+                   * uchun tugma o'chirilgan holatda turadi: aks holda foyda
+                   * yuzasidan mavjud reja yo'qolardi.
+                   */
                   <button
                     type="button"
+                    disabled={!canGenerate || generating}
+                    title={canGenerate ? undefined : t("Yo'l xaritasi Premium tarifda")}
                     onClick={() => setConfirmReset(true)}
-                    className="flex items-center gap-1.5 rounded-2xl border border-white/35 bg-white/15 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/25"
+                    className="flex items-center gap-1.5 rounded-2xl border border-white/35 bg-white/15 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <RefreshCw size={15} className={generating ? 'animate-spin' : ''} />
                     {t('Rejani qaytadan tuzish')}
@@ -255,7 +312,8 @@ export default function Roadmap() {
               ) : (
                 <button
                   type="button"
-                  disabled={!hasResults || generating}
+                  disabled={!hasResults || generating || !canGenerate}
+                  title={canGenerate ? undefined : t("Yo'l xaritasi Premium tarifda")}
                   onClick={() => generate()}
                   className="btn-primary flex items-center gap-1.5 rounded-2xl px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
                 >
@@ -561,14 +619,16 @@ export default function Roadmap() {
                     {t('Boshqa kasb uchun reja')}
                   </h3>
                   <p className="mt-1 text-xs text-keleshek-muted">
-                    {t("Testdagi top-3 moslik. Tanlansa, joriy reja o'rniga yangisi tuziladi.")}
+                    {canGenerate
+                      ? t("Testdagi top-3 moslik. Tanlansa, joriy reja o'rniga yangisi tuziladi.")
+                      : t("Yangi reja tuzish Premium tarifda ochiladi — joriy rejangiz ishlayveradi.")}
                   </p>
                   <div className="mt-4 space-y-2">
                     {results.slice(0, 3).map((m, i) => (
                       <button
                         key={m.career.slug}
                         type="button"
-                        disabled={generating || m.career.slug === roadmap.goalCareerSlug}
+                        disabled={generating || !canGenerate || m.career.slug === roadmap.goalCareerSlug}
                         onClick={() => void generate(m.career)}
                         className="flex w-full items-center justify-between gap-3 rounded-2xl border border-keleshek-border bg-white px-4 py-3 text-left text-sm font-medium text-keleshek-ink transition hover:border-keleshek-purple disabled:cursor-not-allowed disabled:opacity-55"
                       >

@@ -335,4 +335,33 @@ export const publicPages: Record<string, string> = {
     'Платформа работает на узбекском, каракалпакском, русском и английском языках.',
   "Test bepul. Natijalar profilingizda saqlanadi va istalgan vaqtda qayta o'tkazishingiz mumkin.":
     'Тест бесплатный. Результаты сохраняются в вашем профиле, и вы можете пройти его снова в любой момент.',
+
+  // ——— Тарифы: границы бесплатного и Premium
+  'Profil yaratish': 'Создание профиля',
+  'Kasblar katalogi': 'Каталог профессий',
+  'Asosiy kasb testi': 'Основной тест на профессию',
+  "Cheklangan AI so'rovlari": 'Ограниченные AI-запросы',
+  'Bepul tarifdagi barcha imkoniyatlar': 'Всё из бесплатного тарифа',
+  "Ko'proq AI so'rovlari": 'Больше AI-запросов',
+  "Shaxsiy o'quv yo'l xaritasi": 'Личная карта обучения',
+  'Kengaytirilgan universitet tavsiyalari': 'Расширенный список рекомендуемых университетов',
+  "Kengaytirilgan kasb testi, shaxsiy yo'l xaritasi va ko'proq AI so'rovi Premiumda.":
+    'Расширенный тест на профессию, личный маршрут обучения и больше AI-запросов — в Premium.',
+  "Bepul tarifda kataloglar, asosiy kasb testi va cheklangan AI so'rovlari ishlaydi. Premium — kengaytirilgan test, shaxsiy yo'l xaritasi va ko'proq AI so'rovi.":
+    'В бесплатном тарифе работают каталоги, основной тест на профессию и ограниченное число AI-запросов. Premium — расширенный тест, личный маршрут обучения и больше AI-запросов.',
+  'Karta talab qilinmaydi. Kasb testi, kataloglar va bepul kurslar Bepul tarifda ishlaydi.':
+    'Карта не нужна. Тест на профессию, каталоги и бесплатные курсы работают на бесплатном тарифе.',
+  'Hozircha sotilmaydi': 'Пока не продаётся',
+  "To'lov vaqtincha mavjud emas. Kartangizdan pul yechilmaydi va obuna yoqilmaydi. Bepul tarifdagi imkoniyatlar — kataloglar, asosiy kasb testi, bepul kurslar va kunlik AI so'rovlari — ishlab turadi.":
+    'Оплата временно недоступна. Деньги с карты не списываются и подписка не включается. Возможности бесплатного тарифа — каталоги, основной тест на профессию, бесплатные курсы и дневные AI-запросы — продолжают работать.',
+  "To'lov niyati yaratilmadi.": 'Платёжное намерение не создано.',
+  "Bepul tarifga o'tdingiz — panelingizga yo'naltirildi. Kerak bo'lsa kasb testini shu yerdan davom ettiring.":
+    'Вы перешли на бесплатный тариф — вас направляет в панель. При необходимости продолжите тест на профессию отсюда.',
+  "Avval ochilgan tasdiqlanmagan to'lov davom ettirildi — ikkinchi marta yozuv yaratilmadi.":
+    'Продолжён ранее открытый неподтверждённый платёж — вторая запись не создана.',
+  'Maktabingiz obunasi Premiumni qamraydi': 'Школьная подписка уже включает Premium',
+  "«{school}» litsenziyasi imkoniyatlarni allaqachon ochgan — qo'shimcha to'lov talab qilinmaydi.":
+    'Лицензия «{school}» уже открыла эти возможности — дополнительная оплата не требуется.',
+  "Faol maktab litsenziyasi Premium imkoniyatlarini qamraydi — qo'shimcha to'lov talab qilinmaydi.":
+    'Активная школьная лицензия покрывает возможности Premium — дополнительная оплата не требуется.',
 };

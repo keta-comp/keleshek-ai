@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Clock, Lock, Plug, Sparkles } from 'lucide-react';
+import { ArrowRight, Lock, Plug } from 'lucide-react';
 import { ROUTES } from '../config/routes';
 import { formatMoney, formatNumber } from '../i18n';
 import { useT } from '../i18n/hooks';
@@ -14,16 +14,8 @@ import {
   type PlanId,
 } from '../lib/checkout';
 
-type FeatureState = 'live' | 'planned';
-
-interface PlanFeature {
-  label: string;
-  state: FeatureState;
-}
-
 interface PlanCard extends CheckoutPlan {
-  description: string;
-  features: PlanFeature[];
+  features: string[];
   buttonText: string;
   highlight: boolean;
   /** `true` — narx bazadan o'qilmadi: «—» ko'rsatiladi, to'lov boshlanmaydi. */
@@ -31,26 +23,23 @@ interface PlanCard extends CheckoutPlan {
 }
 
 /**
- * Narx frontend'da yozilmaydi — `subscription_plans` tarifi (`usePricing`)
- * yagona manba. Baza o'qilmagan bo'lsa `SEED` qiymati (migratsiyadagi bilan
- * bir xil) ishlatiladi.
+ * Tarif ro'yxati — platforma haqiqatida ishlaydigan imkoniyatlar. Narx
+ * frontend'da yozilmaydi: `subscription_plans` tarifi (`usePricing`) yagona
+ * manba, baza o'qilmaganda migratsiyadagi seed qiymati ishlatiladi.
  */
 function buildPlans(premiumAmount: number | null): PlanCard[] {
   return [
     {
       id: 'free',
-      name: 'Asosiy',
+      name: 'Bepul',
       amount: 0,
-      description: "Karyera tanlovida birinchi qadamlar uchun",
       features: [
-        { label: 'AI kasb testi va natijalar tarixi', state: 'live' },
-        { label: 'Kasb tavsiyalari va moslik izohlari', state: 'live' },
-        { label: 'AI tahlil sahifasi', state: 'live' },
-        { label: "Yo'l xaritasi va vazifa progressi", state: 'live' },
-        { label: "Universitetlar katalogi va saqlangan ro'yxat", state: 'live' },
-        { label: "Yo'nalishlar (kasblar) katalogi", state: 'live' },
-        { label: 'Bepul kurslarga yozilish va darslarni belgilash', state: 'live' },
-        { label: 'AI mentor bilan suhbat', state: 'live' },
+        'Profil yaratish',
+        "Kasblar katalogi",
+        'Universitetlar katalogi',
+        'Asosiy kasb testi',
+        'Bepul kurslar',
+        "Cheklangan AI so'rovlari",
       ],
       buttonText: 'Bepul boshlash',
       highlight: false,
@@ -60,13 +49,12 @@ function buildPlans(premiumAmount: number | null): PlanCard[] {
       id: 'premium',
       name: 'Premium',
       amount: premiumAmount ?? 0,
-      description: "Karyeringizni rivojlantirish uchun to'liq imkoniyatlar",
       features: [
-        { label: 'Barcha Asosiy funksiyalari', state: 'live' },
-        { label: 'Premium kurslar', state: 'planned' },
-        { label: 'Mentorlar bilan chat', state: 'planned' },
-        { label: 'Sertifikatlar', state: 'planned' },
-        { label: 'Yangi funksiyalarga erta kirish', state: 'planned' },
+        'Bepul tarifdagi barcha imkoniyatlar',
+        'Kengaytirilgan kasb testi',
+        "Ko'proq AI so'rovlari",
+        "Shaxsiy o'quv yo'l xaritasi",
+        'Kengaytirilgan universitet tavsiyalari',
       ],
       buttonText: "Premiumga o'tish",
       highlight: true,
@@ -78,34 +66,34 @@ function buildPlans(premiumAmount: number | null): PlanCard[] {
 
 const faqs = [
   {
-    question: 'Bepul versiyada nima bor?',
+    question: 'Bepul tarifda nima bor?',
     answer:
-      "Ro'yxatdan o'tib AI kasb testini topshirish, natijalar va moslik izohlarini ko'rish, kasblar hamda universitetlar katalogidan foydalanish, yo'l xaritasi tuzish, bepul kurslarga yozilish va AI mentor bilan suhbatlashish — bularning hammasi hozir ishlaydi va bepul.",
+      "Profil, kasblar va universitetlar kataloglari, asosiy kasb testi, bepul kurslarga yozilish va kunlik cheklangan AI so'rovlari. Ro'yxatdan o'tishdan keyin shu darhol ishlaydi.",
+  },
+  {
+    question: 'Premiumda nima qo\'shiladi?',
+    answer:
+      "Asosiy testning kengaytirilgan bo'limlari, bir necha barobar ko'p AI so'rovi, shaxsiy o'quv yo'l xaritasi va universitet tavsiyalarining to'liq ro'yxati. Bepul tarifdagi imkoniyatlar Premiumda ham saqlanadi.",
   },
   {
     question: "Premium hozir sotib olinadimi?",
     answer:
-      "Yo'q — to'lov vaqtincha mavjud emas, kartangizdan pul yechilmaydi. Tarif ro'yxatidagi «hozircha mavjud emas» belgili bandlar ham shu sababli ishlamaydi. Hozir platformaning barcha ishlayotgan imkoniyatlari Asosiy tarifda bepul.",
+      "To'lov vaqtincha mavjud emas — kartangizdan pul yechilmaydi. Shu sabab Premium imkoniyatlari hozircha faqat platforma administratori yoqqan hisoblarda ishlaydi.",
+  },
+  {
+    question: 'AI so‘rovi limiti qanday hisoblanadi?',
+    answer:
+      "Limit kunlik va server tomonida tekshiriladi: Bepul tarifda son kamroq, Premiumda bir necha barobar ko'p. Limit tugaganda AI sahifasi buni ochiq aytadi — javob taqlid qilinmaydi.",
   },
   {
     question: "Obunani qanday bekor qilaman?",
     answer:
-      "Hozircha obuna sotilmaydi, shuning uchun bekor qilinadigan obuna ham yo'q. To'lov ishga tushgach, bekor qilish shu sahifa va sozlamalar orqali ko'rsatiladi.",
+      "Obuna yoqilganda bekor qilish shu sahifa va sozlamalar orqali ko'rsatiladi; davr oxirigacha imkoniyatlar saqlanadi.",
   },
   {
-    question: 'Maktablar uchun korporativ tarif bormi?',
+    question: 'Maktablar uchun tarif bormi?',
     answer:
-      "Hozircha korporativ tarif yo'q — bu sahifada faqat Asosiy va Premium ko'rsatilgan, Premium ham sotilmaydi. Maktab va o'quv markazlari uchun narx tarif ishga tushgandan keyin e'lon qilinadi.",
-  },
-  {
-    question: "To'lov qanday amalga oshiriladi?",
-    answer:
-      "Hozircha hech qanday to'lov olinmaydi. To'lov ishga tushganda ham holat faqat provayder tasdig'idan so'ng o'zgaradi.",
-  },
-  {
-    question: 'Premium funksiyalar qachon ishlaydi?',
-    answer:
-      "«hozircha mavjud emas» deb belgilangan har bir band ishga tushgach bu sahifada yangilanadi — avval funksiya, keyin tarif.",
+      "Maktab va o'quv markazlari uchun sinf obunasi alohida — uchta maktab tarifining narxi «Narxlar» bo'limidagi maktab bloki va administrator hisob-qaydidan ko'rinadi.",
   },
 ];
 
@@ -115,7 +103,7 @@ function Notice({ plan, data }: { plan: string; data: CheckoutResult }) {
   if (data.ok && data.kind === 'free') {
     return (
       <p className="text-[13.5px] text-keleshek-muted">
-        {t("Asosiy tarifga o'tdingiz — panelingizga yo'naltirildi. Kerak bo'lsa kasb testini shu yerdan davom ettiring.")}
+        {t("Bepul tarifga o'tdingiz — panelingizga yo'naltirildi. Kerak bo'lsa kasb testini shu yerdan davom ettiring.")}
       </p>
     );
   }
@@ -126,7 +114,25 @@ function Notice({ plan, data }: { plan: string; data: CheckoutResult }) {
         <p className="font-semibold text-keleshek-ink">{t("To'lov navbatga qo'yildi — tasdiqlanmagan")}</p>
         <p className="mt-1 text-[13.5px] leading-relaxed text-keleshek-muted">
           {t('«{plan}» — {amount}.', { plan: t(plan), amount: formatMoney(data.amount) })}{' '}
+          {data.reused
+            ? t('Avval ochilgan tasdiqlanmagan to‘lov davom ettirildi — ikkinchi marta yozuv yaratilmadi.')
+            : null}{' '}
           {t("Pul hali yechilmagan va obuna hali yoqilmagan — holat to'lov tasdiqlangach yangilanadi.")}
+        </p>
+      </div>
+    );
+  }
+
+  if (!data.ok && data.kind === 'covered_by_school') {
+    return (
+      <div>
+        <p className="font-semibold text-keleshek-ink">{t('Maktabingiz obunasi Premiumni qamraydi')}</p>
+        <p className="mt-1 text-[13.5px] leading-relaxed text-keleshek-muted">
+          {data.schoolName
+            ? t('«{school}» litsenziyasi imkoniyatlarni allaqachon ochgan — qo‘shimcha to‘lov talab qilinmaydi.', {
+                school: data.schoolName,
+              })
+            : t('Faol maktab litsenziyasi Premium imkoniyatlarini qamraydi — qo‘shimcha to‘lov talab qilinmaydi.')}
         </p>
       </div>
     );
@@ -213,7 +219,7 @@ export default function Pricing() {
               {t("O'zingizga mos tarifni tanlang")}
             </h1>
             <p className="text-keleshek-muted text-lg">
-              {t("Hozir ishlayotgan barcha imkoniyatlar Asosiy tarifda bepul. Premium — tez orada.")}
+              {t("Bepul tarifda kataloglar, asosiy kasb testi va cheklangan AI so‘rovlari ishlaydi. Premium — kengaytirilgan test, shaxsiy yo‘l xaritasi va ko‘proq AI so‘rovi.")}
             </p>
           </motion.div>
         </div>
@@ -234,7 +240,7 @@ export default function Pricing() {
                 <p className="font-semibold text-keleshek-ink">{t('Premium hozircha sotilmaydi')}</p>
                 <p className="mt-1 text-[13.5px] leading-relaxed text-keleshek-muted">
                   {t(
-                    "To'lov vaqtincha mavjud emas. Kartangizdan pul yechilmaydi va obuna yoqilmaydi. Kasb testi, tahlil, yo'l xaritasi va bepul kurslar Asosiy tarifda ishlaydi.",
+                    "To'lov vaqtincha mavjud emas. Kartangizdan pul yechilmaydi va obuna yoqilmaydi. Bepul tarifdagi imkoniyatlar — kataloglar, asosiy kasb testi, bepul kurslar va kunlik AI so‘rovlari — ishlab turadi.",
                   )}
                 </p>
               </div>
@@ -248,83 +254,59 @@ export default function Pricing() {
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.15 }}
-                className={`relative flex flex-col rounded-3xl bg-white p-8 ${
+                className={`relative flex flex-col rounded-3xl bg-white p-6 sm:p-8 ${
                   plan.highlight
-                    ? 'border-2 border-keleshek-purple-dark'
+                    ? 'border border-keleshek-purple'
                     : 'border border-keleshek-border'
                 }`}
               >
-                {plan.highlight && (
+                {plan.highlight && !isPaymentProviderConfigured && (
                   <div className="mb-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-keleshek-purple-dark px-3 py-1 text-[12.5px] font-bold text-white">
-                      <Sparkles size={12} />
-                      {t('Rejadagi tarif')}
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-keleshek-purple-glow px-3 py-1 text-[13px] font-semibold text-keleshek-purple-dark">
+                      <Lock size={12} />
+                      {t("Hozircha sotilmaydi")}
                     </span>
                   </div>
                 )}
 
-                <h3 className="text-2xl font-bold mb-2 text-keleshek-ink">
+                <h3 className="mb-4 text-[17px] font-bold text-keleshek-ink">
                   {t(plan.name)}
                 </h3>
-                <p className="text-sm mb-6 text-keleshek-muted">
-                  {t(plan.description)}
-                </p>
 
-                <div className="mb-8 border-t border-keleshek-border pt-6">
-                  <div className="mb-2">
-                    {plan.priceUnknown ? (
-                      <div className="font-display text-4xl font-extrabold tracking-tight text-keleshek-ink">
-                        —
+                <div className="mb-7">
+                  {plan.priceUnknown ? (
+                    <div className="font-display text-[30px] font-extrabold leading-none tracking-tight text-keleshek-ink">
+                      —
+                    </div>
+                  ) : plan.amount === 0 ? (
+                    <div className="font-display text-[30px] font-extrabold leading-none tracking-tight text-keleshek-ink">
+                      {formatNumber(0)} {t("so'm")}
+                    </div>
+                  ) : (
+                    <>
+                      <div className="font-display text-[30px] font-extrabold leading-none tracking-tight text-keleshek-purple-dark">
+                        {formatNumber(plan.amount)}
                       </div>
-                    ) : plan.amount === 0 ? (
-                      <div className="font-display text-4xl font-extrabold tracking-tight text-keleshek-ink">
-                        {t('Bepul')}
-                      </div>
-                    ) : (
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="font-display text-4xl font-extrabold tracking-tight text-keleshek-ink">
-                          {formatNumber(plan.amount)}
-                        </span>
-                        <span className="text-sm text-keleshek-muted">
-                          {t("so'm / oy")}
-                        </span>
-                      </div>
-                    )}
-                  </div>
+                      <p className="mt-2 text-[13px] text-keleshek-muted">{t("so'm / oy")}</p>
+                    </>
+                  )}
                   {plan.priceUnknown && (
-                    <p className="text-[12.5px] text-keleshek-muted">
+                    <p className="mt-2 text-[13px] leading-relaxed text-keleshek-muted">
                       {t("Narx hozircha ko'rsatilmagan — to'lov mavjud emas.")}
                     </p>
                   )}
                   {plan.highlight && !plan.priceUnknown && !isPaymentProviderConfigured && (
-                    <p className="text-[12.5px] text-keleshek-muted">
+                    <p className="mt-2 text-[13px] leading-relaxed text-keleshek-muted">
                       {t("Hozircha yoqib bo'lmaydi — to'lov vaqtincha mavjud emas.")}
                     </p>
                   )}
                 </div>
 
-                <ul className="mb-10 flex-1 divide-y divide-keleshek-border">
+                <ul className="mb-9 flex-1 space-y-2.5">
                   {plan.features.map((feature) => (
-                    <li key={feature.label} className="flex items-start gap-3 py-3">
-                      {feature.state === 'live' ? (
-                        <CheckCircle2
-                          size={18}
-                          className="flex-shrink-0 mt-0.5 text-emerald-600"
-                        />
-                      ) : (
-                        <Clock
-                          size={18}
-                          className="flex-shrink-0 mt-0.5 text-keleshek-purple-dark"
-                        />
-                      )}
-                      <span className="text-sm text-keleshek-ink">
-                        {t(feature.label)}
-                        {feature.state === 'planned' && (
-                          <span className="ml-2 rounded-full bg-keleshek-purple-glow px-2 py-0.5 text-[12.5px] font-semibold text-keleshek-purple-dark">
-                            {t('hozircha mavjud emas')}
-                          </span>
-                        )}
-                      </span>
+                    <li key={feature} className="flex items-start gap-2.5 text-[14.5px] leading-snug text-keleshek-ink">
+                      <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-keleshek-ink" />
+                      <span>{t(feature)}</span>
                     </li>
                   ))}
                 </ul>
@@ -410,7 +392,7 @@ export default function Pricing() {
           >
             <h2 className="text-4xl font-bold text-white mb-4">{t('Bugun bepul boshlang')}</h2>
             <p className="text-keleshek-purple-mist mb-8">
-              {t("Karta talab qilinmaydi. Kasb testi, AI tahlili va yo'l xaritasi bepul.")}
+              {t("Karta talab qilinmaydi. Kasb testi, kataloglar va bepul kurslar Bepul tarifda ishlaydi.")}
             </p>
             <Link
               to={ROUTES.test}

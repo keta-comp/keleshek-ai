@@ -138,11 +138,12 @@ function buildPlans(premiumAmount: number | null): LandingPlan[] {
       period: 'doimiy',
       note: 'Kasb tanloviga birinchi qadam.',
       features: [
-        'AI kasb testi',
-        'Kasb tavsiyalari va izohlar',
+        'Profil yaratish',
+        "Kasblar katalogi",
         'Universitetlar katalogi',
-        'Yo\'l xaritasi va progress',
-        'Bepul kurslarga yozilish',
+        'Asosiy kasb testi',
+        'Bepul kurslar',
+        "Cheklangan AI so'rovlari",
       ],
       cta: 'Bepul boshlash',
       to: '/test',
@@ -154,10 +155,11 @@ function buildPlans(premiumAmount: number | null): LandingPlan[] {
       period: "so'm / oy",
       note: sellable ? 'Oylik obuna.' : 'To\'lov vaqtincha mavjud emas.',
       features: [
-        'Barcha bepul imkoniyatlar',
-        'Premium kurslar (hozircha mavjud emas)',
-        'Sertifikatlar (hozircha mavjud emas)',
-        'Mentorlar bilan chat (hozircha mavjud emas)',
+        'Bepul tarifdagi barcha imkoniyatlar',
+        'Kengaytirilgan kasb testi',
+        "Ko'proq AI so'rovlari",
+        "Shaxsiy o'quv yo'l xaritasi",
+        'Kengaytirilgan universitet tavsiyalari',
       ],
       cta: 'Narxlarni ko\'rish',
       to: '/narxlar',
@@ -175,7 +177,7 @@ function schoolPlanLabel(code: string): string {
 const faqs = [
   {
     q: 'Platformadan foydalanish bepulmi?',
-    a: 'Ro\'yxatdan o\'tish, onboarding, kasb testi, AI tahlil, yo\'l xaritasi va bepul kurslar — hammasi bepul. Premium uchun to\'lov vaqtincha mavjud emas.',
+    a: 'Ro\'yxatdan o\'tish, kasblar va universitetlar kataloglari, asosiy kasb testi hamda bepul kurslar — bularning barchasi Bepul tarifda ishlaydi. Kengaytirilgan kasb testi, shaxsiy yo\'l xaritasi va ko\'proq AI so\'rovi Premium tarifga tegishli; Premium uchun to\'lov vaqtincha mavjud emas.',
   },
   {
     q: 'Kasb testi qancha vaqt oladi?',
@@ -859,7 +861,7 @@ export default function Home() {
                       : 'clay relative flex h-full flex-col rounded-4xl p-7'
                   }
                 >
-                  {plan.featured && (
+                  {plan.featured && isPaymentProviderConfigured && (
                     <span className="absolute -top-3 right-6 rounded-full bg-keleshek-purple-dark px-3 py-1 font-display text-[12.5px] font-bold text-white">
                       {t('Tavsiya')}
                     </span>
@@ -879,7 +881,7 @@ export default function Home() {
                       {plan.price === null
                         ? '—'
                         : plan.price === 0
-                          ? t('Bepul')
+                          ? `${formatNumber(0)} ${t("so'm")}`
                           : formatNumber(plan.price)}
                     </span>
                     {plan.price !== null && plan.price !== 0 && (

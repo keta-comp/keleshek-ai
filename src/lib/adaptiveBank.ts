@@ -1,5 +1,6 @@
-import type { QuestionCondition, QuestionDef } from '../data/assessmentBank';
+import type { QuestionCategory, QuestionCondition, QuestionDef } from '../data/assessmentBank';
 import type { AnswerMap, AnswerValue } from './assessmentScoring';
+import { BASIC_CATEGORIES } from './assessmentBankMapper.ts';
 
 export type { QuestionCondition };
 
@@ -33,6 +34,16 @@ function conditionMet(condition: QuestionCondition, answer: AnswerValue | undefi
 /** Javoblarga qarab haqiqatan ko'rinadigan savollar (bank tartibi saqlanadi). */
 export function visibleQuestions(all: QuestionDef[], answers: AnswerMap): QuestionDef[] {
   return all.filter(question => isQuestionVisible(question, answers));
+}
+
+const BASIC_SET = new Set<QuestionCategory>(BASIC_CATEGORIES);
+
+/**
+ * Tarifga ko'ra savollar ro'yxati. Bepul tarifda asosiy bo'limlar
+ * topshiriladi; kengaytirilgan bo'limlar Premiumda ochiladi.
+ */
+export function tierQuestions(all: QuestionDef[], premium: boolean): QuestionDef[] {
+  return premium ? all : all.filter(question => BASIC_SET.has(question.category));
 }
 
 /** Hozircha yashirin shoxlar soni — «sizga mos qo'shimcha savollar» matni uchun. */

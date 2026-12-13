@@ -231,4 +231,24 @@ export const testRoadmap: Record<string, string> = {
   'Birinchi qadam': 'First step',
   'Sanasi: {date} · {days} kundan so\'ng boshlanadi': 'Date: {date} · starts in {days} days',
   'Navbatda: {title} — {date}': 'Up next: {title} — {date}',
+
+  // ——— Premium chegarasi: test bo‘limlari, yo‘l xaritasi, OTM tavsiyalari
+  'Kengaytirilgan kasb testi': 'Extended career test',
+  'Bu bo‘lim Premium tarifda ochiladi': 'This section is unlocked in Premium',
+  "{n} ta qo'shimcha bo'lim Premiumda ochiladi: {sections}. Javoblar ko'paygani sari xulosa aniqroq bo'ladi.":
+    'Premium unlocks {n} more sections: {sections}. The more answers you give, the more precise the conclusion.',
+  "Yo'l xaritasi Premium tarifda": 'The roadmap is in Premium',
+  "Kasb natijangiz asosida bosqichlar, oqiladigan fanlar, imtihon muddatlari va haftalik vazifalar rejasi tuziladi — bajarilganligi shu sahifada yuritiladi.":
+    'Based on your career result we build the stages, the subjects to pass, exam deadlines and a weekly task plan — progress is tracked on this page.',
+  "Tarif holati tekshirilmadi — sahifani yangilab ko'ring.":
+    'Your plan status was not verified — please refresh the page.',
+  'Kasb testini davom ettirish': 'Continue the career test',
+  "Yangi reja tuzish Premium tarifda ochiladi — joriy rejangiz ishlayveradi.":
+    'Creating a new plan is available in Premium — your current plan keeps working.',
+  "Tariflarni ko'rish": 'View plans',
+  "Premiumda kunlik limit katta.": 'Premium has a higher daily limit.',
+  "Bu — bepul tarifdagi qisqa tanlov. Premiumda mos muassasalar ro'yxati kengayadi.":
+    'This is the short selection shown on the free plan. Premium extends the list of matching institutions.',
+  "Premiumda bu ro'yxat kengayadi — katalogning o'zi barcha tariflarga ochiq.":
+    'Premium extends this list — the catalog itself is open to every plan.',
 };

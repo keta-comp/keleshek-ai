@@ -166,6 +166,36 @@ try {
   const fakePrice = await rpc('billing_activate_subscription', { p_payment_id: paymentId }, SERVICE);
   check('ikkinchi faollashtirish ham xavfsiz', fakePrice.data?.ok === true, fakePrice.data);
 
+  // ============================================ 3b. yo'l xaritasi: INSERT chegarasi
+  // Premium tarif bosqichi — yaratish taqiqlanadi, mavjud reja esa bepul
+  // foydalanuvchida ham o'qiladi/tahrirlanadi (eski rejani yo'q qilmaydi).
+  sec('3b. Yo\'l xaritasi RLS chegarasi');
+  const roadmapFree = await newUser('roadmap-free');
+  const roadmapBlocked = await ins('roadmaps', {
+    user_id: roadmapFree.id, title: 'Bepul reja', goal_career_slug: 'dasturchi', status: 'active',
+  }, roadmapFree.token);
+  check('bepul foydalanuvchi reja yarata olmaydi', roadmapBlocked.status >= 400, roadmapBlocked.data ?? roadmapBlocked.status);
+
+  const roadmapPremium = await ins('roadmaps', {
+    user_id: student.id, title: 'Premium reja', goal_career_slug: 'dasturchi', status: 'active',
+  }, student.token);
+  const roadmapRow = first(roadmapPremium);
+  check('premium foydalanuvchi reja yaratadi', roadmapPremium.status < 400 && !!roadmapRow?.id, roadmapPremium.data ?? roadmapPremium.status);
+  if (roadmapRow?.id) {
+    const stageRow = await ins('roadmap_stages', { roadmap_id: roadmapRow.id, title: '1-bosqich', order_index: 1 }, student.token);
+    check('premium bosqich qo\'shadi', stageRow.status < 400, stageRow.data ?? stageRow.status);
+    const stageFree = await ins('roadmap_stages', { roadmap_id: roadmapRow.id, title: 'Begala bosqich', order_index: 2 }, roadmapFree.token);
+    check('begala bosqich yaza olmaydi', stageFree.status >= 400, stageFree.status);
+    const editOwn = await pat('roadmaps', `id=eq.${roadmapRow.id}`, { title: 'Premium reja — tahrir' }, student.token);
+    check('mavjud rejani tahrirlash mumkin', editOwn.status < 400, editOwn.status);
+    const readPeek = await sel('roadmaps', `id=eq.${roadmapRow.id}&select=title`, roadmapFree.token);
+    check('reja begalaga ko\'rinmaydi', (readPeek.data ?? []).length === 0, readPeek.data);
+  }
+  const blockedAgain = await ins('roadmaps', {
+    user_id: student.id, title: 'Begala user_id', goal_career_slug: 'shifokor', status: 'active',
+  }, roadmapFree.token);
+  check('boshqa uchun reja yaratib bo\'lmaydi', blockedAgain.status >= 400, blockedAgain.status);
+
   // ==================================================================== 4. maktab litsenziyasi
   sec('4. Maktab: bitta huquq manbayi');
   const created = await rpc('school_create', { p_name: 'Nukus IT maktabi', p_region: 'Qoraqalpogʻiston', p_contact_phone: '+998901112233' }, principal.token);

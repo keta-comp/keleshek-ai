@@ -449,3 +449,14 @@ export function recommendUniversities(
     .filter(r => r.score > 0)
     .sort((a, b) => b.score - a.score || a.university.name.localeCompare(b.university.name));
 }
+
+/**
+ * «Mos OTMlar» ro'yxatining chuqligi tarifga bog'liq: bepulda qisqa tanlov,
+ * Premiumda kengroq. Katalog, qidiruv va filtrlar hammasiga ochiq — bu faqat
+ * avtomatik tavsiyaning qancha nomgacha cho'zilishi.
+ */
+export const RECOMMENDATION_LIMIT = { free: 3, premium: 10 } as const;
+
+export function recommendationLimit(premium: boolean): number {
+  return premium ? RECOMMENDATION_LIMIT.premium : RECOMMENDATION_LIMIT.free;
+}

@@ -6,6 +6,7 @@
  * taqlid qilinmaydi: javob kelmasa, foydalanuvchi shuni ko'radi.
  */
 import { currentLocale, tr } from '../i18n';
+import { entitlementNow } from './entitlement';
 import { isSupabaseConfigured, supabase } from './supabase';
 import type { DomainCode } from '../data/assessmentBank';
 
@@ -108,9 +109,17 @@ export async function requestAi(body: AiRequest): Promise<AiResponse> {
     if (error) {
       const text = parsed.error || error.message || '';
       if (/429|rate/i.test(text) || parsed.code === 'rate_limited') {
+        /**
+         * Kunlik limit serverda hisoblanadi (`ai_rate_limit_remaining`).
+         * Bepul tarifdagilarga Premiumdagi kengroq limit aytiladi — taqiqni
+         * aylanib o'tish yo'li emas, qonuniy yo'li.
+         */
+        const tier = entitlementNow();
+        const premiumHint = tier.premium || !tier.known ? '' : ` ${tr('Premiumda kunlik limit katta.')}`;
         return {
           ok: false, text: null, report: null, source: null, configured: true,
-          code: 'rate_limited', message: parsed.message || tr('Kunlik AI limiti tugadi — ertaga qayta urinib ko‘ring.'),
+          code: 'rate_limited',
+          message: (parsed.message || tr('Kunlik AI limiti tugadi — ertaga qayta urinib ko‘ring.')) + premiumHint,
           remaining: 0,
         };
       }

@@ -247,4 +247,24 @@ export const testRoadmap: Record<string, string> = {
   'Eng yuqori moslik {score}%.': 'Наивысшее соответствие — {score}%.',
   "hozircha ma'lumot yo'q": 'пока данных нет',
   'kasbga moslik': 'соответствие профессии',
+
+  // ——— Граница Premium: разделы теста, маршрут, рекомендации вузов
+  'Kengaytirilgan kasb testi': 'Расширенный тест на профессию',
+  'Bu bo‘lim Premium tarifda ochiladi': 'Этот раздел открывается в Premium',
+  "{n} ta qo'shimcha bo'lim Premiumda ochiladi: {sections}. Javoblar ko'paygani sari xulosa aniqroq bo'ladi.":
+    'Premium открывает ещё {n} разделов: {sections}. Чем больше ответов, тем точнее вывод.',
+  "Yo'l xaritasi Premium tarifda": 'Маршрут обучения доступен в Premium',
+  "Kasb natijangiz asosida bosqichlar, oqiladigan fanlar, imtihon muddatlari va haftalik vazifalar rejasi tuziladi — bajarilganligi shu sahifada yuritiladi.":
+    'На основе результата теста составляются этапы, предметы, сроки экзаменов и недельный план заданий — выполнение отмечается на этой странице.',
+  "Tarif holati tekshirilmadi — sahifani yangilab ko'ring.":
+    'Статус тарифа не проверен — обновите страницу.',
+  'Kasb testini davom ettirish': 'Продолжить тест на профессию',
+  "Yangi reja tuzish Premium tarifda ochiladi — joriy rejangiz ishlayveradi.":
+    'Создать новый план можно в Premium — текущий план продолжает работать.',
+  "Tariflarni ko'rish": 'Смотреть тарифы',
+  'Premiumda kunlik limit katta.': 'В Premium дневной лимит больше.',
+  "Bu — bepul tarifdagi qisqa tanlov. Premiumda mos muassasalar ro'yxati kengayadi.":
+    'Это краткий подбор бесплатного тарифа. В Premium список подходящих вузов расширяется.',
+  "Premiumda bu ro'yxat kengayadi — katalogning o'zi barcha tariflarga ochiq.":
+    'В Premium этот список расширяется — сам каталог доступен всем тарифам.',
 };

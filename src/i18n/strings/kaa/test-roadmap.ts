@@ -245,4 +245,24 @@ export const testRoadmap: Record<string, string> = {
   "Birinchi qadam": 'Birinshi qádem',
   "Sanasi: {date} · {days} kundan so'ng boshlanadi": 'Sánesi: {date} · {days} kúnnen keyed baslanadı',
   "Navbatda: {title} — {date}": 'Gezekte: {title} — {date}',
+
+  // ——— Premium shegarası: test bólimleri, jol kartası, OTM nápiyhesi
+  'Kengaytirilgan kasb testi': 'Kengeytilgen kásip testi',
+  'Bu bo‘lim Premium tarifda ochiladi': 'Bul bólim Premium tarifde ashıladı',
+  "{n} ta qo'shimcha bo'lim Premiumda ochiladi: {sections}. Javoblar ko'paygani sari xulosa aniqroq bo'ladi.":
+    'Premiumda {n} qosımsha bólim ashıladı: {sections}. Juwaplar kóbeygen sayın xulosa anıq boladı.',
+  "Yo'l xaritasi Premium tarifda": 'Jol kartası Premium tarifde',
+  "Kasb natijangiz asosida bosqichlar, oqiladigan fanlar, imtihon muddatlari va haftalik vazifalar rejasi tuziladi — bajarilganligi shu sahifada yuritiladi.":
+    'Kásip nátiyjeńiz tiykarında basqıshlar, tapsırılatuǵın pánler, imtaxan múddetleri hám aptalıq tapsırmalar rejasi dúziledi — orınlanǵanlığı bul bette alıp barıladı.',
+  "Tarif holati tekshirilmadi — sahifani yangilab ko'ring.":
+    'Tarif jaǵdayı tekserilmedi — betti jańalap kóriń.',
+  'Kasb testini davom ettirish': 'Kásip testin dawam etiriw',
+  "Yangi reja tuzish Premium tarifda ochiladi — joriy rejangiz ishlayveradi.":
+    'Jańa reja dúziw Premium tarifde ashıladı — házirgi rejańız isley beredi.',
+  "Tariflarni ko'rish": 'Tariflerdi kóriw',
+  'Premiumda kunlik limit katta.': 'Premiumda kúnlık limit úlken.',
+  "Bu — bepul tarifdagi qisqa tanlov. Premiumda mos muassasalar ro'yxati kengayadi.":
+    'Bul — tegin tarifdegı qısqasha tańlaw. Premiumda sáykes joqarı oqıw orınlarınıń dizimi kengeyedi.',
+  "Premiumda bu ro'yxat kengayadi — katalogning o'zi barcha tariflarga ochiq.":
+    'Premiumda bul dizim kengeyedi — katalogdıń ózi barlıq tariflerge ashıq.',
 };

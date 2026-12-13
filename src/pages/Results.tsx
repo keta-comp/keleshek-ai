@@ -9,6 +9,7 @@ import {
   GraduationCap,
   Info,
   Loader2,
+  Lock,
   Map,
   RefreshCw,
   Scale,
@@ -50,6 +51,8 @@ import {
 } from '../lib/revealData';
 import { useDirectionCatalog } from '../hooks/useDirectionCatalog';
 import { directionsForCareer } from '../lib/directionSource';
+import { recommendationLimit } from '../lib/universitySource';
+import { useEntitlement } from '../lib/entitlement';
 
 const DOMAIN_CODES: DomainCode[] = ['R', 'I', 'A', 'S', 'E', 'C'];
 
@@ -68,6 +71,9 @@ function contrastLine(item: string, t: (key: string) => string): string {
 export default function Results() {
   const t = useT();
   const navigate = useNavigate();
+  /** Tarif serverda hisoblanadi; ro'yxat chuqligi shunga qarab qisqaradi. */
+  const entitlement = useEntitlement();
+  const uniLimit = recommendationLimit(entitlement.premium);
   const { results, scoring, computeResults, answers, resetTest, loadLatest, loadBank, savedAt } =
     useTestStore();
   const { user, initialized } = useAuthStore();
@@ -205,7 +211,7 @@ export default function Results() {
     category: m.career.category,
   }));
   /** Rasmiy bog'lanish + dastur nom mosligi + Qoraqalpoqiston ustuvorligi. */
-  const revealUniversities = buildRevealUniversities(topCareer.career, uniList);
+  const revealUniversities = buildRevealUniversities(topCareer.career, uniList, uniLimit);
   /** Kasb katalogidagi `career_directions` — 8 xonali kod va Fan-1/Fan-2. */
   const careerDirections = directionCatalog
     ? directionsForCareer(directionCatalog.list, topCareer.career.slug)
@@ -717,6 +723,17 @@ export default function Results() {
                 </p>
               )}
             </div>
+            {!entitlement.premium && revealUniversities.length >= uniLimit && (
+              <p className="mt-3 flex items-start gap-2 rounded-3xl border border-dashed border-keleshek-border bg-keleshek-surface px-4 py-3 text-[13px] leading-relaxed text-keleshek-muted">
+                <Lock size={14} className="mt-0.5 shrink-0 text-keleshek-purple-dark" />
+                <span>
+                  {t('Bu — bepul tarifdagi qisqa tanlov. Premiumda mos muassasalar roʻyxati kengayadi.')}{' '}
+                  <Link to={ROUTES.pricing} className="font-semibold text-keleshek-purple-dark hover:underline">
+                    {t('Tariflarni koʻrish')}
+                  </Link>
+                </span>
+              </p>
+            )}
             <Link
               to={ROUTES.universities}
               className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-keleshek-purple-dark hover:underline"

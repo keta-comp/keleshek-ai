@@ -25,6 +25,7 @@ import { formatGrade } from '../config/locality';
 import { formatMoney } from '../i18n/format';
 import { useT } from '../i18n/hooks';
 import { useAuthStore } from '../stores/authStore';
+import { usePricing } from '../lib/pricingSource';
 import LanguageSwitcher from './LanguageSwitcher';
 import NotificationBell from './NotificationBell';
 import UserAvatar from './shared/UserAvatar';
@@ -65,6 +66,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const { user, profile, signOut } = useAuthStore();
+  /* Narx `subscription_plans`'dan: sahifadagi raqam bilan chakka
+     nomuvofiqlik bo'lmasligi uchun bu yerda ham son yozilmagan. */
+  const premiumAmount = usePricing()?.student?.amountUzs ?? null;
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -135,13 +139,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <p className="font-display text-sm font-bold">Premium</p>
         </div>
         <p className="text-xs leading-relaxed text-white">
-          {t('Hozir ishlayotgan barcha imkoniyatlar bepul. Premium — tez orada.')}
+          {t("Kengaytirilgan kasb testi, shaxsiy yo'l xaritasi va ko'proq AI so'rovi Premiumda.")}
         </p>
         <Link
           to="/narxlar"
           className="mt-3 flex w-full items-center justify-center rounded-xl bg-white px-3 py-2 text-xs font-bold text-keleshek-purple-dark transition-colors hover:bg-keleshek-purple-glow"
         >
-          {t('Narxlar')} · {formatMoney(19900)} / {t('oy')}
+          {t('Narxlar')}
+          {premiumAmount !== null && ` · ${formatMoney(premiumAmount)}`}
         </Link>
       </div>
     </div>

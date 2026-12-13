@@ -17,6 +17,7 @@ import {
   Download,
   GraduationCap,
   Lightbulb,
+  Lock,
   RefreshCw,
   Sparkles,
   Target,
@@ -29,6 +30,8 @@ import { ROUTES } from '../config/routes';
 import { RIASEC_DOMAINS } from '../data/assessmentBank';
 import type { DomainCode } from '../data/assessmentBank';
 import { useUniversityCatalog } from '../hooks/useUniversityCatalog';
+import { recommendationLimit } from '../lib/universitySource';
+import { useEntitlement } from '../lib/entitlement';
 import { formatDateTime } from '../i18n/format';
 import { useT } from '../i18n/hooks';
 import { reportRow, requestAi } from '../lib/ai';
@@ -112,6 +115,8 @@ export default function AIAnalysis() {
   }, [scoring]);
 
   const catalog = useUniversityCatalog();
+  const entitlement = useEntitlement();
+  const uniLimit = recommendationLimit(entitlement.premium);
 
   const matchedUniversities = useMemo(() => {
     const names = top?.career.universities ?? [];
@@ -128,8 +133,8 @@ export default function AIAnalysis() {
           programs: found?.programCount ?? null,
         };
       })
-      .slice(0, 4);
-  }, [top, catalog]);
+      .slice(0, uniLimit);
+  }, [top, catalog, uniLimit]);
 
   async function refreshReport() {
     setBusy(true);
@@ -528,6 +533,17 @@ export default function AIAnalysis() {
                   </Link>
                 </div>
               ))}
+              {!entitlement.premium && matchedUniversities.length >= uniLimit && (
+                <p className="flex items-start gap-2 rounded-3xl border border-dashed border-keleshek-border bg-keleshek-surface px-4 py-3 text-[13px] leading-relaxed text-keleshek-muted">
+                  <Lock size={14} className="mt-0.5 shrink-0 text-keleshek-purple-dark" />
+                  <span>
+                    {t('Bu — bepul tarifdagi qisqa tanlov. Premiumda mos muassasalar roʻyxati kengayadi.')}{' '}
+                    <Link to={ROUTES.pricing} className="font-semibold text-keleshek-purple-dark hover:underline">
+                      {t('Tariflarni koʻrish')}
+                    </Link>
+                  </span>
+                </p>
+              )}
             </div>
           )}
         </div>

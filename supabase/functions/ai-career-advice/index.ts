@@ -707,7 +707,10 @@ function evidenceBlock(report: ReportInput | undefined): string {
   if (items.length === 0) return "";
   const lines = items.map(e => {
     const forItems = (e.supporting ?? [])
-      .map(s => `“${s.answer}” (${s.weight > 0 ? "+" : ""}${s.weight}) — ${s.question ?? ""}`)
+      .map(s => {
+        const w = Number(s.weight ?? 0);
+        return `“${s.answer}” (${w > 0 ? "+" : ""}${w}) — ${s.question ?? ""}`;
+      })
       .join("; ");
     const againstItems = (e.against ?? []).map(s => `“${s.answer}” (${s.weight})`).join("; ");
     return [
@@ -939,7 +942,7 @@ function groundReport(
           return Boolean(name) && known.some(k => k.includes(name) || name.includes(k));
         });
     parsed.recommended_universities = kept;
-    if (parsed.recommended_universities.length === 0) {
+    if (kept.length === 0) {
       parsed.university_note = facts.length === 0 ? "catalog_unavailable" : "catalog_empty";
     }
   }

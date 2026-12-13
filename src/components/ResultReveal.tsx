@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { ROUTES } from '../config/routes';
 import { formatNumber, useT } from '../i18n';
-import { recommendCourses, type CatalogCourse } from '../lib/courseCatalog';
+import { courseAuthor, courseAuthorName, recommendCourses, type CatalogCourse } from '../lib/courseCatalog';
 import type { StudyDirection } from '../lib/directionSource';
 import type { RevealCareer, RevealMandatorySubject, RevealSubject, RevealUniversity } from '../lib/revealData';
 import { universityTypeLabel } from '../lib/universitySource';
@@ -65,12 +65,12 @@ function CareerCard({ career, index, lead }: { career: RevealCareer; index: numb
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.5, delay: 0.12 + index * 0.14, ease: EASE }}
       className={`clay flex flex-col gap-3 rounded-4xl border p-5 ${
-        index === 0 ? 'border-keleshek-purple/40 bg-white' : 'border-keleshek-border bg-white/80'
+        index === 0 ? 'border-keleshek-purple' : 'border-keleshek-border bg-white'
       }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-keleshek-muted">
+          <p className="text-[12.5px] font-bold uppercase tracking-wider text-keleshek-muted">
             {index === 0 ? t('Birinchi yoʻnalish') : t('{n}-oʻrin', { n: index + 1 })}
           </p>
           <p className="mt-1 font-display text-lg font-extrabold leading-tight text-keleshek-ink">
@@ -88,7 +88,7 @@ function CareerCard({ career, index, lead }: { career: RevealCareer; index: numb
           transition={{ duration: 0.9, delay: 0.2 + index * 0.14, ease: EASE }}
         />
       </div>
-      <p className="text-[11px] font-semibold text-keleshek-muted">
+      <p className="text-[12.5px] font-semibold text-keleshek-muted">
         {index === 0
           ? t('Eng yuqori moslik')
           : gap <= 0
@@ -200,13 +200,13 @@ export default function ResultReveal({
       role="dialog"
       aria-modal="true"
       aria-label={t('Test natijasi bosqichlari')}
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-keleshek-ink/45 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-keleshek-ink/55 p-4"
     >
       <motion.div
         initial={{ opacity: 0, y: reduced ? 0 : 22, scale: reduced ? 1 : 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.4, ease: EASE }}
-        className="clay my-auto w-full max-w-3xl rounded-5xl bg-white p-6 shadow-xl sm:p-8"
+        className="clay my-auto w-full max-w-3xl rounded-5xl bg-white p-6 sm:p-8"
       >
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
@@ -256,7 +256,7 @@ export default function ResultReveal({
                       <CareerCard key={career.title} career={career} index={index} lead={leadScore} />
                     ))}
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] font-semibold">
                     {confidence && (
                       <span
                         className={`rounded-full border px-2.5 py-1 ${
@@ -308,7 +308,7 @@ export default function ResultReveal({
                             {t(dir.name)}
                           </p>
                         </div>
-                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[12.5px] font-semibold">
                           <span className="rounded-full bg-white px-2.5 py-1 text-keleshek-ink">
                             {t('Fan 1')}: {t(dir.fan1)}
                           </span>
@@ -326,7 +326,7 @@ export default function ResultReveal({
                           </a>
                         </div>
                         {dir.note && (
-                          <p className="mt-1.5 text-[11px] leading-relaxed text-keleshek-muted">{t(dir.note)}</p>
+                          <p className="mt-1.5 text-[12.5px] leading-relaxed text-keleshek-muted">{t(dir.note)}</p>
                         )}
                       </motion.li>
                     ))}
@@ -373,12 +373,12 @@ export default function ResultReveal({
                               </p>
                             </div>
                             {entry.local && (
-                              <span className="shrink-0 rounded-full bg-keleshek-purple-glow px-2.5 py-1 text-[11px] font-bold text-keleshek-purple-dark">
+                              <span className="shrink-0 rounded-full bg-keleshek-purple-glow px-2.5 py-1 text-[12.5px] font-bold text-keleshek-purple-dark">
                                 {t('Qoraqalpoqiston')}
                               </span>
                             )}
                             {typeof entry.uni?.ranking === 'number' && entry.uni.ranking > 0 && (
-                              <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-keleshek-purple-dark">
+                              <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[12.5px] font-bold text-keleshek-purple-dark">
                                 {t('reytingda {n}-oʻrin', { n: formatNumber(entry.uni.ranking) })}
                               </span>
                             )}
@@ -388,7 +388,7 @@ export default function ResultReveal({
                               {entry.programs.map(program => (
                                 <span
                                   key={program}
-                                  className="rounded-full border border-keleshek-border bg-white px-2.5 py-1 text-[11px] font-semibold text-keleshek-ink"
+                                  className="rounded-full border border-keleshek-border bg-white px-2.5 py-1 text-[12.5px] font-semibold text-keleshek-ink"
                                 >
                                   {program}
                                 </span>
@@ -407,7 +407,7 @@ export default function ResultReveal({
               {stage === 'subjects' && (
                 <div>
                   {mandatorySubjects.length > 0 ? (
-                    <div className="mb-4 rounded-3xl border border-keleshek-purple/30 bg-keleshek-purple-glow p-4">
+                    <div className="mb-4 rounded-3xl border border-keleshek-purple-mist bg-keleshek-purple-glow p-4">
                       <p className="text-xs font-bold uppercase tracking-wider text-keleshek-purple-dark">
                         {t('Kirishda asosiy fanlar')}
                       </p>
@@ -425,7 +425,7 @@ export default function ResultReveal({
                         ))}
                       </ul>
                       {mandatorySubjects.some(subject => subject.qqAlias) && (
-                        <p className="mt-2 text-[11px] leading-relaxed text-keleshek-muted">
+                        <p className="mt-2 text-[12.5px] leading-relaxed text-keleshek-muted">
                           {t('Qoraqalpoqiston institutlarida «Ona tili» fani Qoraqalpoq tili hisoblanadi.')}
                         </p>
                       )}
@@ -457,7 +457,7 @@ export default function ResultReveal({
                                 : t('Bu kasb uchun muhim fan deb belgilangan')}
                             </p>
                           </div>
-                          <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-keleshek-purple-dark">
+                          <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[12.5px] font-bold text-keleshek-purple-dark">
                             {t(subject.importance)}
                           </span>
                         </motion.li>
@@ -491,12 +491,12 @@ export default function ResultReveal({
                                 doneRef.current();
                                 navigate(`${ROUTES.courses}/${course.id}`);
                               }}
-                              className="flex items-center gap-3 rounded-3xl border border-keleshek-border bg-white px-4 py-3 text-left transition-colors hover:border-keleshek-purple/50 hover:bg-keleshek-purple-glow"
+                              className="flex items-center gap-3 rounded-3xl border border-keleshek-border bg-white px-4 py-3 text-left transition-colors hover:border-keleshek-purple hover:bg-keleshek-purple-glow"
                             >
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate text-sm font-semibold text-keleshek-ink">{course.title}</span>
                                 <span className="mt-0.5 block truncate text-xs text-keleshek-muted">
-                                  {course.teacherName ? t('Ustoz: {name}', { name: course.teacherName }) : t('Muallif koʻrsatilmagan')}
+                                  {t(courseAuthor(course).labelKey, { name: courseAuthorName(course) || t('ko‘rsatilmagan') })}
                                 </span>
                               </span>
                               <ArrowRight size={15} className="shrink-0 text-keleshek-purple" />

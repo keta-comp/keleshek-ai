@@ -181,4 +181,7 @@ export const leftovers: Record<string, string> = {
   'Toshkent Axborot Texnologiyalari Universiteti Nukus filiali': 'Nukus Branch of Tashkent University of Information Technologies',
   'TATU Nukus': 'TUIT Nukus',
   'O\'zbekistondagi IT ta\'lim etakchisi TATU ning Nukusdagi filiali. Mintaqada IT mutaxassislar tayyorlaydi.': 'The Nukus branch of TUIT, the leader in IT education in Uzbekistan. It trains IT specialists for the region.',
+  'Ma\'lumot kiritilmagan': 'No data entered',
+  'Ma\'lumotni saqlab bo\'lmadi': 'The data could not be saved',
+  '.': '.',
 };

@@ -17,7 +17,7 @@ export default function LanguageSwitcher({ className = '' }: { className?: strin
     <div
       role="group"
       aria-label={t('Interfeys tili')}
-      className={`inline-flex items-center gap-0.5 rounded-full border border-keleshek-border bg-white/80 p-0.5 ${className}`}
+      className={`inline-flex items-center gap-0.5 rounded-full border border-keleshek-border bg-white p-0.5 ${className}`}
     >
       <Languages size={14} className="ml-1.5 mr-0.5 shrink-0 text-keleshek-muted" aria-hidden />
       {LOCALES.map((code: Locale) => {

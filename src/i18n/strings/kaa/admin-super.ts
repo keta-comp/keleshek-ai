@@ -30,7 +30,7 @@ export const adminSuper: Record<string, string> = {
   'Hisob': 'Tanıw',
   'Bergan': 'Bergen',
   'Sanasi': 'Sánesi',
-  'Bloklangan': 'Bloklangan',
+  'Bloklangan': 'Bloklanǵan',
   'Oʻz rolingizni oʻchira olmaysiz — bu self-privilege-lockoutdan saqlaydi.':
     'Óz rolingizdi óshire almaydıńız — bul óz-ózingizden huqıqsız qalıwdan saqlaydı.',
   'Yagona super admin rolini olib boʻlmaydi: keyin hech kim qaytara olmaydi.':

@@ -218,4 +218,33 @@ export const testRoadmap: Record<string, string> = {
   "Javoblaringizga qarab yana {n} ta shox savol ochilishi mumkin.": "Ваши ответы могут открыть ещё {n} уточняющих вопросов.",
   "{n} ta javob yuborilmadi — javoblaringizga ko‘ra bu savollar endi ko‘rsatilmaydi.": "{n} ответов не отправлено — согласно вашим ответам эти вопросы больше не показываются.",
   "{name} bo‘yicha sizga alohida savol berilmagan — natija faqat umumiy profilingizdan hisoblandi.": "По направлению «{name}» вам отдельных вопросов не задавали — результат рассчитан только по общему профилю.",
+
+  // Bo'sh qolgan kalitlar (i18n-merge --check + .cache/i18n-missing-ru.json).
+  'Hisobot uchun testni yakunlang — hozircha {answered}/{total} savolga javob berdingiz.':
+    'Для отчёта завершите тест — пока отвечено на {answered} из {total} вопросов.',
+  "Hisobot tayyor, lekin saqlanmadi — qayta urinib ko'ring.": 'Отчёт готов, но не сохранился — попробуйте ещё раз.',
+  'Tahlil javoblaringiz asosida tuzildi.': 'Анализ составлен по вашим ответам.',
+  "Test yakunlanmagan — ko'rsatkichlar to'liq emas.": 'Тест не завершён — показатели неполные.',
+  '{answered}/{total} savolga javob berdingiz': 'Вы ответили на {answered} из {total} вопросов',
+  "Siz {n} ta savolga javob bergansiz — moslik bali hali hisoblanmagan. Testni yakunlang.":
+    'Вы ответили на {n} вопрос — соответствие пока не рассчитано. Завершите тест.|Вы ответили на {n} вопроса — соответствие пока не рассчитано. Завершите тест.|Вы ответили на {n} вопросов — соответствие пока не рассчитано. Завершите тест.',
+  'Hali AI hisoboti yaratilmagan. «AI hisobotini olish» tugmasi orqali oling.':
+    'Отчёт AI ещё не создан. Получите его кнопкой «Получить отчёт AI».',
+  'Bu — siz topshirgan testning haqiqiy natijalari.': 'Это реальные результаты пройденного вами теста.',
+  "Kasb testi hali topshirilmagan. Testni topshirgach shu yerda sizning natijalaringiz chiqadi.":
+    'Тест на профессию ещё не пройден. После прохождения ваши результаты появятся здесь.',
+  'Reja uchun avval kasb testini yakunlang.': 'Для плана сначала завершите тест на профессию.',
+  "Yo'l xaritasi hali tuzilmagan. «Yo'l xaritasi» sahifasida bir tugma bilan tuzasiz.":
+    'Маршрут ещё не построен. Создайте его одной кнопкой на странице «Маршрут».',
+  'Birinchi qadam': 'Первый шаг',
+  "Sanasi: {date} · {days} kundan so'ng boshlanadi":
+    'Дата: {date} · начнётся через {days} день|Дата: {date} · начнётся через {days} дня|Дата: {date} · начнётся через {days} дней',
+  'Navbatda: {title} — {date}': 'В очереди: {title} — {date}',
+  'Oyning keyingi kunlarida: {count}': 'В оставшиеся дни месяца: {count}',
+  '{count} vazifa': '{count} задача|{count} задачи|{count} задач',
+  '{done}/{total} vazifa bajarildi': 'выполнено задач: {done}/{total}',
+  'Boshlanadi: {date}': 'Начало: {date}',
+  'Eng yuqori moslik {score}%.': 'Наивысшее соответствие — {score}%.',
+  "hozircha ma'lumot yo'q": 'пока данных нет',
+  'kasbga moslik': 'соответствие профессии',
 };

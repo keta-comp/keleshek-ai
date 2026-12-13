@@ -213,4 +213,5 @@ export const engine: Record<string, string> = {
   "Yetakchi yo'nalishning o'zi {percent}% — javoblaringiz hech bir kasbni kuchli tasdiqlamaydi.": "The leading track itself is at {percent}% — your answers do not strongly confirm any career.",
   "{domains} omillari bo'yicha dalil kam.": "Little evidence for the {domains} factors.",
   "Bu natija eski dvigatel versiyasida saqlangan — ishonchlilik hisoblanmagan.": "This result was saved by an older engine version — confidence was not computed.",
+  'Amal bajarilmadi — qayta urinib ko\'ring.': 'The action did not go through — please try again.',
 };

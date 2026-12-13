@@ -42,7 +42,7 @@ export default function Certificates() {
 
   return (
     <div className="space-y-6">
-      <div className="clay rounded-5xl bg-white p-6">
+      <div className="clay clay-flat rounded-4xl bg-white p-6">
         <h1 className="font-display text-3xl font-extrabold tracking-tight text-keleshek-ink">{t('Sertifikatlarim')}</h1>
         <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-keleshek-muted">
           {t('Sertifikat kursning barcha darslarini yakunlaganingizda avtomatik beriladi.')}
@@ -66,9 +66,9 @@ export default function Certificates() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {items.map(cert => (
-            <div key={cert.id} className="clay flex flex-col rounded-4xl bg-white p-5">
+            <div key={cert.id} className="clay clay-flat flex flex-col rounded-4xl bg-white p-5">
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-keleshek-purple-glow text-keleshek-purple-dark">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-keleshek-purple/20 bg-keleshek-purple-glow text-keleshek-purple-dark">
                   <Award size={18} />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -79,7 +79,7 @@ export default function Certificates() {
                 </div>
               </div>
 
-              <p className="mt-4 rounded-2xl bg-keleshek-surface px-4 py-3 font-mono text-xs tracking-wider text-keleshek-ink">
+              <p className="mt-4 rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3 font-mono text-xs tracking-wider text-keleshek-ink">
                 {cert.number}
               </p>
 
@@ -115,7 +115,7 @@ export default function Certificates() {
           onClick={() => setViewing(null)}
         >
           <div
-            className="clay my-auto w-full max-w-4xl rounded-4xl bg-white p-5 sm:p-7"
+            className="clay clay-flat my-auto w-full max-w-4xl rounded-4xl bg-white p-5 sm:p-7"
             onClick={e => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between gap-3">

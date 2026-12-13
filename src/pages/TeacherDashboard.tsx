@@ -65,7 +65,7 @@ const TABS: { key: Tab; label: string; icon: typeof LayoutGrid }[] = [
    xilma-xil bo'lib qolmasligi uchun. */
 const FIELD_CLS =
   'mt-1.5 w-full rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3 text-sm text-keleshek-ink outline-none transition-colors placeholder:text-keleshek-muted/80 focus:border-keleshek-purple focus:bg-white focus:ring-4 focus:ring-keleshek-purple/12';
-const FIELD_LABEL_CLS = 'text-[12px] font-bold uppercase tracking-[0.08em] text-keleshek-muted';
+const FIELD_LABEL_CLS = 'text-[12.5px] font-bold uppercase tracking-[0.08em] text-keleshek-muted';
 /* Qator ichidagi kichik maydonlar (`mt` va `w-full` yo'q): narx, to'lov
    summasi va modul sarlavhasi shu turdagi. */
 const FIELD_CLS_INLINE =
@@ -74,14 +74,14 @@ const FIELD_CLS_ROW = cn(FIELD_CLS_INLINE, 'flex-1 px-4 py-2.5');
 
 /** Kategoriya bo'yicha yumshoq rang — kurs kartasining qopqoq chizig'i. */
 const CATEGORY_TONE: Record<string, string> = {
-  'Dasturlash': 'from-violet-500 to-indigo-500',
-  'Matematika': 'from-sky-500 to-indigo-500',
-  'Til': 'from-emerald-500 to-teal-500',
-  'Tabiiy fanlar': 'from-lime-500 to-emerald-500',
-  'Ijodkorlik': 'from-fuchsia-500 to-violet-500',
-  'Tayyorgarlik': 'from-amber-500 to-orange-500',
+  'Dasturlash': 'bg-violet-500',
+  'Matematika': 'bg-sky-500',
+  'Til': 'bg-emerald-500',
+  'Tabiiy fanlar': 'bg-lime-600',
+  'Ijodkorlik': 'bg-fuchsia-500',
+  'Tayyorgarlik': 'bg-amber-500',
 };
-const DEFAULT_TONE = 'from-keleshek-purple to-keleshek-purple-deep';
+const DEFAULT_TONE = 'bg-keleshek-purple-dark';
 
 /**
  * `teacher_payouts.status` uchun holat belgisi. Faqat jadvalda yozilgan
@@ -371,25 +371,22 @@ export default function TeacherDashboard() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.2, 0.8, 0.25, 1] }}
-          className="glass-deep relative overflow-hidden rounded-5xl px-5 py-6 text-white sm:px-8 sm:py-7"
+          className="relative overflow-hidden rounded-5xl bg-keleshek-purple-dark px-5 py-6 text-white sm:px-8 sm:py-7"
         >
-          <span aria-hidden="true" className="halo -right-20 -top-28 h-64 w-64 bg-white/16" />
-          <span aria-hidden="true" className="halo -bottom-32 left-8 h-60 w-60 bg-keleshek-purple-light/25" />
-
           <div className="relative flex flex-wrap items-start justify-between gap-x-6 gap-y-5">
             <div className="min-w-0">
-              <p className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.16em] text-white/85">
+              <p className="flex items-center gap-2 text-[12.5px] font-bold uppercase tracking-[0.16em] text-white">
                 <Sparkles size={13} /> {t("O'qituvchi paneli")}
               </p>
               <div className="mt-3.5 flex items-center gap-3.5">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-3xl bg-white/15 font-display text-[17px] font-extrabold ring-1 ring-white/30 sm:h-14 sm:w-14 sm:text-lg">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-white rounded-3xl font-display text-[17px] font-extrabold text-keleshek-purple-dark sm:h-14 sm:w-14 sm:text-lg">
                   {initials || <GraduationCap size={20} />}
                 </span>
                 <div className="min-w-0">
                   <h1 className="truncate font-display text-[22px] font-extrabold leading-tight tracking-tight sm:text-[30px]">
                     {teacherName}
                   </h1>
-                  <p className="mt-1 text-[13px] leading-snug text-white/85">
+                  <p className="mt-1 text-[13px] leading-snug text-white">
                     {t('{count} kurs', { count: totals.courses })} ·{' '}
                     {t('{count} dars', { count: totals.lessons })} · {totalMinutes}{' '}
                     {t("daqiqa material")}
@@ -401,14 +398,14 @@ export default function TeacherDashboard() {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 to={ROUTES.courses}
-                className="glass-frost btn-k inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold text-white hover:bg-white/20"
+                className="btn-k inline-flex items-center gap-1.5 border border-keleshek-purple-light px-4 py-2 text-[13px] font-semibold text-white hover:bg-keleshek-purple-deep"
               >
                 <Eye size={14} /> {t("Kurslarimni ko'rish")}
               </Link>
               <button
                 type="button"
                 onClick={goNewCourse}
-                className="btn-k inline-flex items-center gap-1.5 bg-white px-4 py-2 text-[13px] font-bold text-keleshek-purple-deep shadow-depth-sm hover:bg-keleshek-purple-glow"
+                className="btn-k inline-flex items-center gap-1.5 bg-white px-4 py-2 text-[13px] font-bold text-keleshek-purple-deep hover:bg-keleshek-purple-glow"
               >
                 <Plus size={15} /> {t('Yangi kurs')}
               </button>
@@ -418,7 +415,7 @@ export default function TeacherDashboard() {
           {/* Tayyorlik chizig'i — qancha kurs o'quvchiga ochiq, qanchasi
               hali qoralama. Faqat `courses` holatlaridan hisoblanadi. */}
           <div className="relative mt-6">
-            <div className="flex items-center justify-between text-[12px] font-semibold text-white/85">
+            <div className="flex items-center justify-between text-[12.5px] font-semibold text-white">
               <span>
                 {t('{count} tasi eʼlon qilingan', { count: totals.published })}
                 {totals.courses > totals.published &&
@@ -426,12 +423,12 @@ export default function TeacherDashboard() {
               </span>
               <span className="tabular-nums">{publishedShare}%</span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-keleshek-purple-deep">
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${publishedShare}%` }}
                 transition={{ duration: 0.7, ease: [0.2, 0.8, 0.25, 1] }}
-                className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-teal-200"
+                className="h-full rounded-full bg-emerald-300"
               />
             </div>
           </div>
@@ -462,7 +459,7 @@ export default function TeacherDashboard() {
                       layoutScroll
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-full bg-gradient-to-br from-keleshek-purple to-keleshek-purple-deep shadow-depth-sm"
+                      className="absolute inset-0 rounded-full bg-keleshek-purple-dark"
                     />
                   )}
                   <tab.icon size={15} className="relative" />
@@ -470,8 +467,8 @@ export default function TeacherDashboard() {
                   {count !== undefined && (
                     <span
                       className={cn(
-                        'relative rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums',
-                        active ? 'bg-white/22 text-white' : 'bg-keleshek-surface text-keleshek-muted'
+                        'relative rounded-full px-1.5 py-0.5 text-[12.5px] font-bold tabular-nums',
+                        active ? 'bg-keleshek-purple-deep text-white' : 'bg-keleshek-surface text-keleshek-muted'
                       )}
                     >
                       {count}
@@ -502,7 +499,7 @@ export default function TeacherDashboard() {
                 label: t('Kurslarim'),
                 unit: t('{count} tasi eʼlon qilingan', { count: totals.published }),
                 icon: BookOpen,
-                tone: 'from-violet-400 to-keleshek-purple',
+                tone: 'bg-keleshek-purple',
                 chip: 'bg-violet-50 text-violet-600',
               },
               {
@@ -510,7 +507,7 @@ export default function TeacherDashboard() {
                 label: t('Darslar'),
                 unit: t('{count} modul', { count: courses.reduce((s, c) => s + c.modules.length, 0) }),
                 icon: Layers,
-                tone: 'from-sky-400 to-indigo-400',
+                tone: 'bg-sky-500',
                 chip: 'bg-sky-50 text-sky-600',
               },
               {
@@ -518,7 +515,7 @@ export default function TeacherDashboard() {
                 label: t("O'quvchilar"),
                 unit: totals.students === null ? t('hozircha maʼlumot yoʻq') : t('yozilgan oʻquvchilar'),
                 icon: Users,
-                tone: 'from-emerald-400 to-teal-400',
+                tone: 'bg-emerald-500',
                 chip: 'bg-emerald-50 text-emerald-600',
                 missing: totals.students === null,
               },
@@ -529,7 +526,7 @@ export default function TeacherDashboard() {
                 label: t('Daromad'),
                 unit: totals.revenue === null ? t('hozircha maʼlumot yoʻq') : t("so'm"),
                 icon: CircleDollarSign,
-                tone: 'from-amber-400 to-orange-400',
+                tone: 'bg-amber-500',
                 chip: 'bg-amber-50 text-amber-600',
                 missing: totals.revenue === null,
               },
@@ -543,7 +540,7 @@ export default function TeacherDashboard() {
               >
                 <span
                   aria-hidden="true"
-                  className={cn('absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-85', card.tone)}
+                  className={cn('absolute inset-x-0 top-0 h-1', card.tone)}
                 />
                 <span className={cn('clay-icon flex h-11 w-11 items-center justify-center rounded-2xl', card.chip)}>
                   <card.icon size={19} />
@@ -626,7 +623,7 @@ export default function TeacherDashboard() {
                     type="button"
                     onClick={action.onClick}
                     disabled={action.disabled}
-                    className="flex w-full items-center gap-3 rounded-3xl border border-keleshek-border bg-white px-4 py-3 text-left text-sm font-semibold text-keleshek-ink transition-all hover:-translate-y-0.5 hover:border-keleshek-purple/40 hover:shadow-depth-sm disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                    className="flex w-full items-center gap-3 rounded-3xl border border-keleshek-border bg-white px-4 py-3 text-left text-sm font-semibold text-keleshek-ink transition-all hover:-translate-y-0.5 hover:border-keleshek-purple disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
                   >
                     <action.icon size={16} className="shrink-0 text-keleshek-purple-dark" />
                     <span className="min-w-0 flex-1">{action.label}</span>
@@ -713,7 +710,7 @@ export default function TeacherDashboard() {
                       <p className="font-display text-[19px] font-extrabold leading-none tabular-nums text-keleshek-ink">
                         {cell.v}
                       </p>
-                      <p className="mt-1 truncate text-[11.5px] text-keleshek-muted">{cell.l}</p>
+                      <p className="mt-1 truncate text-[12.5px] text-keleshek-muted">{cell.l}</p>
                     </div>
                   </div>
                 );
@@ -733,7 +730,7 @@ export default function TeacherDashboard() {
                 return (
                   <li
                     key={`${e.course_id}-${e.created_at}-${i}`}
-                    className="motion-safe:animate-rise rounded-3xl border border-keleshek-border bg-keleshek-surface/70 p-4 transition-colors hover:border-keleshek-purple/30 hover:bg-white"
+                    className="motion-safe:animate-rise rounded-3xl border border-keleshek-border bg-keleshek-surface p-4 transition-colors hover:border-keleshek-purple hover:bg-white"
                     style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}
                   >
                     <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
@@ -747,7 +744,7 @@ export default function TeacherDashboard() {
                       </div>
                       <div className="w-full min-w-[150px] sm:w-auto sm:flex-1">
                         <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-keleshek-muted">
+                          <span className="text-[12.5px] font-bold uppercase tracking-[0.08em] text-keleshek-muted">
                             {t('Bosqich')}
                           </span>
                           <span className="font-display text-[13px] font-extrabold tabular-nums text-keleshek-ink">
@@ -762,8 +759,8 @@ export default function TeacherDashboard() {
                               transition={{ duration: 0.7, ease: [0.2, 0.8, 0.25, 1] }}
                               className={`h-full rounded-full ${
                                 pct >= 100
-                                  ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
-                                  : 'bg-gradient-to-r from-keleshek-purple to-keleshek-purple-deep'
+                                  ? 'bg-emerald-500'
+                                  : 'bg-keleshek-purple-dark'
                               }`}
                             />
                           )}
@@ -859,7 +856,7 @@ export default function TeacherDashboard() {
               {t("To'lov vaqtincha mavjud emas.")}
             </p>
           ) : (
-            <div className="mt-5 rounded-4xl border border-keleshek-border bg-keleshek-surface/60 p-4 sm:p-5">
+            <div className="mt-5 rounded-4xl border border-keleshek-border bg-keleshek-surface p-4 sm:p-5">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <h3 className="font-display text-[15px] font-extrabold text-keleshek-ink">
                   {t("To'lov so'rovlari")}
@@ -882,13 +879,13 @@ export default function TeacherDashboard() {
                   {payouts.map(p => (
                     <li
                       key={p.id}
-                      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-3xl bg-white p-3.5 text-sm shadow-depth-sm"
+                      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-3xl border border-keleshek-border bg-white p-3.5 text-sm"
                     >
                       <span className="font-display font-extrabold tabular-nums text-keleshek-ink">
                         {formatMoney(p.amount)}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-bold ring-1 ring-inset ${PAYOUT_TONE[p.status] ?? 'bg-white text-keleshek-muted ring-keleshek-border'}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-bold ring-1 ring-inset ${PAYOUT_TONE[p.status] ?? 'bg-white text-keleshek-muted ring-keleshek-border'}`}
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${PAYOUT_DOT[p.status] ?? 'bg-keleshek-muted'}`}
@@ -897,7 +894,7 @@ export default function TeacherDashboard() {
                         {p.status}
                       </span>
                       <span className="text-xs text-keleshek-muted">{p.created_at.slice(0, 10)}</span>
-                      <span className="ml-auto font-mono text-[11px] text-keleshek-muted">
+                      <span className="ml-auto font-mono text-[12.5px] text-keleshek-muted">
                         {p.payment_method ?? t('usul ko‘rsatilmagan')}
                       </span>
                     </li>
@@ -997,11 +994,11 @@ function CoursesTab({
                 transition={{ duration: 0.4, delay: Math.min(i, 6) * 0.05, ease: [0.2, 0.8, 0.25, 1] }}
                 className="clay overflow-hidden rounded-4xl bg-white"
               >
-                <span aria-hidden="true" className={cn('block h-1.5 w-full bg-gradient-to-r', tone)} />
+                <span aria-hidden="true" className={cn('block h-1 w-full', tone)} />
                 <div className="p-5 sm:p-6">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-keleshek-muted">
+                      <p className="text-[12.5px] font-bold uppercase tracking-[0.1em] text-keleshek-muted">
                         {course.category}
                       </p>
                       <h3 className="mt-1 font-display text-[19px] font-extrabold leading-snug text-keleshek-ink">
@@ -1034,7 +1031,7 @@ function CoursesTab({
                         <p className="mt-1 font-display text-[17px] font-extrabold tabular-nums leading-none text-keleshek-ink">
                           {cell.value}
                         </p>
-                        <p className="mt-1 text-[11px] text-keleshek-muted">{cell.label}</p>
+                        <p className="mt-1 text-[12.5px] text-keleshek-muted">{cell.label}</p>
                       </div>
                     ))}
                   </div>
@@ -1418,8 +1415,8 @@ function ManageCourse({
           <div className="mt-5 space-y-4">
             {course.modules.map((module, mi) => (
               <div key={module.id} className="clay clay-flat overflow-hidden rounded-4xl border border-keleshek-border">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-keleshek-border bg-keleshek-purple-glow/70 px-4 py-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white font-display text-xs font-extrabold text-keleshek-purple-dark shadow-depth-sm">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-keleshek-border bg-keleshek-purple-glow px-4 py-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-keleshek-border bg-white font-display text-xs font-extrabold text-keleshek-purple-dark">
                     {mi + 1}
                   </span>
                   <p className="min-w-0 flex-1 truncate text-sm font-semibold text-keleshek-ink">{module.title}</p>
@@ -1478,7 +1475,7 @@ function ManageCourse({
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={{ duration: 0.24, ease: [0.2, 0.8, 0.25, 1] }}
-                      className="overflow-hidden border-t border-keleshek-border bg-keleshek-surface/60"
+                      className="overflow-hidden border-t border-keleshek-border bg-keleshek-surface"
                     >
                       <div className="p-4">
                     <div className="grid gap-3 sm:grid-cols-2">

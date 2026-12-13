@@ -88,28 +88,28 @@ export default function StudentDashboard() {
       value: roadmap ? String(roadmapTasks.length) : '—',
       unit: roadmap ? t('ta vazifa') : t('reja tuzilmagan'),
       icon: Target,
-      tint: 'from-violet-500 to-purple-600',
+      tint: 'border-keleshek-purple/20 bg-keleshek-purple-glow text-keleshek-purple-dark',
     },
     {
       label: 'Bajarilgan vazifalar',
       value: roadmap ? String(roadmapTasks.filter(task => task.isCompleted).length) : '—',
       unit: roadmap ? t('{pct}% reja', { pct: roadmapProgress }) : t('avval reja tuzing'),
       icon: CheckCircle2,
-      tint: 'from-emerald-500 to-teal-600',
+      tint: 'border-emerald-200 bg-emerald-50 text-emerald-600',
     },
     {
       label: 'O‘z vazifalaringiz',
       value: String(tasks.length),
       unit: t('{n} ta bajarilgan', { n: doneTasks }),
       icon: ClipboardList,
-      tint: 'from-sky-500 to-blue-600',
+      tint: 'border-sky-200 bg-sky-50 text-sky-600',
     },
     {
       label: 'Saqlangan universitetlar',
       value: String(saved.length),
       unit: saved.length ? t('ta OTM') : t('hali saqlanmagan'),
       icon: GraduationCap,
-      tint: 'from-amber-400 to-orange-500',
+      tint: 'border-amber-200 bg-amber-50 text-amber-600',
     },
   ];
 
@@ -123,15 +123,14 @@ export default function StudentDashboard() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <div className="clay relative overflow-hidden rounded-5xl bg-white p-6">
-          <div className="halo pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-keleshek-purple/25 blur-3xl" />
+        <div className="clay clay-flat rounded-4xl bg-white p-6">
           <div className="relative flex items-start justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
                 {t('Test natijangizdagi eng kuchli moslik')}
               </p>
               <div className="mt-3 flex items-center gap-3">
-                <span className="clay-icon flex h-12 w-12 items-center justify-center rounded-2xl bg-keleshek-purple-glow text-keleshek-purple-dark">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-keleshek-purple/20 bg-keleshek-purple-glow text-keleshek-purple-dark">
                   <BookOpen size={22} />
                 </span>
                 <div>
@@ -148,7 +147,7 @@ export default function StudentDashboard() {
               </div>
             </div>
             <div className="text-right">
-              <p className="font-display text-5xl font-extrabold leading-none text-keleshek-purple-dark">
+              <p className="font-display text-5xl font-extrabold leading-none tabular-nums tracking-tight text-keleshek-purple-dark">
                 {top ? `${top.score}%` : '—'}
               </p>
               <p className="mt-1 text-xs text-keleshek-muted">
@@ -161,7 +160,7 @@ export default function StudentDashboard() {
               initial={{ width: 0 }}
               animate={{ width: `${top?.score ?? 0}%` }}
               transition={{ duration: 1, ease: 'easeOut' }}
-              className="h-full rounded-full bg-gradient-to-r from-keleshek-purple-dark to-keleshek-purple-deep"
+              className="h-full rounded-full bg-keleshek-purple-dark"
             />
           </div>
           {top && top.matchReasons[0] && (
@@ -171,11 +170,10 @@ export default function StudentDashboard() {
           )}
         </div>
 
-        <div className="clay relative overflow-hidden rounded-5xl bg-white p-6">
-          <div className="halo pointer-events-none absolute -left-10 -top-14 h-40 w-40 rounded-full bg-sky-400/20 blur-3xl" />
+        <div className="clay clay-flat rounded-4xl bg-white p-6">
           <div className="relative">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
-              <Target size={14} className="text-sky-500" />
+              <Target size={14} className="text-keleshek-purple-dark" />
               {t('Maqsadingiz')}
             </div>
             <p className="mt-3 font-display text-xl font-bold leading-snug text-keleshek-ink">
@@ -184,28 +182,28 @@ export default function StudentDashboard() {
                 : t('Maqsad kasb tanlanmagan')}
             </p>
             <div className="mt-4 flex items-center gap-4">
-              <div className="h-2 flex-1 overflow-hidden rounded-full bg-sky-100">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-keleshek-purple-glow">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${roadmapProgress}%` }}
                   transition={{ duration: 1, ease: 'easeOut' }}
-                  className="h-full rounded-full bg-gradient-to-r from-sky-400 to-blue-600"
+                  className="h-full rounded-full bg-keleshek-purple-dark"
                 />
               </div>
-              <span className="font-display text-lg font-bold text-sky-700">{roadmapProgress}%</span>
+              <span className="font-display text-lg font-bold tabular-nums text-keleshek-purple-dark">{roadmapProgress}%</span>
             </div>
             <div className="mt-4 flex flex-wrap gap-2 text-xs text-keleshek-muted">
               {roadmap ? (
                 <>
-                  <span className="rounded-full bg-keleshek-surface px-3 py-1.5">
+                  <span className="rounded-full border border-keleshek-border bg-keleshek-surface px-3 py-1.5">
                     {t('{stages} bosqich · {tasks} vazifa', { stages: stages.length, tasks: roadmapTasks.length })}
                   </span>
-                  <span className="rounded-full bg-keleshek-surface px-3 py-1.5">
+                  <span className="rounded-full border border-keleshek-border bg-keleshek-surface px-3 py-1.5">
                     {t('oxiri: {date}', { date: roadmap.targetDate ? formatDate(roadmap.targetDate) : t('belgilanmagan') })}
                   </span>
                 </>
               ) : (
-                <span className="rounded-full bg-keleshek-surface px-3 py-1.5">
+                <span className="rounded-full border border-keleshek-border bg-keleshek-surface px-3 py-1.5">
                   {t('Reja test natijangizdan tuziladi')}
                 </span>
               )}
@@ -223,21 +221,21 @@ export default function StudentDashboard() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map(stat => (
-          <div key={stat.label} className="clay rounded-4xl bg-white p-5">
-            <span className={`clay-icon flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br ${stat.tint} text-white`}>
+          <div key={stat.label} className="clay clay-flat rounded-4xl bg-white p-5">
+            <span className={`flex h-11 w-11 items-center justify-center rounded-2xl border ${stat.tint}`}>
               <stat.icon size={19} />
             </span>
-            <p className="mt-4 font-display text-3xl font-extrabold text-keleshek-ink">
+            <p className="mt-4 font-display text-[34px] font-extrabold leading-none tabular-nums tracking-tight text-keleshek-ink">
               {stat.value}
-              <span className="ml-1 text-sm font-semibold text-keleshek-muted">{stat.unit}</span>
+              <span className="ml-1 text-[13px] font-semibold tracking-normal text-keleshek-muted">{stat.unit}</span>
             </p>
-            <p className="mt-1 text-sm text-keleshek-muted">{t(stat.label)}</p>
+            <p className="mt-2 text-[13.5px] font-bold text-keleshek-ink">{t(stat.label)}</p>
           </div>
         ))}
       </div>
 
       <div className="grid gap-5 xl:grid-cols-3">
-        <div className="glass rounded-5xl bg-white/70 p-6 xl:col-span-2">
+        <div className="clay clay-flat rounded-4xl bg-white p-6 xl:col-span-2">
           <div className="flex items-center justify-between gap-4">
             <h2 className="font-display text-lg font-bold text-keleshek-ink">{t('Shaxsiy rivojlanish rejasi')}</h2>
             <Link
@@ -248,7 +246,7 @@ export default function StudentDashboard() {
             </Link>
           </div>
           {stages.length === 0 ? (
-            <p className="mt-5 rounded-3xl bg-keleshek-surface p-5 text-sm text-keleshek-muted">
+            <p className="mt-5 rounded-3xl border border-keleshek-border bg-keleshek-surface p-5 text-sm text-keleshek-muted">
               {results?.length
                 ? t("Yo‘l xaritasi hali tuzilmagan. «Yo‘l xaritasi» sahifasida bir tugma bilan tuzasiz.")
                 : t('Bosqichlar kasb testi natijasidan keyin paydo bo‘ladi.')}
@@ -293,7 +291,7 @@ export default function StudentDashboard() {
         </div>
 
         <div className="space-y-5">
-          <div className="clay rounded-5xl bg-white p-6">
+          <div className="clay clay-flat rounded-4xl bg-white p-6">
             <h2 className="font-display text-lg font-bold text-keleshek-ink">{t('Kuzatuv')}</h2>
             <div className="mt-4 space-y-3">
               {[
@@ -301,28 +299,28 @@ export default function StudentDashboard() {
                   label: 'Joriy bosqich',
                   note: openStage ? t(openStage.title) : roadmap ? t('barcha bosqichlar tugagan') : t('reja yo‘q'),
                   icon: Target,
-                  tint: 'bg-violet-100 text-violet-600',
+                  tint: 'border-keleshek-purple/20 bg-keleshek-purple-glow text-keleshek-purple-dark',
                 },
                 {
                   label: 'Muddatga yaqin vazifa',
                   note: upcoming[0] ? t(upcoming[0].task.title) : t('14 kun ichida muddat belgilanmagan'),
                   icon: CalendarCheck,
-                  tint: 'bg-sky-100 text-sky-600',
+                  tint: 'border-sky-200 bg-sky-50 text-sky-600',
                 },
                 {
                   label: 'Sizning vazifalaringiz',
                   note: t('{done}/{total} ta bajarilgan belgilangan', { done: doneTasks, total: tasks.length }),
                   icon: ClipboardList,
-                  tint: 'bg-amber-100 text-amber-600',
+                  tint: 'border-amber-200 bg-amber-50 text-amber-600',
                 },
               ].map(r => (
-                <div key={r.label} className="flex items-center gap-3 rounded-2xl bg-keleshek-surface p-3">
-                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${r.tint}`}>
+                <div key={r.label} className="flex items-center gap-3 rounded-2xl border border-keleshek-border bg-keleshek-surface p-3">
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${r.tint}`}>
                     <r.icon size={17} />
                   </span>
                   <div className="flex-1">
-                    <p className="text-xs text-keleshek-muted">{t(r.label)}</p>
-                    <p className="text-sm font-semibold text-keleshek-ink">{r.note}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t(r.label)}</p>
+                    <p className="mt-0.5 text-sm font-semibold text-keleshek-ink">{r.note}</p>
                   </div>
                 </div>
               ))}
@@ -335,11 +333,10 @@ export default function StudentDashboard() {
             </Link>
           </div>
 
-          <div className="clay relative overflow-hidden rounded-5xl bg-white p-6">
-            <div className="halo pointer-events-none absolute -right-10 -bottom-12 h-36 w-36 rounded-full bg-keleshek-purple/20 blur-3xl" />
+          <div className="clay clay-flat rounded-4xl bg-white p-6">
             <div className="relative">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
-                <Sparkles size={14} className="text-keleshek-purple" />
+                <Sparkles size={14} className="text-keleshek-purple-dark" />
                 {t('AI Mentor')}
               </div>
               <p className="mt-3 font-display text-base font-bold leading-snug text-keleshek-ink">
@@ -362,7 +359,7 @@ export default function StudentDashboard() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <div className="clay rounded-5xl bg-white p-6">
+        <div className="clay clay-flat rounded-4xl bg-white p-6">
           <div className="flex items-center justify-between gap-4">
             <h2 className="font-display text-lg font-bold text-keleshek-ink">{t('Saqlangan universitetlar')}</h2>
             <Link to={ROUTES.universities} className="text-sm font-medium text-keleshek-purple-dark hover:underline">
@@ -370,15 +367,15 @@ export default function StudentDashboard() {
             </Link>
           </div>
           {saved.length === 0 ? (
-            <p className="mt-5 rounded-3xl bg-keleshek-surface p-5 text-sm text-keleshek-muted">
+            <p className="mt-5 rounded-3xl border border-keleshek-border bg-keleshek-surface p-5 text-sm text-keleshek-muted">
               {t('Siz hali universitet saqlagan emassiz. Katalogdagi xatcho‘p tugmasi orqali solishtirish uchun 3 tagacha OTM tanlang.')}
             </p>
           ) : (
             <div className="mt-5 space-y-4">
               {saved.slice(0, 3).map(uni => (
-                <div key={uni.id} className="rounded-3xl bg-keleshek-surface p-4">
+                <div key={uni.id} className="rounded-3xl border border-keleshek-border bg-keleshek-surface p-4">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-keleshek-purple-glow text-keleshek-purple-dark">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-keleshek-purple/20 bg-keleshek-purple-glow text-keleshek-purple-dark">
                       <GraduationCap size={17} />
                     </span>
                     <div className="flex-1">
@@ -392,18 +389,18 @@ export default function StudentDashboard() {
           )}
         </div>
 
-        <div className="clay rounded-5xl bg-white p-6">
+        <div className="clay clay-flat rounded-4xl bg-white p-6">
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-lg font-bold text-keleshek-ink">{t('Yaqin muddatlar')}</h2>
               <p className="text-xs text-keleshek-muted">{todayLabel} · {t('keyingi 14 kun')}</p>
             </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-keleshek-purple-glow text-keleshek-purple-dark">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-keleshek-purple/20 bg-keleshek-purple-glow text-keleshek-purple-dark">
               <Clock size={17} />
             </span>
           </div>
           {upcoming.length === 0 ? (
-            <p className="mt-5 rounded-3xl bg-keleshek-surface p-5 text-sm text-keleshek-muted">
+            <p className="mt-5 rounded-3xl border border-keleshek-border bg-keleshek-surface p-5 text-sm text-keleshek-muted">
               {roadmap
                 ? t('Keyingi 14 kunda muddati keladigan vazifa yo‘q. Boshqa bosqich vazifalarini yo‘l xaritasidan ko‘rasiz.')
                 : t('Muddatlar yo‘l xaritasi tuzilganda paydo bo‘ladi.')}
@@ -411,11 +408,11 @@ export default function StudentDashboard() {
           ) : (
             <div className="mt-5 space-y-3">
               {upcoming.map(({ task, date }) => (
-                <div key={task.id} className="flex items-center gap-4 rounded-3xl bg-keleshek-surface p-4">
-                  <span className="font-display text-sm font-bold text-keleshek-purple-dark">
+                <div key={task.id} className="flex items-center gap-4 rounded-3xl border border-keleshek-border bg-keleshek-surface p-4">
+                  <span className="w-16 shrink-0 font-display text-sm font-bold tabular-nums text-keleshek-purple-dark">
                     {formatDayMonth(date)}
                   </span>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-keleshek-purple-dark">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-keleshek-border bg-white text-keleshek-purple-dark">
                     <CalendarCheck size={16} />
                   </span>
                   <div className="flex-1">

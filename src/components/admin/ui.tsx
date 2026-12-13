@@ -677,7 +677,7 @@ export function Modal({
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-keleshek-ink/40 p-4 backdrop-blur-sm sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-keleshek-ink/45 p-4 sm:items-center">
       <div className={cn('clay w-full rounded-4xl bg-white p-6', wide ? 'max-w-3xl' : 'max-w-lg')}>
         <div className="flex items-start justify-between gap-4">
           <h3 className="font-display text-lg font-bold tracking-tight text-keleshek-ink">{title}</h3>
@@ -704,7 +704,7 @@ export function Drawer({
   const t = useT();
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-keleshek-ink/30 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex justify-end bg-keleshek-ink/35" onClick={onClose}>
       <aside
         className="h-full w-full max-w-xl overflow-y-auto border-l border-keleshek-border bg-white p-6 shadow-2xl"
         onClick={e => e.stopPropagation()}

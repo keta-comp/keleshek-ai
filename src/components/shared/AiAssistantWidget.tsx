@@ -306,7 +306,7 @@ export default function AiAssistantWidget() {
             exit={{ opacity: 0, y: 4, scale: 0.95 }}
             transition={{ duration: 0.25 }}
             style={bubbleStyle}
-            className="absolute flex max-w-[min(300px,calc(100vw-2.5rem))] items-start gap-1.5 rounded-[20px] border border-keleshek-border bg-white/95 px-3.5 py-2.5 text-[12.5px] leading-snug text-keleshek-ink shadow-depth sm:text-[13.5px]"
+            className="absolute flex max-w-[min(300px,calc(100vw-2.5rem))] items-start gap-1.5 rounded-[20px] border border-keleshek-border bg-white px-3.5 py-2.5 text-[12.5px] leading-snug text-keleshek-ink shadow-depth sm:text-[13.5px]"
           >
             <p className="flex-1">{t(SCRIPTED[scriptIdx])}</p>
             <button
@@ -330,11 +330,11 @@ export default function AiAssistantWidget() {
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.22 }}
             style={anchorStyle(12)}
-            className="pointer-events-auto absolute flex h-[min(560px,calc(100dvh-8.5rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-4xl border border-keleshek-border bg-white/95 shadow-depth-lg backdrop-blur-xl"
+            className="pointer-events-auto absolute flex h-[min(560px,calc(100dvh-8.5rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-4xl border border-keleshek-border bg-white shadow-depth-lg"
             role="dialog"
             aria-label={t('AI yordamchi')}
           >
-            <div className="flex items-center gap-2.5 border-b border-keleshek-border bg-white/70 px-4 py-3">
+            <div className="flex items-center gap-2.5 border-b border-keleshek-border bg-keleshek-surface px-4 py-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-keleshek-purple-dark text-white">
                 <Bot size={17} />
               </span>

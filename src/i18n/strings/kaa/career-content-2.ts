@@ -137,7 +137,7 @@ export const careerContent_2: Record<string, string> = {
   "qishloq xo'jaligi": "awıl xojalıǵı",
   "tabiat": "tábiiyat",
   "biologiya": "biologiya ilimi",
-  "PDF matnida apostrofsiz «Suniy intellekt».": "PDF máetinде «Suniy intellekt» apostrofsiz.",
+  "PDF matnida apostrofsiz «Suniy intellekt».": "PDF máetinde «Suniy intellekt» apostrofsiz.",
   "PDF matnida «texnologiyari» — chop etish xatosi.": "PDF-te «texnologiyari» — dástek qáteli.",
   "Bu yo'nalishda 1-fan — Fizika, 2-fan — Matematika.": "Bul baǵdarda 1-pán — Fizika, 2-pán — Matematika.",
   "«Avtomobilsozlik» nomi jadvalda alohida yo'nalish sifatida yo'q.": "Kestede «Avtomobilsozlik» dep ayırı baǵdar joq.",

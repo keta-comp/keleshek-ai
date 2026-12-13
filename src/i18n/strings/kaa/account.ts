@@ -232,6 +232,13 @@ export const kaa: Record<string, string> = {
     'Server juwap bermedi — internet baylanısın tekserip, qaytadan urınıp kóriń.',
   'AI suhbati vaqtinchalik ishlamayapti — savollaringiz brauzerda saqlanadi.':
     'AI sáwbeti waqtınsha islemey atır — sorawlarıńız brauzerde saqlanadı.',
+
+  // Sozlemeler: xabarlandırıw tanlawları
+  "Tanlamalar saqlanmadi — qayta urinib ko'ring.": 'Tanlawlar saqlanmadı — qaytadan urınıp kóriń.',
+  "Bu bildirishnoma hali yuborilmaydi": 'Bul xabarlama házir jiberilmeydi',
+  "Tanlamalar hali saqlanmagan — «Saqlash» tugmasini bosing.":
+    'Tanlawlar házir saqlanǵan joq — «Saqlaw» túymesin basıń.',
+  "Tanlamalar saqlandi": 'Tanlawlar saqlandı',
 };
 
 /** `account` — qosımsha ataw: birlastırıwda `kaa` yamasa `account` shaqırıladı. */

@@ -71,6 +71,6 @@ export const adminSuper: Record<string, string> = {
   'Sharh moderatsiyasi': 'Review moderation',
   'Hisobni bloklash/ochish': 'Block or unblock an account',
   'Toʻlovni tasdiqlash': 'Approve a payment',
-  'Super-admin': 'Super-admin',
+  'Super-admin': 'Super admin',
   'Huquq boshqaruvi': 'Permission control',
 };

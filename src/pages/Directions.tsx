@@ -54,7 +54,7 @@ function Chip({
         (folded ? ' hidden sm:inline-flex' : '') +
         (active
           ? 'border-keleshek-purple bg-keleshek-purple text-white'
-          : 'border-keleshek-line bg-white/80 text-keleshek-ink hover:border-keleshek-purple/60')
+          : 'border-keleshek-border bg-white text-keleshek-ink hover:border-keleshek-purple/60')
       }
     >
       <span className="truncate">{label}</span>
@@ -177,7 +177,7 @@ export default function Directions() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-12 pt-24 sm:px-6">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-5xl bg-white/70 p-5 sm:p-8">
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-5xl border border-keleshek-border bg-white p-5 sm:p-8">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
           <BookOpen size={14} className="text-keleshek-purple" />
           {t("Rasmiy o'qish yo'nalishlari")}
@@ -202,7 +202,7 @@ export default function Directions() {
       </motion.div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
-        <div className="glass rounded-4xl bg-white/70 p-4 sm:p-5">
+        <div className="rounded-4xl border border-keleshek-border bg-white p-4 sm:p-5">
           <label className="flex items-center gap-2 rounded-2xl border border-keleshek-line bg-white px-4 py-3">
             <Search size={16} className="shrink-0 text-keleshek-purple" />
             <input

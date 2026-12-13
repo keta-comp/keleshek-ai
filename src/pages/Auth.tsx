@@ -88,7 +88,7 @@ const features: FeatureCard[] = [
 
 const labelCls = 'mb-1.5 block text-sm font-semibold text-keleshek-ink';
 const fieldCls =
-  'w-full rounded-2xl border border-keleshek-border bg-white px-4 py-3 text-sm text-keleshek-ink outline-none transition-all placeholder:text-keleshek-muted/70 focus:border-keleshek-purple focus:ring-4 focus:ring-keleshek-purple/10';
+  'w-full rounded-2xl border border-keleshek-border bg-white px-4 py-3 text-sm text-keleshek-ink outline-none transition-colors placeholder:text-keleshek-muted focus:border-keleshek-purple focus:ring-4 focus:ring-keleshek-purple/10';
 
 export default function Auth() {
   const t = useT();
@@ -201,40 +201,43 @@ export default function Auth() {
             <h2 className="font-display text-4xl font-extrabold leading-tight text-white">
               {t('Kelajagingizni AI bilan kashf eting')}
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-white/70">
+            <p className="mt-3 text-sm leading-relaxed text-keleshek-purple-mist">
               {t("Kasb testi, shaxsiy yo'l xaritasi, universitetlar va kurslar — hammasi bitta platformada.")}
             </p>
 
-            <div className="mt-8 space-y-3">
+            {/* Afzalliklar ro'yxati — shisha plitkalar o'rniga 1px bo'luvchi
+                chiziqli ro'yxat: matn to'g'ridan-to'g'ri qoraytirilgan foto
+                ustida o'qiladi. */}
+            <div className="mt-8 divide-y divide-white/20 border-y border-white/20">
               {features.map((f, i) => (
                 <motion.div
                   key={f.title}
                   initial={{ opacity: 0, x: -16 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.15 + i * 0.08 }}
-                  className="glass-frost flex items-center gap-4 rounded-3xl border border-white/15 bg-white/10 px-4 py-3.5"
+                  className="flex items-center gap-4 py-3.5"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15 text-white">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-keleshek-purple-dark text-white">
                     <f.icon size={18} />
                   </span>
                   <div>
                     <p className="text-sm font-semibold text-white">{t(f.title)}</p>
-                    <p className="text-xs text-white/85">{t(f.desc, f.vars)}</p>
+                    <p className="text-xs text-keleshek-purple-mist">{t(f.desc, f.vars)}</p>
                   </div>
                 </motion.div>
               ))}
             </div>
           </div>
 
-          <div className="glass-frost flex max-w-md items-center justify-between rounded-4xl border border-white/15 bg-white/10 px-6 py-4">
+          <div className="flex max-w-md items-start justify-between gap-4 border-t border-white/20 pt-5">
             {[
               { value: careerCatalog ? formatNumber(careerCatalog.list.length) : '—', label: "Kasb yo'nalishi" },
               { value: catalog ? formatNumber(catalog.list.length) : '—', label: 'Universitet bazada' },
               { value: formatNumber(TOTAL_QUESTIONS), label: 'Bankdagi test savollari' },
-            ].map(s => (
-              <div key={s.label}>
+            ].map((s, i) => (
+              <div key={s.label} className={`min-w-0 flex-1 ${i > 0 ? 'border-l border-white/20 pl-4' : ''}`}>
                 <p className="font-display text-xl font-bold text-white">{s.value}</p>
-                <p className="text-xs text-white/85">{t(s.label)}</p>
+                <p className="text-xs text-keleshek-purple-mist">{t(s.label)}</p>
               </div>
             ))}
           </div>
@@ -252,15 +255,15 @@ export default function Auth() {
           </Link>
 
           {!isRecover && (
-            <div className="clay rounded-2xl bg-white p-1.5">
+            <div className="rounded-2xl border border-keleshek-border bg-keleshek-surface p-1.5">
               {(['signup', 'signin'] as const).map(m => (
                 <button
                   key={m}
                   onClick={() => switchMode(m)}
-                  className={`w-full rounded-xl py-2.5 text-sm font-semibold transition-all ${
+                  className={`w-full rounded-xl py-2.5 text-sm font-semibold transition-colors ${
                     mode === m
-                      ? 'bg-keleshek-purple-dark text-white shadow-depth-sm'
-                      : 'text-keleshek-muted hover:bg-keleshek-purple-glow'
+                      ? 'bg-keleshek-purple-dark text-white'
+                      : 'text-keleshek-muted hover:bg-white hover:text-keleshek-ink'
                   }`}
                 >
                   {m === 'signin' ? t('Kirish') : t("Ro'yxatdan o'tish")}
@@ -306,8 +309,8 @@ export default function Auth() {
               </p>
 
               {isRecover && !isHostedSupabase ? (
-                <div className="mt-7 rounded-3xl border border-amber-200 bg-amber-50/70 p-6 text-center">
-                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                <div className="mt-7 rounded-3xl border border-amber-200 bg-amber-50 p-6 text-center">
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-700">
                     <Mail size={26} />
                   </span>
                   <h3 className="mt-4 font-display text-lg font-bold text-keleshek-ink">
@@ -329,7 +332,7 @@ export default function Auth() {
                 </div>
               ) : success ? (
                 <div className="mt-8 flex flex-col items-center py-10 text-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-500">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
                     <CheckCircle2 size={32} />
                   </span>
                   <h3 className="mt-4 font-display text-lg font-bold text-keleshek-ink">

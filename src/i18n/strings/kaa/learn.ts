@@ -42,4 +42,25 @@ export const learn: Record<string, string> = {
   "Sertifikatni ko'rish": "Sertifikattı kóriw",
   "Kursni boshlash": "Kurs baslaw",
   "Kursni qayta ko'rish": "Kurstı qaytadan kóriw",
+
+  // Kurs beti: sabaqlar, video hám sertifikat — tolmaǵan jaǵdaylar
+  "Sertifikat kursning barcha darslarini yakunlaganingizda avtomatik beriladi.":
+    'Sertifikat kurstıń barlıq sabaqların juwmaqlaǵanıńızda avtomatik beriledi.',
+  "Sertifikatlarni yuklab bo'lmadi — qayta urinib ko'ring.":
+    "Sertifikatlardı júklep bolmadı — qaytadan urınıp kóriń.",
+  "Javoblarni tekshirib bo'lmadi — qayta urinib ko'ring.":
+    "Juwaplardı tekserip bolmadı — qaytadan urınıp kóriń.",
+  "Bu darsda baholanadigan savol yo'q.": 'Bul sabaqta bahalanatuǵın soraw joq.',
+  "Bu dars uchun test savollari yo'q.": 'Bul sabaq ushın test sorawları joq.',
+  "Video yuklanmoqda...": 'Video júklenbaqta...',
+  "Bu videoni ko'rsatib bo'lmadi.": 'Bul videonı kórsetip bolmadı.',
+  "Video 95% ko'rilganda dars bajarilgan hisoblanadi.":
+    'Video 95% kórilgende sabaq orınlanǵan dep esaplanadı.',
+  "Qo'lda belgilab bo'lmaydi.": 'Qol menen belgilep bolmaydı.',
+  "Bunday kurs topilmadi — havolani tekshiring.": 'Bunday kurs tabılmadı — siltemeni tekseriń.',
+  "Bu kursda hali modul va darslar yo'q.": 'Bul kursta házir modul hám sabaqlar joq.',
+  "Video faylni yuklab bo'lmadi — URL'ini qo'lda kiriting.":
+    "Video fayldı júklep bolmadı — URLin qol menen kiritiń.",
+  "Fayl yuklandi — «Darsni qo'shish» bosilsa darsga biriktiriladi.":
+    'Fayl júklendi — «Sabaqtı qosıw» basılǵanda sabaqqa biriktiriledi.',
 };

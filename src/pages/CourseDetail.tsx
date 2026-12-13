@@ -35,7 +35,7 @@ import { formatMoney, formatNumber } from '../i18n/format';
 import { useT } from '../i18n/hooks';
 import { activePaymentProvider, isPaymentProviderConfigured } from '../lib/checkout';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { allLessons, courseStats, loadCourseById, type CatalogCourse } from '../lib/courseCatalog';
+import { allLessons, courseAuthor, courseStats, loadCourseById, type CatalogCourse } from '../lib/courseCatalog';
 import type { DraftLesson } from '../stores/teacherCourseStore';
 import { progressPercent, useLearningStore } from '../stores/learningStore';
 import { useAuthStore } from '../stores/authStore';
@@ -150,10 +150,10 @@ function LessonQuiz({ lesson, onPassed }: { lesson: DraftLesson; onPassed: () =>
     }
   };
 
-  if (state === 'loading') return <p className="p-5 text-sm text-white/85">{t('Test yuklanmoqda...')}</p>;
+  if (state === 'loading') return <p className="p-5 text-sm text-gray-300">{t('Test yuklanmoqda...')}</p>;
   if (state === 'empty') {
     return (
-      <p className="p-5 text-sm leading-relaxed text-white/85">
+      <p className="p-5 text-sm leading-relaxed text-gray-300">
         {t("Bu dars uchun test savollari yo’q.")}
       </p>
     );
@@ -167,13 +167,13 @@ function LessonQuiz({ lesson, onPassed }: { lesson: DraftLesson; onPassed: () =>
       {questions.map((q, qi) => {
         const explanation = verdicts?.[q.id]?.explanation ?? null;
         return (
-        <div key={q.id} className="rounded-xl bg-white/5 p-4">
+        <div key={q.id} className="rounded-xl border border-white/15 p-4">
           <p className="text-sm font-semibold text-white">
             {qi + 1}. {t(q.question)}
           </p>
           <div className="mt-3 space-y-2">
             {q.options.map(opt => (
-              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-white/90">
+              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-gray-200">
                 <input
                   type="radio"
                   name={q.id}
@@ -196,7 +196,7 @@ function LessonQuiz({ lesson, onPassed }: { lesson: DraftLesson; onPassed: () =>
             <p className="mt-3 text-xs text-amber-300">{t('Bu savolga javob berilmagan.')}</p>
           )}
           {checked && explanation && (
-            <p className="mt-3 text-xs text-white/85">{t(explanation)}</p>
+            <p className="mt-3 text-xs text-gray-300">{t(explanation)}</p>
           )}
         </div>
         );
@@ -221,7 +221,7 @@ function LessonQuiz({ lesson, onPassed }: { lesson: DraftLesson; onPassed: () =>
               setAnswers({});
               setNotice(null);
             }}
-            className="btn-k inline-flex items-center gap-1.5 rounded-xl border border-white/25 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
+            className="btn-k inline-flex items-center gap-1.5 rounded-xl border border-white/25 px-4 py-2.5 text-sm font-semibold text-white hover:bg-gray-800"
           >
             <RotateCcw size={14} /> {t('Qayta urinish')}
           </button>
@@ -232,7 +232,7 @@ function LessonQuiz({ lesson, onPassed }: { lesson: DraftLesson; onPassed: () =>
           </p>
         )}
       </div>
-      {notice && <p className="text-xs text-white/85">{notice}</p>}
+      {notice && <p className="text-xs text-gray-300">{notice}</p>}
     </div>
   );
 }
@@ -300,7 +300,7 @@ function LessonPlayer({ lesson, onClose, onToggle, onMarkDone, onProgress, onRef
       <div className="flex items-center justify-between gap-3 border-b border-gray-800 px-5 py-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-white">{t(lesson.title)}</p>
-          <p className="mt-0.5 text-xs text-white/80">
+          <p className="mt-0.5 text-xs text-gray-300">
             {lesson.contentType === 'video' ? t('Video dars') : lesson.contentType === 'text' ? t('Matn dars') : lesson.contentType === 'quiz' ? t('Test darsi') : t('Topshiriq')}
             {lesson.durationSec > 0 && <> · {t('{count} daqiqa', { count: Math.round(lesson.durationSec / 60) })}</>}
           </p>
@@ -311,7 +311,7 @@ function LessonPlayer({ lesson, onClose, onToggle, onMarkDone, onProgress, onRef
       </div>
 
       {checking ? (
-        <div className="flex aspect-video items-center justify-center px-6 text-center text-xs text-white/85">
+        <div className="flex aspect-video items-center justify-center px-6 text-center text-xs text-gray-300">
           {t('Video yuklanmoqda...')}
         </div>
       ) : videoFile ? (
@@ -340,7 +340,7 @@ function LessonPlayer({ lesson, onClose, onToggle, onMarkDone, onProgress, onRef
           {lesson.textContent}
         </div>
       ) : lesson.videoUrl ? (
-        <div className="p-6 text-sm leading-relaxed text-white/85">{t('Bu videoni ko‘rsatib bo‘lmadi.')}</div>
+        <div className="p-6 text-sm leading-relaxed text-gray-300">{t('Bu videoni ko‘rsatib bo‘lmadi.')}</div>
       ) : (
         <div className="flex flex-col items-center justify-center gap-3 p-10 text-center">
           <FileText className="text-gray-600" size={26} />
@@ -352,7 +352,7 @@ function LessonPlayer({ lesson, onClose, onToggle, onMarkDone, onProgress, onRef
 
       <div className="border-t border-gray-800 px-5 py-4">
         {videoFile ? (
-          <p className="text-xs leading-relaxed text-white/85">
+          <p className="text-xs leading-relaxed text-gray-300">
             {t('Video 95% ko‘rilganda dars bajarilgan hisoblanadi.')}{' '}
             {completed ? t('Hozir bajarilgan deb belgilangan.') : t('Qo‘lda belgilab bo‘lmaydi.')}
           </p>
@@ -461,6 +461,7 @@ export default function CourseDetail() {
     );
   }
 
+  const author = courseAuthor(course);
   // Darsni ochadi va pleerni ko‘rinadigan joyga og‘diradi.
   const openLesson = (lesson: DraftLesson) => {
     setActiveLesson(lesson);
@@ -493,9 +494,8 @@ export default function CourseDetail() {
       </Link>
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <div className="clay relative overflow-hidden rounded-5xl bg-white p-6 lg:col-span-2 lg:mt-10">
-          <div className="halo pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-keleshek-purple/20 blur-3xl" />
-          <div className="relative">
+        <div className="clay clay-flat rounded-4xl bg-white p-6 lg:col-span-2 lg:mt-10">
+          <div>
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="rounded-full bg-keleshek-purple-glow px-3 py-1 font-semibold text-keleshek-purple-dark">{t(course.category)}</span>
               {course.hasCertificate && (
@@ -536,7 +536,7 @@ export default function CourseDetail() {
             </div>
 
             <p className="mt-4 text-sm text-keleshek-ink">
-              {t('Muallif:')} <span className="font-semibold">{t(course.teacherName ?? 'ko‘rsatilmagan')}</span>
+              {t(author.label)}: <span className="font-semibold">{author.name || t('ko‘rsatilmagan')}</span>
             </p>
 
             <button
@@ -554,7 +554,7 @@ export default function CourseDetail() {
           </div>
         </div>
 
-        <div className="clay rounded-5xl bg-white p-6 lg:mt-10">
+        <div className="clay clay-flat rounded-4xl bg-white p-6 lg:mt-10">
           <p className="font-display text-2xl font-extrabold text-keleshek-purple-dark">
             {course.isFree ? t('Bepul') : formatMoney(course.price)}
           </p>
@@ -599,7 +599,7 @@ export default function CourseDetail() {
               )}
               <div>
                 <div className="h-2 overflow-hidden rounded-full bg-emerald-100">
-                  <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-600 transition-all" style={{ width: `${progress}%` }} />
+                  <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${progress}%` }} />
                 </div>
                 <p className="mt-1.5 text-xs text-keleshek-muted">
                   {t('{percent}% · {done}/{total} dars bajarilgan', { percent: progress, done: doneSet.size, total: lessonIds.length })}
@@ -695,7 +695,7 @@ export default function CourseDetail() {
         </div>
       )}
 
-      <div className="clay rounded-5xl bg-white p-6">
+      <div className="clay clay-flat rounded-4xl bg-white p-6">
         <div className="flex items-center justify-between gap-4">
           <h2 className="font-display text-lg font-bold text-keleshek-ink">{t('Kurs dasturi')}</h2>
           <button
@@ -792,7 +792,7 @@ export default function CourseDetail() {
         )}
       </div>
 
-      <div className="glass rounded-4xl bg-white/70 p-5 text-sm text-keleshek-muted">
+      <div className="rounded-4xl border border-keleshek-border bg-white p-5 text-sm text-keleshek-muted">
         {t('Bajarilgan darslar {clause}.', {
           clause: enrolled
             ? (progress === 100 ? t('kursni tugatganingizni ko‘rsatadi') : t('kursning {percent}% qismi', { percent: progress }))

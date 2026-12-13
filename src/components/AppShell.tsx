@@ -100,15 +100,16 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={link.href}
               to={link.href}
-              className={`group flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-all ${
+              aria-current={active ? 'page' : undefined}
+              className={`group flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-sm font-medium transition-colors ${
                 active
-                  ? 'bg-white text-keleshek-purple-dark shadow-depth-sm'
-                  : 'text-keleshek-muted hover:bg-white/70 hover:text-keleshek-ink'
+                  ? 'border-keleshek-border bg-white font-semibold text-keleshek-purple-dark'
+                  : 'border-transparent text-keleshek-muted hover:bg-white hover:text-keleshek-ink'
               }`}
             >
               <span
                 className={`flex h-8 w-8 items-center justify-center rounded-xl transition-colors ${
-                  active ? 'bg-keleshek-purple-dark text-white' : 'bg-white/70 text-keleshek-muted group-hover:text-keleshek-ink'
+                  active ? 'bg-keleshek-purple-dark text-white' : 'bg-white text-keleshek-muted group-hover:text-keleshek-ink'
                 }`}
               >
                 <link.icon size={16} />
@@ -124,32 +125,31 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <LanguageSwitcher />
       </div>
 
-      <div className="clay relative overflow-hidden rounded-4xl bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep p-4 text-white">
-        <div className="halo pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-white/25 blur-2xl" />
-        <div className="relative">
-          <div className="mb-2 flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/20">
-              <Sparkles size={15} />
-            </span>
-            <p className="font-display text-sm font-bold">Premium</p>
-          </div>
-          <p className="text-xs leading-relaxed text-white/85">
-            {t('Hozir ishlayotgan barcha imkoniyatlar bepul. Premium — tez orada.')}
-          </p>
-          <Link
-            to="/narxlar"
-            className="mt-3 flex w-full items-center justify-center rounded-xl bg-white px-3 py-2 text-xs font-bold text-keleshek-purple-dark transition-transform hover:scale-[1.02]"
-          >
-            {t('Narxlar')} · {formatMoney(19900)} / {t('oy')}
-          </Link>
+      {/* Tarif bloki — tekis violet sirt: gradient fondan va nur dog'idan
+          voz kechildi, matn esa to'liq oq (kontrast uchun). */}
+      <div className="rounded-4xl bg-keleshek-purple-dark p-4 text-white">
+        <div className="mb-2 flex items-center gap-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-keleshek-purple-deep">
+            <Sparkles size={15} />
+          </span>
+          <p className="font-display text-sm font-bold">Premium</p>
         </div>
+        <p className="text-xs leading-relaxed text-white">
+          {t('Hozir ishlayotgan barcha imkoniyatlar bepul. Premium — tez orada.')}
+        </p>
+        <Link
+          to="/narxlar"
+          className="mt-3 flex w-full items-center justify-center rounded-xl bg-white px-3 py-2 text-xs font-bold text-keleshek-purple-dark transition-colors hover:bg-keleshek-purple-glow"
+        >
+          {t('Narxlar')} · {formatMoney(19900)} / {t('oy')}
+        </Link>
       </div>
     </div>
   );
 
   return (
     <div className="relative min-h-screen">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] border-r border-keleshek-border bg-keleshek-surface/80 backdrop-blur-xl lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] border-r border-keleshek-border bg-keleshek-surface lg:block">
         {sidebar}
       </aside>
 
@@ -161,7 +161,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 z-50 bg-keleshek-ink/40 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-50 bg-keleshek-ink/50 lg:hidden"
             />
             <motion.aside
               initial={{ x: '-100%' }}
@@ -184,7 +184,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </AnimatePresence>
 
       <div className="lg:pl-[264px]">
-        <header className="sticky top-0 z-30 border-b border-keleshek-border bg-white/70 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b border-keleshek-border bg-white">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
             <button
               onClick={() => setDrawerOpen(true)}
@@ -204,7 +204,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   <UserAvatar
                     src={profile?.avatar_url}
                     name={fullName}
-                    className="h-9 w-9 text-xs ring-2 ring-keleshek-purple/25"
+                    className="h-9 w-9 text-xs"
                   />
                   <span className="hidden flex-col items-start leading-tight sm:flex">
                     <span className="text-sm font-semibold text-keleshek-ink">{fullName}</span>
@@ -223,7 +223,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -8, scale: 0.96 }}
                       transition={{ duration: 0.15 }}
-                      className="glass absolute right-0 top-full mt-2 w-56 overflow-hidden rounded-3xl bg-white/90 py-1.5 shadow-depth-lg"
+                      className="absolute right-0 top-full mt-2 w-56 overflow-hidden rounded-3xl border border-keleshek-border bg-white py-1.5 shadow-card"
                     >
                       <div className="flex items-center gap-2.5 border-b border-keleshek-border px-4 py-3">
                         <UserAvatar

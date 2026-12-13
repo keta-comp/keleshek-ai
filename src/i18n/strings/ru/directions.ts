@@ -60,4 +60,32 @@ export const directions: Record<string, string> = {
   '2. Kasbga mos yoʻnalish kodlaridan birini tanlang.': '2. Выберите один из официальных кодов этой профессии.',
   '3. Fan-1 va Fan-2 boʻyicha tayyorlaning — ularning ogʻirligi har xil.':
     '3. Готовьтесь к Fan-1 и Fan-2 — их вес в баллах разный.',
+
+  // Bo'sh qolgan kalitlar (i18n-merge --check + .cache/i18n-missing-ru.json).
+  "Bu kasb uchun rasmiy yo'nalish kodlari hali kiritilmagan.": 'Коды официальных направлений для этой профессии ещё не внесены.',
+  "Bu kasb uchun hali birorta OTM bog'lanmagan.": 'К этой профессии пока не привязан ни один вуз.',
+  'Bu OTMlar uchun asosiy kirish fani hali belgilanmagan.': 'Для этих вузов основной вступительный предмет пока не определён.',
+  "Bu kasb uchun muhim fan deb belgilangan": 'отмечен как важный предмет для этой профессии',
+  'Bu kasb uchun fanlar hali kiritilmagan.': 'Предметы для этой профессии ещё не внесены.',
+  "Ba'zi fanlar bo'yicha hozircha kurs yo'q.": 'По некоторым предметам курсов пока нет.',
+  'Bu fanlar bo\'yicha hozircha ochiq kurs yo\'q.': 'По этим предметам открытых курсов пока нет.',
+  "Bu kasb uchun universitet ro'yxati hali kiritilmagan.": 'Список университетов для этой профессии ещё не внесён.',
+  "Bu kasb uchun ma'lumot kiritilmagan.": 'Для этой профессии данные не внесены.',
+  'Katalogdagi mos muassasalar.': 'Подходящие вузы из каталога.',
+  "Bu kasb bo'yicha muassasa topilmadi — «Universitetlar» sahifasidan yo'nalishlar bo'yicha qidirib ko'ring.":
+    'По этой профессии вузов не нашлось — попробуйте поиск по направлениям на странице «Университеты».',
+  "Kasbga mos 8 xonali yo'nalish kodlari va kirish fanlari.":
+    '8-значные коды направлений, подходящих профессии, и вступительные предметы.',
+  "Bu kasb uchun yo'nalish kodlari topilmadi.": 'Коды направлений для этой профессии не найдены.',
+  "Milliy tasnifdagi 8 xonali yo'nalish kodlari va ulardagi Fan-1 / Fan-2 juftligi — bir joyda.":
+    '8-значные коды направлений из национальной классификации и пары Fan-1 / Fan-2 к ним — в одном месте.',
+  "Kodni to'liq yozib ko'ring yoki filtrni bo'shatiling — katalogda {count} ta yo'nalish bor.":
+    'Введите код полностью или сбросьте фильтр — в каталоге {count} направлений.',
+  'Qoraqalpoqistondagi muassasalarda «Ona tili» fani Qoraqalpoq tili hisoblanadi.':
+    'В учреждениях Каракалпакстана предмет «Родной язык» — каракалпакский язык.',
+  'ta OTM': 'вузов',
+  "{career} kasbida maosh boshlang'ich darajadan yuqori lavozimgacha o'sadi.":
+    'В профессии «{career}» зарплата растёт от начальной должности до старшей.',
+  "Bu kasb uchun maosh oralig'i ko'rsatilmagan.": 'Диапазон зарплаты для этой профессии не указан.',
+  'deb belgilangan.': '.',
 };

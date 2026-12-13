@@ -59,4 +59,8 @@ export const directions: Record<string, string> = {
   '1. Kasb testini topshiring — mos kasblar roʻyxati chiqadi.': '1. Take the career test to see the matching careers.',
   '2. Kasbga mos yoʻnalish kodlaridan birini tanlang.': '2. Pick one of the official direction codes for that career.',
   '3. Fan-1 va Fan-2 boʻyicha tayyorlaning — ularning ogʻirligi har xil.': '3. Prepare for Subject-1 and Subject-2 — they are weighted differently.',
+  'Bu OTMlar uchun asosiy kirish fani hali belgilanmagan.': 'The main entrance subject for these universities has not been set yet.',
+  'Milliy tasnifdagi 8 xonali yo\'nalish kodlari va ulardagi Fan-1 / Fan-2 juftligi — bir joyda.': 'The 8-digit direction codes from the national classifier and their Subject-1 / Subject-2 pairs — in one place.',
+  'Kodni to\'liq yozib ko\'ring yoki filtrni bo\'shatiling — katalogda {count} ta yo\'nalish bor.': 'Try typing the full code or clearing the filter — the catalog holds {count} directions.',
+  'Qoraqalpoqistondagi muassasalarda «Ona tili» fani Qoraqalpoq tili hisoblanadi.': 'At institutions in Karakalpakstan, the "Native language" subject means the Karakalpak language.',
 };

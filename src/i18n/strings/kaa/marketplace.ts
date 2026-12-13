@@ -323,4 +323,38 @@ export const marketplace: Record<string, string> = {
   'Rasm manbasi va litsenziyasi': 'Súwret deregi hám licenziyası',
   Foto: 'Foto',
   'Haqiqiy OTM katalogi: reyestr, dasturlar va grant maʼlumotlari': 'Haqıyıy OTM katalogı: reyestr, programmalar hám grant maǵlıwmatları',
+
+  // Tólem házirsha islemeydi — eskertpeler
+  "Hozir ishlayotgan barcha imkoniyatlar bepul. Premium — tez orada.":
+    'Házir islep atırǵan barlıq imkaniyatlar tegin. Premium — kóp ótmestey.',
+  "Hozir ishlayotgan barcha imkoniyatlar Asosiy tarifda bepul. Premium — tez orada.":
+    'Házir islep atırǵan barlıq imkaniyatlar Tiykarǵı tarifte tegin. Premium — kóp ótmestey.',
+  "To'lov vaqtincha mavjud emas": 'Tólem házirsha joq',
+  "To'lov vaqtincha mavjud emas.": 'Tólem házirsha joq.',
+  "To'lov vaqtincha mavjud emas — pul yechilmadi va obuna yoqilmadi.":
+    'Tólem házirsha joq — pul túsirilmegen hám abuna qosılǵan joq.',
+  "To'lov vaqtincha mavjud emas. Kartangizdan pul yechilmaydi va obuna yoqilmaydi. Kasb testi, tahlil, yo'l xaritasi va bepul kurslar Asosiy tarifda ishlaydi.":
+    'Tólem házirsha joq. Kartańızdan pul túsirilmeydi hám abuna qosılmaydı. Kásip testi, talqılaw, jol kartası hám tegin kurslar Tiykarǵı tarifte isleydi.',
+  "Narx hozircha ko'rsatilmagan — to'lov mavjud emas.": 'Baha házirsha kórsetilmegen — tólem joq.',
+  "Hozircha yoqib bo'lmaydi — to'lov vaqtincha mavjud emas.":
+    'Házirsha qosıp bolmaydı — tólem házirsha joq.',
+  "Karta talab qilinmaydi. Kasb testi, AI tahlili va yo'l xaritasi bepul.":
+    'Karta talap etilmeydi. Kásip testi, AI talqılawı hám jol kartası tegin.',
+  "«{plan}» hozir yoqilmaydi. Pul yechilmadi va obuna yaratilmadi.":
+    '«{plan}» házir qosılmaydı. Pul túsirilmegen hám abuna dúzilgen joq.',
+  "Pul hali yechilmagan va obuna hali yoqilmagan — holat to'lov tasdiqlangach yangilanadi.":
+    'Pul házir túsirilmegen hám abuna házir qosılmaǵan — jaǵday tólem tastıyıqlanǵanda jańalanadı.',
+
+  // Ustazlar dizimi
+  "Mentorlar ro'yxati vaqtincha mavjud emas.": 'Mentorlar dizimi házirsha joq.',
+  "Mentorlar ro'yxati vaqtincha mavjud emas": 'Mentorlar dizimi házirsha joq',
+  "Platformada ro'yxatdan o'tgan ustozlarning ochiq profillari.":
+    'Platformada dizimnen ótken ustazlardıń ashıq profilleri.',
+  "Ustoz sifatida ro'yxatdan o'tganlar shu yerda ko'rinadi.":
+    'Ustaz sıpatında dizimnen ótkenler osı jerde kórinedi.',
+  "Shoshilinch maslahat kerak bo'lsa:": 'Aceden máslahát kerek bolsa:',
+  "Hozircha bu yo'nalishda mentor profili yo'q — AI Mentor darhol javob beradi.":
+    'Házirsha bul baǵdarda mentor profili joq — AI Mentor birde juwap beredi.',
+  "Mentor test javoblaringizni biladi — maslahat umumiy emas, sizga tegishli bo'ladi.":
+    'Mentor test juwaplarıńızdı biledi — máslahát ulıwma emes, sizge tiyisli boladı.',
 };

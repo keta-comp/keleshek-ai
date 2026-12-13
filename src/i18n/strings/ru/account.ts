@@ -231,6 +231,13 @@ export const ru: Record<string, string> = {
     'Сервер не ответил — проверьте подключение к интернету и попробуйте снова.',
   'AI suhbati vaqtinchalik ishlamayapti — savollaringiz brauzerda saqlanadi.':
     'Беседа с AI временно недоступна — ваши вопросы сохраняются в браузере.',
+
+  // Bo'sh qolgan kalitlar (i18n-merge --check + .cache/i18n-missing-ru.json).
+  "Tanlamalar saqlanmadi — qayta urinib ko'ring.": 'Настройки не сохранились — попробуйте ещё раз.',
+  'Bu bildirishnoma hali yuborilmaydi': 'Это уведомление пока не отправляется',
+  "Tanlamalar hali saqlanmagan — «Saqlash» tugmasini bosing.":
+    'Настройки ещё не сохранены — нажмите кнопку «Сохранить».',
+  'Tanlamalar saqlandi': 'Настройки сохранены',
 };
 
 /** `account` — qo'shimcha nom: birlashtirishda `ru` yoki `account` chaqiriladi. */

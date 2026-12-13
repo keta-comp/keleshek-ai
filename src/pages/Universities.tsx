@@ -135,7 +135,7 @@ function DetailPanel({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-6" onClick={onClose}>
       <div
-        className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl"
+        className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white p-6 shadow-depth-sm sm:rounded-3xl"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
@@ -352,15 +352,11 @@ export default function Universities() {
   return (
     <div className="min-h-screen bg-white pt-16">
       {/* Hero — raqamlar katalogdan hisoblanadi */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-keleshek-purple-dark via-[#4B2FD6] to-[#2C1A6B]">
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute right-0 top-0 h-96 w-96 rounded-full bg-white/5 blur-3xl" />
-          <div className="absolute bottom-0 left-1/4 h-64 w-64 rounded-full bg-white/5 blur-2xl" />
-        </div>
-        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-2">
+      <div className="relative overflow-hidden bg-keleshek-purple-dark">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-2">
           <div>
-            <h1 className="mb-3 text-4xl font-bold text-white">{t('Universitetlar')}</h1>
-            <p className="mb-6 text-white/90">
+            <h1 className="mb-3 font-display text-4xl font-extrabold tracking-tight text-white">{t('Universitetlar')}</h1>
+            <p className="mb-6 text-white">
               {t('Filtrlardan foydalanib, kasb natijangizga mos OTMlarni solishtiring.')}
             </p>
             {stats && (
@@ -373,10 +369,10 @@ export default function Universities() {
                 ].map(stat => (
                   <div
                     key={stat.label}
-                    className="rounded-xl border border-white/20 bg-white/15 p-3 text-center backdrop-blur-sm"
+                    className="rounded-xl bg-keleshek-purple-deep p-3 text-center"
                   >
-                    <div className="text-2xl font-bold text-white">{stat.value}</div>
-                    <div className="text-xs text-white/90">{stat.label}</div>
+                    <div className="font-display text-2xl font-extrabold text-white">{stat.value}</div>
+                    <div className="mt-1 text-xs font-semibold uppercase tracking-wider text-white">{stat.label}</div>
                   </div>
                 ))}
               </div>
@@ -385,7 +381,7 @@ export default function Universities() {
           <div className="hidden lg:block">
             {/* Dekorativ blok: fotobank surati «shu universitet»dek ko‘rinmasligi
                 uchun stok rasm olib tashlandi. */}
-            <div className="flex h-52 w-full flex-col items-center justify-center gap-3 rounded-2xl bg-gradient-to-br from-[#5B3DF5] via-[#7A5CF7] to-[#9C7BFF] text-white shadow-2xl">
+            <div className="flex h-52 w-full flex-col items-center justify-center gap-3 rounded-2xl bg-keleshek-purple-deep text-white">
               <GraduationCap size={44} />
               <p className="max-w-[70%] text-center text-sm font-semibold leading-snug">
                 {t('Haqiqiy OTM katalogi: reyestr, dasturlar va grant maʼlumotlari')}
@@ -667,18 +663,17 @@ export default function Universities() {
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-b from-[#FAF9FE] to-[#EFEAFB] px-4 text-center text-[#6B6580]">
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#F4F2FB] px-4 text-center text-keleshek-muted">
                           <Building2 size={24} />
                           <span className="text-[12.5px] font-medium leading-snug">{t('Bu muassasa uchun hozircha foto yo‘q')}</span>
                         </div>
                       )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
                       {uni.image && uni.imageCredit && (
                         <a
                           href={uni.imageSourceUrl ?? '#'}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="absolute bottom-3 right-3 max-w-[55%] truncate rounded-md bg-black/60 px-2 py-1 text-[11px] font-medium text-white hover:bg-black/75"
+                          className="absolute bottom-3 right-3 max-w-[55%] truncate rounded-md bg-keleshek-ink px-2 py-1 text-[12.5px] font-medium text-white hover:bg-keleshek-ink-soft"
                         >
                           {t('Foto')}: {uni.imageCredit} · {uni.imageLicense ?? 'CC'}
                         </a>
@@ -695,10 +690,10 @@ export default function Universities() {
                           type="button"
                           title={compare.includes(uni.id) ? t('Solishtirishdan chiqarish') : t('Solishtirishga qo‘shish')}
                           onClick={() => toggleCompare(uni.id)}
-                          className={`flex h-8 w-8 items-center justify-center rounded-lg backdrop-blur-sm transition-colors ${
+                          className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
                             compare.includes(uni.id)
                               ? 'bg-[#5B3DF5] text-white'
-                              : 'bg-white/90 text-keleshek-muted hover:text-[#5B3DF5]'
+                              : 'bg-white text-keleshek-muted hover:text-[#5B3DF5]'
                           }`}
                         >
                           <GitCompareArrows size={14} />
@@ -707,8 +702,8 @@ export default function Universities() {
                           type="button"
                           title={savedIds.has(uni.id) ? t('Ro‘yxatdan olib tashlash') : t('Saqlanganlarga qo‘shish')}
                           onClick={() => void toggle(uni)}
-                          className={`flex h-8 w-8 items-center justify-center rounded-lg backdrop-blur-sm transition-colors ${
-                            savedIds.has(uni.id) ? 'bg-white/90 text-[#5B3DF5]' : 'bg-white/90 text-keleshek-muted hover:text-[#5B3DF5]'
+                          className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+                            savedIds.has(uni.id) ? 'bg-white text-[#5B3DF5]' : 'bg-white text-keleshek-muted hover:text-[#5B3DF5]'
                           }`}
                         >
                           {savedIds.has(uni.id) ? <BookmarkCheck size={14} /> : <Bookmark size={14} />}

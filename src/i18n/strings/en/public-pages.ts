@@ -329,4 +329,8 @@ export const publicPages: Record<string, string> = {
     'The address may have been copied incompletely or the link is wrong. Continue from the sections below.',
   "Asosiy bo'limlar": 'Main sections',
   'Testni boshlash': 'Start the test',
+  "Platforma o'zbek, qoraqalpoq, rus va ingliz tillarida ishlaydi.":
+    'The platform runs in Uzbek, Karakalpak, Russian and English.',
+  "Test bepul. Natijalar profilingizda saqlanadi va istalgan vaqtda qayta o'tkazishingiz mumkin.":
+    'The test is free. Your results are saved to your profile and you can retake it at any time.',
 };

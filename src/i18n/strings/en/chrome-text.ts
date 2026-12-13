@@ -58,4 +58,10 @@ export const chromeText: Record<string, string> = {
   'Parolni o\'zgartirish uchun yangi parolni ikki marta kiriting.': 'To change your password, enter the new one twice.',
   'Parol muvaffaqiyatli o\'zgartirildi!': 'Password changed successfully!',
   'Parolni o\'zgartirish': 'Change password',
+  "Platforma o'zbek, qoraqalpoq, rus va ingliz tillarida ishlaydi.":
+    'The platform runs in Uzbek, Karakalpak, Russian and English.',
+  'Tanlamalar saqlanmadi — qayta urinib ko\'ring.': 'Preferences were not saved — please try again.',
+  'Tanlamalar saqlandi': 'Preferences saved',
+  'Tanlamalar hali saqlanmagan — «Saqlash» tugmasini bosing.': 'Your preferences are not stored yet — press the "Save" button.',
+  'Bu bildirishnoma hali yuborilmaydi': 'This notification is not sent yet',
 };

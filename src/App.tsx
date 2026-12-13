@@ -74,7 +74,7 @@ function StandaloneRouteSwitcher() {
   if (!standalone.some(route => pathname === route || pathname.startsWith(route + '/'))) return null;
   return (
     <div className="pointer-events-none fixed right-4 top-4 z-50 sm:right-6 sm:top-6">
-      <div className="pointer-events-auto rounded-full shadow-depth-sm">
+      <div className="pointer-events-auto rounded-full">
         <LanguageSwitcher />
       </div>
     </div>
@@ -98,7 +98,7 @@ function MainLayout() {
 
 function DashboardLayout() {
   return (
-    <main className="flex-1 bg-gradient-to-b from-gray-50 via-white to-violet-50/30 min-h-screen pt-16">
+    <main className="flex-1 bg-keleshek-surface min-h-screen pt-16">
       <Navbar />
       <Suspense fallback={<RouteFallback />}>
         <Outlet />

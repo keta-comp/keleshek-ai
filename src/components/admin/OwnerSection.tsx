@@ -190,7 +190,7 @@ function Console({ tick, bump, onReloadAccess }: { tick: number; bump: () => voi
                   className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition ${
                     table === item.table
                       ? 'bg-keleshek-purple text-white'
-                      : 'bg-keleshek-surface/60 hover:bg-keleshek-purple-glow'
+                      : 'bg-keleshek-surface hover:bg-keleshek-purple-glow'
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-2">
@@ -202,7 +202,7 @@ function Console({ tick, bump, onReloadAccess }: { tick: number; bump: () => voi
                       </span>
                     )}
                   </span>
-                  <span className={`shrink-0 text-xs ${table === item.table ? 'text-white/85' : 'text-keleshek-muted'}`}>
+                  <span className={`shrink-0 text-xs ${table === item.table ? 'text-white' : 'text-keleshek-muted'}`}>
                     {item.rows < 0 ? '—' : fmtNum(item.rows)}
                   </span>
                 </button>

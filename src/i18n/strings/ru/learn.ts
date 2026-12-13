@@ -42,4 +42,27 @@ export const learn: Record<string, string> = {
   "Sertifikatni ko'rish": "Посмотреть сертификат",
   "Kursni boshlash": "Начать курс",
   "Kursni qayta ko'rish": "Пройти курс заново",
+
+  // Bo'sh qolgan kalitlar (i18n-merge --check + .cache/i18n-missing-ru.json).
+  'Sertifikat kursning barcha darslarini yakunlaganingizda avtomatik beriladi.':
+    'Сертификат выдаётся автоматически, когда завершены все уроки курса.',
+  "Sertifikatlarni yuklab bo'lmadi — qayta urinib ko'ring.": 'Не удалось загрузить сертификаты — попробуйте ещё раз.',
+  "Javoblarni tekshirib bo'lmadi — qayta urinib ko'ring.": 'Не удалось проверить ответы — попробуйте ещё раз.',
+  'Bu darsda baholanadigan savol yo\'q.': 'В этом уроке нет оцениваемых вопросов.',
+  "Bu dars uchun test savollari yo'q.": 'Для этого урока тестовых вопросов нет.',
+  'Video yuklanmoqda...': 'Видео загружается…',
+  "Bu videoni ko'rsatib bo'lmadi.": 'Это видео не удалось показать.',
+  "Video 95% ko'rilganda dars bajarilgan hisoblanadi.": 'Урок считается выполненным, когда видео просмотрено на 95%.',
+  "Qo'lda belgilab bo'lmaydi.": 'Отметить вручную нельзя.',
+  'Bunday kurs topilmadi — havolani tekshiring.': 'Такой курс не найден — проверьте ссылку.',
+  'Bu amal uchun tizimga kirish kerak.': 'Для этого действия нужно войти в систему.',
+  "Amal bajarilmadi — qayta urinib ko'ring.": 'Действие не выполнено — попробуйте ещё раз.',
+  'Bu kursda hali modul va darslar yo\'q.': 'В этом курсе пока нет модулей и уроков.',
+  "O'qituvchilar tayyorlagan kurslar: darslar, testlar va amaliy topshiriqlar bir joyda.":
+    'Курсы от преподавателей: уроки, тесты и практические задания в одном месте.',
+  "Sahifani yangilab qayta urinib ko'ring.": 'Обновите страницу и попробуйте ещё раз.',
+  'Yozilgan kurslar va ularning bosqichi.': 'Записанные курсы и их прогресс.',
+  'Katalogdan bepul kurs tanlang va birinchi darsni bugun boshlang.':
+    'Выберите бесплатный курс в каталоге и начните первый урок уже сегодня.',
+  '.': '.',
 };

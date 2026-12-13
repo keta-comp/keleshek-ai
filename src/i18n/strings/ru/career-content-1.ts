@@ -55,7 +55,7 @@ export const careerContent_1: Record<string, string> = {
   "Texnik bilimlar": "Технические знания",
   "Ingliz tili": "Английский язык",
   "Informatika": "Информатика",
-  "TATU": "TATU",
+  "TATU": "ТУИТ",
   "Turin Politexnika Universiteti": "Туринский политехнический университет",
   "ToshDTU": "Ташкентский государственный технический университет",
   "Namangan Muhandislik-Texnologiya Instituti": "Наманганский инженерно-технологический институт",

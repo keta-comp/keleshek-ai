@@ -180,4 +180,12 @@ export const dashboards: Record<string, string> = {
   '{pct}% reja': 'reja {pct}%',
   '{stages} bosqich · {tasks} vazifa': '{stages} basqısh · {tasks} tapsırma',
   "{stage} bo'yicha savol bering": '“{stage}” boyınsha soraw beriń',
+
+  // Panel kórsatkishleriniń qısqara atılǵan jazbaları
+  "Jami daromad": 'Jámi tabıs',
+  "ta OTM": 'dana OTM',
+  "hali saqlanmagan": 'házir saqlanǵan joq',
+  "kasbga moslik": 'kásipke sáykeslik',
+  "hozircha ma'lumot yo'q": 'házirsha maǵlıwmat joq',
+  "yozilgan o'quvchilar": 'jazılǵan oqıwshılar',
 };

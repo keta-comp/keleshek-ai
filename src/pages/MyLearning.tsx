@@ -11,7 +11,7 @@ import { ArrowRight, BookOpen, CheckCircle2, Clock, Play } from 'lucide-react';
 import { ROUTES } from '../config/routes';
 import { formatMoney } from '../i18n/format';
 import { useT } from '../i18n/hooks';
-import { allLessons, loadCourseCatalog, type CatalogCourse } from '../lib/courseCatalog';
+import { allLessons, courseAuthorName, loadCourseCatalog, type CatalogCourse } from '../lib/courseCatalog';
 import { progressPercent, useLearningStore } from '../stores/learningStore';
 import { EmptyState, LoadingState } from '../components/shared/StateViews';
 import { cn } from '../lib/utils';
@@ -79,14 +79,13 @@ export default function MyLearning() {
 
   return (
     <div className="space-y-6">
-      <div className="clay relative overflow-hidden rounded-5xl bg-white p-6">
-        <div className="halo pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-keleshek-purple/20 blur-3xl" />
-        <div className="relative">
+      <div className="clay clay-flat rounded-4xl bg-white p-6">
+        <div>
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-keleshek-ink">{t('Mening kurslarim')}</h1>
           <p className="mt-1.5 text-sm text-keleshek-muted">{t('Yozilgan kurslar va ularning bosqichi.')}</p>
         </div>
 
-        <div className="relative mt-5 grid gap-3 sm:grid-cols-4">
+        <div className="mt-5 grid gap-3 sm:grid-cols-4">
           {[
             { value: totals.courses, label: 'Yozilgan kurslar' },
             { value: totals.finished, label: 'Tugatilgan' },
@@ -95,7 +94,7 @@ export default function MyLearning() {
           ].map(stat => (
             <div key={stat.label} className="rounded-2xl bg-keleshek-surface p-4">
               <p className="font-display text-2xl font-extrabold text-keleshek-ink">{stat.value}</p>
-              <p className="mt-1 text-xs text-keleshek-muted">{t(stat.label)}</p>
+              <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t(stat.label)}</p>
             </div>
           ))}
         </div>
@@ -121,7 +120,7 @@ export default function MyLearning() {
                     {row.course
                       ? t('{category} · {teacher}', {
                           category: t(row.course.category),
-                          teacher: t(row.course.teacherName ?? 'muallif ko‘rsatilmagan'),
+                          teacher: courseAuthorName(row.course) || t('ko‘rsatilmagan'),
                         })
                       : t('Kurs katalogda topilmadi')}
                   </p>
@@ -149,7 +148,7 @@ export default function MyLearning() {
                   <div className="mt-4">
                     <div className="h-2 overflow-hidden rounded-full bg-keleshek-purple-glow">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-keleshek-purple-dark to-keleshek-purple-deep transition-all"
+                        className="h-full rounded-full bg-keleshek-purple-dark transition-all"
                         style={{ width: `${row.percent}%` }}
                       />
                     </div>
@@ -159,7 +158,7 @@ export default function MyLearning() {
                   </div>
 
                   <div className="mt-4 rounded-2xl bg-keleshek-surface p-4">
-                    <p className="text-xs text-keleshek-muted">{t('Keyingi dars')}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Keyingi dars')}</p>
                     <p className="mt-1 flex items-center gap-2 text-sm font-semibold text-keleshek-ink">
                       <Play size={14} className="text-keleshek-purple-dark" />
                       {row.nextLesson ? t(row.nextLesson.title) : t("Barcha darslar bajarilgan")}
@@ -199,7 +198,7 @@ export default function MyLearning() {
       )}
 
       {savedRows.length > 0 && (
-        <div className="clay rounded-5xl bg-white p-6">
+        <div className="clay clay-flat rounded-4xl bg-white p-6">
           <h2 className="font-display text-lg font-bold text-keleshek-ink">{t('Keyinroq ko‘rish uchun saqlangan')}</h2>
           <div className="mt-4 space-y-3">
             {savedRows.map(row => (
@@ -231,7 +230,7 @@ export default function MyLearning() {
                 <button
                   type="button"
                   onClick={() => void toggleSave(row.id)}
-                  className="rounded-xl border border-keleshek-border bg-white px-3 py-1.5 text-xs font-semibold text-keleshek-muted hover:bg-white/70"
+                  className="rounded-xl border border-keleshek-border bg-white px-3 py-1.5 text-xs font-semibold text-keleshek-muted transition-colors hover:bg-keleshek-surface"
                 >
                   {t('Olib tashlash')}
                 </button>

@@ -329,4 +329,10 @@ export const publicPages: Record<string, string> = {
     'Адрес мог скопироваться не полностью или ссылка неверна. Продолжите в разделах ниже.',
   "Asosiy bo'limlar": 'Основные разделы',
   'Testni boshlash': 'Начать тест',
+
+  // Bo'sh qolgan kalitlar (i18n-merge --check + .cache/i18n-missing-ru.json).
+  "Platforma o'zbek, qoraqalpoq, rus va ingliz tillarida ishlaydi.":
+    'Платформа работает на узбекском, каракалпакском, русском и английском языках.',
+  "Test bepul. Natijalar profilingizda saqlanadi va istalgan vaqtda qayta o'tkazishingiz mumkin.":
+    'Тест бесплатный. Результаты сохраняются в вашем профиле, и вы можете пройти его снова в любой момент.',
 };

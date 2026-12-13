@@ -45,10 +45,7 @@ export default function CertificateDocument({
 
   return (
     <div className="certificate-print w-full">
-      <div className="relative overflow-hidden rounded-3xl border-[3px] border-keleshek-purple-dark/25 bg-white p-2 shadow-depth-sm print:shadow-none print:border-keleshek-purple-dark/40">
-        <div className="halo pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-keleshek-purple-glow blur-3xl" />
-        <div className="halo pointer-events-none absolute -bottom-20 -right-12 h-56 w-56 rounded-full bg-keleshek-purple-glow blur-3xl" />
-
+      <div className="relative overflow-hidden rounded-3xl border-[3px] border-keleshek-purple-dark/25 bg-white p-2 print:border-keleshek-purple-dark/40">
         <div className="relative flex min-h-[420px] flex-col items-center justify-between gap-5 rounded-2xl border border-keleshek-purple-dark/20 px-6 py-8 text-center sm:px-10 sm:aspect-[297/210] sm:min-h-0">
           <div className="flex flex-col items-center gap-2">
             <img src="/images/logo.png" alt="Keleshek AI" className="h-11 w-11 object-contain" />
@@ -83,7 +80,7 @@ export default function CertificateDocument({
               </span>
               <span className="font-mono tracking-wider text-keleshek-ink">{number}</span>
             </div>
-            <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-keleshek-muted">
+            <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-keleshek-muted">
               <ShieldCheck size={12} className="text-emerald-600" />
               {t('Tekshirish')}: <span className="font-mono text-keleshek-ink-soft">{shortUrl}</span>
             </p>

@@ -315,4 +315,8 @@ export const marketplace: Record<string, string> = {
   'Rasm manbasi va litsenziyasi': 'Источник фото и лицензия',
   Foto: 'Фото',
   'Haqiqiy OTM katalogi: reyestr, dasturlar va grant maʼlumotlari': 'Настоящий каталог вузов: реестр, программы и гранты',
+
+  // Bo'sh qolgan kalitlar (i18n-merge --check + .cache/i18n-missing-ru.json).
+  "Filtrlardan foydalanib, kasb natijangizga mos OTMlarni solishtiring.":
+    'С помощью фильтров сравнивайте вузы, подходящие по результатам теста.',
 };

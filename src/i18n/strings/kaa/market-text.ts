@@ -47,4 +47,9 @@ export const marketText: Record<string, string> = {
     'Ko\'rish nuqtasi serverga yozilmadi — brauzerda saqlandi.': 'Kóriw noqatı serverge jazılmadı — brauzerde saxlandı.',
     'Saqlangan ro\'yxatni serverga yozib bo\'lmadi — brauzerda saqlandi.': 'Saxlanǵan dizimdi serverge jazıw múmkin bolmadı — brauzerde saxlandı.',
   'user_id,lesson_id': 'user_id, lesson_id',
+
+  // «Meniń kurslarım» beti
+  "Yozilgan kurslar va ularning bosqichi.": 'Jazılǵan kurslar hám olardıń basqıshı.',
+  "Katalogdan bepul kurs tanlang va birinchi darsni bugun boshlang.":
+    'Katalogdan tegin kurs tańlap, birinshi sabaqtı búgin baslań.',
 };

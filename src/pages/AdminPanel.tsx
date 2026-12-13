@@ -133,7 +133,7 @@ export default function AdminPanel() {
       <Shell>
         <Card className="p-8">
           <h1 className="font-display text-xl font-extrabold">{t('Maʼlumotlar bazasiga ulanib boʻlmadi')}</h1>
-          <p className="mt-2 max-w-2xl text-sm text-gray-600">
+          <p className="mt-2 max-w-2xl text-sm text-keleshek-muted">
             {t('Panel serverdagi haqiqiy ruxsatlarni soʻraydi (`admin_can`). Soʻrov javobsiz qoldi, shuning uchun bu yerda hech qanday maʼlumot koʻrsatilmayapti — taxminiy statistika chizishdan koʻra bu holda qolish toʻgʻri.')}
           </p>
           <div className="mt-5 rounded-2xl bg-gray-950 p-4 font-mono text-xs text-gray-100">
@@ -159,7 +159,7 @@ export default function AdminPanel() {
         <Card className="p-8">
           <Badge tone="bad">{t('Ruxsat yoʻq')}</Badge>
           <h1 className="mt-3 font-display text-xl font-extrabold">{t('Bu sahifa administratorlar uchun')}</h1>
-          <p className="mt-2 max-w-2xl text-sm text-gray-600">
+          <p className="mt-2 max-w-2xl text-sm text-keleshek-muted">
             {t('Server hisobingizda admin ruxsati yoʻqligini aytdi. Menyu yoki tugmalar yashirinishi yetarli emas — har bir administrator amali bazada tekshiriladi, shuning uchun bu sahifa ham, undagi soʻrovlar ham sizga boʻsh qaytadi.')}
           </p>
           <div className="mt-5">
@@ -184,7 +184,7 @@ export default function AdminPanel() {
               {access.isSuper ? t('Super admin') : t('Admin')}
             </Badge>
           </div>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-keleshek-muted">
             {t('Koʻrsatkichlar bazadan olinadi. Yozish huquqlari server tomonida cheklangan.')}
           </p>
         </div>
@@ -195,7 +195,7 @@ export default function AdminPanel() {
 
       <div className="mt-6 gap-7 lg:grid lg:grid-cols-[276px_minmax(0,1fr)]">
         <aside className="hidden lg:block">
-          <div className="sticky top-24 rounded-[28px] border border-keleshek-border bg-white/95 p-3 shadow-[0_22px_46px_-32px_rgba(76,47,214,0.5)] backdrop-blur-md">
+          <div className="sticky top-24 rounded-[28px] border border-keleshek-border bg-white p-3">
             <Whoami />
             <nav
               aria-label={t('Boʻlimlar')}
@@ -203,7 +203,7 @@ export default function AdminPanel() {
             >
               {groups.map(group => (
                 <div key={group}>
-                  <p className="px-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-keleshek-muted">
+                  <p className="px-2 text-[12.5px] font-extrabold uppercase tracking-[0.14em] text-keleshek-muted">
                     {t(group)}
                   </p>
                   <ul className="mt-1.5 space-y-0.5">
@@ -228,7 +228,7 @@ export default function AdminPanel() {
         <div className="min-w-0">
           <nav
             aria-label={t('Boʻlimlar')}
-            className="sticky top-16 z-30 -mx-4 overflow-x-auto border-y border-keleshek-border bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden"
+            className="sticky top-16 z-30 -mx-4 overflow-x-auto border-y border-keleshek-border bg-white px-4 py-3 lg:hidden"
           >
             <div className="flex min-w-max items-center gap-6">
               {groups.map(group => (
@@ -336,7 +336,7 @@ function TabButton({
     >
       <span
         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${
-          active ? 'bg-white/18 text-white' : 'bg-keleshek-surface text-keleshek-purple-dark'
+          active ? 'bg-keleshek-purple-deep text-white' : 'bg-keleshek-surface text-keleshek-purple-dark'
         }`}
       >
         <Icon size={15} />

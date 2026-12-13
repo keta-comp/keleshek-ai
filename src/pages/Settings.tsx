@@ -50,9 +50,9 @@ const NOTIF_ITEMS: { key: keyof NotifPrefs; label: string; desc: string; enforce
   { key: 'ai_tips', label: 'AI maslahatlar', desc: 'Haftalik shaxsiy karyera tavsiyalari', enforced: false },
 ];
 
-const cardCls = 'bg-white rounded-2xl border border-[#ECECF1] p-7';
+const cardCls = 'rounded-3xl border border-keleshek-border bg-white p-7';
 const inputCls =
-  'w-full pl-10 pr-4 py-3 text-sm border border-[#ECECF1] rounded-xl focus:outline-none focus:border-[#7C5CFF] focus:ring-2 focus:ring-[#7C5CFF]/10 transition-all bg-white';
+  'w-full rounded-xl border border-keleshek-border bg-white py-3 pl-10 pr-4 text-sm text-keleshek-ink transition-colors focus:border-keleshek-purple-dark focus:outline-none focus:ring-2 focus:ring-keleshek-purple/20';
 
 export default function Settings() {
   const t = useT();
@@ -264,19 +264,19 @@ export default function Settings() {
   ];
 
   return (
-    <div className="pt-16 min-h-screen bg-[#FAFAFC]">
+    <div className="min-h-screen bg-keleshek-surface pt-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-1">
-            <SettingsIcon size={20} className="text-[#5B3DF5]" />
-            <h1 className="text-2xl font-bold text-[#0B0B12]">{t('Sozlamalar')}</h1>
+            <SettingsIcon size={20} className="text-keleshek-purple-dark" />
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-keleshek-ink">{t('Sozlamalar')}</h1>
           </div>
-          <p className="text-keleshek-muted">{t('Profilingizni boshqaring va xavfsizlikni sozlang')}</p>
+          <p className="mt-1 text-sm text-keleshek-muted">{t('Profilingizni boshqaring va xavfsizlikni sozlang')}</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-1 space-y-3">
-            <div className="bg-white rounded-2xl border border-[#ECECF1] p-5 text-center">
+            <div className="rounded-3xl border border-keleshek-border bg-white p-5 text-center">
               <div className="relative inline-block mb-3">
                 {profile?.avatar_url ? (
                   <img
@@ -285,7 +285,7 @@ export default function Settings() {
                     className="w-20 h-20 rounded-full object-cover mx-auto"
                   />
                 ) : (
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep flex items-center justify-center text-white text-2xl font-bold mx-auto">
+                  <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-keleshek-purple-deep text-2xl font-bold tracking-tight text-white">
                     {initials}
                   </div>
                 )}
@@ -294,7 +294,7 @@ export default function Settings() {
                   onClick={() => fileInput.current?.click()}
                   disabled={avatarSaving}
                   aria-label={t('Profil rasmini yangilash')}
-                  className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-white border-2 border-[#ECECF1] flex items-center justify-center text-keleshek-muted hover:text-[#5B3DF5] transition-colors disabled:opacity-60"
+                  className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-keleshek-border bg-white text-keleshek-muted transition-colors hover:border-keleshek-purple-dark hover:text-keleshek-purple-dark disabled:opacity-60"
                 >
                   {avatarSaving ? <Loader2 size={12} className="animate-spin" /> : <Camera size={12} />}
                 </button>
@@ -310,9 +310,9 @@ export default function Settings() {
                   }}
                 />
               </div>
-              <p className="font-semibold text-[#0B0B12] text-sm">{displayName}</p>
+              <p className="text-sm font-semibold text-keleshek-ink">{displayName}</p>
               <p className="text-xs text-keleshek-muted truncate">{user.email}</p>
-              <span className="inline-block mt-2 text-xs bg-[#F4F0FF] text-[#5B3DF5] px-2.5 py-0.5 rounded-full font-medium">
+              <span className="mt-2 inline-block rounded-full border border-keleshek-purple/20 bg-keleshek-purple-glow px-2.5 py-0.5 text-xs font-semibold text-keleshek-purple-dark">
                 {t(roleLabel[role])}
               </span>
               {avatarError && (
@@ -320,15 +320,16 @@ export default function Settings() {
               )}
             </div>
 
-            <div className="bg-white rounded-2xl border border-[#ECECF1] p-2">
+            <div className="rounded-3xl border border-keleshek-border bg-white p-2">
               {tabs.map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all ${
+                  aria-current={activeTab === tab.id ? 'page' : undefined}
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
                     activeTab === tab.id
-                      ? 'bg-[#F4F0FF] text-[#5B3DF5] font-medium'
-                      : 'text-keleshek-muted hover:bg-[#FAFAFC] hover:text-[#0B0B12]'
+                      ? 'bg-keleshek-purple-glow font-semibold text-keleshek-purple-dark'
+                      : 'font-medium text-keleshek-muted hover:bg-keleshek-surface hover:text-keleshek-ink'
                   }`}
                 >
                   <tab.icon size={15} />
@@ -336,10 +337,10 @@ export default function Settings() {
                 </button>
               ))}
 
-              <div className="border-t border-[#ECECF1] mt-2 pt-2">
+              <div className="mt-2 border-t border-keleshek-border pt-2">
                 <button
                   onClick={handleSignOut}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-red-600 hover:bg-red-50 transition-all"
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
                 >
                   <LogOut size={15} />
                   {t('Chiqish')}
@@ -351,14 +352,14 @@ export default function Settings() {
           <div className="lg:col-span-3">
             {activeTab === 'profile' && (
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className={cardCls}>
-                <h2 className="font-semibold text-[#0B0B12] mb-6 flex items-center gap-2">
-                  <User size={17} className="text-[#5B3DF5]" />
+                <h2 className="mb-6 flex items-center gap-2 font-display text-lg font-bold text-keleshek-ink">
+                  <User size={17} className="text-keleshek-purple-dark" />
                   {t('Shaxsiy ma\'lumotlar')}
                 </h2>
 
                 <form onSubmit={handleSaveProfile} className="space-y-5">
                   <div>
-                    <label className="text-sm font-medium text-[#0B0B12] mb-1.5 block">{t('To\'liq ism')}</label>
+                    <label className="mb-1.5 block text-sm font-semibold text-keleshek-ink">{t('To\'liq ism')}</label>
                     <div className="relative">
                       <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-keleshek-muted" />
                       <input
@@ -372,9 +373,9 @@ export default function Settings() {
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium text-[#0B0B12] mb-1.5 block">
+                    <label className="mb-1.5 block text-sm font-semibold text-keleshek-ink">
                       {t('Email manzil')}
-                      <span className="ml-2 text-xs text-keleshek-muted font-normal">{t('(o\'zgartirib bo\'lmaydi)')}</span>
+                      <span className="ml-2 text-xs font-normal text-keleshek-muted">{t('(o\'zgartirib bo\'lmaydi)')}</span>
                     </label>
                     <div className="relative">
                       <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-keleshek-muted" />
@@ -382,14 +383,14 @@ export default function Settings() {
                         type="email"
                         value={user.email || ''}
                         readOnly
-                        className="w-full pl-10 pr-4 py-3 text-sm border border-[#ECECF1] rounded-xl bg-[#FAFAFC] text-keleshek-muted cursor-not-allowed"
+                        className="w-full cursor-not-allowed rounded-xl border border-keleshek-border bg-keleshek-surface py-3 pl-10 pr-4 text-sm text-keleshek-muted"
                       />
                     </div>
                   </div>
 
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
-                      <label className="text-sm font-medium text-[#0B0B12] mb-1.5 block">{t('Telefon')}</label>
+                      <label className="mb-1.5 block text-sm font-semibold text-keleshek-ink">{t('Telefon')}</label>
                       <div className="relative">
                         <Phone size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-keleshek-muted" />
                         <input
@@ -402,7 +403,7 @@ export default function Settings() {
                       </div>
                     </div>
                     <div>
-                      <label className="text-sm font-medium text-[#0B0B12] mb-1.5 block">{t('Shahar')}</label>
+                      <label className="mb-1.5 block text-sm font-semibold text-keleshek-ink">{t('Shahar')}</label>
                       <div className="relative">
                         <MapPin size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-keleshek-muted pointer-events-none" />
                         <select value={city} onChange={e => setCity(e.target.value)} className={`${inputCls} appearance-none`}>
@@ -416,7 +417,7 @@ export default function Settings() {
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium text-[#0B0B12] mb-1.5 block">{t('Hudud / viloyat')}</label>
+                    <label className="mb-1.5 block text-sm font-semibold text-keleshek-ink">{t('Hudud / viloyat')}</label>
                     <div className="relative">
                       <MapPin size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-keleshek-muted pointer-events-none" />
                       <select value={region} onChange={e => setRegion(e.target.value)} className={`${inputCls} appearance-none`}>
@@ -429,7 +430,7 @@ export default function Settings() {
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium text-[#0B0B12] mb-1.5 block">{t('Maktab / tashkilot')}</label>
+                    <label className="mb-1.5 block text-sm font-semibold text-keleshek-ink">{t('Maktab / tashkilot')}</label>
                     <div className="relative">
                       <BookOpen size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-keleshek-muted" />
                       <input
@@ -442,7 +443,7 @@ export default function Settings() {
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium text-[#0B0B12] mb-1.5 block">{t('Sinf / daraja')}</label>
+                    <label className="mb-1.5 block text-sm font-semibold text-keleshek-ink">{t('Sinf / daraja')}</label>
                     <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                       {GRADE_OPTIONS.map(g => (
                         <button
@@ -450,10 +451,10 @@ export default function Settings() {
                           type="button"
                           onClick={() => setGrade(grade === g ? '' : g)}
                           aria-pressed={grade === g}
-                          className={`py-2.5 px-2 rounded-xl border-2 text-xs font-medium transition-all text-center ${
+                          className={`rounded-xl border-2 px-2 py-2.5 text-center text-xs font-semibold tabular-nums transition-colors ${
                             grade === g
-                              ? 'border-[#7C5CFF] bg-[#F4F0FF] text-[#5B3DF5]'
-                              : 'border-[#ECECF1] text-keleshek-muted hover:border-[#7C5CFF]/40'
+                              ? 'border-keleshek-purple-dark bg-keleshek-purple-glow text-keleshek-purple-dark'
+                              : 'border-keleshek-border bg-white text-keleshek-muted hover:border-keleshek-purple-dark/50'
                           }`}
                         >
                           {t(g)}
@@ -463,8 +464,8 @@ export default function Settings() {
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium text-[#0B0B12] mb-1.5 block">{t('Rol')}</label>
-                    <div className="px-4 py-3 bg-[#FAFAFC] border border-[#ECECF1] rounded-xl text-sm text-keleshek-muted">
+                    <label className="mb-1.5 block text-sm font-semibold text-keleshek-ink">{t('Rol')}</label>
+                    <div className="rounded-xl border border-keleshek-border bg-keleshek-surface px-4 py-3 text-sm text-keleshek-muted">
                       {t(roleLabel[role])}
                       {role === 'student' &&
                         t(' — o‘qituvchi yoki mentor rolini olish uchun platforma administratoriga murojaat qiling.')}
@@ -488,7 +489,7 @@ export default function Settings() {
                     <button
                       type="submit"
                       disabled={saving}
-                      className="flex items-center gap-2 bg-[#5B3DF5] hover:bg-[#4B2FD6] disabled:opacity-60 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm hover:shadow-md"
+                      className="flex items-center gap-2 rounded-xl bg-keleshek-purple-dark px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-keleshek-purple-deep disabled:opacity-60"
                     >
                       {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
                       {saving ? t('Saqlanmoqda...') : t('Saqlash')}
@@ -500,8 +501,8 @@ export default function Settings() {
 
             {activeTab === 'notifications' && (
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className={cardCls}>
-                <h2 className="font-semibold text-[#0B0B12] mb-6 flex items-center gap-2">
-                  <Bell size={17} className="text-[#5B3DF5]" />
+                <h2 className="mb-6 flex items-center gap-2 font-display text-lg font-bold text-keleshek-ink">
+                  <Bell size={17} className="text-keleshek-purple-dark" />
                   {t('Bildirishnomalar')}
                 </h2>
 
@@ -512,12 +513,12 @@ export default function Settings() {
                 ) : (
                   <div className="space-y-4">
                     {NOTIF_ITEMS.map(item => (
-                      <div key={item.key} className="flex items-center justify-between gap-4 py-3 border-b border-[#ECECF1] last:border-0">
+                      <div key={item.key} className="flex items-center justify-between gap-4 border-b border-keleshek-border py-3 last:border-0">
                         <div>
-                          <p className="text-sm font-medium text-[#0B0B12] flex items-center gap-2">
+                          <p className="flex items-center gap-2 text-sm font-semibold text-keleshek-ink">
                             {t(item.label)}
                             {!item.enforced && (
-                              <span className="rounded-full bg-[#F2F2F6] px-2 py-0.5 text-[12.5px] font-semibold text-keleshek-muted">
+                              <span className="rounded-full border border-keleshek-border bg-keleshek-surface px-2 py-0.5 text-[12.5px] font-semibold text-keleshek-muted">
                                 {t('platforma bu xabarni hozir yubormaydi')}
                               </span>
                             )}
@@ -532,14 +533,12 @@ export default function Settings() {
                           disabled={!item.enforced}
                           title={item.enforced ? undefined : t('Bu bildirishnoma hali yuborilmaydi')}
                           onClick={() => setPrefs(p => ({ ...p, [item.key]: !p[item.key] }))}
-                          className={`w-11 h-6 rounded-full relative shrink-0 transition-colors ${
-                            prefs[item.key] ? 'bg-[#7C5CFF]' : 'bg-[#ECECF1]'
+                          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+                            prefs[item.key] ? 'bg-keleshek-purple-dark' : 'bg-keleshek-border'
                           } ${item.enforced ? '' : 'opacity-40 cursor-not-allowed'}`}
                         >
                           <span
-                            className={`absolute top-0.5 h-5 w-5 bg-white rounded-full shadow-sm transition-all ${
-                              'left-0.5'
-                            }`}
+                            className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white ring-1 ring-keleshek-border transition-transform"
                             style={{ transform: prefs[item.key] ? 'translateX(20px)' : 'translateX(0)' }}
                           />
                         </button>
@@ -572,7 +571,7 @@ export default function Settings() {
                     type="button"
                     onClick={handleSavePrefs}
                     disabled={prefsSaving || prefsLoading}
-                    className="flex items-center gap-2 bg-[#5B3DF5] hover:bg-[#4B2FD6] disabled:opacity-60 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm"
+                    className="flex items-center gap-2 rounded-xl bg-keleshek-purple-dark px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-keleshek-purple-deep disabled:opacity-60"
                   >
                     {prefsSaving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
                     {prefsSaving ? t('Saqlanmoqda...') : t('Saqlash')}
@@ -583,40 +582,40 @@ export default function Settings() {
 
             {activeTab === 'security' && (
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className={cardCls}>
-                <h2 className="font-semibold text-[#0B0B12] mb-6 flex items-center gap-2">
-                  <Shield size={17} className="text-[#5B3DF5]" />
+                <h2 className="mb-6 flex items-center gap-2 font-display text-lg font-bold text-keleshek-ink">
+                  <Shield size={17} className="text-keleshek-purple-dark" />
                   {t('Xavfsizlik')}
                 </h2>
 
                 <form onSubmit={handleChangePassword} className="space-y-4">
-                  <div className="bg-[#FAFAFC] rounded-xl border border-[#ECECF1] p-4 mb-2">
+                  <div className="mb-2 rounded-xl border border-keleshek-border bg-keleshek-surface p-4">
                     <p className="text-sm text-keleshek-muted">
                       {t('Parolni o\'zgartirish uchun yangi parolni ikki marta kiriting.')}
                     </p>
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium text-[#0B0B12] mb-1.5 block">{t('Yangi parol')}</label>
+                    <label className="mb-1.5 block text-sm font-semibold text-keleshek-ink">{t('Yangi parol')}</label>
                     <input
                       type="password"
                       value={newPassword}
                       onChange={e => setNewPassword(e.target.value)}
                       placeholder={t('Kamida 6 ta belgi')}
-                      className="w-full px-4 py-3 text-sm border border-[#ECECF1] rounded-xl focus:outline-none focus:border-[#7C5CFF] focus:ring-2 focus:ring-[#7C5CFF]/10 transition-all"
+                      className="w-full rounded-xl border border-keleshek-border bg-white px-4 py-3 text-sm text-keleshek-ink transition-colors focus:border-keleshek-purple-dark focus:outline-none focus:ring-2 focus:ring-keleshek-purple/20"
                     />
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium text-[#0B0B12] mb-1.5 block">{t('Yangi parolni tasdiqlang')}</label>
+                    <label className="mb-1.5 block text-sm font-semibold text-keleshek-ink">{t('Yangi parolni tasdiqlang')}</label>
                     <input
                       type="password"
                       value={confirmNewPassword}
                       onChange={e => setConfirmNewPassword(e.target.value)}
                       placeholder={t('Parolni qayta kiriting')}
-                      className={`w-full px-4 py-3 text-sm border rounded-xl focus:outline-none focus:ring-2 transition-all ${
+                      className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-keleshek-ink transition-colors focus:outline-none focus:ring-2 ${
                         confirmNewPassword && confirmNewPassword !== newPassword
-                          ? 'border-red-400 focus:border-red-400 focus:ring-red-400/10'
-                          : 'border-[#ECECF1] focus:border-[#7C5CFF] focus:ring-[#7C5CFF]/10'
+                          ? 'border-red-400 focus:border-red-500 focus:ring-red-400/20'
+                          : 'border-keleshek-border focus:border-keleshek-purple-dark focus:ring-keleshek-purple/20'
                       }`}
                     />
                   </div>
@@ -638,7 +637,7 @@ export default function Settings() {
                     <button
                       type="submit"
                       disabled={passwordSaving || !newPassword || !confirmNewPassword}
-                      className="flex items-center gap-2 bg-[#5B3DF5] hover:bg-[#4B2FD6] disabled:opacity-60 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition-all"
+                      className="flex items-center gap-2 rounded-xl bg-keleshek-purple-dark px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-keleshek-purple-deep disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {passwordSaving ? <Loader2 size={15} className="animate-spin" /> : <Shield size={15} />}
                       {passwordSaving ? t('Saqlanmoqda...') : t("Parolni o'zgartirish")}
@@ -649,8 +648,8 @@ export default function Settings() {
             )}
 
             <div className={`${cardCls} mt-6`}>
-              <h2 className="font-semibold text-[#0B0B12] mb-2 flex items-center gap-2">
-                <Globe size={17} className="text-[#5B3DF5]" />
+              <h2 className="mb-2 flex items-center gap-2 font-display text-lg font-bold text-keleshek-ink">
+                <Globe size={17} className="text-keleshek-purple-dark" />
                 {t('Interfeys tili')}
               </h2>
               <p className="text-sm leading-relaxed text-keleshek-muted mb-4 max-w-prose">

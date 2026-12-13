@@ -91,7 +91,7 @@ export default function Mentors() {
               {t('{n} ta ochiq mentor profili', { n: formatNumber(items.length) })}
             </span>
           )}
-          <h1 className="text-4xl font-bold text-[#0B0B12] mb-4">{t('Mentorlar marketplace')}</h1>
+          <h1 className="font-display text-4xl font-extrabold tracking-tight text-[#0B0B12] mb-4">{t('Mentorlar marketplace')}</h1>
           <p className="text-keleshek-muted max-w-lg mx-auto mb-8">
             {t("Platformada ro'yxatdan o'tgan ustozlarning ochiq profillari.")}
           </p>
@@ -112,7 +112,7 @@ export default function Mentors() {
         {notice && status !== 'unconfigured' && (
           <div
             role="status"
-            className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3.5"
+            className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5"
           >
             <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-600" />
             <div className="min-w-0 flex-1 text-[13px] leading-relaxed text-amber-900">
@@ -142,7 +142,7 @@ export default function Mentors() {
         )}
 
         {copyError && (
-          <p role="alert" className="mb-6 rounded-2xl border border-red-100 bg-red-50/70 px-4 py-3 text-[13px] text-red-700">
+          <p role="alert" className="mb-6 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-[13px] text-red-700">
             {copyError}
           </p>
         )}
@@ -180,7 +180,7 @@ export default function Mentors() {
         {loading || !loaded ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" aria-hidden="true">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-64 animate-pulse rounded-2xl bg-white border border-[#ECECF1]" />
+              <div key={i} className="h-64 rounded-2xl border border-[#ECECF1] bg-keleshek-surface" />
             ))}
           </div>
         ) : items.length === 0 ? (

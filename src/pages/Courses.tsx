@@ -26,6 +26,7 @@ import {
   COURSE_CATEGORIES,
   catalogTotals,
   categoryCounts,
+  courseAuthor,
   courseStats,
   filterCourses,
   loadCourseCatalog,
@@ -71,11 +72,10 @@ export default function Courses() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 px-4 pt-24 pb-6 sm:px-6">
-      <div className="clay relative overflow-hidden rounded-5xl bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep p-6 text-white sm:p-8">
-        <div className="halo pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/[0.12] blur-3xl" />
-        <div className="relative">
+      <div className="rounded-4xl bg-keleshek-purple-dark p-6 text-white sm:p-8">
+        <div>
           <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t('Kurslar')}</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/85">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white">
             {t("O'qituvchilar tayyorlagan kurslar: darslar, testlar va amaliy topshiriqlar bir joyda.")}
           </p>
 
@@ -88,16 +88,16 @@ export default function Courses() {
               { value: totals.lessons, label: t("Jami darslar") },
               { value: totals.rated, label: t('Reytingi ko‘rsatilgan') },
             ].map(stat => (
-              <div key={stat.label} className="rounded-2xl border border-white/20 bg-white/15 p-3 text-center backdrop-blur-sm">
+              <div key={stat.label} className="rounded-2xl bg-keleshek-purple-deep p-3 text-center">
                 <p className="font-display text-2xl font-extrabold">{stat.value}</p>
-                <p className="mt-1 text-xs text-white">{stat.label}</p>
+                <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-white">{stat.label}</p>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      <div className="clay rounded-4xl bg-white p-5">
+      <div className="clay clay-flat rounded-4xl bg-white p-5">
         <div className="relative">
           <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-keleshek-muted" />
           <input
@@ -178,7 +178,7 @@ export default function Courses() {
         </div>
       )}
 
-      <div className="glass rounded-4xl bg-white/70 p-5 text-sm text-keleshek-muted">
+      <div className="rounded-4xl border border-keleshek-border bg-white p-5 text-sm text-keleshek-muted">
         {t("O'z kurslaringiz va dars bosqichingiz")}{' '}
         <Link to={ROUTES.myLearning} className="font-semibold text-keleshek-purple-dark hover:underline">
           {t('Mening kurslarim')}
@@ -192,6 +192,7 @@ export default function Courses() {
 function CourseCard({ course, idx, enrolled }: { course: CatalogCourse; idx: number; enrolled: boolean }) {
   const t = useT();
   const stats = courseStats(course);
+  const author = courseAuthor(course);
   const detail = `${ROUTES.courses}/${course.id}`;
 
   return (
@@ -237,7 +238,7 @@ function CourseCard({ course, idx, enrolled }: { course: CatalogCourse; idx: num
 
       <div className="mt-4 flex items-center gap-4 text-xs text-keleshek-muted">
         <span className="inline-flex items-center gap-1">
-          <Star size={13} className={course.rating === null ? 'text-keleshek-border' : 'text-amber-400'} />
+          <Star size={13} className={course.rating === null ? 'text-keleshek-muted' : 'text-amber-400'} />
           {t(ratingLabel(course))}
         </span>
         <span className="inline-flex items-center gap-1">
@@ -249,7 +250,7 @@ function CourseCard({ course, idx, enrolled }: { course: CatalogCourse; idx: num
       </div>
 
       <p className="mt-3 text-xs text-keleshek-muted">
-        {course.teacherName ? t("O'qituvchi: {name}", { name: course.teacherName }) : t("Muallif ko‘rsatilmagan")}
+        {t(author.labelKey, { name: author.name || t('ko‘rsatilmagan') })}
         {stats.previews > 0 && <> · {t('{count} ta ochiq dars', { count: stats.previews })}</>}
         {stats.previews === 0 && course.isFree === false && <> · {t('darslar faqat yozilgandan keyin')}</>}
       </p>

@@ -94,10 +94,9 @@ export default function About() {
   return (
     <div className="overflow-hidden">
       <section className="grain relative pt-28 pb-14 sm:pt-32 lg:pb-20">
-        <div className="halo -top-20 right-[-8%] h-[440px] w-[440px] bg-keleshek-purple/20" />
         <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
           <Reveal>
-            <span className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold text-keleshek-purple-deep">
+            <span className="inline-flex items-center gap-2 rounded-full border border-keleshek-border bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-keleshek-purple-deep">
               <span className="h-1.5 w-1.5 rounded-full bg-keleshek-purple" />
               {t('Bizning maqsadimiz')}
             </span>
@@ -197,8 +196,8 @@ export default function About() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid gap-5 lg:grid-cols-2">
             <Reveal>
-              <div className="glass-deep glass-sheen relative h-full overflow-hidden rounded-4xl p-8 text-white">
-                <p className="text-[12.5px] font-bold uppercase tracking-[0.16em] text-white/70">
+              <div className="relative h-full overflow-hidden rounded-4xl bg-keleshek-purple-deep p-8 text-white">
+                <p className="text-[12.5px] font-bold uppercase tracking-[0.16em] text-keleshek-purple-mist">
                   {t('Missiyamiz')}
                 </p>
                 <h3 className="mt-4 font-display text-2xl font-extrabold leading-snug tracking-tight text-white">
@@ -218,7 +217,7 @@ export default function About() {
                   {t("O'zbekistondagi har bir o'rta maktab o'quvchisining shaxsiy karyera mentoridan foydalana olishi.")}
                 </h3>
                 <p className="mt-4 text-[14.5px] leading-relaxed text-keleshek-muted">
-                  {t("Platforma o'zbek tilida ishlaydi; qoraqalpoq, rus va ingliz tillari rejalashtirilgan.")}
+                  {t("Platforma o'zbek, qoraqalpoq, rus va ingliz tillarida ishlaydi.")}
                 </p>
                 <div className="mt-6 flex flex-wrap gap-2">
                   {["O'zbek", "Qoraqalpoq", "Русский", "English"].map((lang, i) => (
@@ -253,7 +252,7 @@ export default function About() {
           <div className="mt-11 grid gap-5 lg:grid-cols-3">
             {principles.map((principle, index) => (
               <Reveal key={principle.title} delay={index * 0.07}>
-                <article className="rounded-4xl border border-keleshek-border bg-white/70 p-6">
+                <article className="rounded-4xl border border-keleshek-border bg-white p-6">
                   <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-keleshek-purple-glow text-keleshek-purple-dark">
                     <principle.icon size={19} />
                   </span>
@@ -274,13 +273,12 @@ export default function About() {
       <section className="relative pb-20 pt-6">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
           <Reveal>
-            <div className="glass glass-sheen relative overflow-hidden rounded-4xl px-7 py-10 text-center">
-              <div className="halo left-1/2 top-0 h-64 w-64 -translate-x-1/2 bg-keleshek-purple/25" />
+            <div className="relative overflow-hidden rounded-4xl border border-keleshek-border bg-white px-7 py-10 text-center">
               <h2 className="relative text-2xl sm:text-3xl">
                 {t("Yo'nalishingizni birinchi testdan boshlang")}
               </h2>
               <p className="relative mx-auto mt-3 max-w-xl text-[15px] text-keleshek-muted">
-                {t('Test bepul va taxminan 10 daqiqani oladi. Natijalar profilingizda saqlanadi va istalgan vaqtda qayta o\'tkazishingiz mumkin.')}
+                {t("Test bepul. Natijalar profilingizda saqlanadi va istalgan vaqtda qayta o'tkazishingiz mumkin.")}
               </p>
               <div className="relative mt-7 flex flex-wrap items-center justify-center gap-3">
                 <Link to={ROUTES.test} className="btn-k btn-primary px-6 py-3.5 text-[15px]">

@@ -61,4 +61,36 @@ export const directions: Record<string, string> = {
   '2. Kasbga mos yoʻnalish kodlaridan birini tanlang.': '2. Kásiptiń baǵdar kodlarınan birin tańlań.',
   '3. Fan-1 va Fan-2 boʻyicha tayyorlaning — ularning ogʻirligi har xil.':
     '3. Pán-1 hám Pán-2 boyısha tayarlanıń — olardıń salmaǵı ar túrli.',
+
+  // Kásip kartası: baǵdar kodları, pánler, oqıw orınları — tolmaǵan jaǵdaylar
+  "Bu kasb uchun rasmiy yo'nalish kodlari hali kiritilmagan.":
+    'Bul kásip ushın resmıy baǵdar kodları házir kiritilmegen.',
+  "Bu kasb uchun hali birorta OTM bog'lanmagan.": 'Bul kásip ushın házir birde-bir OTM baylanısqan joq.',
+  "Bu OTMlar uchun asosiy kirish fani hali belgilanmagan.":
+    'Bul OTMlar ushın tiykarǵı kiriw páni házir belgilengen joq.',
+  "Bu kasb uchun muhim fan deb belgilangan": 'Bul kásip ushın áhmiyetli pán dep belgilengen',
+  "Bu kasb uchun fanlar hali kiritilmagan.": 'Bul kásip ushın pánler házir kiritilmegen.',
+  "Ba'zi fanlar bo'yicha hozircha kurs yo'q.": 'Ayırım pánler boyınsha házirsha kurs joq.',
+  "Bu fanlar bo'yicha hozircha ochiq kurs yo'q.": 'Bul pánler boyınsha házirsha ashıq kurs joq.',
+  "Bu kasb uchun universitet ro'yxati hali kiritilmagan.":
+    'Bul kásip ushın universitet dizimi házir kiritilmegen.',
+  "Katalogdagi mos muassasalar.": 'Katalogdaǵı sáykes mekemeler.',
+  "Bu kasb bo'yicha muassasa topilmadi — «Universitetlar» sahifasidan yo'nalishlar bo'yicha qidirib ko'ring.":
+    'Bul kásip boyınsha mekeme tabılmadı — «Universitetler» betinen baǵdarlar boyınsha izlep kóriń.',
+  "Kasbga mos 8 xonali yo'nalish kodlari va kirish fanlari.":
+    'Kásipke sáykes 8 xanalı baǵdar kodları hám kiriw pánleri.',
+  "Bu kasb uchun yo'nalish kodlari topilmadi.": 'Bul kásip ushın baǵdar kodları tabılmadı.',
+  "{career} kasbida maosh boshlang'ich darajadan yuqori lavozimgacha o'sadi.":
+    '{career} kásibinde aylıq baslanǵısh dárejedennen joqarı wazıypaǵa shekem ósedi.',
+  "Bu kasb uchun maosh oralig'i ko'rsatilmagan.": 'Bul kásip ushın aylıq aralıǵı kórsetilmegen.',
+  "deb belgilangan.": 'dep belgilengen.',
+  "Milliy tasnifdagi 8 xonali yo'nalish kodlari va ulardagi Fan-1 / Fan-2 juftligi — bir joyda.":
+    'Milliy tasniftegi 8 xanalı baǵdar kodları hám olardaǵı Pán-1 / Pán-2 juplıǵı — bir jerde.',
+  "Kodni to'liq yozib ko'ring yoki filtrni bo'shatiling — katalogda {count} ta yo'nalish bor.":
+    'Kodtı tolıq jazıń yaki filtrdi bosatıń — katalogda {count} baǵdar bar.',
+  "Qoraqalpoqistondagi muassasalarda «Ona tili» fani Qoraqalpoq tili hisoblanadi.":
+    'Qaraqalpaqstandaǵı mekemelerde «Ana tili» páni — qaraqalpaq tili.',
+  "Bu kasb uchun ma'lumot kiritilmagan.": 'Bul kásip ushın maǵlıwmat kiritilmegen.',
+  "Filtrlardan foydalanib, kasb natijangizga mos OTMlarni solishtiring.":
+    'Filtrlerden paydalanıp, kásip nátiyjeńizge sáykes OTMlardı salıstırıń.',
 };

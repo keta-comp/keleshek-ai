@@ -97,4 +97,24 @@ export const sharedUi: Record<string, string> = {
   "ushbu sertifikat berildi": "usı sertifikat tapsırıldı",
   "quyidagi kursni platformada to'liq yakunlagani uchun": "platformada tómendegi kurstı tolıq tamamlaǵanı ushın",
   "sana ko'rsatilmagan": "sáne kórsetilgen emes",
+
+  // Úlemsiz jaǵdaylar, xatelik hám júkleniw xabarmaları
+  "AI javobi hozircha mavjud emas.": 'AI juwapı házirsha joq.',
+  "Kasbiy profil vaqtincha mavjud emas": 'Kásipplik profil házirsha joq',
+  "Profil «Mentorlar» ro'yxatida va kurs kartalaridagi muallif bo'limida ko'rinadi.":
+    'Profil «Mentorlar» diziminde hám kurs kartalarındagı avtor bóliminde kórinedi.',
+  "Kasbiy profilingiz hali to'ldirilmagan — ro'yxatda faqat ismingiz ko'rinadi.":
+    'Kásiplik profilińiz házir toltırılmaǵan — dizimde tek atıńız kórinedi.',
+  "Ma'lumot kiritilmagan": 'Maǵlıwmat kiritilmegen',
+  "Bu so'rov bo'yicha ma'lumot topilmadi.": 'Bul soraw boyınsha maǵlıwmat tabılmadı.',
+  "Ko'nikmalar bo'yicha ma'lumot topilmadi.": 'Kónlikpeler boyınsha maǵlıwmat tabılmadı.',
+  "Fanlar bo'yicha ma'lumot topilmadi.": 'Pánler boyınsha maǵlıwmat tabılmadı.',
+  "Bu amal uchun tizimga kirish kerak.": 'Bul ámel ushın tizimge kiriw kerek.',
+  "Amal bajarilmadi — qayta urinib ko'ring.": 'Ámel orınlanbadı — qaytadan urınıp kóriń.',
+  "Sahifani yangilab qayta urinib ko'ring.": 'Betti jańalap qaytadan urınıp kóriń.',
+  "Ma'lumotni yuklab bo'lmadi — qayta urinib ko'ring.": 'Maǵlıwmattı júklep bolmadı — qaytadan urınıp kóriń.',
+  "Ba'zi ma'lumotlar to'liq yuklanmadi.": 'Ayırım maǵlıwmatlar tolıq júklenbdi.',
+  "Ma'lumotlar yuklanmoqda...": 'Maǵlıwmatlar júklenbaqta...',
+  "Keyinroq qayta urinib ko'ring.": 'Keyinirek qaytadan urınıp kóriń.',
+  "Ma'lumotni saqlab bo'lmadi": 'Maǵlıwmattı saqlap bolmadı',
 };

@@ -374,4 +374,10 @@ export const publicPages: Record<string, string> = {
   'Bu kasb sening qiziqishlaring va qobiliyatlaringga qanchalik mos kelishini AI tahlildan ko\'r.': 'Bul kásip seniń qızıǵıslarıń hám qábiletlerińe qanshelli mas keletuǵının AI talqılawınan kóriń.',
   'AI tahlilga o\'tish': 'AI talqılawına ótiw',
   'Bog\'liq bo\'limlar': 'Baylanıslı bólimler',
+
+  // «Biz haqqımızda» beti
+  "Platforma o'zbek, qoraqalpoq, rus va ingliz tillarida ishlaydi.":
+    'Platforma ózbek, qaraqalpaq, orıs hám inglis tillerinde isleydi.',
+  "Test bepul. Natijalar profilingizda saqlanadi va istalgan vaqtda qayta o'tkazishingiz mumkin.":
+    'Test tekin. Nátiyjeler profilińizde saqlanadı hám onı qálegen waqıtta qaytadan tapsırıwıńız múmkin.',
 };

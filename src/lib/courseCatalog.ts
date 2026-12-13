@@ -23,7 +23,10 @@ export interface CatalogCourse {
   status: 'draft' | 'published' | 'archived';
   createdAt: string;
   teacherId: string | null;
+  /** Platforma nashri bo'lsa `null` — kartada shaxs ismi chiqmaydi. */
   teacherName: string | null;
+  /** `true` — kursni platforma nashr qilgan (`courses.is_platform`). */
+  isPlatform: boolean;
   rating: number | null;
   reviewCount: number | null;
   enrollmentCount: number | null;
@@ -65,6 +68,25 @@ export const COURSE_CATEGORIES = [
   'Boshqa',
 ];
 
+/** Platforma nashri: kurs kartasidagi muallif satri shu nomni ko'rsatadi. */
+export const PLATFORM_PUBLISHER = 'KELESHEK AI';
+
+/** Ko'rsatiladigan muallif nomi — nashr kurslarida shaxs ismi chiqmaydi. */
+export function courseAuthorName(course: Pick<CatalogCourse, 'isPlatform' | 'teacherName'>): string {
+  return course.isPlatform ? PLATFORM_PUBLISHER : course.teacherName ?? '';
+}
+
+/** Muallif satri: nomi va yorliq kaliti (nashr — «Muallif», ustoz — «O'qituvchi»). */
+export function courseAuthor(course: Pick<CatalogCourse, 'isPlatform' | 'teacherName'>): {
+  name: string;
+  label: string;
+  labelKey: string;
+} {
+  return course.isPlatform
+    ? { name: PLATFORM_PUBLISHER, label: 'Muallif', labelKey: 'Muallif: {name}' }
+    : { name: course.teacherName ?? '', label: "O'qituvchi", labelKey: "O'qituvchi: {name}" };
+}
+
 function fromLocal(course: TeacherCourse): CatalogCourse {
   return {
     id: course.id,
@@ -78,6 +100,7 @@ function fromLocal(course: TeacherCourse): CatalogCourse {
     createdAt: course.createdAt,
     teacherId: useAuthStore.getState().user?.id ?? null,
     teacherName: useAuthStore.getState().profile?.full_name ?? (course.synced ? null : tr('Siz (lokal)')),
+    isPlatform: false,
     rating: null,
     reviewCount: null,
     enrollmentCount: null,
@@ -107,6 +130,7 @@ function fromDb(row: Record<string, unknown>): CatalogCourse {
     createdAt: (row.created_at as string) ?? new Date().toISOString(),
     teacherId: (row.teacher_id as string) ?? null,
     teacherName: null,
+    isPlatform: row.is_platform === true,
     rating: reviewCount ? rawRating : null,
     reviewCount,
     enrollmentCount:
@@ -169,7 +193,7 @@ export async function loadCourseCatalog(): Promise<CatalogResult> {
 
   const { data, error } = await supabase
     .from('courses')
-    .select('id, title, description, category, price, is_free, has_certificate, status, created_at, teacher_id, enrollment_count, rating, review_count, lesson_count, total_duration_sec, course_modules(*, lessons(*))')
+    .select('id, title, description, category, price, is_free, has_certificate, status, created_at, teacher_id, enrollment_count, rating, review_count, lesson_count, total_duration_sec, is_platform, course_modules(*, lessons(*))')
     .eq('status', 'published')
     .order('created_at', { ascending: false })
     .limit(200);
@@ -185,8 +209,11 @@ export async function loadCourseCatalog(): Promise<CatalogResult> {
   }
 
   const dbCourses = (data as Array<Record<string, unknown>>).map(fromDb);
-  const names = await teacherNames(dbCourses.map(c => c.teacherId));
-  const withNames = dbCourses.map(c => ({ ...c, teacherName: (c.teacherId && names.get(c.teacherId)) || null }));
+  const names = await teacherNames(dbCourses.filter(c => !c.isPlatform).map(c => c.teacherId));
+  const withNames = dbCourses.map(c => ({
+    ...c,
+    teacherName: !c.isPlatform && c.teacherId ? names.get(c.teacherId) || null : null,
+  }));
   const merged = [...withNames, ...localPublished.filter(l => !withNames.some(d => d.id === l.id))];
   return { courses: merged, fromDb: true, notice: null };
 }
@@ -196,11 +223,12 @@ export async function loadCourseById(id: string): Promise<{ course: CatalogCours
   if (isSupabaseConfigured) {
     const { data, error } = await supabase
       .from('courses')
-      .select('id, title, description, category, price, is_free, has_certificate, status, created_at, teacher_id, enrollment_count, rating, review_count, lesson_count, total_duration_sec, course_modules(*, lessons(*))')
+      .select('id, title, description, category, price, is_free, has_certificate, status, created_at, teacher_id, enrollment_count, rating, review_count, lesson_count, total_duration_sec, is_platform, course_modules(*, lessons(*))')
       .eq('id', id)
       .maybeSingle();
     if (!error && data) {
       const course = fromDb(data as Record<string, unknown>);
+      if (course.isPlatform) return { course, fromDb: true };
       const names = await teacherNames([course.teacherId]);
       return { course: { ...course, teacherName: (course.teacherId && names.get(course.teacherId)) || null }, fromDb: true };
     }
@@ -210,7 +238,8 @@ export async function loadCourseById(id: string): Promise<{ course: CatalogCours
   return { course: null, fromDb: false };
 }
 
-export function allLessons(course: CatalogCourse) {  return course.modules.flatMap(m => m.lessons);
+export function allLessons(course: CatalogCourse) {
+  return course.modules.flatMap(m => m.lessons);
 }
 
 export function courseStats(course: CatalogCourse) {

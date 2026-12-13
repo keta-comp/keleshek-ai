@@ -78,3 +78,64 @@ export function stageWindow(timeframe: string | null | undefined): string {
   }
   return `${formatDate(start)} — ${formatDate(end)}`;
 }
+
+/**
+ * Sana holati — haqiqiy bugungi kun bilan solishtiriladi.
+ *
+ * Rejaga kelgusi kunlar uchun «bajarilmoqda» yoki «bajarildi» belgisi
+ * qo'yilmaydi: sana kelmaguncha vazifa rejadagi holatda turadi. Shu funksiya
+ * barcha kun/bosqich belgilarining yagona manbasi.
+ */
+export type DayPhase = 'late' | 'today' | 'planned';
+export type StagePhase = 'done' | 'active' | 'past' | 'upcoming';
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const DAY_MS = 86_400_000;
+
+/** `2026-12-14` → epoch kuni. Sana bo'sh yoki noto'g'ri bo'lsa `null`. */
+export function dayNumber(iso: string | null | undefined): number | null {
+  if (!iso || !ISO_DAY.test(iso)) return null;
+  const t = Date.parse(`${iso}T00:00:00Z`);
+  return Number.isNaN(t) ? null : Math.round(t / DAY_MS);
+}
+
+/** Mahalliy kalendar kuni (UTC kuniga aylantirilgan) — «bugun» shundan oladi. */
+export function todayNumber(now: Date = new Date()): number {
+  const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  return dayNumber(iso) ?? 0;
+}
+
+/** ISO oraliqdan chekkalar: `2026-12-10/2026-12-31` → `[42xxx, 42yyy]`. */
+export function windowDays(timeframe: string | null | undefined): [number, number] | null {
+  if (!timeframe) return null;
+  const [from, to] = timeframe.split('/');
+  const a = dayNumber(from);
+  const b = dayNumber(to);
+  return a === null || b === null ? null : [a, b];
+}
+
+export function dayPhase(dueIso: string | null | undefined, today: number): DayPhase | null {
+  const d = dayNumber(dueIso);
+  if (d === null) return null;
+  if (d < today) return 'late';
+  if (d === today) return 'today';
+  return 'planned';
+}
+
+/**
+ * Bosqichning vaqt holati: oyna bugun bilan kesishsa — faol, o'tib ketgan bo'lsa
+ * `past`, kelgusi bo'lsa `upcoming`. Bajarilgan bosqich bundan ustun: u faqat
+ * haqiqiy vazifa belgilaridan chiqadi.
+ */
+export function stagePhase(
+  timeframe: string | null | undefined,
+  opts: { completed: boolean; today: number },
+): StagePhase {
+  if (opts.completed) return 'done';
+  const win = windowDays(timeframe);
+  if (!win) return 'active';
+  if (win[1] < opts.today) return 'past';
+  if (win[0] > opts.today) return 'upcoming';
+  return 'active';
+}
+

@@ -130,4 +130,18 @@ export const market: Record<string, string> = {
   '{category} · {price}': '{category} · bahası {price}',
   'saqlangan identifikator: {id}': 'saqlanǵan identifikator: {id}',
   'Saqlangan ro\'yxat tizimga kirilganda \'saved_courses\' jadvaliga yoziladi; backend sozlanmagan bo\'lsa shu brauzerda qoladi.': 'Tizimge kirilgende saqlanǵan dizim `saved_courses` kestesine jazıladı; backend sozlanbaǵan bolsa bul brauzerde qaladı.',
+
+  // Tólem jaǵdayları hám kurs katalogı
+  "To'lov administrator tasdig'i bilan ochiladi": 'Tólem ádmin tastıyıǵı menen ashıladı',
+  "{amount} so'mlik to'lov so'rovi yuborildi — pul hali yechilmadi. Tasdiqlangach darslar ochiladi.":
+    '{amount} sumlıq tólem sorawı jiberildi — pul házir túsirilmegen. Tastıyıqlanǵanda sabaqlar ashıladı.',
+  "To'lov hisobingizga bog'lanadi, shuning uchun avval kiring. Pul administrator tasdiqlaguncha yechilmaydi.":
+    'Tólem esabıńızǵa baylanıladı, sonlıqtan aldın kiriń. Ádmin tastıyıqlaǵansha pul túsirilmeydi.',
+  "To'lov tasdiqlangach darslar ochiladi.": 'Tólem tastıyıqlanǵanda sabaqlar ashıladı.',
+  "Davom etish uchun tizimga kiring. Pul yechilmadi.":
+    'Dawam etiw ushın tizimge kiriń. Pul túsirilmegen.',
+  "Pul yechilmadi — qayta urinib ko'ring.": 'Pul túsirilmegen — qaytadan urınıp kóriń.',
+  "O'qituvchilar tayyorlagan kurslar: darslar, testlar va amaliy topshiriqlar bir joyda.":
+    'Ustazlar tayarlaǵan kurslar: sabaqlar, testler hám ámeliy tapsırmalar bir jerde.',
+  "«{plan}» — {amount}.": '“{plan}” — {amount}.',
 };

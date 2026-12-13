@@ -97,4 +97,11 @@ export const sharedUi: Record<string, string> = {
   "ushbu sertifikat berildi": "this certificate is awarded to",
   "quyidagi kursni platformada to'liq yakunlagani uchun": "for fully completing the following course on the platform",
   "sana ko'rsatilmagan": "date not provided",
+  'AI javobi hozircha mavjud emas.': 'The AI answer is not available yet.',
+  'Hozircha bu yo\'nalishda mentor profili yo\'q — AI Mentor darhol javob beradi.': 'No mentor profile in this field yet — the AI Mentor answers right away.',
+  'Sahifani yangilab qayta urinib ko\'ring.': 'Refresh the page and try again.',
+  'Ma\'lumotni yuklab bo\'lmadi — qayta urinib ko\'ring.': 'The data could not be loaded — please try again.',
+  'Ba\'zi ma\'lumotlar to\'liq yuklanmadi.': 'Some data did not load completely.',
+  'Ma\'lumotlar yuklanmoqda...': 'Loading data...',
+  'Keyinroq qayta urinib ko\'ring.': 'Try again later.',
 };

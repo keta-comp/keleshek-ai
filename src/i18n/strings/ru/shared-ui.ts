@@ -97,4 +97,15 @@ export const sharedUi: Record<string, string> = {
   "ushbu sertifikat berildi": "настоящий сертификат вручён",
   "quyidagi kursni platformada to'liq yakunlagani uchun": "за полное прохождение следующего курса на платформе",
   "sana ko'rsatilmagan": "дата не указана",
+
+  // Bo'sh qolgan kalitlar (i18n-merge --check + .cache/i18n-missing-ru.json).
+  'AI javobi hozircha mavjud emas.': 'Ответ AI пока недоступен.',
+  "Bu so'rov bo'yicha ma'lumot topilmadi.": 'По этому запросу данные не найдены.',
+  "Ko'nikmalar bo'yicha ma'lumot topilmadi.": 'Данные по навыкам не найдены.',
+  "Fanlar bo'yicha ma'lumot topilmadi.": 'Данные по предметам не найдены.',
+  "Ma'lumot kiritilmagan": 'Данные не внесены',
+  "Ba'zi ma'lumotlar to'liq yuklanmadi.": 'Часть данных загрузилась не полностью.',
+  'Ma\'lumotlar yuklanmoqda...': 'Данные загружаются…',
+  "Keyinroq qayta urinib ko'ring.": 'Попробуйте ещё раз позже.',
+  "Ma'lumotni saqlab bo'lmadi": 'Не удалось сохранить данные',
 };

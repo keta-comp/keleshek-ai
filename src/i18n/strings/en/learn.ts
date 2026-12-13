@@ -42,4 +42,12 @@ export const learn: Record<string, string> = {
   "Sertifikatni ko'rish": "View certificate",
   "Kursni boshlash": "Start the course",
   "Kursni qayta ko'rish": "Revisit the course",
+  'Sertifikat kursning barcha darslarini yakunlaganingizda avtomatik beriladi.': 'The certificate is issued automatically once you complete every lesson of the course.',
+  'Bu darsda baholanadigan savol yo\'q.': 'This lesson has no gradable questions.',
+  'Bu dars uchun test savollari yo\'q.': 'There are no test questions for this lesson.',
+  'Video yuklanmoqda...': 'Loading the video...',
+  'Bu videoni ko\'rsatib bo\'lmadi.': 'This video could not be played.',
+  'Video 95% ko\'rilganda dars bajarilgan hisoblanadi.': 'A lesson counts as done once 95% of the video has been watched.',
+  'Qo\'lda belgilab bo\'lmaydi.': 'It cannot be marked manually.',
+  'Javoblarni tekshirib bo\'lmadi — qayta urinib ko\'ring.': 'The answers could not be checked — please try again.',
 };

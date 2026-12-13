@@ -76,4 +76,5 @@ export const authFlow: Record<string, string> = {
   'Hisobingiz tayyor, panele o‘tkazilmoqda…': 'Your account is ready, taking you to the dashboard…',
   'Kamida 8 ta belgi': 'At least 8 characters',
   'Yangi parol kamida 8 ta belgidan iborat bo‘lishi kerak': 'The new password must be at least 8 characters long',
+  'Bu amal uchun tizimga kirish kerak.': 'Sign in to perform this action.',
 };

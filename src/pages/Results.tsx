@@ -332,39 +332,38 @@ export default function Results() {
         )}
 
         <div className="grid gap-5 xl:grid-cols-[1fr_0.95fr]">
-          <div className="clay relative overflow-hidden rounded-5xl bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep p-7 text-white">
-            <div className="halo pointer-events-none absolute -right-14 -top-16 h-52 w-52 rounded-full bg-white/[0.12] blur-3xl" />
-            <div className="relative">
-              <p className="text-xs uppercase tracking-wider text-white/95">{t("Sizga eng mos yo'nalish")}</p>
+          <div className="relative overflow-hidden rounded-4xl bg-keleshek-purple-deep p-7 text-white">
+                        <div className="relative">
+              <p className="text-xs font-semibold uppercase tracking-wider text-white">{t("Sizga eng mos yo'nalish")}</p>
               <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-1">
                 <p className="font-display text-3xl font-extrabold leading-tight">{t(topCareer.career.title)}</p>
                 <span className="font-display text-4xl font-extrabold">{formatNumber(topCareer.score)}%</span>
               </div>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-white/95">
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-white">
                 {t(topCareer.career.longDescription)}
               </p>
               <div className="mt-5 flex flex-wrap gap-2 text-xs">
-                <span className="rounded-full bg-white/15 px-3 py-1.5">{t(topCareer.career.category)}</span>
-                <span className="rounded-full bg-white/15 px-3 py-1.5">
+                <span className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">{t(topCareer.career.category)}</span>
+                <span className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
                   {t("{years} o'qish", { years: studyYearsLabel(topCareer.career.studyYears) })}
                 </span>
-                <span className="rounded-full bg-white/15 px-3 py-1.5">
+                <span className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
                   {t('Talab: {demand}', { demand: t(topCareer.career.demand) })}
                 </span>
                 {scoring && (
-                  <span className="rounded-full bg-white/15 px-3 py-1.5">{scoring.riasecCode.join('')}</span>
+                  <span className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">{scoring.riasecCode.join('')}</span>
                 )}
               </div>
               <Link
                 to={`/kasblar/${topCareer.career.slug}`}
-                className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-sm font-bold text-keleshek-purple-dark transition-transform hover:scale-[1.02]"
+                className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-sm font-bold text-keleshek-purple-dark transition-colors hover:bg-keleshek-purple-glow"
               >
                 {t("Kasbni to'liq ko'rish")} <ArrowRight size={15} />
               </Link>
             </div>
           </div>
 
-          <div className="glass rounded-5xl bg-white/70 p-6">
+          <div className="clay clay-flat rounded-4xl bg-white p-6">
             <h2 className="font-display text-lg font-bold text-keleshek-ink">{t('RIASEC profilingiz')}</h2>
             <div className="mt-2 flex justify-center">
               <RadarChart axes={radar} size={310} />
@@ -378,10 +377,10 @@ export default function Results() {
         </div>
 
         {scoring && (
-          <div className="clay rounded-5xl bg-white p-6">
+          <div className="clay clay-flat rounded-4xl bg-white p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 font-display text-lg font-bold text-keleshek-ink">
-                <ShieldCheck size={17} className="text-keleshek-purple" />
+                <ShieldCheck size={17} className="text-keleshek-purple-dark" />
                 {t('Natija qanchalik ishonchli')}
               </h2>
               <span
@@ -392,8 +391,8 @@ export default function Results() {
             </div>
             <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
               {scoring.confidence.reasons.map(reason => (
-                <li key={reason} className="flex items-start gap-2 rounded-2xl bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-ink">
-                  <Info size={13} className="mt-0.5 shrink-0 text-keleshek-purple" />
+                <li key={reason} className="flex items-start gap-2 rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-ink">
+                  <Info size={13} className="mt-0.5 shrink-0 text-keleshek-purple-dark" />
                   {t(reason)}
                 </li>
               ))}
@@ -402,7 +401,7 @@ export default function Results() {
             {scoring.contrast && scoring.contrast.gap >= 0 && (
               <div className="mt-4 rounded-3xl border border-keleshek-border p-4">
                 <p className="flex items-center gap-2 text-sm font-semibold text-keleshek-ink">
-                  <Scale size={15} className="text-keleshek-purple" />
+                  <Scale size={15} className="text-keleshek-purple-dark" />
                   {t('{top} va {rival} o‘rtasidagi farq — {gap} ball', {
                     top: t(topCareer.career.title),
                     rival: t(scoring.contrast.name),
@@ -410,8 +409,8 @@ export default function Results() {
                   })}
                 </p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-2xl bg-keleshek-surface px-3.5 py-3">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-keleshek-purple-dark">
+                  <div className="rounded-2xl border border-keleshek-border bg-keleshek-surface px-3.5 py-3">
+                    <p className="text-xs font-bold uppercase tracking-wide text-keleshek-purple-dark">
                       {t('Faqat {name}ni kuchaytirgan javoblar', { name: t(topCareer.career.title) })}
                     </p>
                     <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-keleshek-muted">
@@ -420,8 +419,8 @@ export default function Results() {
                         : <li>· {t('Farqlovchi javob topilmadi')}</li>}
                     </ul>
                   </div>
-                  <div className="rounded-2xl bg-keleshek-surface px-3.5 py-3">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-keleshek-muted">
+                  <div className="rounded-2xl border border-keleshek-border bg-keleshek-surface px-3.5 py-3">
+                    <p className="text-xs font-bold uppercase tracking-wide text-keleshek-muted">
                       {t('Faqat {name}ni kuchaytirgan javoblar', { name: t(scoring.contrast.name) })}
                     </p>
                     <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-keleshek-muted">
@@ -435,7 +434,7 @@ export default function Results() {
             )}
 
             {scoredTop && scoredTop.counterReasons.length > 0 && (
-              <div className="mt-4 rounded-3xl bg-amber-50 p-4">
+              <div className="mt-4 rounded-3xl border border-amber-200 bg-amber-50 p-4">
                 <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
                   {t('Nega ehtiyot bo‘lish kerak')}
                 </p>
@@ -452,7 +451,7 @@ export default function Results() {
           </div>
         )}
 
-        <div className="clay rounded-5xl bg-white p-6">
+        <div className="clay clay-flat rounded-4xl bg-white p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-display text-lg font-bold text-keleshek-ink">
               {t('Sizga mos kasblar (Top {count})', { count: matches.length })}
@@ -466,10 +465,10 @@ export default function Results() {
               <Link
                 key={match.career.slug}
                 to={`/kasblar/${match.career.slug}`}
-                className="block rounded-3xl bg-keleshek-surface p-4 transition-colors hover:bg-keleshek-purple-glow"
+                className="block rounded-3xl border border-keleshek-border bg-keleshek-surface p-4 transition-colors hover:border-keleshek-purple/40 hover:bg-keleshek-purple-glow"
               >
                 <div className="flex items-center gap-4">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white font-display text-base font-extrabold text-keleshek-purple-dark shadow-depth-sm">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-keleshek-border bg-white font-display text-base font-extrabold tabular-nums text-keleshek-purple-dark">
                     {i + 1}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -477,7 +476,7 @@ export default function Results() {
                     <p className="mt-0.5 truncate text-xs text-keleshek-muted">{t(match.matchReasons[0])}</p>
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-keleshek-purple-dark to-keleshek-purple-deep"
+                        className="h-full rounded-full bg-keleshek-purple-dark"
                         style={{ width: `${match.score}%` }}
                       />
                     </div>
@@ -486,10 +485,10 @@ export default function Results() {
                   <ArrowRight size={16} className="hidden shrink-0 text-keleshek-muted sm:block" />
                 </div>
                 {match.matchReasons.length > 1 && (
-                  <ul className="mt-3 space-y-1 border-t border-white/70 pt-3">
+                  <ul className="mt-3 space-y-1 border-t border-keleshek-border pt-3">
                     {match.matchReasons.slice(1, 3).map(reason => (
                       <li key={reason} className="flex items-start gap-2 text-xs leading-relaxed text-keleshek-muted">
-                        <Info size={13} className="mt-0.5 shrink-0 text-keleshek-purple" />
+                        <Info size={13} className="mt-0.5 shrink-0 text-keleshek-purple-dark" />
                         {t(reason)}
                       </li>
                     ))}
@@ -501,14 +500,14 @@ export default function Results() {
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="glass rounded-5xl bg-white/70 p-6">
+          <div className="clay clay-flat rounded-4xl bg-white p-6">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
               <Star size={14} className="text-amber-500" />
               {t('Kuchli tomonlaringiz')}
             </div>
             <ul className="mt-4 space-y-2.5">
               {strengths.map(s => (
-                <li key={s.name} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3">
+                <li key={s.name} className="flex items-center gap-3 rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3">
                   <CheckCircle2 size={16} className="shrink-0 text-emerald-500" />
                   <span className="flex-1 text-sm text-keleshek-ink">{t(s.name)}</span>
                   <span className="text-xs font-bold text-keleshek-purple-dark">{formatNumber(s.level)}%</span>
@@ -517,14 +516,14 @@ export default function Results() {
             </ul>
           </div>
 
-          <div className="glass rounded-5xl bg-white/70 p-6">
+          <div className="clay clay-flat rounded-4xl bg-white p-6">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
-              <Brain size={14} className="text-keleshek-purple" />
+              <Brain size={14} className="text-keleshek-purple-dark" />
               {t('Rivojlantirish tavsiyalari')}
             </div>
             <div className="mt-4 space-y-3">
               {growth.map(s => (
-                <div key={s.name} className="rounded-2xl bg-white px-4 py-3">
+                <div key={s.name} className="rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3">
                   <p className="text-sm font-semibold text-keleshek-ink">{t(s.name)}</p>
                   <p className="mt-0.5 text-xs text-keleshek-muted">
                     {s.importance === 'yuqori'
@@ -543,7 +542,7 @@ export default function Results() {
                   })
                 : (scoring?.improvements ?? []).map(item => t(item))
               ).map(text => (
-                <div key={text} className="rounded-2xl bg-white px-4 py-3">
+                <div key={text} className="rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3">
                   <p className="text-xs leading-relaxed text-keleshek-muted">{text}</p>
                 </div>
               ))}
@@ -554,16 +553,15 @@ export default function Results() {
           </div>
         </div>
 
-        <div className="clay relative overflow-hidden rounded-5xl bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep p-6 text-white">
-          <div className="halo pointer-events-none absolute -right-12 -top-14 h-44 w-44 rounded-full bg-white/[0.12] blur-3xl" />
-          <div className="relative">
+        <div className="clay clay-flat rounded-4xl bg-white p-6">
+          <div>
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-keleshek-purple/20 bg-keleshek-purple-glow text-keleshek-purple-dark">
                 <Brain size={18} />
               </span>
               <div>
-                <p className="font-display text-sm font-bold">{t('Keleshek AI tahlili')}</p>
-                <p className="text-xs text-white/95">
+                <p className="font-display text-sm font-bold text-keleshek-ink">{t('Keleshek AI tahlili')}</p>
+                <p className="text-xs text-keleshek-muted">
                   {aiSource === 'gemini'
                     ? t('Gemini AI shaxsiylashtirilgan izoh berdi')
                     : aiSource === 'openai'
@@ -573,21 +571,21 @@ export default function Results() {
                         : t('AI xizmati ulanmagan')}
                 </p>
               </div>
-              {aiLoading && <Loader2 size={16} className="ml-auto animate-spin text-white/70" />}
+              {aiLoading && <Loader2 size={16} className="ml-auto animate-spin text-keleshek-purple-dark" />}
             </div>
             {aiAdvice ? (
               <>
-                <p className="mt-4 max-w-3xl whitespace-pre-line text-sm leading-relaxed text-white/95">
+                <p className="mt-4 max-w-3xl whitespace-pre-line text-sm leading-relaxed text-keleshek-ink">
                   {aiAdvice}
                 </p>
                 {aiNote && (
-                  <p className="mt-3 rounded-2xl bg-white/[0.08] px-3.5 py-2 text-xs leading-relaxed text-white/95">
+                  <p className="mt-3 rounded-2xl border border-keleshek-border bg-keleshek-surface px-3.5 py-2 text-xs leading-relaxed text-keleshek-muted">
                     {aiNote}
                   </p>
                 )}
               </>
             ) : (
-              <p className="mt-4 text-sm text-white/75">
+              <p className="mt-4 text-sm text-keleshek-muted">
                 {aiLoading
                   ? t('Maslahat tayyorlanmoqda...')
                   : aiNote ?? t('AI maslahati hozircha mavjud emas.')}
@@ -601,7 +599,7 @@ export default function Results() {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {nextSteps.map(step => (
               <Link key={step.title} to={step.to} className="clay group rounded-4xl bg-white p-5">
-                <span className="clay-icon flex h-11 w-11 items-center justify-center rounded-2xl bg-keleshek-purple-glow text-keleshek-purple-dark">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-keleshek-purple/20 bg-keleshek-purple-glow text-keleshek-purple-dark">
                   <step.icon size={19} />
                 </span>
                 <p className="mt-4 text-sm font-bold text-keleshek-ink">{t(step.title)}</p>
@@ -614,30 +612,30 @@ export default function Results() {
           </div>
         </div>
 
-        <div className="glass rounded-5xl bg-white/70 p-6">
+        <div className="clay clay-flat rounded-4xl bg-white p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
-              <BookOpen size={14} className="text-keleshek-purple" />
+              <BookOpen size={14} className="text-keleshek-purple-dark" />
               {t("Rasmiy o'qish yo'nalishlari")}
             </div>
           </div>
           {careerDirections.length > 0 ? (
             <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
               {careerDirections.slice(0, 6).map(dir => (
-                <div key={dir.code} className="rounded-3xl bg-white px-4 py-3">
+                <div key={dir.code} className="rounded-3xl border border-keleshek-border bg-keleshek-surface px-4 py-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-xl bg-keleshek-purple-glow px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-keleshek-purple-dark">
+                    <span className="rounded-xl border border-keleshek-purple/20 bg-keleshek-purple-glow px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-keleshek-purple-dark">
                       {dir.code}
                     </span>
                     <p className="min-w-0 flex-1 text-sm font-semibold leading-snug text-keleshek-ink">
                       {t(dir.name)}
                     </p>
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-keleshek-ink">
-                    <span className="rounded-full bg-keleshek-surface px-2.5 py-1">
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-keleshek-ink">
+                    <span className="rounded-full border border-keleshek-border bg-white px-2.5 py-1">
                       {t('Fan 1')}: {t(dir.fan1)}
                     </span>
-                    <span className="rounded-full bg-keleshek-surface px-2.5 py-1">
+                    <span className="rounded-full border border-keleshek-border bg-white px-2.5 py-1">
                       {t('Fan 2')}: {t(dir.fan2)}
                     </span>
                     <a
@@ -650,30 +648,30 @@ export default function Results() {
                     </a>
                   </div>
                   {dir.note && (
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-keleshek-muted">{t(dir.note)}</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-keleshek-muted">{t(dir.note)}</p>
                   )}
                 </div>
               ))}
             </div>
           ) : (
-            <p className="mt-4 rounded-3xl bg-white px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
+            <p className="mt-4 rounded-3xl border border-dashed border-keleshek-border bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
               {t("Bu kasb uchun rasmiy yo'nalish kodlari hali kiritilmagan.")}
             </p>
           )}
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="glass rounded-5xl bg-white/70 p-6">
+          <div className="clay clay-flat rounded-4xl bg-white p-6">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
-              <GraduationCap size={14} className="text-keleshek-purple" />
+              <GraduationCap size={14} className="text-keleshek-purple-dark" />
               {t("{category} yo'nalishidagi OTMlar", { category: t(topCareer.career.category) })}
             </div>
             <div className="mt-4 space-y-3">
               {revealUniversities.length > 0 ? (
                 revealUniversities.map(entry => (
-                  <div key={entry.name} className="rounded-3xl bg-white px-4 py-3">
+                  <div key={entry.name} className="rounded-3xl border border-keleshek-border bg-keleshek-surface px-4 py-3">
                     <div className="flex items-center gap-4">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-keleshek-purple-glow font-display text-xs font-extrabold text-keleshek-purple-dark">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-keleshek-purple/20 bg-keleshek-purple-glow font-display text-xs font-extrabold text-keleshek-purple-dark">
                         {entry.uni?.shortName ?? entry.name.slice(0, 3).toUpperCase()}
                       </span>
                       <div className="min-w-0 flex-1">
@@ -685,12 +683,12 @@ export default function Results() {
                         </p>
                       </div>
                       {entry.local && (
-                        <span className="shrink-0 rounded-full bg-keleshek-purple-glow px-2.5 py-1 text-[11px] font-bold text-keleshek-purple-dark">
+                        <span className="shrink-0 rounded-full border border-keleshek-purple/20 bg-keleshek-purple-glow px-2.5 py-1 text-xs font-bold text-keleshek-purple-dark">
                           {t('Qoraqalpoqiston')}
                         </span>
                       )}
                       {entry.linked ? (
-                        <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                        <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                           {t('Kasb bilan bog‘langan')}
                         </span>
                       ) : (
@@ -704,7 +702,7 @@ export default function Results() {
                         {entry.programs.map(program => (
                           <span
                             key={program}
-                            className="rounded-full border border-keleshek-border bg-keleshek-surface px-2.5 py-1 text-[11px] font-semibold text-keleshek-ink"
+                            className="rounded-full border border-keleshek-border bg-keleshek-surface px-2.5 py-1 text-xs font-semibold text-keleshek-ink"
                           >
                             {program}
                           </span>
@@ -714,7 +712,7 @@ export default function Results() {
                   </div>
                 ))
               ) : (
-                <p className="rounded-3xl bg-white px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
+                <p className="rounded-3xl border border-dashed border-keleshek-border bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
                   {t('Bu kasb uchun hali birorta OTM bog‘lanmagan.')}
                 </p>
               )}
@@ -727,19 +725,19 @@ export default function Results() {
             </Link>
           </div>
 
-          <div className="glass flex flex-col justify-between rounded-5xl bg-white/70 p-6">
+          <div className="clay clay-flat flex flex-col justify-between rounded-4xl bg-white p-6">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
-                <Users size={14} className="text-keleshek-purple" />
+                <Users size={14} className="text-keleshek-purple-dark" />
                 {t('Mentor bilan maslahat')}
               </div>
               <div className="mt-4 space-y-3">
                 {recommendedMentors.length > 0 ? recommendedMentors.map(m => (
-                  <div key={m.id} className="flex items-center gap-3 rounded-3xl bg-white px-4 py-3">
+                  <div key={m.id} className="flex items-center gap-3 rounded-3xl border border-keleshek-border bg-keleshek-surface px-4 py-3">
                     {m.avatarUrl ? (
                       <img src={m.avatarUrl} alt={m.name} className="h-10 w-10 shrink-0 rounded-full object-cover" />
                     ) : (
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-keleshek-purple-glow text-xs font-bold text-keleshek-purple-dark">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-keleshek-purple/20 bg-keleshek-purple-glow text-xs font-bold text-keleshek-purple-dark">
                         {mentorInitials(m.name) || '—'}
                       </div>
                     )}
@@ -754,7 +752,7 @@ export default function Results() {
                     </Link>
                   </div>
                 )) : (
-                  <p className="rounded-3xl bg-white px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
+                  <p className="rounded-3xl border border-dashed border-keleshek-border bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
                     {mentorNotice ?? t('Hozircha bu yo‘nalishda mentor profili yo‘q — AI Mentor darhol javob beradi.')}
                   </p>
                 )}

@@ -130,4 +130,33 @@ export const market: Record<string, string> = {
   '{category} · {price}': '{category} · {price}',
   'saqlangan identifikator: {id}': 'сохранённый идентификатор: {id}',
   'Saqlangan ro\'yxat tizimga kirilganda \'saved_courses\' jadvaliga yoziladi; backend sozlanmagan bo\'lsa shu brauzerda qoladi.': 'После входа сохранённый список записывается в таблицу `saved_courses`; если бэкенд не настроен, он остаётся в этом браузере.',
+
+  // Bo'sh qolgan kalitlar (i18n-merge --check + .cache/i18n-missing-ru.json).
+  "To'lov administrator tasdig'i bilan ochiladi": 'Открывается после подтверждения администратором',
+  "{amount} so'mlik to'lov so'rovi yuborildi — pul hali yechilmadi. Tasdiqlangach darslar ochiladi.":
+    'Запрос на оплату на {amount} сум отправлен — деньги ещё не списаны. После подтверждения уроки откроются.',
+  "To'lov hisobingizga bog'lanadi, shuning uchun avval kiring. Pul administrator tasdiqlaguncha yechilmaydi.":
+    'Оплата привязана к вашему аккаунту, поэтому сначала войдите. Деньги не спишутся, пока администратор не подтвердит.',
+  '«{plan}» — {amount}.': 'Тариф «{plan}» — {amount}.',
+  "Pul hali yechilmagan va obuna hali yoqilmagan — holat to'lov tasdiqlangach yangilanadi.":
+    'Деньги ещё не списаны и подписка не активирована — статус обновится после подтверждения оплаты.',
+  'Davom etish uchun tizimga kiring. Pul yechilmadi.': 'Войдите, чтобы продолжить. Деньги не списаны.',
+  "Pul yechilmadi — qayta urinib ko'ring.": 'Деньги не списаны — попробуйте ещё раз.',
+  "To'lov vaqtincha mavjud emas": 'Оплата временно недоступна',
+  "«{plan}» hozir yoqilmaydi. Pul yechilmadi va obuna yaratilmadi.":
+    'Тариф «{plan}» сейчас недоступен. Деньги не списаны, подписка не создана.',
+  "To'lov vaqtincha mavjud emas — pul yechilmadi va obuna yoqilmadi.":
+    'Оплата временно недоступна — деньги не списаны, подписка не активирована.',
+  'Hozir ishlayotgan barcha imkoniyatlar Asosiy tarifda bepul. Premium — tez orada.':
+    'Все доступные сейчас возможности бесплатны на базовом тарифе. Premium — скоро.',
+  'Hozir ishlayotgan barcha imkoniyatlar bepul. Premium — tez orada.':
+    'Все доступные сейчас возможности бесплатны. Premium — скоро.',
+  "To'lov vaqtincha mavjud emas. Kartangizdan pul yechilmaydi va obuna yoqilmaydi. Kasb testi, tahlil, yo'l xaritasi va bepul kurslar Asosiy tarifda ishlaydi.":
+    'Оплата временно недоступна. С карты ничего не спишется, подписка не активируется. Тест на профессию, анализ, маршрут и бесплатные курсы работают на базовом тарифе.',
+  "Narx hozircha ko'rsatilmagan — to'lov mavjud emas.": 'Цена пока не указана — оплата недоступна.',
+  "Hozircha yoqib bo'lmaydi — to'lov vaqtincha mavjud emas.": 'Включить пока нельзя — оплата временно недоступна.',
+  "Karta talab qilinmaydi. Kasb testi, AI tahlili va yo'l xaritasi bepul.":
+    'Карта не требуется. Тест на профессию, AI-анализ и маршрут — бесплатно.',
+  "To'lov vaqtincha mavjud emas.": 'Оплата временно недоступна.',
+  'To\'lov tasdiqlangach darslar ochiladi.': 'Уроки откроются после подтверждения оплаты.',
 };

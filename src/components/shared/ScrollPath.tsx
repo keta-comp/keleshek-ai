@@ -12,7 +12,7 @@ import {
 /**
  * Bosh sahifa bo‘ylab tepadan pastgacha cho‘ziluvchan ikki paralle «yo‘l» —
  * chap va o‘ng tomonlarda simmetrik, scroll bosqichida o‘zlari bilan
- * chizilib boradi, bekatlarda yorug‘ nuqtalar yonadi. Dekorativ:
+ * chizilib boradi, bekatlarda nuqtalar ochiladi. Dekorativ:
  * aria-hidden, pointer-events yo‘q, matn ostida.
  *
  * SVG viewBox 0 0 100 1000 + preserveAspectRatio="none": yo‘llar foizli
@@ -66,12 +66,12 @@ function StopDot({ progress, at, point }: { progress: MotionValue<number>; at: n
       }}
       className="absolute h-3 w-3"
     >
-      <span className="block h-2 w-2 translate-x-0.5 translate-y-0.5 rounded-full bg-white shadow-[0_0_0_3px_rgba(91,61,245,0.28)]" />
+      <span className="block h-2 w-2 translate-x-0.5 translate-y-0.5 rounded-full border-2 border-keleshek-purple-dark bg-white" />
     </motion.span>
   );
 }
 
-/** Yo‘l «boshi» — scroll bosqichi bilan siljiydigan yorug‘ nuqta. */
+/** Yo‘l «boshi» — scroll bosqichi bilan siljiydigan belgi nuqtasi. */
 function HeadDot({
   progress,
   pointsRef,
@@ -96,8 +96,7 @@ function HeadDot({
       style={{ left, top, opacity, marginLeft: -9, marginTop: -9 }}
       className="absolute h-[18px] w-[18px]"
     >
-      <span className="absolute inset-0 rounded-full bg-keleshek-purple/35 blur-[7px]" />
-      <span className="absolute inset-[4px] rounded-full bg-keleshek-purple-dark shadow-[0_0_14px_rgba(91,61,245,0.85)]" />
+      <span className="absolute inset-[3px] rounded-full border-2 border-white bg-keleshek-purple-dark" />
     </motion.span>
   );
 }
@@ -145,13 +144,6 @@ export default function ScrollPath({ targetRef }: { targetRef: RefObject<HTMLEle
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
       <svg className="h-full w-full" viewBox={`0 0 100 ${VIEW_H}`} preserveAspectRatio="none" fill="none">
-        <defs>
-          <linearGradient id="scroll-path-grad" x1="0" y1="0" x2="0" y2={VIEW_H} gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#a08bff" />
-            <stop offset="55%" stopColor="#7c5cff" />
-            <stop offset="100%" stopColor="#5b3df5" />
-          </linearGradient>
-        </defs>
         {SIDE_PATHS.map((d, i) => (
           <g key={i}>
             <motion.path
@@ -159,7 +151,7 @@ export default function ScrollPath({ targetRef }: { targetRef: RefObject<HTMLEle
                 pathRefs.current[i] = el;
               }}
               d={d}
-              stroke="url(#scroll-path-grad)"
+              stroke="#7c5cff"
               strokeWidth={9}
               strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
@@ -168,7 +160,7 @@ export default function ScrollPath({ targetRef }: { targetRef: RefObject<HTMLEle
             />
             <motion.path
               d={d}
-              stroke="url(#scroll-path-grad)"
+              stroke="#5b3df5"
               strokeWidth={2.5}
               strokeLinecap="round"
               vectorEffect="non-scaling-stroke"

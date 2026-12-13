@@ -48,14 +48,14 @@ export default function Careers() {
         </Link>
       </div>
 
-      <div className="glass flex flex-wrap items-center gap-3 rounded-4xl p-3">
-        <label className="flex min-w-[240px] flex-1 items-center gap-2 rounded-2xl bg-white px-3.5 py-2.5">
+      <div className="flex flex-wrap items-center gap-3 rounded-4xl border border-keleshek-border bg-white p-3">
+        <label className="flex min-w-[240px] flex-1 items-center gap-2 rounded-2xl border border-keleshek-border bg-keleshek-surface px-3.5 py-2.5 transition-colors focus-within:border-keleshek-purple-dark focus-within:bg-white">
           <Search size={16} className="text-keleshek-muted" />
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder={t("Kasb nomi yoki kalit so'z bo'yicha qidirish")}
-            className="w-full bg-transparent text-sm text-keleshek-ink outline-none placeholder:text-keleshek-muted/70"
+            className="w-full bg-transparent text-sm text-keleshek-ink outline-none placeholder:text-keleshek-muted"
           />
         </label>
         <div className="flex flex-wrap gap-1.5">
@@ -63,10 +63,11 @@ export default function Careers() {
             <button
               key={cat}
               onClick={() => setCategory(cat)}
-              className={`rounded-full px-3.5 py-2 text-xs font-medium transition-all ${
+              aria-pressed={category === cat}
+              className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
                 category === cat
-                  ? 'bg-keleshek-purple-dark text-white shadow-depth-sm'
-                  : 'bg-white text-keleshek-muted hover:text-keleshek-ink'
+                  ? 'border-keleshek-purple-dark bg-keleshek-purple-dark text-white'
+                  : 'border-keleshek-border bg-keleshek-surface text-keleshek-muted hover:border-keleshek-purple/40 hover:text-keleshek-ink'
               }`}
             >
               {t(cat)}
@@ -80,7 +81,7 @@ export default function Careers() {
           <Link
             key={career.id}
             to={`/kasblar/${career.slug}`}
-            className="glass group flex flex-col overflow-hidden rounded-5xl transition-transform hover:-translate-y-1"
+            className="clay group flex flex-col overflow-hidden rounded-4xl border border-keleshek-border bg-white"
           >
             <div className="relative h-36 overflow-hidden">
               <img
@@ -89,13 +90,13 @@ export default function Careers() {
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-keleshek-purple-dark backdrop-blur">
+              <span className="absolute left-3 top-3 rounded-full border border-keleshek-border bg-white px-2.5 py-1 text-xs font-semibold text-keleshek-purple-dark">
                 {t(career.category)}
               </span>
             </div>
             <div className="flex flex-1 flex-col gap-3 p-5">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-keleshek-purple-glow text-xl">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-keleshek-purple/20 bg-keleshek-purple-glow text-xl">
                   {career.icon}
                 </span>
                 <div>
@@ -106,7 +107,7 @@ export default function Careers() {
               <p className="line-clamp-2 text-sm leading-relaxed text-keleshek-muted">{t(career.description)}</p>
               <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-keleshek-muted">
                 <span className="flex items-center gap-1.5">
-                  <Wallet size={13} className="text-keleshek-purple" />
+                  <Wallet size={13} className="text-keleshek-purple-dark" />
                   {salaryRangeLabel(career.salary)}
                 </span>
                 <span className="flex items-center gap-1.5 capitalize">
@@ -120,7 +121,7 @@ export default function Careers() {
       </div>
 
       {filtered.length === 0 && (
-        <div className="glass rounded-5xl p-10 text-center">
+        <div className="clay clay-flat rounded-4xl border border-dashed border-keleshek-border bg-white p-10 text-center">
           <p className="font-display text-lg font-bold text-keleshek-ink">{t('Hech narsa topilmadi')}</p>
           <p className="mt-1 text-sm text-keleshek-muted">{t("Boshqa kalit so'z yoki toifa bilan qidirib ko'ring.")}</p>
         </div>

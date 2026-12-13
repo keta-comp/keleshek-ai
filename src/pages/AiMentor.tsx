@@ -104,7 +104,7 @@ export default function AiMentor() {
       </div>
 
       {showHistory && conversations.length > 1 && (
-        <div className="glass rounded-4xl bg-white/70 p-3">
+        <div className="rounded-4xl border border-keleshek-border bg-white p-3">
           <div className="flex flex-wrap gap-2">
             {conversations.map(c => (
               <button
@@ -264,7 +264,7 @@ export default function AiMentor() {
             )}
           </div>
 
-          <div className="glass rounded-4xl bg-white/70 p-5">
+          <div className="rounded-4xl border border-keleshek-border bg-white p-5">
             <h2 className="font-display text-sm font-bold text-keleshek-ink">{t('Bundan boshlang')}</h2>
             <div className="mt-3 space-y-2">
               {chips.map(chip => (

@@ -178,7 +178,7 @@ export const roleDashboards: Record<string, string> = {
   "{count} qoralama": "{count} dana qaralama",
   "Tayyorlik nazorati": "Tayyarlıq nazoratı",
   "Kursni o'quvchiga ochish uchun": "Kurstı oqıwshıǵa ashıw ushın",
-  "Tez amallar": "Tez amallar",
+  "Tez amallar": "Tez ámeller",
   "Birinchi qoralamani tahrirlash": "Birinshi qaralamanı óńlew",
   "To'lov so'rovi yuborish": "Tólem sorawı jiberiw",
   "Kasbiy profilni to'ldirish": "Kásipik profildi tolıqtırıw",
@@ -221,4 +221,11 @@ export const roleDashboards: Record<string, string> = {
   "Katalogda ochiq kurs bor": "Katalogda ashıq kurs bar",
   "E'lon qilingan kurs admin tasdig'idan o'tmasa katalogda ko'rinmaydi.":
     "Jarıya qılınǵan kurs admin tastıyıǵınan ótpese katalogda kórilmeydi.",
+
+  // Ustaz paneli: sorawlar hám kurs jaratıw
+  "So'rov yozuvlari yo'q.": 'Soraw jazıları joq.',
+  "Kurs yaratib, modul va darslarni qo'shing.": 'Kurs jaratıp, modul hám sabaqlar qosıń.',
+  "So'rov yuborildi — administrator ko'rib chiqishida.":
+    'Soraw jiberildi — ádmin kózden keshiriwinde.',
+  "Mavjud summa: {amount}": 'Bar bolǵan soma: {amount}',
 };

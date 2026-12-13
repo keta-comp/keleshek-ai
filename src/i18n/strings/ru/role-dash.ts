@@ -133,4 +133,12 @@ export const roleDash: Record<string, string> = {
   'Kasbiy profil to\'ldirilgach mentor kartasi ochiladi, o\'quvchilar esa «Mentorlar» sahifasidan siz bilan bog\'lanish ma\'lumotlarini nusxalaydi.': 'Когда профессиональный профиль заполнен, карточка наставника открывается, а ученики копируют контакты со страницы «Наставники».',
   'Kasbiy sarlavha serverda: {headline}': 'Профессиональный заголовок на сервере: {headline}',
   '{name}!': '{name}!',
+
+  // Bo'sh qolgan kalitlar (i18n-merge --check + .cache/i18n-missing-ru.json).
+  "So'rov yuborildi — administrator ko'rib chiqishida.": 'Запрос отправлен — администратор рассматривает его.',
+  "Video faylni yuklab bo'lmadi — URL'ini qo'lda kiriting.": 'Файл видео не удалось загрузить — вставьте URL вручную.',
+  "Fayl yuklandi — «Darsni qo'shish» bosilsa darsga biriktiriladi.":
+    'Файл загружен — он прикрепится к уроку, когда вы нажмёте «Добавить урок».',
+  'Mavjud summa: {amount}': 'Доступная сумма: {amount}',
+  "Kurs yaratib, modul va darslarni qo'shing.": 'Создайте курс и добавьте модули и уроки.',
 };

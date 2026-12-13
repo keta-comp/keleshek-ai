@@ -344,14 +344,14 @@ export default function AIAnalysis() {
       )}
 
       {scoring.notes.length > 0 && (
-        <div className="glass rounded-3xl bg-white/70 px-5 py-4">
+        <div className="clay clay-flat rounded-4xl bg-white px-5 py-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
             {t('Natiyaga oid eslatmalar')}
           </p>
           <ul className="mt-2 space-y-1.5 text-sm text-keleshek-ink">
             {scoring.notes.map(n => (
               <li key={n} className="flex gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-keleshek-purple" />
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-keleshek-purple-dark" />
                 {n}
               </li>
             ))}
@@ -360,27 +360,26 @@ export default function AIAnalysis() {
       )}
 
       <div className="grid gap-5 xl:grid-cols-[1fr_0.85fr]">
-        <div className="clay relative overflow-hidden rounded-5xl bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep p-7 text-white">
-          <div className="halo pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/[0.12] blur-3xl" />
-          <div className="relative">
+        <div className="relative overflow-hidden rounded-4xl bg-keleshek-purple-deep p-7 text-white">
+                    <div className="relative">
             <div className="flex items-end gap-5">
-              <p className="font-display text-7xl font-extrabold leading-none">{top.score}%</p>
+              <p className="font-display text-7xl font-extrabold leading-none tabular-nums tracking-tight">{top.score}%</p>
               <div className="pb-2">
-                <p className="text-xs uppercase tracking-wider text-white/95">{t('moslik')}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-white">{t('moslik')}</p>
                 <p className="font-display text-2xl font-bold">{t(top.career.title)}</p>
               </div>
             </div>
-            <div className="mt-6 h-2 overflow-hidden rounded-full bg-white/25">
+            <div className="mt-6 h-2 overflow-hidden rounded-full bg-white/20">
               <div className="h-full rounded-full bg-white" style={{ width: `${top.score}%` }} />
             </div>
-            <p className="mt-6 max-w-md text-sm leading-relaxed text-white/85">
+            <p className="mt-6 max-w-md text-sm leading-relaxed text-white">
               {isTestDone
                 ? (report?.personality_summary ?? top.matchReasons[0] ?? t(top.career.description))
                 : t('Siz {n} ta savolga javob bergansiz — moslik bali hali hisoblanmagan. Testni yakunlang.', { n: scoring?.answeredCount ?? 0 })}
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {(scoring.strengths.length ? scoring.strengths : [top.career.category]).slice(0, 4).map(s => (
-                <span key={s} className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium text-white">
+                <span key={s} className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-medium text-white">
                   {t(s)}
                 </span>
               ))}
@@ -388,7 +387,7 @@ export default function AIAnalysis() {
           </div>
         </div>
 
-        <div className="glass rounded-5xl bg-white/70 p-6">
+        <div className="clay clay-flat rounded-4xl bg-white p-6">
           <h2 className="font-display text-lg font-bold text-keleshek-ink">{t('RIASEC profilingiz')}</h2>
           <div className="mt-2 flex justify-center">
             <RadarChart axes={radar} size={330} />
@@ -407,8 +406,8 @@ export default function AIAnalysis() {
             const Icon = [Brain, Target, Lightbulb][i % 3];
             const headline = reason.split('.')[0];
             return (
-              <div key={reason} className="clay rounded-4xl bg-white p-5">
-                <span className="clay-icon flex h-11 w-11 items-center justify-center rounded-2xl bg-keleshek-purple-glow text-keleshek-purple-dark">
+              <div key={reason} className="clay clay-flat rounded-4xl bg-white p-5">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-keleshek-purple/20 bg-keleshek-purple-glow text-keleshek-purple-dark">
                   <Icon size={19} />
                 </span>
                 <p className="mt-4 text-sm font-bold text-keleshek-ink">
@@ -422,9 +421,9 @@ export default function AIAnalysis() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <div className="clay rounded-5xl bg-white p-6">
+        <div className="clay clay-flat rounded-4xl bg-white p-6">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
-            <Briefcase size={14} className="text-keleshek-purple" />
+            <Briefcase size={14} className="text-keleshek-purple-dark" />
             {t("Keyingi yo'nalishlar")}
           </div>
           <div className="mt-4 space-y-3">
@@ -432,7 +431,7 @@ export default function AIAnalysis() {
               <Link
                 key={c.career.slug}
                 to={`${ROUTES.careers}/${c.career.slug}`}
-                className="flex items-center gap-4 rounded-3xl bg-keleshek-surface p-4 transition hover:bg-keleshek-purple-glow"
+                className="flex items-center gap-4 rounded-3xl border border-keleshek-border bg-keleshek-surface p-4 transition-colors hover:border-keleshek-purple/40 hover:bg-keleshek-purple-glow"
               >
                 <div className="flex-1">
                   <p className="text-sm font-semibold text-keleshek-ink">{t(c.career.title)}</p>
@@ -441,7 +440,7 @@ export default function AIAnalysis() {
                 <div className="text-right">
                   <p className="font-display text-lg font-bold text-keleshek-purple-dark">{c.score}%</p>
                   <div className="mt-1 h-1.5 w-20 overflow-hidden rounded-full bg-white">
-                    <div className="h-full rounded-full bg-keleshek-purple" style={{ width: `${c.score}%` }} />
+                    <div className="h-full rounded-full bg-keleshek-purple-dark" style={{ width: `${c.score}%` }} />
                   </div>
                 </div>
               </Link>
@@ -449,20 +448,20 @@ export default function AIAnalysis() {
           </div>
         </div>
 
-        <div className="glass rounded-5xl bg-white/70 p-6">
+        <div className="clay clay-flat rounded-4xl bg-white p-6">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
-            <TrendingUp size={14} className="text-keleshek-purple" />
+            <TrendingUp size={14} className="text-keleshek-purple-dark" />
             {t('Kasb kartasi')}
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-3xl bg-white p-4 shadow-depth-sm">
-              <p className="text-xs text-keleshek-muted">{t('Maosh oralig‘i')}</p>
+            <div className="rounded-3xl border border-keleshek-border bg-keleshek-surface p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Maosh oralig‘i')}</p>
               <p className="mt-1 font-display text-lg font-extrabold text-keleshek-ink">
                 {salaryRangeLabel(top.career.salary)}
               </p>
             </div>
-            <div className="rounded-3xl bg-white p-4 shadow-depth-sm">
-              <p className="text-xs text-keleshek-muted">{t('Bozordagi talab')}</p>
+            <div className="rounded-3xl border border-keleshek-border bg-keleshek-surface p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Bozordagi talab')}</p>
               <p className="mt-1 font-display text-lg font-extrabold text-keleshek-ink">
                 {DEMAND_LABEL[top.career.demand]
                   ? t(DEMAND_LABEL[top.career.demand])
@@ -495,9 +494,9 @@ export default function AIAnalysis() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
-        <div className="clay rounded-5xl bg-white p-6">
+        <div className="clay clay-flat rounded-4xl bg-white p-6">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
-            <GraduationCap size={14} className="text-keleshek-purple" />
+            <GraduationCap size={14} className="text-keleshek-purple-dark" />
             {t('Tavsiya etilgan OTMlar')}
           </div>
           {matchedUniversities.length === 0 ? (
@@ -507,8 +506,8 @@ export default function AIAnalysis() {
           ) : (
             <div className="mt-4 space-y-3">
               {matchedUniversities.map(u => (
-                <div key={u.name} className="flex items-center gap-4 rounded-3xl bg-keleshek-surface p-4">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white font-display text-sm font-extrabold text-keleshek-purple-dark shadow-depth-sm">
+                <div key={u.name} className="flex items-center gap-4 rounded-3xl border border-keleshek-border bg-keleshek-surface p-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-keleshek-border bg-white font-display text-sm font-extrabold text-keleshek-purple-dark">
                     {u.name
                       .split(' ')
                       .filter(w => w.length > 2)
@@ -533,9 +532,9 @@ export default function AIAnalysis() {
           )}
         </div>
 
-        <div className="glass rounded-5xl bg-white/70 p-6">
+        <div className="clay clay-flat rounded-4xl bg-white p-6">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
-            <BookOpen size={14} className="text-keleshek-purple" />
+            <BookOpen size={14} className="text-keleshek-purple-dark" />
             {report?.generated_by && report.generated_by !== 'rules'
               ? t('AI hisoboti')
               : t('Javoblaringiz asosidagi qoidali tahlil')}
@@ -549,7 +548,7 @@ export default function AIAnalysis() {
               {(report.soft_skills ?? []).length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {(report.soft_skills ?? []).map(s => (
-                    <span key={s} className="rounded-full bg-white px-3 py-1.5 text-xs shadow-depth-sm">
+                    <span key={s} className="rounded-full border border-keleshek-border bg-keleshek-surface px-3 py-1.5 text-xs text-keleshek-ink">
                       {s}
                     </span>
                   ))}
@@ -582,8 +581,7 @@ export default function AIAnalysis() {
         </div>
       </div>
 
-      <div className="clay relative overflow-hidden rounded-5xl bg-white p-6">
-        <div className="halo pointer-events-none absolute -left-10 -bottom-14 h-40 w-40 rounded-full bg-keleshek-purple/20 blur-3xl" />
+      <div className="clay clay-flat rounded-4xl bg-white p-6">
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-display text-lg font-bold text-keleshek-ink">{t('Xulosa haqiqiy rejaga aylansin')}</h2>

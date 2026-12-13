@@ -163,7 +163,7 @@ export default function NotificationBell() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="glass absolute right-0 top-full z-50 mt-2 max-h-[min(70vh,540px)] w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-3xl bg-white/95 shadow-depth-lg"
+            className="absolute right-0 top-full z-50 mt-2 max-h-[min(70vh,540px)] w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-keleshek-border bg-white shadow-card"
           >
             <div className="flex items-center justify-between border-b border-keleshek-border px-4 py-3">
               <div>

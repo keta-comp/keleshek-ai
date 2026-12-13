@@ -38,9 +38,9 @@ export default function CertificateVerify() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-12 pt-24 sm:px-6">
-      <div className="clay rounded-5xl bg-white p-8">
+      <div className="clay clay-flat rounded-4xl bg-white p-8">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-keleshek-purple-glow text-keleshek-purple-dark">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-keleshek-purple/20 bg-keleshek-purple-glow text-keleshek-purple-dark">
             <Award size={20} />
           </span>
           <div>
@@ -54,7 +54,7 @@ export default function CertificateVerify() {
         {state === 'loading' && <LoadingState label={t('Tekshirilmoqda...')} />}
 
         {state === 'offline' && (
-          <div className="mt-6 rounded-3xl bg-amber-50 p-5 text-sm leading-relaxed text-amber-900">
+          <div className="mt-6 rounded-3xl border border-amber-200 bg-amber-50 p-5 text-sm leading-relaxed text-amber-900">
             <p className="flex items-center gap-2 font-semibold">
               <ShieldAlert size={16} /> {t('Tasdiq natijasi berilmadi')}
             </p>
@@ -67,7 +67,7 @@ export default function CertificateVerify() {
         )}
 
         {state === 'ready' && result && !result.valid && (
-          <div className="mt-6 rounded-3xl bg-keleshek-surface p-5 text-sm leading-relaxed text-keleshek-ink">
+          <div className="mt-6 rounded-3xl border border-keleshek-border bg-keleshek-surface p-5 text-sm leading-relaxed text-keleshek-ink">
             <p className="font-semibold">{t('Bunday raqam bilan sertifikat topilmadi.')}</p>
             <p className="mt-2 text-keleshek-muted">
               {t('Raqamni koʻchirib olishda birorta belgi tushib qolgan boʻlishi mumkin. Toʻgʻri raqam sertifikat egasining «Sertifikatlarim» sahifasida turadi.')}
@@ -87,7 +87,7 @@ export default function CertificateVerify() {
             />
             <CertificateActions />
 
-            <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+            <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
               <BadgeCheck size={14} /> {t('Raqam maʼlumot bazasida topildi')}
             </p>
             <dl className="mt-5 space-y-3 text-sm">

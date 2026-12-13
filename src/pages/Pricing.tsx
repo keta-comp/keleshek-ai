@@ -123,7 +123,7 @@ function Notice({ plan, data }: { plan: string; data: CheckoutResult }) {
   if (data.ok && data.kind === 'pending') {
     return (
       <div>
-        <p className="font-semibold text-[#0B0B12]">{t("To'lov navbatga qo'yildi — tasdiqlanmagan")}</p>
+        <p className="font-semibold text-keleshek-ink">{t("To'lov navbatga qo'yildi — tasdiqlanmagan")}</p>
         <p className="mt-1 text-[13.5px] leading-relaxed text-keleshek-muted">
           {t('«{plan}» — {amount}.', { plan: t(plan), amount: formatMoney(data.amount) })}{' '}
           {t("Pul hali yechilmagan va obuna hali yoqilmagan — holat to'lov tasdiqlangach yangilanadi.")}
@@ -135,13 +135,13 @@ function Notice({ plan, data }: { plan: string; data: CheckoutResult }) {
   if (!data.ok && data.kind === 'auth_required') {
     return (
       <div>
-        <p className="font-semibold text-[#0B0B12]">{t('Avval tizimga kiring')}</p>
+        <p className="font-semibold text-keleshek-ink">{t('Avval tizimga kiring')}</p>
         <p className="mt-1 text-[13.5px] leading-relaxed text-keleshek-muted">
           {t("Davom etish uchun tizimga kiring. Pul yechilmadi.")}
         </p>
         <Link
           to={`${ROUTES.auth}?redirect=${ROUTES.pricing}`}
-          className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#5B3DF5] hover:underline"
+          className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-keleshek-purple-dark hover:underline"
         >
           {t("Kirish yoki ro'yxatdan o'tish")}
           <ArrowRight size={14} />
@@ -153,7 +153,7 @@ function Notice({ plan, data }: { plan: string; data: CheckoutResult }) {
   if (!data.ok && data.kind === 'insert_failed') {
     return (
       <div>
-        <p className="font-semibold text-[#0B0B12]">{t('Ma\'lumotni saqlab bo\'lmadi')}</p>
+        <p className="font-semibold text-keleshek-ink">{t('Ma\'lumotni saqlab bo\'lmadi')}</p>
         <p className="mt-1 text-[13.5px] leading-relaxed text-keleshek-muted">
           {t('Pul yechilmadi — qayta urinib ko\'ring.')}
         </p>
@@ -163,7 +163,7 @@ function Notice({ plan, data }: { plan: string; data: CheckoutResult }) {
 
   return (
     <div>
-      <p className="font-semibold text-[#0B0B12]">{t("To'lov vaqtincha mavjud emas")}</p>
+      <p className="font-semibold text-keleshek-ink">{t("To'lov vaqtincha mavjud emas")}</p>
       <p className="mt-1 text-[13.5px] leading-relaxed text-keleshek-muted">
         {t("«{plan}» hozir yoqilmaydi. Pul yechilmadi va obuna yaratilmadi.", { plan: t(plan) })}
       </p>
@@ -200,16 +200,16 @@ export default function Pricing() {
   return (
     <div className="pt-16 min-h-screen bg-white">
       {/* Hero */}
-      <section className="py-20 bg-gradient-to-b from-[#F4F0FF] to-white text-center">
+      <section className="border-b border-keleshek-border bg-keleshek-surface py-20 text-center">
         <div className="max-w-3xl mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <span className="inline-block bg-[#F4F0FF] text-[#5B3DF5] text-sm font-medium px-4 py-1.5 rounded-full mb-6 border border-[#7C5CFF]/20">
+            <p className="mb-5 text-xs font-semibold uppercase tracking-wider text-keleshek-purple-dark">
               {t('Narxlar')}
-            </span>
-            <h1 className="text-5xl font-bold text-[#0B0B12] mb-6 leading-tight">
+            </p>
+            <h1 className="text-5xl font-bold text-keleshek-ink mb-6 leading-tight">
               {t("O'zingizga mos tarifni tanlang")}
             </h1>
             <p className="text-keleshek-muted text-lg">
@@ -225,13 +225,13 @@ export default function Pricing() {
           {!isPaymentProviderConfigured && (
             <div
               role="status"
-              className="mb-10 flex items-start gap-3 rounded-2xl border border-[#ECECF1] bg-[#F4F0FF] p-5"
+              className="mb-10 flex items-start gap-3 rounded-2xl border border-keleshek-border bg-white p-5"
             >
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#5B3DF5]">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-keleshek-purple-glow text-keleshek-purple-dark">
                 <Lock size={16} />
               </span>
               <div className="text-left">
-                <p className="font-semibold text-[#0B0B12]">{t('Premium hozircha sotilmaydi')}</p>
+                <p className="font-semibold text-keleshek-ink">{t('Premium hozircha sotilmaydi')}</p>
                 <p className="mt-1 text-[13.5px] leading-relaxed text-keleshek-muted">
                   {t(
                     "To'lov vaqtincha mavjud emas. Kartangizdan pul yechilmaydi va obuna yoqilmaydi. Kasb testi, tahlil, yo'l xaritasi va bepul kurslar Asosiy tarifda ishlaydi.",
@@ -241,88 +241,86 @@ export default function Pricing() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {plans.map((plan, i) => (
               <motion.div
                 key={plan.name}
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.15 }}
-                className={`relative rounded-3xl p-8 flex flex-col ${
+                className={`relative flex flex-col rounded-3xl bg-white p-8 ${
                   plan.highlight
-                    ? 'bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep text-white [border-image:linear-gradient(135deg,#7C5CFF,#5B3DF5)_1] border-4'
-                    : 'bg-[#FAFAFC] border-2 border-[#ECECF1]'
+                    ? 'border-2 border-keleshek-purple-dark'
+                    : 'border border-keleshek-border'
                 }`}
               >
                 {plan.highlight && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-white text-[#5B3DF5] text-xs font-bold px-4 py-1.5 rounded-full shadow-lg flex items-center gap-1.5">
-                    <Sparkles size={12} />
-                    {t('Rejadagi tarif')}
+                  <div className="mb-3">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-keleshek-purple-dark px-3 py-1 text-[12.5px] font-bold text-white">
+                      <Sparkles size={12} />
+                      {t('Rejadagi tarif')}
+                    </span>
                   </div>
                 )}
 
-                <h3 className={`text-2xl font-bold mb-2 ${plan.highlight ? 'text-white' : 'text-[#0B0B12]'}`}>
+                <h3 className="text-2xl font-bold mb-2 text-keleshek-ink">
                   {t(plan.name)}
                 </h3>
-                <p className={`text-sm mb-6 ${plan.highlight ? 'text-white/90' : 'text-keleshek-muted'}`}>
+                <p className="text-sm mb-6 text-keleshek-muted">
                   {t(plan.description)}
                 </p>
 
-                <div className="mb-8">
+                <div className="mb-8 border-t border-keleshek-border pt-6">
                   <div className="mb-2">
                     {plan.priceUnknown ? (
-                      <div className={`text-4xl font-bold ${plan.highlight ? 'text-white' : 'text-[#0B0B12]'}`}>
+                      <div className="font-display text-4xl font-extrabold tracking-tight text-keleshek-ink">
                         —
                       </div>
                     ) : plan.amount === 0 ? (
-                      <div className={`text-4xl font-bold ${plan.highlight ? 'text-white' : 'text-[#0B0B12]'}`}>
+                      <div className="font-display text-4xl font-extrabold tracking-tight text-keleshek-ink">
                         {t('Bepul')}
                       </div>
                     ) : (
                       <div className="flex items-baseline gap-1.5">
-                        <span className={`text-4xl font-bold ${plan.highlight ? 'text-white' : 'text-[#0B0B12]'}`}>
+                        <span className="font-display text-4xl font-extrabold tracking-tight text-keleshek-ink">
                           {formatNumber(plan.amount)}
                         </span>
-                        <span className={`text-sm ${plan.highlight ? 'text-white/90' : 'text-keleshek-muted'}`}>
+                        <span className="text-sm text-keleshek-muted">
                           {t("so'm / oy")}
                         </span>
                       </div>
                     )}
                   </div>
                   {plan.priceUnknown && (
-                    <p className={`text-[12.5px] ${plan.highlight ? 'text-white/85' : 'text-keleshek-muted'}`}>
+                    <p className="text-[12.5px] text-keleshek-muted">
                       {t("Narx hozircha ko'rsatilmagan — to'lov mavjud emas.")}
                     </p>
                   )}
                   {plan.highlight && !plan.priceUnknown && !isPaymentProviderConfigured && (
-                    <p className="text-[12.5px] text-white/85">
+                    <p className="text-[12.5px] text-keleshek-muted">
                       {t("Hozircha yoqib bo'lmaydi — to'lov vaqtincha mavjud emas.")}
                     </p>
                   )}
                 </div>
 
-                <ul className="space-y-4 mb-10 flex-1">
+                <ul className="mb-10 flex-1 divide-y divide-keleshek-border">
                   {plan.features.map((feature) => (
-                    <li key={feature.label} className="flex items-start gap-3">
+                    <li key={feature.label} className="flex items-start gap-3 py-3">
                       {feature.state === 'live' ? (
                         <CheckCircle2
                           size={18}
-                          className={`flex-shrink-0 mt-0.5 ${plan.highlight ? 'text-white' : 'text-emerald-500'}`}
+                          className="flex-shrink-0 mt-0.5 text-emerald-600"
                         />
                       ) : (
                         <Clock
                           size={18}
-                          className={`flex-shrink-0 mt-0.5 ${plan.highlight ? 'text-white/85' : 'text-keleshek-purple'}`}
+                          className="flex-shrink-0 mt-0.5 text-keleshek-purple-dark"
                         />
                       )}
-                      <span className={`text-sm ${plan.highlight ? 'text-white' : 'text-[#0B0B12]'}`}>
+                      <span className="text-sm text-keleshek-ink">
                         {t(feature.label)}
                         {feature.state === 'planned' && (
-                          <span
-                            className={`ml-2 rounded-full px-2 py-0.5 text-[12.5px] font-semibold ${
-                              plan.highlight ? 'bg-white/[0.14] text-white' : 'bg-[#F1EEFB] text-[#6B5BB8]'
-                            }`}
-                          >
+                          <span className="ml-2 rounded-full bg-keleshek-purple-glow px-2 py-0.5 text-[12.5px] font-semibold text-keleshek-purple-dark">
                             {t('hozircha mavjud emas')}
                           </span>
                         )}
@@ -337,10 +335,10 @@ export default function Pricing() {
                   onClick={() => {
                     void run(plan);
                   }}
-                  className={`w-full py-3.5 rounded-xl text-sm font-semibold transition-all duration-200 disabled:opacity-70 ${
+                  className={`w-full rounded-xl py-3.5 text-sm font-semibold transition-colors disabled:opacity-70 ${
                     plan.highlight
-                      ? 'bg-white text-[#5B3DF5] hover:bg-[#F4F0FF] shadow-lg'
-                      : 'bg-[#5B3DF5] text-white hover:bg-[#4B2FD6]'
+                      ? 'bg-keleshek-purple-dark text-white hover:bg-keleshek-purple-deep'
+                      : 'border border-keleshek-border bg-white text-keleshek-ink hover:bg-keleshek-purple-glow'
                   }`}
                 >
                   {running === plan.id ? t('Tekshirilmoqda…') : t(plan.buttonText)}
@@ -354,9 +352,9 @@ export default function Pricing() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               role="status"
-              className="mt-8 flex items-start gap-3 rounded-2xl border border-[#ECECF1] bg-[#FAFAFC] p-6"
+              className="mt-8 flex items-start gap-3 rounded-2xl border border-keleshek-border bg-keleshek-surface p-6"
             >
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4F0FF] text-[#5B3DF5]">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-keleshek-purple-dark">
                 <Lock size={16} />
               </span>
               <p className="text-[13.5px] leading-relaxed text-keleshek-muted">{blocked}</p>
@@ -368,9 +366,9 @@ export default function Pricing() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               role="status"
-              className="mt-8 flex items-start gap-3 rounded-2xl border border-[#ECECF1] bg-[#FAFAFC] p-6"
+              className="mt-8 flex items-start gap-3 rounded-2xl border border-keleshek-border bg-keleshek-surface p-6"
             >
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4F0FF] text-[#5B3DF5]">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-keleshek-purple-dark">
                 <Plug size={16} />
               </span>
               <Notice plan={outcome.plan} data={outcome.data} />
@@ -380,21 +378,21 @@ export default function Pricing() {
       </section>
 
       {/* FAQ */}
-      <section className="py-20 bg-[#FAFAFC]">
+      <section className="py-20 bg-keleshek-surface">
         <div className="max-w-2xl mx-auto px-4 sm:px-6">
-          <h2 className="text-3xl font-bold text-[#0B0B12] mb-10 text-center">
+          <h2 className="text-3xl font-bold text-keleshek-ink mb-10 text-center">
             {t("Ko'p so'raladigan savollar")}
           </h2>
-          <div className="space-y-4">
+          <div className="divide-y divide-keleshek-border rounded-3xl border border-keleshek-border bg-white px-6">
             {faqs.map((faq, i) => (
               <motion.div
                 key={i}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="bg-white rounded-2xl border border-[#ECECF1] p-6"
+                className="py-6"
               >
-                <h3 className="font-semibold text-[#0B0B12] mb-2">{t(faq.question)}</h3>
+                <h3 className="font-semibold text-keleshek-ink mb-2">{t(faq.question)}</h3>
                 <p className="text-sm text-keleshek-muted leading-relaxed">{t(faq.answer)}</p>
               </motion.div>
             ))}
@@ -402,21 +400,21 @@ export default function Pricing() {
         </div>
       </section>
 
-      {/* CTA */}
+      {/* CTA — sahifadagi yagona chuqur violet blok (tekis rang) */}
       <section className="py-20">
         <div className="max-w-2xl mx-auto px-4 text-center">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-gradient-to-br from-keleshek-purple-dark to-keleshek-purple-deep rounded-3xl p-12"
+            className="bg-keleshek-purple-dark rounded-3xl p-12"
           >
             <h2 className="text-4xl font-bold text-white mb-4">{t('Bugun bepul boshlang')}</h2>
-            <p className="text-white/90 mb-8">
+            <p className="text-keleshek-purple-mist mb-8">
               {t("Karta talab qilinmaydi. Kasb testi, AI tahlili va yo'l xaritasi bepul.")}
             </p>
             <Link
               to={ROUTES.test}
-              className="inline-flex items-center gap-2 bg-white text-[#5B3DF5] px-8 py-4 rounded-xl font-bold text-base hover:bg-[#F4F0FF] transition-colors shadow-lg"
+              className="inline-flex items-center gap-2 bg-white text-keleshek-purple-dark px-8 py-4 rounded-xl font-bold text-base hover:bg-keleshek-purple-glow transition-colors"
             >
               {t('Kasb testini boshlash')}
               <ArrowRight size={17} />

@@ -218,4 +218,31 @@ export const testRoadmap: Record<string, string> = {
   "Javoblaringizga qarab yana {n} ta shox savol ochilishi mumkin.": "Juwaplarıńızǵa qarasıp taǵı {n} anıqlastırıwshı soraw ashılıwı múmkin.",
   "{n} ta javob yuborilmadi — javoblaringizga ko‘ra bu savollar endi ko‘rsatilmaydi.": "{n} juwap jiberilmedi — juwaplarıńızǵa qaraǵan bul sorawlar endi kórsetilmeydi.",
   "{name} bo‘yicha sizga alohida savol berilmagan — natija faqat umumiy profilingizdan hisoblandi.": "{name} boyınsha sizge jeke soraw berilmegen — nátiyje tek ǵana ulıwma profilińizden esaplandı.",
+
+  // Test nátiyjeleri, esabat hám jol kartası — tolmaǵan jaǵdaylar
+  "Hisobot uchun testni yakunlang — hozircha {answered}/{total} savolga javob berdingiz.":
+    'Esabat ushın testin tamamlań — házirsha {answered}/{total} sorawǵa juwap berdiniz.',
+  "Hisobot tayyor, lekin saqlanmadi — qayta urinib ko'ring.":
+    'Esabat tayar, biraq saqlanmadı — qaytadan urınıp kóriń.',
+  "Tahlil javoblaringiz asosida tuzildi.": 'Talqılaw juwaplarıńız tiykarında dúzildi.',
+  "Test yakunlanmagan — ko'rsatkichlar to'liq emas.": 'Test juwmaqlanbaǵan — kórsetkishler tolıq emes.',
+  "{answered}/{total} savolga javob berdingiz": '{answered}/{total} sorawǵa juwap berdiniz',
+  "Siz {n} ta savolga javob bergansiz — moslik bali hali hisoblanmagan. Testni yakunlang.":
+    'Siz {n} sorawǵa juwap bergensiz — sáykeslik balı házir esaplanǵan joq. Testin tamamlań.',
+  "Hali AI hisoboti yaratilmagan. «AI hisobotini olish» tugmasi orqali oling.":
+    'Házirshe AI hisobotı jaratılǵan joq. «AI hisobotın alıw» túymesi arqalı alıń.',
+  "Bu — siz topshirgan testning haqiqiy natijalari.": 'Bul — siz tapsırǵan testtiń háqıyqıy nátiyjeleri.',
+  "Kasb testi hali topshirilmagan. Testni topshirgach shu yerda sizning natijalaringiz chiqadi.":
+    'Kásip testi házir tapsırılmaǵan. Testin tapsırǵannan keyed osı jerde sizdiń nátiyjelerińiz shıǵadı.',
+  "Yo'l xaritasi hali tuzilmagan. «Yo'l xaritasi» sahifasida bir tugma bilan tuzasiz.":
+    'Jol kartası házir dúzilgen joq. «Jol kartası» betinde bir túyme menen dúzesiz.',
+  "Eng yuqori moslik {score}%.": 'Eń joqarı sáykeslik {score}%.',
+  "Reja uchun avval kasb testini yakunlang.": 'Reja ushın aldın kásip testin tamamlań.',
+  "Boshlanadi: {date}": 'Baslanadı: {date}',
+  "{count} vazifa": '{count} tapsırma',
+  "{done}/{total} vazifa bajarildi": '{done}/{total} tapsırma orınlandı',
+  "Oyning keyingi kunlarida: {count}": 'Aydıń kelesi kúnlerinde: {count}',
+  "Birinchi qadam": 'Birinshi qádem',
+  "Sanasi: {date} · {days} kundan so'ng boshlanadi": 'Sánesi: {date} · {days} kúnnen keyed baslanadı',
+  "Navbatda: {title} — {date}": 'Gezekte: {title} — {date}',
 };

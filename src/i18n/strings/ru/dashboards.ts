@@ -180,4 +180,26 @@ export const dashboards: Record<string, string> = {
   '{pct}% reja': 'план {pct}%',
   "{stages} bosqich · {tasks} vazifa": '{stages} этап · {tasks} задач|{stages} этапа · {tasks} задач|{stages} этапов · {tasks} задач',
   "{stage} bo'yicha savol bering": 'Спросите об этапе «{stage}»',
+
+  // Bo'sh qolgan kalitlar (i18n-merge --check + .cache/i18n-missing-ru.json).
+  "Mentorlar ro'yxati vaqtincha mavjud emas.": 'Список наставников временно недоступен.',
+  "Mentorlar ro'yxati vaqtincha mavjud emas": 'Список наставников временно недоступен',
+  "Platformada ro'yxatdan o'tgan ustozlarning ochiq profillari.":
+    'Открытые профили наставников, зарегистрированных на платформе.',
+  "Ustoz sifatida ro'yxatdan o'tganlar shu yerda ko'rinadi.": 'Здесь появятся те, кто зарегистрировался как наставник.',
+  "Shoshilinch maslahat kerak bo'lsa:": 'Если нужен срочный совет:',
+  'Hozircha bu yo\'nalishda mentor profili yo\'q — AI Mentor darhol javob beradi.':
+    'В этом направлении пока нет профиля наставника — AI-наставник отвечает сразу.',
+  "Mentor test javoblaringizni biladi — maslahat umumiy emas, sizga tegishli bo'ladi.":
+    'Наставник знает ваши ответы из теста — совет будет не общим, а личным.',
+  'hali saqlanmagan': 'ещё не сохранено',
+  'Jami daromad': 'Общий доход',
+  "yozilgan o'quvchilar": 'записанных учеников',
+  'Kasbiy profil vaqtincha mavjud emas': 'Профессиональный профиль временно недоступен',
+  "Kasbiy profilingiz hali to'ldirilmagan — ro'yxatda faqat ismingiz ko'rinadi.":
+    'Ваш профессиональный профиль ещё не заполнен — в списке видно только ваше имя.',
+  "Profil «Mentorlar» ro'yxatida va kurs kartalaridagi muallif bo'limida ko'rinadi.":
+    'Профиль виден в списке «Наставники» и в блоке автора на карточках курсов.',
+  "Ma'lumotni yuklab bo'lmadi — qayta urinib ko'ring.": 'Не удалось загрузить данные — попробуйте ещё раз.',
+  "So'rov yozuvlari yo'q.": 'Записей о запросах нет.',
 };

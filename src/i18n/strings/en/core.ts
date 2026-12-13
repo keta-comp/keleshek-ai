@@ -32,7 +32,7 @@ export const en: Record<string, string> = {
   "O'quvchi": 'Student',
   "O'qituvchi": 'Teacher',
   Mentor: 'Mentor',
-  Admin: 'Admin',
+  Admin: 'Administrator',
   'Ota-ona': 'Parent',
 
   // Umumiy tugma va belgilar

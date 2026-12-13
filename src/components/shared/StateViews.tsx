@@ -19,7 +19,7 @@ export function LoadingState({ label }: { label?: string }) {
 }
 
 function SkeletonBlock({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-2xl bg-keleshek-purple-glow', className)} />;
+  return <div className={cn('rounded-2xl border border-keleshek-border bg-keleshek-surface', className)} />;
 }
 
 export function SkeletonGrid({ count = 6, cardClass = 'h-56' }: { count?: number; cardClass?: string }) {
@@ -44,7 +44,7 @@ export function EmptyState({
   action?: { label: string; to?: string; onClick?: () => void };
 }) {
   return (
-    <div className="clay flex flex-col items-center rounded-4xl px-6 py-12 text-center">
+    <div className="clay clay-flat flex flex-col items-center rounded-4xl bg-white px-6 py-12 text-center">
       <span className="clay-icon h-14 w-14">
         <Icon size={22} className="text-keleshek-purple-dark" />
       </span>
@@ -78,7 +78,7 @@ export function ErrorState({
 }) {
   const t = useT();
   return (
-    <div className="flex flex-col items-center rounded-4xl border border-red-100 bg-red-50/60 px-6 py-12 text-center">
+    <div className="flex flex-col items-center rounded-4xl border border-red-100 bg-red-50 px-6 py-12 text-center">
       <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-red-500 shadow-sm">
         <AlertTriangle size={22} />
       </span>

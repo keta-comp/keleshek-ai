@@ -533,6 +533,15 @@ yoki boʻsh joy chiqmaydi, qamrov esa oʻlchanadigan son boʻlib qoladi.
 | Sahifa meta | `src/i18n/meta.ts` | `<html lang>`, title va description tarjimasi |
 | Qismlar birlashishi | `scripts/i18n-merge.mjs` | har til uchun `strings/<til>/index.ts` qayta yoziladi |
 
+**Katalog yuklanishi.** `translate.ts` kataloglarni statik import qilmaydi — har til
+`strings/<til>` boʻlagiga alohida ajraladi va `loadCatalog()` orqali faqat tanlangan
+payda oʻqiladi. `main.tsx` birinchi rendergacha `initLocale()` ni kutadi, shuning
+uchun ru/en/kaa foydalanuvchisi avval oʻzbekcha kadr, keyin tarjimani koʻrmaydi;
+`uz` — katalogi yoʻq, shu sababli asosiy auditoriya umuman tarjima boʻlagini
+yuklamaydi. Boʻlak yuklanmasa (tarmoq uzilsa) matn asl holicha qoladi, xato
+koʻrsatilmaydi. `scripts/verify-i18n.ts` shu sabab kataloglarni `registerCatalog()`
+bilan oldindan qoʻlda ulaydi.
+
 Kontent ham shu mexanizmdan foydalanadi: kasblar va test banki statik fayllarda
 yozilgan oʻzbekcha matnlar, `npm run i18n:content` ularning kalitlarini avtomatik
 yigʻadi. Foydalanuvchi yoki administrator bazaga yozgan matnlar tarjimalanmaydi —

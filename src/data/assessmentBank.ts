@@ -153,6 +153,17 @@ export interface SliderScale {
   effect?: { domains?: Partial<Record<DomainCode, number>>; careers?: Partial<Record<CareerSlug, number>> };
 }
 
+/**
+ * Shoxlanish sharti: savol faqat shu shartlardan biri bajarilganda ko'rinadi.
+ * `when` — trigger savol kodi; `options` — shu variant kalitlaridan biri
+ * tanlangan bo'lishi kerak; `min` — slider qiymati kamida shuncha bo'lishi kerak.
+ */
+export interface QuestionCondition {
+  when: string;
+  options?: string[];
+  min?: number;
+}
+
 export interface QuestionDef {
   code: string;
   category: QuestionCategory;
@@ -164,6 +175,8 @@ export interface QuestionDef {
   maxSelect?: number;
   scale?: SliderScale;
   isRequired: boolean;
+  /** Bo'sh bo'lsa asosiy (har doim ko'rinadigan) savol. */
+  followUp?: QuestionCondition[];
 }
 
 // ------------------------------------------------------------------ yordamchi
@@ -345,6 +358,153 @@ export const assessmentQuestions: QuestionDef[] = [
     options: agree({ R: 2, C: 1 }, { muhandis: 1, agronoom: 1 }),
   },
 
+  // ============================== SHOX SAVOLLAR (javoblarga qarab ochiladi)
+  {
+    code: 'INT-13',
+    category: 'interests',
+    type: 'single_select',
+    text: 'Kompyuter bilan ishlashda sizni nimasi tortadi?',
+    help: 'Bu savol faqat texnologiyaga qiziqishingiz bo‘lsa chiqadi — yo‘nalishni aniqroq o‘lchash uchun.',
+    isRequired: false,
+    followUp: [{ when: 'INT-07', options: ['coding'] }, { when: 'INT-08', options: ['it'] }],
+    options: [
+      toward({ A: 3, I: 1 }, 'Grafika, rasm va vizual dizayn', 'graphics', { dizayner: 3 }),
+      toward({ I: 2, C: 2 }, 'Tarmoq, server va axborot xavfsizligi', 'security', { dasturchi: 2, muhandis: 1 }),
+      toward({ C: 2, I: 2 }, 'Ma’lumot yig‘ish va tahlil qilish', 'data', { iqtisodchi: 2, dasturchi: 1 }),
+      toward({ R: 2, I: 1 }, 'Kompyuter yig‘ish, ta’mirlash, ustxona', 'hardware', { muhandis: 2 }),
+      toward({ I: 3 }, 'Dastur yozish, kod va algoritmlar', 'code', { dasturchi: 3 }),
+    ],
+  },
+  {
+    code: 'INT-14',
+    category: 'interests',
+    type: 'single_select',
+    text: 'Vizual ishda qaysi natija sizni ko‘proq quvontiradi?',
+    isRequired: false,
+    followUp: [{ when: 'INT-07', options: ['drawing', 'performing'] }, { when: 'INT-08', options: ['art'] }],
+    options: [
+      toward({ A: 2, I: 2 }, 'Ilova va sayt interfeysi (UX)', 'ux', { dizayner: 2, dasturchi: 2 }),
+      toward({ A: 2, R: 2 }, 'Bino va maket chizmalari', 'architecture', { arxitektor: 3 }),
+      toward({ A: 3, R: 1 }, 'Haykal, kulolchilik, amaliy san’at', 'craft', { dizayner: 1, arxitektor: 1 }),
+      toward({ A: 3 }, 'Badiiy rasm, illyustratsiya', 'illustration', { dizayner: 2 }),
+      toward({ A: 2, C: 1 }, 'Logo, brend va uslub qoidalari', 'brand', { dizayner: 3 }),
+    ],
+  },
+  {
+    code: 'INT-15',
+    category: 'interests',
+    type: 'single_select',
+    text: 'Yordam berishning qaysi ko‘rinishi sizga eng yaqin?',
+    isRequired: false,
+    followUp: [{ when: 'INT-07', options: ['helping'] }, { when: 'INT-08', options: ['education', 'psychology'] }],
+    options: [
+      toward({ S: 2, E: 2 }, 'Ko‘ngillilar jamoasi bilan ijtimoiy ish', 'community', { 'o-qituvchi': 1, tadbirkor: 1 }),
+      toward({ S: 3 }, 'Birma-bir suhbat qilib muammoni tushunish', 'counsel', { psixolog: 3 }),
+      toward({ S: 3, E: 1 }, 'Biror narsani o‘rgatib, natijani ko‘rish', 'teach', { 'o-qituvchi': 3 }),
+      toward({ S: 2, I: 2 }, 'Bemorning holatini kuzatish va davolash', 'care', { shifokor: 3 }),
+    ],
+  },
+  {
+    code: 'INT-16',
+    category: 'interests',
+    type: 'single_select',
+    text: 'Qo‘l bilan ishlashda qaysi muhit sizniki?',
+    isRequired: false,
+    followUp: [{ when: 'INT-07', options: ['building', 'nature'] }],
+    options: [
+      toward({ R: 3 }, 'Mexanizm, asbob-uskuna va ta’mir', 'mechanics', { muhandis: 3 }),
+      toward({ R: 2, I: 1 }, 'O‘simlik, hayvon va dalada ish', 'field', { agronoom: 3 }),
+      toward({ I: 2, R: 2 }, 'Laboratoriya tajribasi va o‘lchov', 'lab', { shifokor: 1, agronoom: 1 }),
+      toward({ R: 3, I: 1 }, 'Qurilish, konstruktsiya, chizma bo‘yicha ishlash', 'construction', { arxitektor: 2, muhandis: 2 }),
+    ],
+  },
+  {
+    code: 'INT-17',
+    category: 'interests',
+    type: 'multi_select',
+    text: 'Tibbiyotda sizni aynan nima jalb qiladi?',
+    isRequired: false,
+    maxSelect: 2,
+    followUp: [{ when: 'INT-08', options: ['medicine'] }],
+    options: [
+      { key: 'drugs', label: 'Dori-darmon, kimyoviy tahlil', domains: { I: 2, C: 2 }, careers: { shifokor: 1 } },
+      { key: 'prevent', label: 'Kasallikning oldini olish, gigiyena nazorati', domains: { C: 2, I: 1 }, careers: { shifokor: 1 } },
+      { key: 'children', label: 'Bolalar va oilalar bilan ishlash', domains: { S: 3 }, careers: { shifokor: 2 } },
+      { key: 'patient', label: 'Bemor bilan muloqot, tashhis qo‘yish', domains: { S: 3, I: 1 }, careers: { shifokor: 2 } },
+      { key: 'surgery', label: 'Anatomija, jarrohlik aniqligi', domains: { R: 3, I: 2 }, careers: { shifokor: 2 } },
+    ],
+  },
+  {
+    code: 'INT-18',
+    category: 'interests',
+    type: 'single_select',
+    text: 'Psixologiyani qaysi tomoni qiziqtiradi?',
+    isRequired: false,
+    followUp: [{ when: 'INT-08', options: ['psychology'] }],
+    options: [
+      toward({ E: 2, S: 2 }, 'Xodimlar tanlash va o‘quv markazi', 'hr', { psixolog: 1, tadbirkor: 2 }),
+      toward({ S: 3, I: 1 }, 'Individual konsultatsiya', 'counseling', { psixolog: 3 }),
+      toward({ S: 2, E: 1 }, 'Guruh, jamoa va konfliktlar bilan ishlash', 'groups', { psixolog: 2, tadbirkor: 1 }),
+      toward({ I: 3, S: 1 }, 'Izlanish, diagnostika, metod yaratish', 'research', { psixolog: 2, 'o-qituvchi': 1 }),
+    ],
+  },
+  {
+    code: 'INT-19',
+    category: 'interests',
+    type: 'single_select',
+    text: 'Huquq sohasida qaysi rol sizga mos?',
+    isRequired: false,
+    followUp: [{ when: 'INT-08', options: ['law'] }],
+    options: [
+      toward({ C: 3 }, 'Shartnoma, hujjat va ichki nazorat', 'documents', { yurist: 3, iqtisodchi: 1 }),
+      toward({ I: 3, C: 1 }, 'Tergov, ekspertiza, dalil tahlili', 'investigation', { yurist: 2 }),
+      toward({ S: 2, E: 1 }, 'Huquqiy madaniyat, murojaatlar bilan ish', 'rights', { yurist: 1, 'o-qituvchi': 1 }),
+      toward({ E: 3 }, 'Sudda himoya qilish, da’vo va muzokara', 'court', { yurist: 3 }),
+    ],
+  },
+  {
+    code: 'INT-20',
+    category: 'interests',
+    type: 'single_select',
+    text: 'Biznes yoki moliyada qaysi ish sizni tortadi?',
+    isRequired: false,
+    followUp: [{ when: 'INT-08', options: ['business', 'finance'] }, { when: 'INT-07', options: ['money', 'organizing'] }],
+    options: [
+      toward({ E: 2, A: 1 }, 'Yangi mahsulot yoki startap yaratish', 'startup', { tadbirkor: 2, dizayner: 1 }),
+      toward({ C: 2, E: 1 }, 'Yetkazib berish, ombor, logistika', 'operations', { iqtisodchi: 1, tadbirkor: 1 }),
+      toward({ E: 3 }, 'Sotuv, muzokara, mijoz topish', 'sales', { tadbirkor: 3 }),
+      toward({ C: 3, I: 1 }, 'Moliyaviy hisobot, byudjet, soliq', 'finance', { iqtisodchi: 3 }),
+    ],
+  },
+  {
+    code: 'INT-21',
+    category: 'interests',
+    type: 'single_select',
+    text: 'O‘qitishda o‘zingizni qaysi bosqichda yaxshiroq his qilasiz?',
+    isRequired: false,
+    followUp: [{ when: 'INT-08', options: ['education'] }],
+    options: [
+      toward({ S: 2, I: 2 }, 'Metodika, o‘quv dasturi tuzish', 'curriculum', { 'o-qituvchi': 2 }),
+      toward({ S: 3 }, 'Kichik yoshdagi bolalar bilan ishlash', 'little', { 'o-qituvchi': 3 }),
+      toward({ S: 3, I: 1 }, 'Maktab yoki kollej darsi', 'school', { 'o-qituvchi': 3 }),
+      toward({ S: 2, A: 2 }, 'Dars materiali, video va kurs yaratish', 'content', { 'o-qituvchi': 2, dizayner: 1 }),
+    ],
+  },
+  {
+    code: 'INT-22',
+    category: 'interests',
+    type: 'single_select',
+    text: 'Tadbir yoki jamoa ishida odatda qaysi yuk sizga tushadi?',
+    isRequired: false,
+    followUp: [{ when: 'INT-07', options: ['organizing'] }],
+    options: [
+      toward({ S: 3 }, 'Ziddiyatlarni yumshatib, hamkorlikni saqlash', 'mediator', { psixolog: 2, 'o-qituvchi': 1 }),
+      toward({ C: 3 }, 'Byudjet, jadval va hujjatlarni yuritish', 'admin', { iqtisodchi: 2, yurist: 1 }),
+      toward({ A: 3 }, 'Sahna, dizayn va dastur g‘oyasi', 'creative', { dizayner: 2 }),
+      toward({ E: 3 }, 'Qaror qabul qilib, jamoani yurib borish', 'lead', { tadbirkor: 3 }),
+    ],
+  },
+
   // ============================== MAKTAB FANLARI (6)
   {
     code: 'SUB-01',
@@ -445,6 +605,81 @@ export const assessmentQuestions: QuestionDef[] = [
       { key: 'volunteer', label: 'Ko‘ngillilik, ijtimoiy loyihalar', domains: { S: 3 }, careers: { psixolog: 1, 'o-qituvchi': 1, shifokor: 1 } },
       { key: 'ish', label: 'Ish, sotuv yoki kichik biznes', domains: { E: 2, C: 1 }, careers: { tadbirkor: 3, iqtisodchi: 1 } },
       { key: 'reading', label: "Mustaqil o'qish, podcast, ma’ruza", domains: { I: 2 }, careers: {} },
+    ],
+  },
+
+  // ============================== SHOX SAVOLLAR (fan bo'yicha aniqlashtirish)
+  {
+    code: 'SUB-07',
+    category: 'school_subjects',
+    type: 'single_select',
+    text: 'Informatika darsida sizga aynan nima qiziq?',
+    isRequired: false,
+    followUp: [{ when: 'SUB-01', options: ['informatika'] }, { when: 'SUB-02', options: ['informatika'] }],
+    options: [
+      toward({ R: 2, I: 1 }, 'Kompyuter yig‘ish, tarmoq ulash', 'network', { muhandis: 2 }),
+      toward({ C: 2, I: 1 }, 'Ma’lumotlarni tartibga solish, jadval', 'data', { iqtisodchi: 2 }),
+      toward({ I: 3 }, 'Dastur yozish va masala yechish', 'programming', { dasturchi: 3 }),
+      toward({ A: 2, I: 1 }, 'Sayt va rasm-tasarvuyi yaratish', 'visual', { dizayner: 2 }),
+    ],
+  },
+  {
+    code: 'SUB-08',
+    category: 'school_subjects',
+    type: 'single_select',
+    text: 'Biologiya sizga nimasi bilan qiziq?',
+    isRequired: false,
+    followUp: [{ when: 'SUB-01', options: ['biologiya'] }, { when: 'SUB-02', options: ['biologiya'] }],
+    options: [
+      toward({ S: 2, I: 1 }, 'O‘qitish va ma’ruza qilish', 'teaching', { 'o-qituvchi': 2 }),
+      toward({ I: 2, S: 2 }, 'Inson tanasi va kasalliklar', 'human', { shifokor: 3 }),
+      toward({ R: 2, I: 1 }, "O'simlik, hayvon va ekologiya", 'nature', { agronoom: 3 }),
+      toward({ I: 3 }, 'Hujayra, genetika, mikroskop', 'micro', { shifokor: 1, agronoom: 1 }),
+    ],
+  },
+  {
+    code: 'SUB-09',
+    category: 'school_subjects',
+    type: 'single_select',
+    text: 'Matematika sizga qaysi maqsadda kerak bo‘ladi?',
+    isRequired: false,
+    followUp: [{ when: 'SUB-01', options: ['matematika'] }, { when: 'SUB-02', options: ['matematika'] }],
+    options: [
+      toward({ R: 2, I: 2 }, 'Konstruksiya, mexanika hisoblari', 'engineering', { muhandis: 3, arxitektor: 1 }),
+      toward({ C: 3 }, 'Hisob-kitob, byudjet, statistika', 'finance', { iqtisodchi: 3 }),
+      toward({ A: 2, I: 1 }, 'Proporsiya, o‘lcham va kompozitsiya', 'proportion', { arxitektor: 2, dizayner: 1 }),
+      toward({ I: 3 }, 'Mantiq, algoritmlar va kod yozish', 'logic', { dasturchi: 3 }),
+    ],
+  },
+  {
+    code: 'SUB-10',
+    category: 'school_subjects',
+    type: 'single_select',
+    text: 'Texnikani qaysi ko‘rinishi sizga yaqin?',
+    isRequired: false,
+    followUp: [{ when: 'SUB-01', options: ['fizika'] }, { when: 'SUB-02', options: ['fizika'] }],
+    options: [
+      toward({ I: 2, A: 1 }, 'Energetika, quyosh va yel', 'energy', { muhandis: 2 }),
+      toward({ R: 2, A: 2 }, 'Bino, inshoot va geometriya', 'structures', { arxitektor: 3 }),
+      toward({ R: 2, I: 2 }, 'Elektr, elektronika, sxemalar', 'electronics', { muhandis: 3 }),
+      toward({ R: 3 }, 'Mexanizm, dvigatel, detallar', 'mechanics', { muhandis: 3 }),
+    ],
+  },
+  {
+    code: 'SUB-11',
+    category: 'school_subjects',
+    type: 'single_select',
+    text: 'Til va matn bilan qanday ishni yoqtirasiz?',
+    isRequired: false,
+    followUp: [
+      { when: 'SUB-01', options: ['adabiyot', 'ingliz', 'musiqa'] },
+      { when: 'INT-07', options: ['languages'] },
+    ],
+    options: [
+      toward({ C: 2 }, 'Rasmiy xat, hujjat va qoidaga rioya', 'formal', { yurist: 2 }),
+      toward({ A: 2, I: 1 }, 'Tarjima qilish, ikki til o‘rtasida ishlash', 'translate', { 'o-qituvchi': 1, yurist: 1 }),
+      toward({ S: 3 }, 'Tilni o‘rgatish', 'teach', { 'o-qituvchi': 3 }),
+      toward({ A: 2, E: 1 }, 'Matn yozish, reporting, publikatsiya', 'writing', { 'o-qituvchi': 1 }),
     ],
   },
 
@@ -552,6 +787,67 @@ export const assessmentQuestions: QuestionDef[] = [
     },
   },
 
+  // ============================== SHOX SAVOLLAR (ko‘nikma bo'yicha)
+  {
+    code: 'SKI-09',
+    category: 'skills',
+    type: 'multi_select',
+    text: 'Vizual dasturlardan birortasida ishlaganmisiz?',
+    help: 'Tajriba ballni oshirmaydi — qaysi yo‘nalishda davom etishni aniqlash uchun so‘ralmoqda.',
+    isRequired: false,
+    maxSelect: 3,
+    followUp: [{ when: 'SKI-01', options: ['visual'] }, { when: 'INT-07', options: ['drawing'] }],
+    options: [
+      { key: 'adobe', label: 'Photoshop, Illustrator, Premiere', domains: { A: 3 }, careers: { dizayner: 3 } },
+      { key: 'cad', label: 'AutoCAD, SketchUp, 3D modellashtirish', domains: { A: 2, R: 2 }, careers: { arxitektor: 3, muhandis: 1 } },
+      { key: 'paper', label: 'Qog‘ozda, qo‘lda chizaman', domains: { A: 3 }, careers: { dizayner: 1, arxitektor: 1 } },
+      { key: 'none', label: 'Hali hech birini sinab ko‘rmadim', domains: { A: 1 }, careers: {} },
+      { key: 'figma', label: 'Figma yoki interfeys muharriri', domains: { A: 2, I: 1 }, careers: { dizayner: 2, dasturchi: 1 } },
+    ],
+  },
+  {
+    code: 'SKI-10',
+    category: 'skills',
+    type: 'single_select',
+    text: 'Dasturlash bo‘yicha hozirgi holatingiz qanday?',
+    isRequired: false,
+    followUp: [{ when: 'SKI-01', options: ['logic'] }, { when: 'SKI-07', options: ['code'] }],
+    options: [
+      toward({ I: 1, R: 1 }, 'O‘rganishni boshladim, hali boshidaman', 'starting', { dasturchi: 1 }),
+      toward({ A: 2 }, 'Kod emas, vizual tomoni qiziqtiradi', 'visual', { dizayner: 2 }),
+      toward({ I: 3 }, 'Bir tilda yozib, loyiha qila olaman', 'advanced', { dasturchi: 3 }),
+      toward({ I: 2 }, 'Boshlang‘ich darajada mashq qildim', 'basic', { dasturchi: 2 }),
+    ],
+  },
+  {
+    code: 'SKI-11',
+    category: 'skills',
+    type: 'single_select',
+    text: 'Odamlar bilan qanday vaziyatda o‘zingizni erkin his qilasiz?',
+    isRequired: false,
+    followUp: [{ when: 'SKI-01', options: ['empathy'] }, { when: 'INT-07', options: ['helping'] }],
+    options: [
+      toward({ E: 3 }, 'Guruhni bir maqsadga yo‘naltirish', 'mobilize', { tadbirkor: 2 }),
+      toward({ S: 3 }, 'Og‘riqli yoki qiyin suhbatni tinch olib borish', 'difficult', { psixolog: 3, shifokor: 1 }),
+      toward({ S: 3, A: 1 }, 'Yangi adamga biror narsani tushuntirish', 'explain', { 'o-qituvchi': 3 }),
+      toward({ E: 2, C: 2 }, 'Nizoni hal qilib, haqiqatni isbotlash', 'conflict', { yurist: 2 }),
+    ],
+  },
+  {
+    code: 'SKI-12',
+    category: 'skills',
+    type: 'single_select',
+    text: 'Qaysi asbob bilan ishlash sizga zavq beradi?',
+    isRequired: false,
+    followUp: [{ when: 'SKI-01', options: ['hands', 'tech'] }],
+    options: [
+      toward({ A: 2, R: 1 }, 'Chizg‘ich, kulonchik, planher', 'drafting', { arxitektor: 3, dizayner: 1 }),
+      toward({ I: 3 }, 'Mikroskop, o‘lchov asbobi, laboratoriya', 'lab', { shifokor: 2, agronoom: 1 }),
+      toward({ C: 3 }, 'Jadval, kalkulyator, hisobot', 'spreadsheet', { iqtisodchi: 3 }),
+      toward({ R: 3 }, 'Otvertka, payvand, qurilish asbobi', 'tools', { muhandis: 3, agronoom: 1 }),
+    ],
+  },
+
   // ============================== ISH USLUBI (8)
   {
     code: 'WOR-01',
@@ -650,6 +946,36 @@ export const assessmentQuestions: QuestionDef[] = [
     ],
   },
 
+  // ============================== SHOX SAVOLLAR (ish uslubi bo'yicha)
+  {
+    code: 'WOR-09',
+    category: 'work_style',
+    type: 'single_select',
+    text: 'Ishni oxiriga yetkazishda sizga nima yordam beradi?',
+    isRequired: false,
+    followUp: [{ when: 'INT-07', options: ['coding', 'records', 'organizing'] }],
+    options: [
+      toward({ E: 2, S: 1 }, 'Jamoa bilan tez kelishib olish', 'sync', { tadbirkor: 2 }),
+      toward({ A: 2 }, 'Ilhom kelganda, erkin rejimda', 'inspiration', { dizayner: 2 }),
+      toward({ C: 3 }, 'Belgilangan bosqichlar va tekshiruv ro‘yxati', 'checklist', { iqtisodchi: 2, yurist: 1 }),
+      toward({ I: 2, R: 1 }, 'Ishlayotgan namuna — sinab ko‘rish', 'prototype', { dasturchi: 2, muhandis: 2 }),
+    ],
+  },
+  {
+    code: 'WOR-10',
+    category: 'work_style',
+    type: 'single_select',
+    text: 'Qanday ish sizni eng ko‘p charchatadi?',
+    isRequired: false,
+    followUp: [{ when: 'WOR-01', options: ['lab', 'studio', 'people', 'office'] }],
+    options: [
+      toward({ E: 2, C: 1 }, 'Natijani o‘lchab bo‘lmaydigan xomaki vaziyat', 'vague', { muhandis: 1 }),
+      toward({ A: 2 }, 'Takroriy, ijodsiz tartiblash ishi', 'routine', { dizayner: 1 }),
+      toward({ I: 2 }, 'Tez-tez joyidan ko‘tarib turadigan muloqot', 'interrupt', { shifokor: 1 }),
+      toward({ S: 2 }, 'Uzoq vaqt yolg‘iz, jim o‘tirish', 'isolation', { psixolog: 1 }),
+    ],
+  },
+
   // ============================== MAQSADLAR (6)
   {
     code: 'GOA-01',
@@ -724,6 +1050,50 @@ export const assessmentQuestions: QuestionDef[] = [
       toward({ E: 1 }, 'Biznes qilishimni', 'family_biz', { tadbirkor: 2 }),
       toward({ C: 1 }, 'Davlat idorasida ishlashimni', 'family_gov', { yurist: 1, iqtisodchi: 1 }),
       toward({ I: 1 }, 'O‘zim tanlashimni', 'family_free', {}),
+    ],
+  },
+
+  // ============================== SHOX SAVOLLAR (maqsad bo'yicha)
+  {
+    code: 'GOA-07',
+    category: 'goals',
+    type: 'single_select',
+    text: 'Ingliz tilingiz kuchli — buni ishda qanday ishlatishni xohlaysiz?',
+    isRequired: false,
+    followUp: [{ when: 'SKI-08', min: 4 }, { when: 'SUB-01', options: ['ingliz'] }],
+    options: [
+      toward({ S: 3 }, 'Til o‘qitish yoki tarjima', 'teach', { 'o-qituvchi': 3 }),
+      toward({ E: 2, I: 1 }, 'Xalqaro bozor, eksport, logistika', 'trade', { tadbirkor: 2, iqtisodchi: 1 }),
+      toward({ I: 3 }, 'Xorijda o‘qib, kasbiy izlanish', 'study', { shifokor: 1, muhandis: 1 }),
+      toward({ I: 2, C: 1 }, 'Chet el mijoz yoki masofaviy jamoa bilan ishlash', 'remote', { dasturchi: 2, dizayner: 1 }),
+    ],
+  },
+  {
+    code: 'GOA-08',
+    category: 'goals',
+    type: 'single_select',
+    text: 'O‘z hududingizda qanday ish bo‘lishini xohlaysiz?',
+    isRequired: false,
+    followUp: [{ when: 'GOA-04', options: ['home'] }],
+    options: [
+      toward({ E: 3 }, "O‘z biznesi yoki ustaxonasi", 'own', { tadbirkor: 3 }),
+      toward({ C: 2, E: 1 }, 'Davlat idorasi, hujjat va moliya ishi', 'admin', { iqtisodchi: 2, yurist: 1 }),
+      toward({ S: 3 }, 'Maktab, poliklinika yoki ijtimoiy muassasa', 'public', { 'o-qituvchi': 2, shifokor: 2 }),
+      toward({ R: 2, I: 1 }, 'Ishlab chiqarish, servis, texnika', 'industry', { muhandis: 2, agronoom: 1 }),
+    ],
+  },
+  {
+    code: 'GOA-09',
+    category: 'goals',
+    type: 'single_select',
+    text: 'Masofaviy ishda qaysi natijani topshirish osonroq?',
+    isRequired: false,
+    followUp: [{ when: 'GOA-04', options: ['remote'] }],
+    options: [
+      toward({ S: 3 }, 'Onlayn dars, konsultatsiya, metodistlik', 'lessons', { 'o-qituvchi': 2, psixolog: 2 }),
+      toward({ I: 3 }, 'Dastur, tizim yoki avtomatlashtirish', 'code', { dasturchi: 3 }),
+      toward({ A: 3 }, 'Grafik dizayn, brend va kontent', 'design', { dizayner: 3 }),
+      toward({ C: 2, I: 1 }, 'Ma’lumot tahlili, hisobot, virtual buxgalteriya', 'analytics', { iqtisodchi: 3 }),
     ],
   },
 
@@ -810,9 +1180,56 @@ export const assessmentQuestions: QuestionDef[] = [
     isRequired: true,
     options: agree({ C: 2, I: 1 }, { iqtisodchi: 1, shifokor: 1 }),
   },
+
+  // ============================== SHOX SAVOLLAR (xarakter bo'yicha)
+  {
+    code: 'PER-09',
+    category: 'personality',
+    type: 'single_select',
+    text: 'Yolg‘iz ishlayotganda qaysi vaziyat sizga yoqadi?',
+    isRequired: false,
+    followUp: [{ when: 'PER-01', options: ['introvert', 'hands'] }],
+    options: [
+      toward({ C: 3 }, 'Tartibga solish, tekshirish, hisoblash', 'order', { iqtisodchi: 3, yurist: 1 }),
+      toward({ A: 3 }, 'Biror narsani yaratish, bezash, chizish', 'make', { dizayner: 2, arxitektor: 1 }),
+      toward({ R: 3 }, 'Qo‘l bilan, asbob bilan band bo‘lish', 'hands', { muhandis: 2, agronoom: 1 }),
+      toward({ I: 3 }, 'Bir muammoni uzoq va chuqur yechish', 'deep', { dasturchi: 2, shifokor: 1 }),
+    ],
+  },
+  {
+    code: 'PER-10',
+    category: 'personality',
+    type: 'single_select',
+    text: 'Odamlar orasida bo‘lganda o‘zingizni qanday his qilasiz?',
+    isRequired: false,
+    followUp: [{ when: 'PER-01', options: ['extrovert', 'creative'] }],
+    options: [
+      toward({ E: 2, A: 1 }, 'Sahna, musiqa, ommaviy tadbir', 'stage', { dizayner: 1 }),
+      toward({ S: 2, R: 1 }, 'Birga bajariladigan amaliy ish', 'together', { muhandis: 1, agronoom: 1 }),
+      toward({ E: 3 }, 'Guruh oldida gapirish, taqdimot qilish', 'present', { tadbirkor: 2, yurist: 1 }),
+      toward({ S: 3 }, 'Birma-bir tushuntirish, maslahat berish', 'coach', { 'o-qituvchi': 2, psixolog: 2 }),
+    ],
+  },
+  {
+    code: 'PER-11',
+    category: 'personality',
+    type: 'single_select',
+    text: 'Mas’uliyat bosimi ostida siz odatda qanday bo‘lasiz?',
+    isRequired: false,
+    followUp: [{ when: 'WOR-05', options: ['others', 'serious'] }],
+    options: [
+      toward({ I: 2 }, 'To‘xtab, sababini tahlil qilaman', 'analyze', { dasturchi: 1, shifokor: 1 }),
+      toward({ C: 3 }, 'Sovuqqonlik bilan tartib va tekshiruvga o‘taman', 'calm', { iqtisodchi: 2, yurist: 1 }),
+      toward({ E: 2, R: 1 }, 'Tez qaror qilib, harakatga o‘taman', 'act', { tadbirkor: 2, muhandis: 1 }),
+      toward({ S: 3 }, 'Odamlarni tinchlantirib, birga yechim izlayman', 'support', { shifokor: 2, psixolog: 2, 'o-qituvchi': 1 }),
+    ],
+  },
 ];
 
 export const TOTAL_QUESTIONS = assessmentQuestions.length;
+
+/** Har bir o'quvchiga albatta ko'rsatiladigan savollar (shoxlarsiz). */
+export const CORE_QUESTIONS = assessmentQuestions.filter(q => !q.followUp?.length).length;
 
 /** Savol ketma-ketligi: kategoriya bo‘yicha guruhlangan holda. */
 export function orderedQuestions(): QuestionDef[] {

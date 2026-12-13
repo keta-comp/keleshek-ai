@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Plus, RefreshCw, Save, Trash2, Pencil } from 'lucide-react';
 import { useT } from '../../i18n/hooks';
+import { ENGINE_VERSION } from '../../data/assessmentBank';
+import { parseConditions } from '../../lib/assessmentBankMapper';
 import {
   deleteOption,
   deleteQuestion,
@@ -206,11 +208,13 @@ function OptionEditor({
 
 function QuestionEditor({
   question,
+  codes,
   onClose,
   onSaved,
   disabled,
 }: {
   question: QuestionRow | 'new';
+  codes: QuestionRow[];
   onClose: () => void;
   onSaved: () => void;
   disabled: boolean;
@@ -219,7 +223,7 @@ function QuestionEditor({
   const isNew = question === 'new';
   const [draft, setDraft] = useState<Partial<QuestionRow>>(
     isNew
-      ? { category: 'interests', question_type: 'single_select', min_select: 1, is_required: true, is_active: false, engine_version: '2026.1', order_index: 999 }
+      ? { category: 'interests', question_type: 'single_select', min_select: 1, is_required: true, is_active: false, engine_version: ENGINE_VERSION, order_index: 999 }
       : { ...question }
   );
   const [error, setError] = useState<string | null>(null);
@@ -245,6 +249,13 @@ function QuestionEditor({
     !isNew && question.scale_config && Object.keys(question.scale_config).length ? JSON.stringify(question.scale_config) : ''
   );
   const [scaleError, setScaleError] = useState<string | null>(null);
+  /** Adaptiv shox shartlari — bo'sh bo'lsa savol har doim ko'rinadi. */
+  const [branchText, setBranchText] = useState(() => {
+    if (isNew) return '';
+    const parsed = parseConditions(question.show_if);
+    return parsed?.length ? JSON.stringify(parsed) : '';
+  });
+  const [branchError, setBranchError] = useState<string | null>(null);
   const set = <K extends keyof QuestionRow>(key: K, value: QuestionRow[K]) => setDraft(d => ({ ...d, [key]: value }));
 
   async function submit() {
@@ -266,12 +277,37 @@ function QuestionEditor({
         return;
       }
     }
+    let branch: ReturnType<typeof parseConditions> | null = null;
+    if (branchText.trim()) {
+      try {
+        branch = parseConditions(JSON.parse(branchText) as unknown) ?? null;
+      } catch {
+        setBranchError(t('show_if — massiv JSON boʻlishi kerak.'));
+        return;
+      }
+      if (!branch) {
+        setBranchError(t('show_if — [{"when":"INT-07","options":["coding"]}] koʻrinishida yozing.'));
+        return;
+      }
+      const ownCode = isNew ? '' : question.code.toUpperCase();
+      const bad = branch.find(c => {
+        const trigger = codes.find(q => (q.code ?? '').toUpperCase() === c.when.toUpperCase());
+        if (!trigger || trigger.code.toUpperCase() === ownCode) return true;
+        return (trigger.order_index ?? 0) >= (draft.order_index ?? 0);
+      });
+      if (bad) {
+        setBranchError(t('Shox sharti yaroqsiz: „{code}“ bankda yoʻq yoki bu savoldan keyin turadi.', { code: bad.when }));
+        return;
+      }
+      setBranchError(null);
+    }
     setBusy(true);
     setError(null);
     const res = await saveQuestion({
       ...draft,
       id: isNew ? undefined : question.id,
       scale_config: scale,
+      show_if: branch,
       code: draft.code.trim().toUpperCase(),
       prompt: draft.prompt.trim(),
     } as Partial<QuestionRow> & { id?: string });
@@ -329,6 +365,14 @@ function QuestionEditor({
         <Field label="scale_config (JSON)" hint={'slider ' + t('turi uchun:') + ' {"min":0,"max":10}'} className="sm:col-span-2">
           <TextInput value={scaleText} onChange={setScaleText} placeholder="{}" />
           {scaleError && <span className="mt-1 block text-xs font-semibold text-red-600">{scaleError}</span>}
+        </Field>
+        <Field
+          label="show_if (JSON)"
+          hint={t('Boʻsh qoldirilsa savol har doim koʻrinadi; toʻldirilsa faqat shu javoblardan keyin ochiladi.')}
+          className="sm:col-span-2"
+        >
+          <TextInput value={branchText} onChange={setBranchText} placeholder={'[{"when":"INT-07","options":["coding"]}]'} />
+          {branchError && <span className="mt-1 block text-xs font-semibold text-red-600">{branchError}</span>}
         </Field>
         <Field label={t('Majburiy savol')}>
           <Toggle checked={draft.is_required ?? true} onChange={v => set('is_required', v)} label={draft.is_required === false ? t('ixtiyoriy') : t('majburiy')} />
@@ -492,6 +536,7 @@ export function QuestionsSection({ access }: { access: AdminAccess }) {
                       }}
                     />
                     {!r.is_required && <Badge tone="warn">{t('ixtiyoriy')}</Badge>}
+                    {(parseConditions(r.show_if)?.length ?? 0) > 0 && <Badge tone="info">{t('shox')}</Badge>}
                   </div>
                 ),
               },
@@ -520,6 +565,7 @@ export function QuestionsSection({ access }: { access: AdminAccess }) {
       {editor && (
         <QuestionEditor
           question={editor}
+          codes={list.data ?? []}
           disabled={readOnly}
           onClose={() => setEditor(null)}
           onSaved={() => {

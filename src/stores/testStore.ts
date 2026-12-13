@@ -4,6 +4,7 @@ import type { CareerSlug, DomainCode, QuestionDef } from '../data/assessmentBank
 import { careers as careerCards } from '../data/careers';
 import { tr } from '../i18n';
 import { loadAssessmentBank } from '../lib/assessmentSource';
+import { visibleQuestions } from '../lib/adaptiveBank';
 import { scoreAssessment, toResultPayload } from '../lib/assessmentScoring';
 import type {
   AnswerMap,
@@ -190,6 +191,20 @@ function toCareerMatches(scoring: ScoringResult): CareerMatch[] {
 
 const restored = readPersisted();
 
+/**
+ * `index` — shoxlanishdan keyingi ro'yxatdagi ordinal, ya'ni javoblarga qarab
+ * o'zgaruvchi ko'rinadigan savollar bo'yicha sano'ladi. Shartli savol
+ * yashirinsa indeks ro'yxatdan tashqariga chiqmasligi kerak.
+ */
+function shownOf(questions: QuestionDef[], answers: AnswerMap): QuestionDef[] {
+  return visibleQuestions(questions, answers);
+}
+
+function clampIndex(index: number, questions: QuestionDef[], answers: AnswerMap): number {
+  const total = shownOf(questions, answers).length;
+  return Math.min(Math.max(index, 0), Math.max(total - 1, 0));
+}
+
 export const useTestStore = create<TestState>((set, get) => ({
   index: restored?.index ?? 0,
   answers: restored?.answers ?? {},
@@ -212,16 +227,17 @@ export const useTestStore = create<TestState>((set, get) => ({
       questions: bank.questions,
       bankSource: bank.source,
       bankNotice: bank.notice,
-      // Bank qisqarsa saqlangan indeks chegaradan chiqib ketmasligi kerak.
-      index: Math.min(state.index, Math.max(bank.questions.length - 1, 0)),
+      // Bank qisqarsa yoki shoxlar yashirinsa saqlangan indeks chegaradan chiqib ketmasligi kerak.
+      index: clampIndex(state.index, bank.questions, state.answers),
     }));
   },
 
   setAnswer: (code, value) => {
     set(state => {
       const answers = { ...state.answers, [code]: value };
-      const savedAt = persist({ answers, index: state.index, attemptId: state.attemptId });
-      return { answers, savedAt: savedAt ?? state.savedAt, sync: 'pending' as SyncState };
+      const index = clampIndex(state.index, state.questions, answers);
+      const savedAt = persist({ answers, index, attemptId: state.attemptId });
+      return { answers, index, savedAt: savedAt ?? state.savedAt, sync: 'pending' as SyncState };
     });
     const { userId } = get();
     if (userId && isSupabaseConfigured) void get().syncAttempt();
@@ -229,7 +245,7 @@ export const useTestStore = create<TestState>((set, get) => ({
 
   nextStep: () => {
     set(state => {
-      const index = Math.min(state.index + 1, state.questions.length - 1);
+      const index = Math.min(state.index + 1, Math.max(shownOf(state.questions, state.answers).length - 1, 0));
       return { index, savedAt: persist({ ...state, index }) ?? state.savedAt };
     });
   },
@@ -243,14 +259,16 @@ export const useTestStore = create<TestState>((set, get) => ({
 
   goToStep: step => {
     set(state => {
-      const index = Math.min(Math.max(step, 0), state.questions.length - 1);
+      const index = clampIndex(step, state.questions, state.answers);
       return { index, savedAt: persist({ ...state, index } as TestState) ?? state.savedAt };
     });
   },
 
   computeResults: () => {
     const { answers, questions } = get();
-    const scoring = scoreAssessment(answers, questions);
+    /** Faqat shu o'quvchiga ko'rsatilgan savollar hisobga kiradi — yashirin
+     *  shoxlar maxrajga qo'shilsa, qamrov sun'iy pasayadi. */
+    const scoring = scoreAssessment(answers, shownOf(questions, answers));
     const results = toCareerMatches(scoring);
     set({ scoring, results, topDomains: scoring.riasecCode });
     return results;
@@ -314,7 +332,7 @@ export const useTestStore = create<TestState>((set, get) => ({
       .select('question_id')
       .eq('attempt_id', row.attempt_id);
     const answered = new Set((answerRows ?? []).map(a => a.question_id as string)).size;
-    const total = get().questions.length;
+    const total = shownOf(get().questions, get().answers).length;
     /** Dvigatel qoidasi — eng past ikki omil. Matn ko'ruvchi tilida qayta qurilsin. */
     const weakDomains = (Object.keys(RIASEC_DOMAINS) as DomainCode[])
       .sort((a, b) => (row.domain_scores?.[a] ?? 0) - (row.domain_scores?.[b] ?? 0))
@@ -404,7 +422,10 @@ export const useTestStore = create<TestState>((set, get) => ({
       const id = await ensureAttempt(userId, attemptId);
       if (id !== attemptId) set({ attemptId: id });
 
+      /** Yashirin shoxda qolgan javob serverga yuborilmaydi — savol ko'rsatilmagan. */
+      const offered = new Set(shownOf(questions, answers).map(q => q.code));
       const rows = Object.entries(answers).flatMap(([code, value]) => {
+        if (!offered.has(code)) return [];
         const question = catalog.get(code);
         if (!question) return [];
         const { ids, slider } = optionValue(questions, code, value);
@@ -429,12 +450,15 @@ export const useTestStore = create<TestState>((set, get) => ({
         .update({ current_index: get().index, updated_at: new Date().toISOString() })
         .eq('id', id);
       const skipped = Object.keys(answers).filter(code => !catalog.has(code)).length;
+      const hidden = Object.keys(answers).filter(code => !offered.has(code) && catalog.has(code)).length;
       set({
         sync: 'saved',
         syncError: null,
         syncNotice: skipped
           ? tr('{skipped} ta javob serverga yuborilmadi — bu savollar bazada faol emas.', { skipped })
-          : null,
+          : hidden
+            ? tr('{n} ta javob yuborilmadi — javoblaringizga ko‘ra bu savollar endi ko‘rsatilmaydi.', { n: hidden })
+            : null,
       });
     } catch (error) {
       set({ sync: 'error', syncError: error instanceof Error ? error.message : tr('Server bilan bog‘lanmadi') });

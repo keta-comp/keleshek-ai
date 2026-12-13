@@ -211,4 +211,8 @@ export const testRoadmap: Record<string, string> = {
   "Katalogda ko’rsatilgan OTMlar uchun asosiy kirish fani hali belgilanmagan — ro’yxat to’ldirilmoqda.": "Katalogda kórsetilgen OTMlar ushın tiykarǵı kirisiw páni háli belgilenbegen — dizim toltırıladı.",
   "Foiz — javoblaringizdagi RIASEC profilining kasb profili bilan shakliy mosligi (0–100 shkala). 50 — bu yo’nalishga ishora yo’q, yuqori ball — javoblar shu kasb omillariga to’g’ri keladi. Bu imtihon balli yoki kafolat emas.": "Payız — juwaplarıńızdaǵı RIASEC profiliniń kásip profili menen uqsaslıǵı (0–100 shkala). 50 — bul baǵdarǵa signal joq; joqarı ball — juwaplar sol kásiptiń omillerine sáykes keledi. Bul imtihan ballı yamasa kepil emes.",
   "Profil tekis: javoblaringiz bir nechta yo’nalishga birdek yaqin, keskin farq ajralib chiqmagan. 50% — «ishora yo’q» degani; har savolga o’zingizdek javob bersangiz farq ochiladi.": "Profil teń: juwaplarıńız birneshe baǵdarǵa birdey jaqın, anıq farq ajıralıp shıqmadı. 50% — «signal joq» degeni; hár sorawǵa ózińizdek juwap berseniz farq ashıladı.",
+  "Test adaptiv: javoblaringizga qarab {n} ta shox savoldan sizga tegishlilari ochiladi.": "Test adaptiv: juwaplarıńızǵa qarasıp {n} anıqlastırıwshı sorawdıń sizge tiyislileri ashıladı.",
+  "Javoblaringizga qarab yana {n} ta shox savol ochilishi mumkin.": "Juwaplarıńızǵa qarasıp taǵı {n} anıqlastırıwshı soraw ashılıwı múmkin.",
+  "{n} ta javob yuborilmadi — javoblaringizga ko‘ra bu savollar endi ko‘rsatilmaydi.": "{n} juwap jiberilmedi — juwaplarıńızǵa qaraǵan bul sorawlar endi kórsetilmeydi.",
+  "{name} bo‘yicha sizga alohida savol berilmagan — natija faqat umumiy profilingizdan hisoblandi.": "{name} boyınsha sizge jeke soraw berilmegen — nátiyje tek ǵana ulıwma profilińizden esaplandı.",
 };

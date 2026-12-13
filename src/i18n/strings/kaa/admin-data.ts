@@ -390,4 +390,9 @@ export const adminData: Record<string, string> = {
   'Ruxsatlarni yangilash': 'Huqıqlardı jańalaw',
   '“{label}” bo\'limidagi yozuvlar bazada': '“{label}” bólimindegi jazbalar bazada',
   'orqali tekshiriladi. UI gating yozilmasa ham, huquqsiz so\'rov serverda rad etiladi.': 'arqalı tekseriledi. UI gating jazılmasa da, huqıqsız soraw serverde qaytarıladı.',
+  "show_if — massiv JSON bo'lishi kerak.": "show_if JSON massivi bolıwı kerek.",
+  "show_if — [{\"when\":\"INT-07\",\"options\":[\"coding\"]}] ko'rinishida yozing.": "show_if ti [{\"when\":\"INT-07\",\"options\":[\"coding\"]}] ko'rinishinde jazıń.",
+  "Shox sharti yaroqsiz: „{code}“ bankda yo'q yoki bu savoldan keyin turadi.": "Tarmaq sharti jaramsiz: «{code}» bankte joq yamasa sol sorawdan keyin tur.",
+  "Bo'sh qoldirilsa savol har doim ko'rinadi; to'ldirilsa faqat shu javoblardan keyin ochiladi.": "Bos qaldırılsa soraw hár waqıt kórinedi; toltırılsa tek ǵana osı juwaplardan keyin ashıladı.",
+  shox: 'tarmaq',
 };

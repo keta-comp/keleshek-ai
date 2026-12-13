@@ -30,7 +30,7 @@ const { mapBankRows, questionFingerprint, inCategoryOrder } = await import(
 );
 
 const SELECT =
-  'code, category, prompt, help_text, question_type, min_select, max_select, scale_config, order_index, is_required, assessment_options(value_key, label, icon, domain_weights, career_weights, order_index, is_active)';
+  'code, category, prompt, help_text, question_type, min_select, max_select, scale_config, order_index, is_required, show_if, assessment_options(value_key, label, icon, domain_weights, career_weights, order_index, is_active)';
 const res = await fetch(
   `${BASE}/rest/v1/assessment_questions?select=${encodeURIComponent(SELECT)}&is_active=eq.true&order=order_index.asc&limit=400`,
   { headers: { apikey: secret.anonKey, Authorization: `Bearer ${secret.anonKey}` } },
@@ -87,6 +87,21 @@ if (dbOrder !== staticOrder) {
 }
 
 if (textDiff > 0) warn('matn farqi', `${textDiff} ta savol bazada tahrirlangan — oʻquvchi baza matnini koʻradi, fallbackda statik matn qoladi.`);
+
+// Shoxlanish: bazadagi `show_if` ham sinchi bo'lishi shart — aks holda
+// o'quvchiga ko'rsatilmaydigan savol maxrajga kiradi yoki teskarisi.
+const { branchIssues, branchOrderIssues } = await import(
+  pathToFileURL(join(root, 'src/lib/adaptiveBank.ts')).href
+);
+const bIssues = [...branchIssues(dbBank), ...branchOrderIssues(dbBank)];
+if (bIssues.length) fail('bazadagi shox shartlari', bIssues.slice(0, 4).join(' | '));
+const dbBranches = dbBank.filter(q => q.followUp?.length).length;
+const staticBranches = staticBank.filter(q => q.followUp?.length).length;
+if (dbBranches !== staticBranches) {
+  fail('shoxlar soni', `baza ${dbBranches} / statik ${staticBranches} — show_if qatorlari tushirilmagan`);
+} else {
+  console.log(`Shoxlar: ${dbBranches} ta savol javoblarga bogʻliq holda ochiladi.`);
+}
 
 console.log(`\nSolishtirildi: ${staticBank.length} statik / ${dbBank.length} bazadan oʻqilgan / ${rows.length} faol qator.`);
 if (failures === 0 && warnings === 0) console.log('Bank sinxron: ogʻirliklar, tuzilma va tartib bir xil.');

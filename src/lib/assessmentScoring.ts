@@ -661,15 +661,19 @@ export function scoreAssessment(answers: AnswerMap, questions: QuestionDef[] = o
   }
   if (top) {
     confidenceReasons.push(
-      top.coverage >= 0.6
-        ? tr('{name} bo‘yicha savollarning {percent}% qismi javoblangan.', {
+      top.coverage === 0
+        ? tr('{name} bo‘yicha sizga alohida savol berilmagan — natija faqat umumiy profilingizdan hisoblandi.', {
             name: tr(top.name),
-            percent: Math.round(top.coverage * 100),
           })
-        : tr('{name} bo‘yicha savollarning faqat {percent}% i javoblangan — bu yo‘nalish yetarli o‘lchanmagan.', {
-            name: tr(top.name),
-            percent: Math.round(top.coverage * 100),
-          }),
+        : top.coverage >= 0.6
+          ? tr('{name} bo‘yicha savollarning {percent}% qismi javoblangan.', {
+              name: tr(top.name),
+              percent: Math.round(top.coverage * 100),
+            })
+          : tr('{name} bo‘yicha savollarning faqat {percent}% i javoblangan — bu yo‘nalish yetarli o‘lchanmagan.', {
+              name: tr(top.name),
+              percent: Math.round(top.coverage * 100),
+            }),
     );
     confidenceReasons.push(
       margin >= NEAR_TIE_POINTS

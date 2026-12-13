@@ -137,7 +137,4 @@ export const careerContent_2: Record<string, string> = {
   "qishloq xo'jaligi": "сельское хозяйство",
   "tabiat": "природа",
   "biologiya": "биология",
-  'yuqori': 'высокий',
-  "o'rta": 'средний',
-  past: 'низкий',
 };

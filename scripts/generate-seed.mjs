@@ -195,13 +195,13 @@ line(`\n-- Test banki: ${assessmentQuestions.length} savol (engine ${ENGINE_VERS
 for (const [idx, question] of assessmentQuestions.entries()) {
   line(`INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   ${q(question.code)}, ${q(question.category)}, ${q(question.type)},
   ${q(question.text)}, ${q(question.help ?? null)}, ${idx},
   ${n(question.minSelect ?? (question.type === 'slider' ? 0 : 1))}, ${n(question.maxSelect ?? null)},
   ${json(question.scale ?? {})}, ${question.isRequired ? 'true' : 'false'}, true,
-  ${q(ENGINE_VERSION)}
+  ${q(ENGINE_VERSION)}, ${question.followUp?.length ? q(JSON.stringify(question.followUp)) : 'null'}
 )
 ON CONFLICT (code) DO NOTHING;`);
 

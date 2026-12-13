@@ -36,7 +36,7 @@ Tekshirish uchun SQL Editor'da:
 
 ```sql
 select count(*) from public.universities; -- 217 boʻlishi kerak
-select count(*) from public.assessment_questions; -- 48
+select count(*) from public.assessment_questions; -- 75 (48 asosiy + 27 adaptiv shox)
 ```
 
 ## 3. Auth sozlamalari

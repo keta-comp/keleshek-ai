@@ -37,7 +37,7 @@ const bundle = async entry => {
   return import(pathToFileURL(outfile).href);
 };
 
-const SKIP_FIELD = new Set(['code', 'slug', 'id', 'icon', 'image', 'step', 'salary', 'min', 'max', 'level', 'importance', 'demand', 'key', 'type']);
+const SKIP_FIELD = new Set(['code', 'slug', 'id', 'icon', 'image', 'step', 'salary', 'min', 'max', 'level', 'importance', 'demand', 'key', 'type', 'when']);
 const looksText = value =>
   typeof value === 'string' &&
   value.length > 1 &&

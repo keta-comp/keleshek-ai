@@ -23,7 +23,7 @@ import {
 import { useAuthStore, passwordStrength } from '../stores/authStore';
 import { useCareerCatalog } from '../hooks/useCareerCatalog';
 import { useUniversityCatalog } from '../hooks/useUniversityCatalog';
-import { TOTAL_QUESTIONS } from '../data/assessmentBank';
+import { CORE_QUESTIONS, TOTAL_QUESTIONS } from '../data/assessmentBank';
 import { ROUTES } from '../config/routes';
 import { GRADE_OPTIONS, REGIONS } from '../config/locality';
 import { isHostedSupabase, MIN_PASSWORD_LENGTH } from '../config/env';
@@ -79,7 +79,7 @@ const features: FeatureCard[] = [
     icon: Target,
     title: 'AI kasb testi',
     desc: "Qiziqishingizga mos yo‘nalishni {n} savolda toping",
-    vars: { n: TOTAL_QUESTIONS },
+    vars: { n: CORE_QUESTIONS },
   },
   { icon: GraduationCap, title: 'Universitetlar bazasi', desc: "O'zbekistondagi OTMlar, grant va ballar" },
   { icon: BookOpen, title: 'Kurslar bozori', desc: 'Mualliflar tayyorlagan amaliy kurslar' },
@@ -230,7 +230,7 @@ export default function Auth() {
             {[
               { value: careerCatalog ? formatNumber(careerCatalog.list.length) : '—', label: "Kasb yo'nalishi" },
               { value: catalog ? formatNumber(catalog.list.length) : '—', label: 'Universitet bazada' },
-              { value: formatNumber(TOTAL_QUESTIONS), label: 'Test savollari' },
+              { value: formatNumber(TOTAL_QUESTIONS), label: 'Bankdagi test savollari' },
             ].map(s => (
               <div key={s.label}>
                 <p className="font-display text-xl font-bold text-white">{s.value}</p>

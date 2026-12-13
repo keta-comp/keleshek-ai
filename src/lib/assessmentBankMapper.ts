@@ -6,7 +6,14 @@
  * bankni statik bank bilan solishtiradi — tekshiruv ilova mantqidan
  * mustaqil yozilsa, u sinab bo'lmaydigan narsani sinagan bo'ladi).
  */
-import type { DomainCode, OptionDef, QuestionCategory, QuestionDef, SliderScale } from '../data/assessmentBank';
+import type {
+  DomainCode,
+  OptionDef,
+  QuestionCategory,
+  QuestionCondition,
+  QuestionDef,
+  SliderScale,
+} from '../data/assessmentBank';
 
 export const BANK_CATEGORIES: QuestionCategory[] = [
   'interests', 'school_subjects', 'skills', 'work_style', 'goals', 'personality',
@@ -33,7 +40,33 @@ export interface QuestionRow {
   scale_config?: Record<string, unknown> | null;
   order_index?: number | null;
   is_required?: boolean | null;
+  /** Adaptiv shox: `[{"when":"Q-01","options":["a"]}]` — bo'sh bo'lsa asosiy savol. */
+  show_if?: unknown;
   assessment_options?: OptionRow[] | null;
+}
+
+/**
+ * `show_if` jsonb'ini tozalaydi: noto'g'ri elementlar tashlanadi, qolganlari
+ * imzo barqaror bo'lishi uchun saralanadi (shartlar «YOKI» — tartib ma'noga
+ * ta'sir qilmaydi).
+ */
+export function parseConditions(value: unknown): QuestionCondition[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const out: QuestionCondition[] = [];
+  for (const raw of value) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
+    const item = raw as Record<string, unknown>;
+    const when = String(item.when ?? '').trim();
+    if (!when) continue;
+    const options = Array.isArray(item.options)
+      ? item.options.map(o => String(o ?? '').trim()).filter(Boolean)
+      : undefined;
+    const min = typeof item.min === 'number' && Number.isFinite(item.min) ? item.min : undefined;
+    if (!options?.length && min === undefined) continue;
+    out.push({ when, ...(options?.length ? { options: [...options].sort() } : {}), ...(min !== undefined ? { min } : {}) });
+  }
+  if (out.length === 0) return undefined;
+  return out.sort((a, b) => a.when.localeCompare(b.when));
 }
 
 /** Faqat sonlarni oladi: `{"R": "2"}` yoki `{"R": null}` ball hisobiga kirmaydi. */
@@ -107,6 +140,7 @@ export function mapBankQuestion(row: QuestionRow): QuestionDef | null {
       options,
       scale,
       isRequired: row.is_required !== false,
+      followUp: parseConditions(row.show_if),
     };
   }
   if (options.length === 0) return null;
@@ -128,6 +162,7 @@ export function mapBankQuestion(row: QuestionRow): QuestionDef | null {
     minSelect: type === 'multi_select' ? limit(row.min_select) : undefined,
     maxSelect: type === 'multi_select' ? limit(row.max_select) : undefined,
     isRequired: row.is_required !== false,
+    followUp: parseConditions(row.show_if),
   };
 }
 
@@ -173,6 +208,11 @@ export function questionFingerprint(question: QuestionDef): string {
   const multi = question.type === 'multi_select';
   const effMin = multi ? question.minSelect ?? 1 : '';
   const effMax = multi ? question.maxSelect ?? question.options.length : '';
+  // Shox tartibi va variantlari yozilish tartibiga bog'liq emas (ular «YOKI»),
+  // shuning uchun ikkala tomon ham shu yerda kanonik ko'rinishga keltiriladi.
+  const branch = (parseConditions(question.followUp) ?? [])
+    .map(c => `${c.when}:[${(c.options ?? []).join('+')}]${c.min ?? ''}`)
+    .join(',');
   return [
     question.code,
     question.category,
@@ -182,5 +222,6 @@ export function questionFingerprint(question: QuestionDef): string {
     effMax,
     options,
     scale,
+    `if:${branch}`,
   ].join('~');
 }

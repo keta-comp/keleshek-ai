@@ -384,4 +384,9 @@ export const adminData: Record<string, string> = {
   'Ruxsatlarni yangilash': 'Обновить права',
   '“{label}” bo\'limidagi yozuvlar bazada': 'Записи раздела «{label}» проверяются в базе через',
   'orqali tekshiriladi. UI gating yozilmasa ham, huquqsiz so\'rov serverda rad etiladi.': '— даже если UI-gating не описан, запрос без прав отклоняется на сервере.',
+  "show_if — massiv JSON bo'lishi kerak.": "show_if должен быть JSON-массивом.",
+  "show_if — [{\"when\":\"INT-07\",\"options\":[\"coding\"]}] ko'rinishida yozing.": "Запишите show_if в виде [{\"when\":\"INT-07\",\"options\":[\"coding\"]}].",
+  "Shox sharti yaroqsiz: „{code}“ bankda yo'q yoki bu savoldan keyin turadi.": "Недопустимое условие ветки: «{code}» нет в банке или он идёт после этого вопроса.",
+  "Bo'sh qoldirilsa savol har doim ko'rinadi; to'ldirilsa faqat shu javoblardan keyin ochiladi.": "Если оставить пустым — вопрос виден всегда; если заполнить — откроется только после этих ответов.",
+  shox: 'ветка',
 };

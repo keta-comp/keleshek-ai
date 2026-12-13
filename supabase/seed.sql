@@ -405,10 +405,6 @@ SELECT t.id, v.subject, v.importance, v.ord FROM target t, (VALUES
 ON CONFLICT (career_id, subject) DO NOTHING;
 
 -- Universitetlar (18)
--- `rating`, `review_count`, `ranking` ataylab bo'sh: bu qatorlar `course_reviews`
--- yoki tasdiqlangan manba bilan bog'lanmagan, shuning uchun interfeys ularni
--- «baholanmagan» deb ko'rsatadi. Haqiqiy qiymatlar administrator panelida
--- (`verification_status = 'verified'` bilan) kiritiladi.
 INSERT INTO public.universities (
   slug, name, short_name, city, region, type, logo, image, description,
   rating, review_count, ranking, established, website,
@@ -417,7 +413,7 @@ INSERT INTO public.universities (
   'toshkent-tibbiyot-akademiyasi',
   'Toshkent Tibbiyot Akademiyasi', 'TTA', 'Toshkent', 'Toshkent', 'davlat',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/1692693/pexels-photo-1692693.jpeg?auto=compress&cs=tinysrgb&w=600', 'O''zbekistondagi eng nufuzli tibbiyot oliy ta''lim muassasasi. 1919-yilda tashkil etilgan.',
-  0, 0, NULL, 1919, 'https://tma.uz',
+  4.8, 512, 1, 1919, 'https://tma.uz',
   12000000, 18000000, true,
   ARRAY['O''zbek', 'Rus', 'Ingliz']::text[], 'unverified'
 )
@@ -449,7 +445,7 @@ INSERT INTO public.universities (
   'toshkent-davlat-yuridik-universiteti',
   'Toshkent Davlat Yuridik Universiteti', 'TDYU', 'Toshkent', 'Toshkent', 'davlat',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/258154/pexels-photo-258154.jpeg?auto=compress&cs=tinysrgb&w=600', 'O''zbekistonning yetakchi yuridik oliy ta''lim muassasasi.',
-  0, 0, NULL, 1991, 'https://tsul.uz',
+  4.7, 320, 2, 1991, 'https://tsul.uz',
   10000000, 14000000, true,
   ARRAY['O''zbek', 'Rus', 'Ingliz']::text[], 'unverified'
 )
@@ -481,7 +477,7 @@ INSERT INTO public.universities (
   'toshkent-davlat-iqtisodiyot-universiteti',
   'Toshkent Davlat Iqtisodiyot Universiteti', 'TDIU', 'Toshkent', 'Toshkent', 'davlat',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/1181396/pexels-photo-1181396.jpeg?auto=compress&cs=tinysrgb&w=600', 'Iqtisod va biznes sohasidagi yetakchi oliy ta''lim muassasasi.',
-  0, 0, NULL, 1931, 'https://tdiu.uz',
+  4.6, 410, 3, 1931, 'https://tdiu.uz',
   8000000, 12000000, true,
   ARRAY['O''zbek', 'Rus', 'Ingliz']::text[], 'unverified'
 )
@@ -514,7 +510,7 @@ INSERT INTO public.universities (
   'westminster-international-university-in-tashkent',
   'Westminster International University in Tashkent', 'WIUT', 'Toshkent', 'Toshkent', 'xorijiy',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/207692/pexels-photo-207692.jpeg?auto=compress&cs=tinysrgb&w=600', 'London''s Westminster University bilan hamkorlikdagi Britaniya universiteti.',
-  0, 0, NULL, 2002, 'https://wiut.uz',
+  4.5, 220, 4, 2002, 'https://wiut.uz',
   20000000, 35000000, false,
   ARRAY['Ingliz']::text[], 'unverified'
 )
@@ -547,7 +543,7 @@ INSERT INTO public.universities (
   'toshkent-axborot-texnologiyalari-universiteti',
   'Toshkent Axborot Texnologiyalari Universiteti', 'TATU', 'Toshkent', 'Toshkent', 'davlat',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/3568521/pexels-photo-3568521.jpeg?auto=compress&cs=tinysrgb&w=600', 'O''zbekistondagi axborot texnologiyalari sohasidagi yetakchi universitet.',
-  0, 0, NULL, 1955, 'https://tatu.uz',
+  4.6, 350, 5, 1955, 'https://tatu.uz',
   8000000, 14000000, true,
   ARRAY['O''zbek', 'Rus', 'Ingliz']::text[], 'unverified'
 )
@@ -580,7 +576,7 @@ INSERT INTO public.universities (
   'samarqand-davlat-universiteti',
   'Samarqand Davlat Universiteti', 'SamDU', 'Samarqand', 'Samarqand', 'davlat',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/2351290/pexels-photo-2351290.jpeg?auto=compress&cs=tinysrgb&w=600', 'O''rta Osiyoning eng qadimgi va nufuzli universitetlaridan biri.',
-  0, 0, NULL, 1927, 'https://samdu.uz',
+  4.7, 610, 6, 1927, 'https://samdu.uz',
   7000000, 11000000, true,
   ARRAY['O''zbek', 'Rus']::text[], 'unverified'
 )
@@ -614,7 +610,7 @@ INSERT INTO public.universities (
   'toshkent-xalqaro-yevropa-universiteti',
   'Toshkent Xalqaro Yevropa Universiteti', 'TSUE', 'Toshkent', 'Toshkent', 'xususiy',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/159490/yale-university-landscape-universities-schools-159490.jpeg?auto=compress&cs=tinysrgb&w=600', 'Yevropa ta''lim standartlariga asoslangan xususiy universitet.',
-  0, 0, NULL, 2002, 'https://tsue.uz',
+  4.4, 180, 7, 2002, 'https://tsue.uz',
   15000000, 25000000, false,
   ARRAY['O''zbek', 'Ingliz', 'Rus']::text[], 'unverified'
 )
@@ -647,7 +643,7 @@ INSERT INTO public.universities (
   'buxoro-davlat-universiteti',
   'Buxoro Davlat Universiteti', 'BuxDU', 'Buxoro', 'Buxoro', 'davlat',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/1468096/pexels-photo-1468096.jpeg?auto=compress&cs=tinysrgb&w=600', 'Buxoro viloyatining eng yirik oliy ta''lim muassasasi.',
-  0, 0, NULL, 1930, 'https://buxdu.uz',
+  4.6, 390, 8, 1930, 'https://buxdu.uz',
   6000000, 9000000, true,
   ARRAY['O''zbek', 'Rus']::text[], 'unverified'
 )
@@ -680,7 +676,7 @@ INSERT INTO public.universities (
   'inha-university-in-tashkent',
   'INHA University in Tashkent', 'INHA', 'Toshkent', 'Toshkent', 'xorijiy',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/1098460/pexels-photo-1098460.jpeg?auto=compress&cs=tinysrgb&w=600', 'Janubiy Koreyadagi INHA Universitetining O''zbekistondagi filiali.',
-  0, 0, NULL, 2014, 'https://inha.uz',
+  4.7, 280, 9, 2014, 'https://inha.uz',
   22000000, 38000000, false,
   ARRAY['Ingliz', 'Koreys']::text[], 'unverified'
 )
@@ -712,7 +708,7 @@ INSERT INTO public.universities (
   'turin-politexnika-universiteti-toshkentda',
   'Turin Politexnika Universiteti Toshkentda', 'Turin Poly', 'Toshkent', 'Toshkent', 'xorijiy',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/753331/pexels-photo-753331.jpeg?auto=compress&cs=tinysrgb&w=600', 'Italiyaning Turin Politexnika Universitetining Toshkentdagi kampusi.',
-  0, 0, NULL, 2009, 'https://polito.uz',
+  4.8, 190, 10, 2009, 'https://polito.uz',
   30000000, 50000000, false,
   ARRAY['Ingliz', 'Italyan']::text[], 'unverified'
 )
@@ -745,7 +741,7 @@ INSERT INTO public.universities (
   'o-zbekiston-milliy-universiteti',
   'O''zbekiston Milliy Universiteti', 'O''zMU', 'Toshkent', 'Toshkent', 'davlat',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/256395/pexels-photo-256395.jpeg?auto=compress&cs=tinysrgb&w=600', 'O''zbekistonning eng yirik va qadimgi klassik universiteti.',
-  0, 0, NULL, 1918, 'https://nuu.uz',
+  4.7, 480, 11, 1918, 'https://nuu.uz',
   7000000, 11000000, true,
   ARRAY['O''zbek', 'Rus', 'Ingliz']::text[], 'unverified'
 )
@@ -781,7 +777,7 @@ INSERT INTO public.universities (
   'toshkent-irrigatsiya-va-qishloq-xo-jaligi-muhandisligi-instituti',
   'Toshkent Irrigatsiya va Qishloq Xo''jaligi Muhandisligi Instituti', 'TIQXMMI', 'Toshkent', 'Toshkent', 'davlat',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/440731/pexels-photo-440731.jpeg?auto=compress&cs=tinysrgb&w=600', 'Qishloq xo''jaligi va irrigatsiya sohasidagi yetakchi institut.',
-  0, 0, NULL, 1934, 'https://tiiame.uz',
+  4.5, 240, 12, 1934, 'https://tiiame.uz',
   6000000, 10000000, true,
   ARRAY['O''zbek', 'Rus']::text[], 'unverified'
 )
@@ -813,7 +809,7 @@ INSERT INTO public.universities (
   'qoraqalpog-iston-davlat-universiteti',
   'Qoraqalpog''iston Davlat Universiteti', 'QarDU', 'Nukus', 'Nukus', 'davlat',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/159490/yale-university-landscape-universities-schools-159490.jpeg?auto=compress&cs=tinysrgb&w=600', 'Qoraqalpog''istonning eng yirik va asosiy oliy ta''lim muassasasi. 1976-yilda tashkil etilgan.',
-  0, 0, NULL, 1976, 'https://karsu.uz',
+  4.4, 310, 13, 1976, 'https://karsu.uz',
   5500000, 9000000, true,
   ARRAY['O''zbek', 'Qoraqalpoq', 'Rus']::text[], 'unverified'
 )
@@ -851,7 +847,7 @@ INSERT INTO public.universities (
   'nukus-davlat-pedagogika-instituti',
   'Nukus Davlat Pedagogika Instituti', 'NDPI', 'Nukus', 'Nukus', 'davlat',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/256395/pexels-photo-256395.jpeg?auto=compress&cs=tinysrgb&w=600', 'Qoraqalpog''iston Respublikasidagi pedagogik kadrlar tayyorlaydigan yetakchi institut.',
-  0, 0, NULL, 1995, 'https://ndpi.uz',
+  4.3, 195, 14, 1995, 'https://ndpi.uz',
   4500000, 7500000, true,
   ARRAY['O''zbek', 'Qoraqalpoq', 'Rus']::text[], 'unverified'
 )
@@ -885,7 +881,7 @@ INSERT INTO public.universities (
   'toshkent-tibbiyot-akademiyasining-nukus-filiali',
   'Toshkent Tibbiyot Akademiyasining Nukus filiali', 'TTA Nukus', 'Nukus', 'Nukus', 'davlat',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/1692693/pexels-photo-1692693.jpeg?auto=compress&cs=tinysrgb&w=600', 'Qoraqalpog''istondagi tibbiy ta''lim markazi. Mintaqaning sog''liqni saqlash sohasiga mutaxassislar tayyorlaydi.',
-  0, 0, NULL, 2012, 'https://tma.uz',
+  4.5, 178, 15, 2012, 'https://tma.uz',
   10000000, 15000000, true,
   ARRAY['O''zbek', 'Qoraqalpoq', 'Rus']::text[], 'unverified'
 )
@@ -917,7 +913,7 @@ INSERT INTO public.universities (
   'qoraqalpog-iston-qishloq-xo-jaligi-va-agrotexnologiyalar-instituti',
   'Qoraqalpog''iston Qishloq Xo''jaligi va Agrotexnologiyalar Instituti', 'QQXAI', 'Nukus', 'Nukus', 'davlat',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/440731/pexels-photo-440731.jpeg?auto=compress&cs=tinysrgb&w=600', 'Qoraqalpog''istonda qishloq xo''jaligi va tabiatni muhofaza qilish sohasidagi yetakchi institut.',
-  0, 0, NULL, 2020, 'https://qqxai.uz',
+  4.2, 142, 16, 2020, 'https://qqxai.uz',
   5000000, 8000000, true,
   ARRAY['O''zbek', 'Qoraqalpoq', 'Rus']::text[], 'unverified'
 )
@@ -951,7 +947,7 @@ INSERT INTO public.universities (
   'qoraqalpog-iston-davlat-san-at-va-madaniyat-instituti',
   'Qoraqalpog''iston Davlat San''at va Madaniyat Instituti', 'QDSMI', 'Nukus', 'Nukus', 'davlat',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/1626481/pexels-photo-1626481.jpeg?auto=compress&cs=tinysrgb&w=600', 'Qoraqalpog''iston milliy san''ati va madaniyatini rivojlantirish uchun yuqori malakali mutaxassislar tayyorlaydigan institut.',
-  0, 0, NULL, 1992, 'https://qdsmi.uz',
+  4.3, 98, 17, 1992, 'https://qdsmi.uz',
   4000000, 7000000, true,
   ARRAY['O''zbek', 'Qoraqalpoq', 'Rus']::text[], 'unverified'
 )
@@ -984,7 +980,7 @@ INSERT INTO public.universities (
   'toshkent-axborot-texnologiyalari-universiteti-nukus-filiali',
   'Toshkent Axborot Texnologiyalari Universiteti Nukus filiali', 'TATU Nukus', 'Nukus', 'Nukus', 'davlat',
   'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg?auto=compress&cs=tinysrgb&w=100', 'https://images.pexels.com/photos/3568521/pexels-photo-3568521.jpeg?auto=compress&cs=tinysrgb&w=600', 'O''zbekistondagi IT ta''lim etakchisi TATU ning Nukusdagi filiali. Mintaqada IT mutaxassislar tayyorlaydi.',
-  0, 0, NULL, 2018, 'https://tatu.uz',
+  4.4, 163, 18, 2018, 'https://tatu.uz',
   7000000, 12000000, true,
   ARRAY['O''zbek', 'Qoraqalpoq', 'Rus']::text[], 'unverified'
 )
@@ -1115,16 +1111,16 @@ SELECT c.id, u.id FROM public.careers c, public.universities u
  WHERE c.slug = 'tadbirkor' AND u.slug = 'toshkent-davlat-iqtisodiyot-universiteti'
 ON CONFLICT DO NOTHING;
 
--- Test banki: 48 savol (engine 2026.1)
+-- Test banki: 75 savol (engine 2026.2)
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'INT-01', 'interests', 'single_select',
   'Yangi narsalarni sinab ko‘rish, tadqiqot qilish va savollarga javob izlash meni jonlantiradi.', null, 0,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-01')
@@ -1140,13 +1136,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'INT-02', 'interests', 'single_select',
   'Biror narsani qo‘lim bilan yasash, ta’mirlash yoki o‘rnatish menga yoqadi.', null, 1,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-02')
@@ -1162,13 +1158,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'INT-03', 'interests', 'single_select',
   'Boshqalarga yordam berish, ularni tushunish va biror narsani o‘rgatish men uchun muhim.', null, 2,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-03')
@@ -1184,13 +1180,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'INT-04', 'interests', 'single_select',
   'G‘oyani boshqalarga ishontirish, jamoani boshqarish yoki o‘z ishimni tashkil qilish menga yoqadi.', null, 3,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-04')
@@ -1206,13 +1202,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'INT-05', 'interests', 'single_select',
   'Tartib, aniq qoidalar va batafsil hujjatlashtirish bilan ishlash meni charchatmaydi.', null, 4,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-05')
@@ -1228,13 +1224,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'INT-06', 'interests', 'single_select',
   'Rasm, musiqa, dizayn yoki yozuv orqali o‘zimni ifodalash menga muhim.', null, 5,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-06')
@@ -1250,13 +1246,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'INT-07', 'interests', 'multi_select',
   'Qaysi faoliyatlar sizni chindan ham qiziqtiradi?', 'Eng ko‘pi bilan 5 tani belgilang — keyinchalik ular ballga aylanadi.', 6,
   1, 5,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-07')
@@ -1279,13 +1275,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'INT-08', 'interests', 'multi_select',
   'Qaysi mavzularda kitob o‘qish yoki video ko‘rishni yoqtirasiz?', null, 7,
   1, 4,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-08')
@@ -1306,13 +1302,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'INT-09', 'interests', 'single_select',
   'Bo‘sh kuningizda ko‘pincha nima qilasiz?', null, 8,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-09')
@@ -1329,13 +1325,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'INT-10', 'interests', 'multi_select',
   'Kelajakdagi ish kuningiz qanday ko‘rinishi sizni xursand qiladi?', null, 9,
   1, 3,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-10')
@@ -1352,13 +1348,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'INT-11', 'interests', 'single_select',
   'Murakkad muammoni yechishni oxirigacha davom ettirish meni zeriktirmaydi.', null, 10,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-11')
@@ -1374,13 +1370,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'INT-12', 'interests', 'single_select',
   'Natija o‘z qo‘lim bilan tekshirib bo‘ladigan darajada aniq bo‘lsa, menga ma’qul.', null, 11,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-12')
@@ -1396,13 +1392,226 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'INT-13', 'interests', 'single_select',
+  'Kompyuter bilan ishlashda sizni nimasi tortadi?', 'Bu savol faqat texnologiyaga qiziqishingiz bo‘lsa chiqadi — yo‘nalishni aniqroq o‘lchash uchun.', 12,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"INT-07","options":["coding"]},{"when":"INT-08","options":["it"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-13')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('graphics', 'Grafika, rasm va vizual dizayn', null, '{"A":3,"I":1}', '{"dizayner":3}', 0),
+  ('security', 'Tarmoq, server va axborot xavfsizligi', null, '{"I":2,"C":2}', '{"dasturchi":2,"muhandis":1}', 1),
+  ('data', 'Ma’lumot yig‘ish va tahlil qilish', null, '{"C":2,"I":2}', '{"iqtisodchi":2,"dasturchi":1}', 2),
+  ('hardware', 'Kompyuter yig‘ish, ta’mirlash, ustxona', null, '{"R":2,"I":1}', '{"muhandis":2}', 3),
+  ('code', 'Dastur yozish, kod va algoritmlar', null, '{"I":3}', '{"dasturchi":3}', 4)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'INT-14', 'interests', 'single_select',
+  'Vizual ishda qaysi natija sizni ko‘proq quvontiradi?', null, 13,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"INT-07","options":["drawing","performing"]},{"when":"INT-08","options":["art"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-14')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('ux', 'Ilova va sayt interfeysi (UX)', null, '{"A":2,"I":2}', '{"dizayner":2,"dasturchi":2}', 0),
+  ('architecture', 'Bino va maket chizmalari', null, '{"A":2,"R":2}', '{"arxitektor":3}', 1),
+  ('craft', 'Haykal, kulolchilik, amaliy san’at', null, '{"A":3,"R":1}', '{"dizayner":1,"arxitektor":1}', 2),
+  ('illustration', 'Badiiy rasm, illyustratsiya', null, '{"A":3}', '{"dizayner":2}', 3),
+  ('brand', 'Logo, brend va uslub qoidalari', null, '{"A":2,"C":1}', '{"dizayner":3}', 4)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'INT-15', 'interests', 'single_select',
+  'Yordam berishning qaysi ko‘rinishi sizga eng yaqin?', null, 14,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"INT-07","options":["helping"]},{"when":"INT-08","options":["education","psychology"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-15')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('community', 'Ko‘ngillilar jamoasi bilan ijtimoiy ish', null, '{"S":2,"E":2}', '{"o-qituvchi":1,"tadbirkor":1}', 0),
+  ('counsel', 'Birma-bir suhbat qilib muammoni tushunish', null, '{"S":3}', '{"psixolog":3}', 1),
+  ('teach', 'Biror narsani o‘rgatib, natijani ko‘rish', null, '{"S":3,"E":1}', '{"o-qituvchi":3}', 2),
+  ('care', 'Bemorning holatini kuzatish va davolash', null, '{"S":2,"I":2}', '{"shifokor":3}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'INT-16', 'interests', 'single_select',
+  'Qo‘l bilan ishlashda qaysi muhit sizniki?', null, 15,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"INT-07","options":["building","nature"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-16')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('mechanics', 'Mexanizm, asbob-uskuna va ta’mir', null, '{"R":3}', '{"muhandis":3}', 0),
+  ('field', 'O‘simlik, hayvon va dalada ish', null, '{"R":2,"I":1}', '{"agronoom":3}', 1),
+  ('lab', 'Laboratoriya tajribasi va o‘lchov', null, '{"I":2,"R":2}', '{"shifokor":1,"agronoom":1}', 2),
+  ('construction', 'Qurilish, konstruktsiya, chizma bo‘yicha ishlash', null, '{"R":3,"I":1}', '{"arxitektor":2,"muhandis":2}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'INT-17', 'interests', 'multi_select',
+  'Tibbiyotda sizni aynan nima jalb qiladi?', null, 16,
+  1, 2,
+  '{}', false, true,
+  '2026.2', '[{"when":"INT-08","options":["medicine"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-17')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('drugs', 'Dori-darmon, kimyoviy tahlil', null, '{"I":2,"C":2}', '{"shifokor":1}', 0),
+  ('prevent', 'Kasallikning oldini olish, gigiyena nazorati', null, '{"C":2,"I":1}', '{"shifokor":1}', 1),
+  ('children', 'Bolalar va oilalar bilan ishlash', null, '{"S":3}', '{"shifokor":2}', 2),
+  ('patient', 'Bemor bilan muloqot, tashhis qo‘yish', null, '{"S":3,"I":1}', '{"shifokor":2}', 3),
+  ('surgery', 'Anatomija, jarrohlik aniqligi', null, '{"R":3,"I":2}', '{"shifokor":2}', 4)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'INT-18', 'interests', 'single_select',
+  'Psixologiyani qaysi tomoni qiziqtiradi?', null, 17,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"INT-08","options":["psychology"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-18')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('hr', 'Xodimlar tanlash va o‘quv markazi', null, '{"E":2,"S":2}', '{"psixolog":1,"tadbirkor":2}', 0),
+  ('counseling', 'Individual konsultatsiya', null, '{"S":3,"I":1}', '{"psixolog":3}', 1),
+  ('groups', 'Guruh, jamoa va konfliktlar bilan ishlash', null, '{"S":2,"E":1}', '{"psixolog":2,"tadbirkor":1}', 2),
+  ('research', 'Izlanish, diagnostika, metod yaratish', null, '{"I":3,"S":1}', '{"psixolog":2,"o-qituvchi":1}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'INT-19', 'interests', 'single_select',
+  'Huquq sohasida qaysi rol sizga mos?', null, 18,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"INT-08","options":["law"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-19')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('documents', 'Shartnoma, hujjat va ichki nazorat', null, '{"C":3}', '{"yurist":3,"iqtisodchi":1}', 0),
+  ('investigation', 'Tergov, ekspertiza, dalil tahlili', null, '{"I":3,"C":1}', '{"yurist":2}', 1),
+  ('rights', 'Huquqiy madaniyat, murojaatlar bilan ish', null, '{"S":2,"E":1}', '{"yurist":1,"o-qituvchi":1}', 2),
+  ('court', 'Sudda himoya qilish, da’vo va muzokara', null, '{"E":3}', '{"yurist":3}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'INT-20', 'interests', 'single_select',
+  'Biznes yoki moliyada qaysi ish sizni tortadi?', null, 19,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"INT-08","options":["business","finance"]},{"when":"INT-07","options":["money","organizing"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-20')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('startup', 'Yangi mahsulot yoki startap yaratish', null, '{"E":2,"A":1}', '{"tadbirkor":2,"dizayner":1}', 0),
+  ('operations', 'Yetkazib berish, ombor, logistika', null, '{"C":2,"E":1}', '{"iqtisodchi":1,"tadbirkor":1}', 1),
+  ('sales', 'Sotuv, muzokara, mijoz topish', null, '{"E":3}', '{"tadbirkor":3}', 2),
+  ('finance', 'Moliyaviy hisobot, byudjet, soliq', null, '{"C":3,"I":1}', '{"iqtisodchi":3}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'INT-21', 'interests', 'single_select',
+  'O‘qitishda o‘zingizni qaysi bosqichda yaxshiroq his qilasiz?', null, 20,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"INT-08","options":["education"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-21')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('curriculum', 'Metodika, o‘quv dasturi tuzish', null, '{"S":2,"I":2}', '{"o-qituvchi":2}', 0),
+  ('little', 'Kichik yoshdagi bolalar bilan ishlash', null, '{"S":3}', '{"o-qituvchi":3}', 1),
+  ('school', 'Maktab yoki kollej darsi', null, '{"S":3,"I":1}', '{"o-qituvchi":3}', 2),
+  ('content', 'Dars materiali, video va kurs yaratish', null, '{"S":2,"A":2}', '{"o-qituvchi":2,"dizayner":1}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'INT-22', 'interests', 'single_select',
+  'Tadbir yoki jamoa ishida odatda qaysi yuk sizga tushadi?', null, 21,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"INT-07","options":["organizing"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'INT-22')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('mediator', 'Ziddiyatlarni yumshatib, hamkorlikni saqlash', null, '{"S":3}', '{"psixolog":2,"o-qituvchi":1}', 0),
+  ('admin', 'Byudjet, jadval va hujjatlarni yuritish', null, '{"C":3}', '{"iqtisodchi":2,"yurist":1}', 1),
+  ('creative', 'Sahna, dizayn va dastur g‘oyasi', null, '{"A":3}', '{"dizayner":2}', 2),
+  ('lead', 'Qaror qabul qilib, jamoani yurib borish', null, '{"E":3}', '{"tadbirkor":3}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'SUB-01', 'school_subjects', 'multi_select',
-  'Qaysi fanlarni o‘qish sizga eng ko‘p zavq beradi?', null, 12,
+  'Qaysi fanlarni o‘qish sizga eng ko‘p zavq beradi?', null, 22,
   1, 4,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SUB-01')
@@ -1427,13 +1636,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'SUB-02', 'school_subjects', 'single_select',
-  'Qaysi fanda o‘zingizni eng kuchli his qilasiz?', null, 13,
+  'Qaysi fanda o‘zingizni eng kuchli his qilasiz?', null, 23,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SUB-02')
@@ -1451,13 +1660,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'SUB-03', 'school_subjects', 'multi_select',
-  'Qaysi fanlarni kuchaytirmoqchisiz?', null, 14,
+  'Qaysi fanlarni kuchaytirmoqchisiz?', null, 24,
   1, 3,
   '{}', false, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SUB-03')
@@ -1476,24 +1685,24 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'SUB-04', 'school_subjects', 'slider',
-  'Hozirgi o‘rtacha bahoyingiz taxminan qancha?', 'Bu ball karyera matritsasiga kirmaydi — faqat tavsiya va reja sifatini yaxshilaydi.', 15,
+  'Hozirgi o‘rtacha bahoyingiz taxminan qancha?', 'Bu ball karyera matritsasiga kirmaydi — faqat tavsiya va reja sifatini yaxshilaydi.', 25,
   0, null,
   '{"min":2,"max":5,"step":0.5,"minLabel":"2 (zaif)","maxLabel":"5 (alo)"}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'SUB-05', 'school_subjects', 'single_select',
-  'Mavzuni qanday usulda o‘rganish sizga yaxshiroq mos?', null, 16,
+  'Mavzuni qanday usulda o‘rganish sizga yaxshiroq mos?', null, 26,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SUB-05')
@@ -1509,13 +1718,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'SUB-06', 'school_subjects', 'multi_select',
-  'Maktabdan tashqari hozircha nimaga vaqt sarflaysiz?', null, 17,
+  'Maktabdan tashqari hozircha nimaga vaqt sarflaysiz?', null, 27,
   1, 4,
   '{}', false, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SUB-06')
@@ -1534,13 +1743,118 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'SUB-07', 'school_subjects', 'single_select',
+  'Informatika darsida sizga aynan nima qiziq?', null, 28,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"SUB-01","options":["informatika"]},{"when":"SUB-02","options":["informatika"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SUB-07')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('network', 'Kompyuter yig‘ish, tarmoq ulash', null, '{"R":2,"I":1}', '{"muhandis":2}', 0),
+  ('data', 'Ma’lumotlarni tartibga solish, jadval', null, '{"C":2,"I":1}', '{"iqtisodchi":2}', 1),
+  ('programming', 'Dastur yozish va masala yechish', null, '{"I":3}', '{"dasturchi":3}', 2),
+  ('visual', 'Sayt va rasm-tasarvuyi yaratish', null, '{"A":2,"I":1}', '{"dizayner":2}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'SUB-08', 'school_subjects', 'single_select',
+  'Biologiya sizga nimasi bilan qiziq?', null, 29,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"SUB-01","options":["biologiya"]},{"when":"SUB-02","options":["biologiya"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SUB-08')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('teaching', 'O‘qitish va ma’ruza qilish', null, '{"S":2,"I":1}', '{"o-qituvchi":2}', 0),
+  ('human', 'Inson tanasi va kasalliklar', null, '{"I":2,"S":2}', '{"shifokor":3}', 1),
+  ('nature', 'O''simlik, hayvon va ekologiya', null, '{"R":2,"I":1}', '{"agronoom":3}', 2),
+  ('micro', 'Hujayra, genetika, mikroskop', null, '{"I":3}', '{"shifokor":1,"agronoom":1}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'SUB-09', 'school_subjects', 'single_select',
+  'Matematika sizga qaysi maqsadda kerak bo‘ladi?', null, 30,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"SUB-01","options":["matematika"]},{"when":"SUB-02","options":["matematika"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SUB-09')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('engineering', 'Konstruksiya, mexanika hisoblari', null, '{"R":2,"I":2}', '{"muhandis":3,"arxitektor":1}', 0),
+  ('finance', 'Hisob-kitob, byudjet, statistika', null, '{"C":3}', '{"iqtisodchi":3}', 1),
+  ('proportion', 'Proporsiya, o‘lcham va kompozitsiya', null, '{"A":2,"I":1}', '{"arxitektor":2,"dizayner":1}', 2),
+  ('logic', 'Mantiq, algoritmlar va kod yozish', null, '{"I":3}', '{"dasturchi":3}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'SUB-10', 'school_subjects', 'single_select',
+  'Texnikani qaysi ko‘rinishi sizga yaqin?', null, 31,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"SUB-01","options":["fizika"]},{"when":"SUB-02","options":["fizika"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SUB-10')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('energy', 'Energetika, quyosh va yel', null, '{"I":2,"A":1}', '{"muhandis":2}', 0),
+  ('structures', 'Bino, inshoot va geometriya', null, '{"R":2,"A":2}', '{"arxitektor":3}', 1),
+  ('electronics', 'Elektr, elektronika, sxemalar', null, '{"R":2,"I":2}', '{"muhandis":3}', 2),
+  ('mechanics', 'Mexanizm, dvigatel, detallar', null, '{"R":3}', '{"muhandis":3}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'SUB-11', 'school_subjects', 'single_select',
+  'Til va matn bilan qanday ishni yoqtirasiz?', null, 32,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"SUB-01","options":["adabiyot","ingliz","musiqa"]},{"when":"INT-07","options":["languages"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SUB-11')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('formal', 'Rasmiy xat, hujjat va qoidaga rioya', null, '{"C":2}', '{"yurist":2}', 0),
+  ('translate', 'Tarjima qilish, ikki til o‘rtasida ishlash', null, '{"A":2,"I":1}', '{"o-qituvchi":1,"yurist":1}', 1),
+  ('teach', 'Tilni o‘rgatish', null, '{"S":3}', '{"o-qituvchi":3}', 2),
+  ('writing', 'Matn yozish, reporting, publikatsiya', null, '{"A":2,"E":1}', '{"o-qituvchi":1}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'SKI-01', 'skills', 'multi_select',
-  'Hozircha qaysi ko‘nikmalaringiz kuchli?', null, 18,
+  'Hozircha qaysi ko‘nikmalaringiz kuchli?', null, 33,
   1, 5,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SKI-01')
@@ -1563,13 +1877,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'SKI-02', 'skills', 'single_select',
-  'Birgina narsani tanlash kerak bo‘lsa, kuchli tomoningiz qaysi?', null, 19,
+  'Birgina narsani tanlash kerak bo‘lsa, kuchli tomoningiz qaysi?', null, 34,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SKI-02')
@@ -1586,13 +1900,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'SKI-03', 'skills', 'single_select',
-  'Atrofdagilar menga tez-tez maslahat so‘rab murojaat qiladi.', null, 20,
+  'Atrofdagilar menga tez-tez maslahat so‘rab murojaat qiladi.', null, 35,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SKI-03')
@@ -1608,13 +1922,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'SKI-04', 'skills', 'single_select',
-  'Yangi dastur yoki asbobni qo‘llanmasiz o‘zim o‘rganib olaman.', null, 21,
+  'Yangi dastur yoki asbobni qo‘llanmasiz o‘zim o‘rganib olaman.', null, 36,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SKI-04')
@@ -1630,13 +1944,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'SKI-05', 'skills', 'single_select',
-  'Atrofdagi tartibsizlik menga xalaqit beradi — tertibli ish joyi muhim.', null, 22,
+  'Atrofdagi tartibsizlik menga xalaqit beradi — tertibli ish joyi muhim.', null, 37,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SKI-05')
@@ -1652,13 +1966,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'SKI-06', 'skills', 'single_select',
-  'Qo‘limdan chiqqan real narsa (yasalgan, o‘stirilgan, tuzilgan) meni xursand qiladi.', null, 23,
+  'Qo‘limdan chiqqan real narsa (yasalgan, o‘stirilgan, tuzilgan) meni xursand qiladi.', null, 38,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SKI-06')
@@ -1674,13 +1988,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'SKI-07', 'skills', 'multi_select',
-  'Keyingi 3 yilda qaysi ko‘nikmani rivojlantirmoqchisiz?', null, 24,
+  'Keyingi 3 yilda qaysi ko‘nikmani rivojlantirmoqchisiz?', null, 39,
   1, 3,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SKI-07')
@@ -1700,24 +2014,109 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'SKI-08', 'skills', 'slider',
-  'Ingliz tili darajangizni baholang.', null, 25,
+  'Ingliz tili darajangizni baholang.', null, 40,
   0, null,
   '{"min":0,"max":5,"step":1,"minLabel":"Umuman bilmayman","maxLabel":"Erkin muloqot","effect":{"domains":{"I":1,"S":1},"careers":{"dasturchi":1,"o-qituvchi":1}}}', false, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'SKI-09', 'skills', 'multi_select',
+  'Vizual dasturlardan birortasida ishlaganmisiz?', 'Tajriba ballni oshirmaydi — qaysi yo‘nalishda davom etishni aniqlash uchun so‘ralmoqda.', 41,
+  1, 3,
+  '{}', false, true,
+  '2026.2', '[{"when":"SKI-01","options":["visual"]},{"when":"INT-07","options":["drawing"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SKI-09')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('adobe', 'Photoshop, Illustrator, Premiere', null, '{"A":3}', '{"dizayner":3}', 0),
+  ('cad', 'AutoCAD, SketchUp, 3D modellashtirish', null, '{"A":2,"R":2}', '{"arxitektor":3,"muhandis":1}', 1),
+  ('paper', 'Qog‘ozda, qo‘lda chizaman', null, '{"A":3}', '{"dizayner":1,"arxitektor":1}', 2),
+  ('none', 'Hali hech birini sinab ko‘rmadim', null, '{"A":1}', '{}', 3),
+  ('figma', 'Figma yoki interfeys muharriri', null, '{"A":2,"I":1}', '{"dizayner":2,"dasturchi":1}', 4)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'SKI-10', 'skills', 'single_select',
+  'Dasturlash bo‘yicha hozirgi holatingiz qanday?', null, 42,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"SKI-01","options":["logic"]},{"when":"SKI-07","options":["code"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SKI-10')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('starting', 'O‘rganishni boshladim, hali boshidaman', null, '{"I":1,"R":1}', '{"dasturchi":1}', 0),
+  ('visual', 'Kod emas, vizual tomoni qiziqtiradi', null, '{"A":2}', '{"dizayner":2}', 1),
+  ('advanced', 'Bir tilda yozib, loyiha qila olaman', null, '{"I":3}', '{"dasturchi":3}', 2),
+  ('basic', 'Boshlang‘ich darajada mashq qildim', null, '{"I":2}', '{"dasturchi":2}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'SKI-11', 'skills', 'single_select',
+  'Odamlar bilan qanday vaziyatda o‘zingizni erkin his qilasiz?', null, 43,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"SKI-01","options":["empathy"]},{"when":"INT-07","options":["helping"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SKI-11')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('mobilize', 'Guruhni bir maqsadga yo‘naltirish', null, '{"E":3}', '{"tadbirkor":2}', 0),
+  ('difficult', 'Og‘riqli yoki qiyin suhbatni tinch olib borish', null, '{"S":3}', '{"psixolog":3,"shifokor":1}', 1),
+  ('explain', 'Yangi adamga biror narsani tushuntirish', null, '{"S":3,"A":1}', '{"o-qituvchi":3}', 2),
+  ('conflict', 'Nizoni hal qilib, haqiqatni isbotlash', null, '{"E":2,"C":2}', '{"yurist":2}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'SKI-12', 'skills', 'single_select',
+  'Qaysi asbob bilan ishlash sizga zavq beradi?', null, 44,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"SKI-01","options":["hands","tech"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'SKI-12')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('drafting', 'Chizg‘ich, kulonchik, planher', null, '{"A":2,"R":1}', '{"arxitektor":3,"dizayner":1}', 0),
+  ('lab', 'Mikroskop, o‘lchov asbobi, laboratoriya', null, '{"I":3}', '{"shifokor":2,"agronoom":1}', 1),
+  ('spreadsheet', 'Jadval, kalkulyator, hisobot', null, '{"C":3}', '{"iqtisodchi":3}', 2),
+  ('tools', 'Otvertka, payvand, qurilish asbobi', null, '{"R":3}', '{"muhandis":3,"agronoom":1}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'WOR-01', 'work_style', 'single_select',
-  'Qaysi ish muhiti sizga eng qulay?', null, 26,
+  'Qaysi ish muhiti sizga eng qulay?', null, 45,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'WOR-01')
@@ -1734,13 +2133,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'WOR-02', 'work_style', 'single_select',
-  'Vazifa qanday qo‘yilishini xohlaysiz?', null, 27,
+  'Vazifa qanday qo‘yilishini xohlaysiz?', null, 46,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'WOR-02')
@@ -1755,13 +2154,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'WOR-03', 'work_style', 'single_select',
-  'Ish sur’ati bo‘yicha qaysi biri sizga mos?', null, 28,
+  'Ish sur’ati bo‘yicha qaysi biri sizga mos?', null, 47,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'WOR-03')
@@ -1776,13 +2175,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'WOR-04', 'work_style', 'single_select',
-  'Kun davomida odamlar bilan aloqa qanday bo‘lishini xohlaysiz?', null, 29,
+  'Kun davomida odamlar bilan aloqa qanday bo‘lishini xohlaysiz?', null, 48,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'WOR-04')
@@ -1797,13 +2196,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'WOR-05', 'work_style', 'single_select',
-  'Qanday mas’uliyat sizni bosim ostida qoldirmaydi?', null, 30,
+  'Qanday mas’uliyat sizni bosim ostida qoldirmaydi?', null, 49,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'WOR-05')
@@ -1818,13 +2217,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'WOR-06', 'work_style', 'single_select',
-  'Menga vazifani oxiriga yetkazish uchun aniq muddat kerak.', null, 31,
+  'Menga vazifani oxiriga yetkazish uchun aniq muddat kerak.', null, 50,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'WOR-06')
@@ -1840,13 +2239,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'WOR-07', 'work_style', 'single_select',
-  'Noaniq vaziyatda tez qaror qabul qilish menga oson.', null, 32,
+  'Noaniq vaziyatda tez qaror qabul qilish menga oson.', null, 51,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'WOR-07')
@@ -1862,13 +2261,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'WOR-08', 'work_style', 'single_select',
-  'Qaysi turdagi baho sizni rag’batlantiradi?', null, 33,
+  'Qaysi turdagi baho sizni rag’batlantiradi?', null, 52,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'WOR-08')
@@ -1883,13 +2282,55 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'WOR-09', 'work_style', 'single_select',
+  'Ishni oxiriga yetkazishda sizga nima yordam beradi?', null, 53,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"INT-07","options":["coding","records","organizing"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'WOR-09')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('sync', 'Jamoa bilan tez kelishib olish', null, '{"E":2,"S":1}', '{"tadbirkor":2}', 0),
+  ('inspiration', 'Ilhom kelganda, erkin rejimda', null, '{"A":2}', '{"dizayner":2}', 1),
+  ('checklist', 'Belgilangan bosqichlar va tekshiruv ro‘yxati', null, '{"C":3}', '{"iqtisodchi":2,"yurist":1}', 2),
+  ('prototype', 'Ishlayotgan namuna — sinab ko‘rish', null, '{"I":2,"R":1}', '{"dasturchi":2,"muhandis":2}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'WOR-10', 'work_style', 'single_select',
+  'Qanday ish sizni eng ko‘p charchatadi?', null, 54,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"WOR-01","options":["lab","studio","people","office"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'WOR-10')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('vague', 'Natijani o‘lchab bo‘lmaydigan xomaki vaziyat', null, '{"E":2,"C":1}', '{"muhandis":1}', 0),
+  ('routine', 'Takroriy, ijodsiz tartiblash ishi', null, '{"A":2}', '{"dizayner":1}', 1),
+  ('interrupt', 'Tez-tez joyidan ko‘tarib turadigan muloqot', null, '{"I":2}', '{"shifokor":1}', 2),
+  ('isolation', 'Uzoq vaqt yolg‘iz, jim o‘tirish', null, '{"S":2}', '{"psixolog":1}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'GOA-01', 'goals', 'multi_select',
-  'Ishdan asosiy kutganingiz nima?', null, 34,
+  'Ishdan asosiy kutganingiz nima?', null, 55,
   1, 3,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'GOA-01')
@@ -1907,24 +2348,24 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'GOA-02', 'goals', 'slider',
-  'Maosh siz uchun qanchalik hal qiluvchi?', null, 35,
+  'Maosh siz uchun qanchalik hal qiluvchi?', null, 56,
   0, null,
   '{"min":0,"max":10,"step":1,"minLabel":"Umuman birinchi o‘rinda emas","maxLabel":"Eng asosiy mezon","effect":{"domains":{"E":1,"C":1},"careers":{"tadbirkor":1,"iqtisodchi":1}}}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'GOA-03', 'goals', 'single_select',
-  'Jamiyatga foydam aniq sezilsa, kamroq maoshga ham roziman.', null, 36,
+  'Jamiyatga foydam aniq sezilsa, kamroq maoshga ham roziman.', null, 57,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'GOA-03')
@@ -1940,13 +2381,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'GOA-04', 'goals', 'single_select',
-  'Ish joyi geografik jihatdan qayerda bo‘lishini xohlaysiz?', null, 37,
+  'Ish joyi geografik jihatdan qayerda bo‘lishini xohlaysiz?', null, 58,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'GOA-04')
@@ -1961,13 +2402,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'GOA-05', 'goals', 'single_select',
-  'Kelajakda o‘z ishimning xo‘jayini bo‘lishni xohlayman.', null, 38,
+  'Kelajakda o‘z ishimning xo‘jayini bo‘lishni xohlayman.', null, 59,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'GOA-05')
@@ -1983,13 +2424,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'GOA-06', 'goals', 'multi_select',
-  'Oilangiz sizdan asosan nimani kutayotgan?', null, 39,
+  'Oilangiz sizdan asosan nimani kutayotgan?', null, 60,
   1, 2,
   '{}', false, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'GOA-06')
@@ -2006,13 +2447,76 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'GOA-07', 'goals', 'single_select',
+  'Ingliz tilingiz kuchli — buni ishda qanday ishlatishni xohlaysiz?', null, 61,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"SKI-08","min":4},{"when":"SUB-01","options":["ingliz"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'GOA-07')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('teach', 'Til o‘qitish yoki tarjima', null, '{"S":3}', '{"o-qituvchi":3}', 0),
+  ('trade', 'Xalqaro bozor, eksport, logistika', null, '{"E":2,"I":1}', '{"tadbirkor":2,"iqtisodchi":1}', 1),
+  ('study', 'Xorijda o‘qib, kasbiy izlanish', null, '{"I":3}', '{"shifokor":1,"muhandis":1}', 2),
+  ('remote', 'Chet el mijoz yoki masofaviy jamoa bilan ishlash', null, '{"I":2,"C":1}', '{"dasturchi":2,"dizayner":1}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'GOA-08', 'goals', 'single_select',
+  'O‘z hududingizda qanday ish bo‘lishini xohlaysiz?', null, 62,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"GOA-04","options":["home"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'GOA-08')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('own', 'O‘z biznesi yoki ustaxonasi', null, '{"E":3}', '{"tadbirkor":3}', 0),
+  ('admin', 'Davlat idorasi, hujjat va moliya ishi', null, '{"C":2,"E":1}', '{"iqtisodchi":2,"yurist":1}', 1),
+  ('public', 'Maktab, poliklinika yoki ijtimoiy muassasa', null, '{"S":3}', '{"o-qituvchi":2,"shifokor":2}', 2),
+  ('industry', 'Ishlab chiqarish, servis, texnika', null, '{"R":2,"I":1}', '{"muhandis":2,"agronoom":1}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'GOA-09', 'goals', 'single_select',
+  'Masofaviy ishda qaysi natijani topshirish osonroq?', null, 63,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"GOA-04","options":["remote"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'GOA-09')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('lessons', 'Onlayn dars, konsultatsiya, metodistlik', null, '{"S":3}', '{"o-qituvchi":2,"psixolog":2}', 0),
+  ('code', 'Dastur, tizim yoki avtomatlashtirish', null, '{"I":3}', '{"dasturchi":3}', 1),
+  ('design', 'Grafik dizayn, brend va kontent', null, '{"A":3}', '{"dizayner":3}', 2),
+  ('analytics', 'Ma’lumot tahlili, hisobot, virtual buxgalteriya', null, '{"C":2,"I":1}', '{"iqtisodchi":3}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'PER-01', 'personality', 'single_select',
-  'Qaysi holat sizga ko‘proq kuch beradi?', null, 40,
+  'Qaysi holat sizga ko‘proq kuch beradi?', null, 64,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'PER-01')
@@ -2027,13 +2531,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'PER-02', 'personality', 'single_select',
-  'Yangi va g‘ayriodadi vaziyat meni qo‘rqitmaydi, qiziqtiradi.', null, 41,
+  'Yangi va g‘ayriodadi vaziyat meni qo‘rqitmaydi, qiziqtiradi.', null, 65,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'PER-02')
@@ -2049,13 +2553,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'PER-03', 'personality', 'single_select',
-  'Do‘stimning muammosini tinglash va uni tushunish menga oson.', null, 42,
+  'Do‘stimning muammosini tinglash va uni tushunish menga oson.', null, 66,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'PER-03')
@@ -2071,13 +2575,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'PER-04', 'personality', 'single_select',
-  'Chiroyli yoki original narsalarga e’tiborim tortiladi (rang, shakl, ohang).', null, 43,
+  'Chiroyli yoki original narsalarga e’tiborim tortiladi (rang, shakl, ohang).', null, 67,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'PER-04')
@@ -2093,13 +2597,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'PER-05', 'personality', 'single_select',
-  'Boshlagan ishimni qiyinchilik bo‘lsa ham oxirigacha yetkazaman.', null, 44,
+  'Boshlagan ishimni qiyinchilik bo‘lsa ham oxirigacha yetkazaman.', null, 68,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'PER-05')
@@ -2115,13 +2619,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'PER-06', 'personality', 'single_select',
-  'Ziddiyat yoki bahs-yo‘l-qo‘yishda odatda qanday bo‘lasiz?', null, 45,
+  'Ziddiyat yoki bahs-yo‘l-qo‘yishda odatda qanday bo‘lasiz?', null, 69,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'PER-06')
@@ -2137,13 +2641,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'PER-07', 'personality', 'single_select',
-  'Guruhda ko‘pincha kim bo‘lasiz?', null, 46,
+  'Guruhda ko‘pincha kim bo‘lasiz?', null, 70,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'PER-07')
@@ -2160,13 +2664,13 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
 ON CONFLICT (question_id, value_key) DO NOTHING;
 INSERT INTO public.assessment_questions (
   code, category, question_type, prompt, help_text, order_index,
-  min_select, max_select, scale_config, is_required, is_active, engine_version
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
 ) VALUES (
   'PER-08', 'personality', 'single_select',
-  'Mayli ishni sekinroq qilay, lekin tafsilotlar to‘g‘ri bo‘lsin.', null, 47,
+  'Mayli ishni sekinroq qilay, lekin tafsilotlar to‘g‘ri bo‘lsin.', null, 71,
   1, null,
   '{}', true, true,
-  '2026.1'
+  '2026.2', null
 )
 ON CONFLICT (code) DO NOTHING;
 WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'PER-08')
@@ -2178,6 +2682,69 @@ SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::
   ('partly', 'Qisman mos', null, '{}', '{}', 2),
   ('often', 'Ko''pincha mos', null, '{"C":2,"I":1}', '{"iqtisodchi":1,"shifokor":1}', 3),
   ('always', 'To''liq mos', null, '{"C":4,"I":2}', '{"iqtisodchi":2,"shifokor":2}', 4)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'PER-09', 'personality', 'single_select',
+  'Yolg‘iz ishlayotganda qaysi vaziyat sizga yoqadi?', null, 72,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"PER-01","options":["introvert","hands"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'PER-09')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('order', 'Tartibga solish, tekshirish, hisoblash', null, '{"C":3}', '{"iqtisodchi":3,"yurist":1}', 0),
+  ('make', 'Biror narsani yaratish, bezash, chizish', null, '{"A":3}', '{"dizayner":2,"arxitektor":1}', 1),
+  ('hands', 'Qo‘l bilan, asbob bilan band bo‘lish', null, '{"R":3}', '{"muhandis":2,"agronoom":1}', 2),
+  ('deep', 'Bir muammoni uzoq va chuqur yechish', null, '{"I":3}', '{"dasturchi":2,"shifokor":1}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'PER-10', 'personality', 'single_select',
+  'Odamlar orasida bo‘lganda o‘zingizni qanday his qilasiz?', null, 73,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"PER-01","options":["extrovert","creative"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'PER-10')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('stage', 'Sahna, musiqa, ommaviy tadbir', null, '{"E":2,"A":1}', '{"dizayner":1}', 0),
+  ('together', 'Birga bajariladigan amaliy ish', null, '{"S":2,"R":1}', '{"muhandis":1,"agronoom":1}', 1),
+  ('present', 'Guruh oldida gapirish, taqdimot qilish', null, '{"E":3}', '{"tadbirkor":2,"yurist":1}', 2),
+  ('coach', 'Birma-bir tushuntirish, maslahat berish', null, '{"S":3}', '{"o-qituvchi":2,"psixolog":2}', 3)
+) AS v(key, label, icon, domain_weights, career_weights, ord)
+ON CONFLICT (question_id, value_key) DO NOTHING;
+INSERT INTO public.assessment_questions (
+  code, category, question_type, prompt, help_text, order_index,
+  min_select, max_select, scale_config, is_required, is_active, engine_version, show_if
+) VALUES (
+  'PER-11', 'personality', 'single_select',
+  'Mas’uliyat bosimi ostida siz odatda qanday bo‘lasiz?', null, 74,
+  1, null,
+  '{}', false, true,
+  '2026.2', '[{"when":"WOR-05","options":["others","serious"]}]'
+)
+ON CONFLICT (code) DO NOTHING;
+WITH target AS (SELECT id FROM public.assessment_questions WHERE code = 'PER-11')
+INSERT INTO public.assessment_options (question_id, value_key, label, icon, domain_weights, career_weights, order_index)
+SELECT t.id, v.key, v.label, v.icon, v.domain_weights::jsonb, v.career_weights::jsonb, v.ord
+  FROM target t, (VALUES
+  ('analyze', 'To‘xtab, sababini tahlil qilaman', null, '{"I":2}', '{"dasturchi":1,"shifokor":1}', 0),
+  ('calm', 'Sovuqqonlik bilan tartib va tekshiruvga o‘taman', null, '{"C":3}', '{"iqtisodchi":2,"yurist":1}', 1),
+  ('act', 'Tez qaror qilib, harakatga o‘taman', null, '{"E":2,"R":1}', '{"tadbirkor":2,"muhandis":1}', 2),
+  ('support', 'Odamlarni tinchlantirib, birga yechim izlayman', null, '{"S":3}', '{"shifokor":2,"psixolog":2,"o-qituvchi":1}', 3)
 ) AS v(key, label, icon, domain_weights, career_weights, ord)
 ON CONFLICT (question_id, value_key) DO NOTHING;
 

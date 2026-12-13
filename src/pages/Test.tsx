@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useTestStore } from '../stores/testStore';
 import { bankProvenance } from '../lib/assessmentSource';
+import { hiddenQuestionCount, visibleQuestions } from '../lib/adaptiveBank';
 import { BANK_CATEGORIES } from '../lib/assessmentBankMapper';
 import type { AnswerMap } from '../lib/assessmentScoring';
 import type { QuestionDef, QuestionCategory } from '../data/assessmentBank';
@@ -57,17 +58,22 @@ export default function Test() {
     void loadBank();
   }, [loadBank]);
 
-  const total = questions.length;
-  const question = questions[Math.min(index, total - 1)];
+  /** Shoxlanish: javoblarga qarab ochiladigan ro'yxat — indeks shu bo'yicha yuradi. */
+  const shown = useMemo(() => visibleQuestions(questions, answers), [questions, answers]);
+  const baseTotal = useMemo(() => questions.filter(q => !q.followUp?.length).length, [questions]);
+  const branchTotal = questions.length - baseTotal;
+  const pendingBranches = useMemo(() => hiddenQuestionCount(questions, answers), [questions, answers]);
+  const total = shown.length;
+  const question = shown[Math.min(index, total - 1)];
   const answeredCount = useMemo(
-    () => questions.filter(q => answered(answers, q.code)).length,
-    [questions, answers],
+    () => shown.filter(q => answered(answers, q.code)).length,
+    [shown, answers],
   );
-  const percent = Math.round((answeredCount / total) * 100);
+  const percent = Math.round((answeredCount / Math.max(total, 1)) * 100);
   const isLast = index === total - 1;
   const missingRequired = useMemo(
-    () => questions.filter(q => q.isRequired && !answered(answers, q.code)).length,
-    [questions, answers],
+    () => shown.filter(q => q.isRequired && !answered(answers, q.code)).length,
+    [shown, answers],
   );
 
   const current = question ? answers[question.code] : undefined;
@@ -135,11 +141,18 @@ export default function Test() {
               {t('Kasb testi')}
             </span>
             <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-keleshek-ink">
-              {t('{total} ta savol orqali o‘z profilingizni aniqlang', { total })}
+              {t('{total} ta savol orqali o‘z profilingizni aniqlang', { total: baseTotal })}
             </h1>
             <p className="mt-1.5 text-sm text-keleshek-muted">
               {t("Holland (RIASEC) modeliga asoslangan strukturali baholash — javoblaringiz ballga bevosita ta'sir qiladi.")}
             </p>
+            {branchTotal > 0 && (
+              <p className="mt-1 text-sm text-keleshek-muted">
+                {t('Test adaptiv: javoblaringizga qarab {n} ta shox savoldan sizga tegishlilari ochiladi.', {
+                  n: branchTotal,
+                })}
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-3 text-xs text-keleshek-muted">
             <span className="flex items-center gap-1.5">
@@ -191,24 +204,27 @@ export default function Test() {
 
         <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
           {SECTIONS.map((section, i) => {
-            const items = questions.filter(q => q.category === section);
+            const items = shown.filter(q => q.category === section);
             const done = items.filter(q => answered(answers, q.code)).length;
             const active = section === question.category;
-            const firstIndex = questions.findIndex(q => q.category === section);
+            const complete = items.length > 0 && done === items.length;
+            const firstIndex = shown.findIndex(q => q.category === section);
             return (
               <button
                 key={section}
                 onClick={() => goToStep(firstIndex)}
+                disabled={items.length === 0}
                 className={cn(
                   'flex min-w-fit items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition-all',
                   active
                     ? 'border-keleshek-purple bg-white text-keleshek-purple-dark shadow-depth-sm'
-                    : done === items.length
+                    : complete
                       ? 'border-emerald-200 bg-white/70 text-keleshek-ink'
                       : 'border-keleshek-border bg-white/50 text-keleshek-muted',
+                  items.length === 0 && 'opacity-50',
                 )}
               >
-                {done === items.length && !active
+                {complete && !active
                   ? <CheckCircle2 size={15} className="text-emerald-500" />
                   : <span className="text-xs font-bold">{i + 1}</span>}
                 {t(SECTION_LABELS[section])}
@@ -401,6 +417,11 @@ export default function Test() {
               <p className="mt-4 text-sm font-semibold text-keleshek-ink">
                 {t('{answered} / {total} savol', { answered: answeredCount, total })}
               </p>
+              {pendingBranches > 0 && (
+                <p className="mt-1 text-xs text-keleshek-muted">
+                  {t('Javoblaringizga qarab yana {n} ta shox savol ochilishi mumkin.', { n: pendingBranches })}
+                </p>
+              )}
               <p className="mt-1 text-xs text-keleshek-muted">
                 {t('Bo‘lim: {current}/{total}', { current: sectionIndex + 1, total: SECTIONS.length })}
               </p>
@@ -410,7 +431,7 @@ export default function Test() {
               <p className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Javoblar')}</p>
               <div className="mt-3 space-y-2">
                 {SECTIONS.map(section => {
-                  const items = questions.filter(q => q.category === section);
+                  const items = shown.filter(q => q.category === section);
                   const done = items.filter(q => answered(answers, q.code)).length;
                   return (
                     <div key={section} className="flex items-center gap-3">
@@ -420,7 +441,7 @@ export default function Test() {
                       <span
                         className={cn(
                           'rounded-full px-2.5 py-1 text-xs font-bold',
-                          done === items.length
+                          items.length > 0 && done === items.length
                             ? 'bg-emerald-50 text-emerald-700'
                             : done > 0
                               ? 'bg-keleshek-purple-glow text-keleshek-purple-dark'

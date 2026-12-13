@@ -33,7 +33,7 @@ export interface AssessmentBank {
 }
 
 const BANK_SELECT =
-  'code, category, prompt, help_text, question_type, min_select, max_select, scale_config, order_index, is_required, assessment_options(value_key, label, icon, domain_weights, career_weights, order_index, is_active)';
+  'code, category, prompt, help_text, question_type, min_select, max_select, scale_config, order_index, is_required, show_if, assessment_options(value_key, label, icon, domain_weights, career_weights, order_index, is_active)';
 
 const STATIC_BANK = () => inCategoryOrder(orderedQuestions());
 

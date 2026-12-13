@@ -576,6 +576,8 @@ export interface QuestionRow {
   is_required: boolean;
   is_active: boolean;
   engine_version: string;
+  /** Adaptiv shox: [{"when":"Q-01","options":["a"]}] — bo'sh bo'lsa asosiy savol. */
+  show_if?: unknown;
   options?: OptionRow[];
 }
 
@@ -595,7 +597,7 @@ export const listQuestions = () =>
   read<QuestionRow[]>(() =>
     supabase
       .from('assessment_questions')
-      .select('id, code, category, prompt, help_text, question_type, min_select, max_select, scale_config, order_index, is_required, is_active, engine_version')
+      .select('id, code, category, prompt, help_text, question_type, min_select, max_select, scale_config, order_index, is_required, is_active, engine_version, show_if')
       .order('order_index')
   );
 

@@ -328,7 +328,7 @@ transkod quvshuri bo'lgan muhitda sinovdan o'tadi.
   asoslanmagan namuna sonlari edi, interfeys endi «baholanmagan» deydi. Backend ulanmagan
   holda ishlatiladigan statik katalog (`src/data/universities.ts`) ham shu qiymatlarni
   `universitySource.ts:fromStatic()`da nolga aylantiradi.
-- `careers` (11), `assessment_questions` (48) — `supabase/seed.sql`.
+- `careers` (11), `assessment_questions` (75 — 48 asosiy + 27 adaptiv shox) — `supabase/seed.sql`.
 - `university_programs` (1706) — vazirlik toʻplamida faqat ayrim OTMlarning
   dasturlari bor: 217 universitetning 121 tasida hali bitta ham dastur yoʻq.
   Dasturlarni admin «Universitetlar → Taʼlim dasturlari» boʻlimidan qoʻlda
@@ -364,17 +364,37 @@ o'quvchi baribir eski savolni ko'rardi. Endi tahrir ko'rinadi — INT-01 matni b
 almashtirilib brauzerda tekshirildi, so'ng qaytarildi.
 
 Statik fayl fallback bo'lib qoladi va bu holat yashirilmaydi: sahifa «Savollar banki
-ma'lumot bazasidan o'qildi — 48 ta savol» yoki «…statik bank ishlatilmoqda» deb yozadi.
+ma'lumot bazasidan o'qildi — 75 ta savol» yoki «…statik bank ishlatilmoqda» deb yozadi.
 Bank quyidagi holatlarda rad etiladi (qisman bank natijani buzadi): biror savolning
 turi interfeysda yo'q (`ranking`), bitta ham varianti yo'q yoki shkalasi buzilgan,
 yoki savollar soni statik bankdan kam. Masalan, bazada bitta savolni
-o'chirganda ilova 47 savollik bankni bermaydi — 47 va 48 savolning ballari bir xil
+o'chirganda ilova 74 savollik bankni bermaydi — 74 va 75 savolning ballari bir xil
 maxrajga bo'linmaydi.
+
+## Adaptiv shoxlanish (show_if)
+
+Bankdagi 48 savol har bir o'quvchiga ko'rinadi (`CORE_QUESTIONS`), qolgan 27 tasi
+esa javoblarga qarab ochiladi (`TOTAL_QUESTIONS` = 75). Shart `show_if` ustunida
+(saqlanadi) va `followUp` maydonida (kodda) turadi:
+`[{"when":"INT-07","options":["coding"]}]` — ya'ni savol faqat INT-07 da «coding»
+tanlanganda ko'rinadi; bir nechta shart OR ma'nosida. Slider triggerlari `min`
+bilan tekshiriladi (`{"when":"SKI-08","min":4}`).
+
+- `src/lib/adaptiveBank.ts` — ko'rinish filtrı (`visibleQuestions`) va bankni
+  tekshiruvchi `branchIssues` / `branchOrderIssues` (trigger bankda bor, o'zini
+  chaqirmaydi, variant kaliti mavjud, shox o'z triggeridan KEYIN turadi).
+- `Test.tsx`, `testStore.ts`, `scoreAssessment` — indeks, progress va ballar
+  faqat KO'RINGAN savollar bo'yicha yuradi. Yashirin shoxga javob hisobga
+  kirmaydi va serverga yuborilmaydi; qamrov yashirin savollar uchun jazolanmaydi.
+- Tekshiruv: `npm run verify:scoring` (§10 adaptiv simulyatsiya) va
+  `npm run verify:bank` (bazadagi `show_if` tuzilmasi + shoxlar soni).
+- Baza tomonda `20261213220000_assessment_show_if.sql` `show_if jsonb` ustuni va
+  uning shaklini `jsonb_path_exists` bilan tekshiruvchi CHECK qo'yadi.
 
 `npm run verify:bank` ikkala tomonni solishtiradi: kodlar, turlar, variantlar,
 RIASEC/kasb og'irliklari, shkala va bo'lim ichidagi tartib. Matn farqi xato emas —
 admin tahriri bazada yashaydi; og'irlik yoki tuzilma farqi esa xato, chunki
-fallback ishlatilganda boshqa ball chiqadi. Hozir 48/48 savol bir xil.
+fallback ishlatilganda boshqa ball chiqadi. Hozir 75/75 savol bir xil.
 
 `scoreAssessment(answers, questions)` bankni parametr sifatida oladi (kiritilmasa
 statik bank) — natija va uni qayta hisoblash bir xil bankdan chiqishi kerak.

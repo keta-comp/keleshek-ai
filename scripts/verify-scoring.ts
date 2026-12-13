@@ -5,10 +5,17 @@
  * tekshiradi va natijalarni chop etadi: deterministiklik, farqlash qobiliyati
  * (har xil profil har xil top-kasb berishi), chegaraviy holatlar.
  */
-import { orderedQuestions, RIASEC_DOMAINS, CAREER_NAMES } from '../src/data/assessmentBank';
+import { CORE_QUESTIONS, orderedQuestions, RIASEC_DOMAINS, CAREER_NAMES } from '../src/data/assessmentBank';
 import type { DomainCode } from '../src/data/assessmentBank';
 import { scoreAssessment, toResultPayload } from '../src/lib/assessmentScoring';
 import type { AnswerMap } from '../src/lib/assessmentScoring';
+import {
+  branchIssues,
+  branchOrderIssues,
+  hiddenQuestionCount,
+  isQuestionVisible,
+  visibleQuestions,
+} from '../src/lib/adaptiveBank';
 
 const QUESTIONS = orderedQuestions();
 
@@ -184,13 +191,31 @@ check(
 );
 
 console.log('\n=== 7. Tekis javoblar — sun\'iy yuqori ishonch yo\'q ===');
+/** Faqat albatta ko'rinadigan savollar: shoxlar javobga bog'liq, tekis
+ *  holatda ularning bir qismi ochilmaydi — maxraj shu ro'yxat bo'ladi. */
+const coreShown = visibleQuestions(QUESTIONS, {});
 const flat: AnswerMap = {};
-for (const q of QUESTIONS) {
+for (const q of coreShown) {
   if (q.type === 'slider') flat[q.code] = q.scale?.min ?? 0;
   else if (q.type === 'multi_select') flat[q.code] = [q.options[0].key];
   else flat[q.code] = q.options[0].key;
 }
-const flatResult = scoreAssessment(flat);
+const flatResult = scoreAssessment(flat, coreShown);
+/** Shoxlar ochilib ketgan holda ham tekis javob «yuqori» bo'lmasligi kerak. */
+const flatAll: AnswerMap = {};
+for (const q of QUESTIONS) {
+  if (!isQuestionVisible(q, flatAll)) continue;
+  if (q.type === 'slider') flatAll[q.code] = q.scale?.min ?? 0;
+  else if (q.type === 'multi_select') flatAll[q.code] = [q.options[0].key];
+  else flatAll[q.code] = q.options[0].key;
+}
+const flatShownAll = visibleQuestions(QUESTIONS, flatAll);
+const flatRunResult = scoreAssessment(flatAll, flatShownAll);
+check(
+  'Shoxlar ochilganda ham tekis javob "yuqori" ishonch bermaydi',
+  flatRunResult.confidence.level !== 'yuqori',
+  `${flatRunResult.confidence.level} ${flatRunResult.confidence.score} · ${flatShownAll.length} ta savol`,
+);
 check(
   'Tekis javoblar "yuqori" ishonch bermaydi',
   flatResult.confidence.level !== 'yuqori',
@@ -236,6 +261,106 @@ check(
   ),
   `${payload.match_explanations.length} ta yozuv`,
 );
+
+console.log('\n=== 10. Adaptiv shoxlanish ===');
+/** Haqiqiy test yugurishi: savol faqat ochilganda javoblanadi. */
+function simulateRun(target: DomainCode): AnswerMap {
+  const answers: AnswerMap = {};
+  for (const q of QUESTIONS) {
+    if (!isQuestionVisible(q, answers)) continue;
+    if (q.type === 'slider') {
+      if (q.scale?.effect && (q.scale.effect.domains?.[target] ?? 0) > 0) answers[q.code] = q.scale.max;
+      else if (q.scale) answers[q.code] = (q.scale.min + q.scale.max) / 2;
+      continue;
+    }
+    const limit = q.type === 'multi_select' ? (q.maxSelect ?? q.options.length) : 1;
+    const ranked = [...q.options]
+      .map(o => ({ key: o.key, weight: o.domains?.[target] ?? 0 }))
+      .sort((a, b) => b.weight - a.weight)
+      .slice(0, limit)
+      .filter(o => o.weight > 0);
+    if (ranked.length > 0) answers[q.code] = ranked.map(o => o.key);
+  }
+  return answers;
+}
+
+const structureIssues = branchIssues(QUESTIONS);
+check(
+  'Shox shartlari sinchi (trigger va variant kalitlari bankda mavjud)',
+  structureIssues.length === 0,
+  structureIssues.slice(0, 3).join(' | ') || `${QUESTIONS.filter(q => q.followUp?.length).length} ta shox`,
+);
+const orderIssues = branchOrderIssues(QUESTIONS);
+check('Har bir shox o‘z trigger savolidan keyin turadi', orderIssues.length === 0, orderIssues.slice(0, 3).join(' | '));
+check(
+  'Javobsiz holatda faqat asosiy savollar ko‘rinadi',
+  visibleQuestions(QUESTIONS, {}).length === CORE_QUESTIONS,
+  `${visibleQuestions(QUESTIONS, {}).length}/${QUESTIONS.length}`,
+);
+check(
+  'Yashirin shoxlar soni hisoblangan savollarga teng',
+  hiddenQuestionCount(QUESTIONS, {}) === QUESTIONS.length - CORE_QUESTIONS,
+);
+check(
+  '«Dastur yozish» javobi texnologiya shoxini ochadi, rassomlik shoxini emas',
+  isQuestionVisible(bankCodes.get('INT-13')!, { 'INT-07': ['coding'] }) &&
+    !isQuestionVisible(bankCodes.get('INT-14')!, { 'INT-07': ['coding'] }),
+);
+check(
+  '«Chizish» javobi dizayn shoxini ochadi, dasturlash shoxini emas',
+  isQuestionVisible(bankCodes.get('INT-14')!, { 'INT-07': ['drawing'] }) &&
+    !isQuestionVisible(bankCodes.get('INT-13')!, { 'INT-07': ['drawing'] }),
+);
+check(
+  'Bir shox bitta savolga emas, bir nechta yo‘nalishga bog‘lanadi (OR)',
+  isQuestionVisible(bankCodes.get('INT-15')!, { 'INT-07': ['helping'] }) &&
+    isQuestionVisible(bankCodes.get('INT-15')!, { 'INT-08': ['psychology'] }) &&
+    !isQuestionVisible(bankCodes.get('INT-15')!, { 'INT-07': ['sport'] }),
+);
+check(
+  'Slider sharti ishlaydi: til darajasi 4 → maqsad shoxi, 2 → yo‘q',
+  isQuestionVisible(bankCodes.get('GOA-07')!, { 'SKI-08': 4 }) &&
+    !isQuestionVisible(bankCodes.get('GOA-07')!, { 'SKI-08': 2 }),
+);
+
+const runs = domains.map(code => {
+  const answers = simulateRun(code);
+  const shown = visibleQuestions(QUESTIONS, answers);
+  return { code, answers, shown, result: scoreAssessment(answers, shown) };
+});
+check(
+  'Simulyatsiyada ochilgan savollar asosiy bankdan kam emas, butun bankdan ko‘p emas',
+  runs.every(r => r.shown.length >= CORE_QUESTIONS && r.shown.length <= QUESTIONS.length),
+  runs.map(r => `${r.code}:${r.shown.length}`).join(' '),
+);
+check(
+  'Kamida bitta yo‘nalish shox savollarni ochadi',
+  runs.some(r => r.shown.length > CORE_QUESTIONS),
+  `maks ${Math.max(...runs.map(r => r.shown.length))} ta`,
+);
+check(
+  'Hisoblangan savollar soni ko‘ringan ro‘yxatga teng (yashirinlar maxrajga kirmaydi)',
+  runs.every(r => r.result.totalQuestions === r.shown.length && r.result.answeredCount <= r.shown.length),
+);
+check(
+  'Shoxlangan holatda qamrov 0..1 va ballar 0..99',
+  runs.every(r => r.result.careers.every(c => c.coverage >= 0 && c.coverage <= 1 && c.score >= 0 && c.score <= 99)),
+);
+const hiddenOne = QUESTIONS.find(
+  q => q.followUp?.length && !isQuestionVisible(q, runs[0].answers) && q.options.length > 0,
+);
+if (hiddenOne) {
+  const scoped = JSON.stringify(scoreAssessment(runs[0].answers, runs[0].shown).careers);
+  const leaked = { ...runs[0].answers, [hiddenOne.code]: [hiddenOne.options[0].key] };
+  const scopedAgain = JSON.stringify(scoreAssessment(leaked, visibleQuestions(QUESTIONS, leaked)).careers);
+  check(
+    'Ko‘rsatilmagan shoxga javob hisobga kirmaydi',
+    scoped === scopedAgain,
+    `${hiddenOne.code}`,
+  );
+} else {
+  check('Ko‘rsatilmagan shox topildi (simulyatsiya qamrovi)', false, 'barcha shoxlar ochilib ketgan');
+}
 
 console.log(failures === 0 ? '\nBarcha tekshiruvlar o\'tdi.' : `\n${failures} ta tekshiruv muvaffaqiyatsiz.`);
 process.exit(failures === 0 ? 0 : 1);

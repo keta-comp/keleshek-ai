@@ -384,4 +384,9 @@ export const adminData: Record<string, string> = {
   'Ruxsatlarni yangilash': 'Refresh permissions',
   '“{label}” bo\'limidagi yozuvlar bazada': 'The records of the “{label}” section are checked in the database via',
   'orqali tekshiriladi. UI gating yozilmasa ham, huquqsiz so\'rov serverda rad etiladi.': '— even if UI gating is not written, a request without permission is rejected on the server.',
+  "show_if — massiv JSON bo'lishi kerak.": "show_if must be a JSON array.",
+  "show_if — [{\"when\":\"INT-07\",\"options\":[\"coding\"]}] ko'rinishida yozing.": "Write show_if as [{\"when\":\"INT-07\",\"options\":[\"coding\"]}].",
+  "Shox sharti yaroqsiz: „{code}“ bankda yo'q yoki bu savoldan keyin turadi.": "Invalid branch condition: “{code}” is not in the bank or comes after this question.",
+  "Bo'sh qoldirilsa savol har doim ko'rinadi; to'ldirilsa faqat shu javoblardan keyin ochiladi.": "Leave it empty and the question always shows; fill it and it unlocks only after these answers.",
+  shox: 'branch',
 };

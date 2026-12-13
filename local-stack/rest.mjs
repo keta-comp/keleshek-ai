@@ -327,6 +327,11 @@ async function functionInfo(stack, name) {
     `select n.nspname as schema,
             p.proname as name,
             coalesce(p.proargnames, '{}') as arg_names,
+            coalesce((
+              select array_agg(pg_catalog.format_type(rt.oid, null) order by o.ord)
+                from unnest(p.proargtypes::oid[]) with ordinality as o(typ_oid, ord)
+                join pg_type rt on rt.oid = o.typ_oid
+            ), '{}') as arg_types,
             pg_catalog.format_type(p.prorettype, null) as returns,
             t.typtype as return_typtype
      from pg_proc p
@@ -353,17 +358,27 @@ async function handleRpc(stack, { role, claims }, req, rawName) {
   if (args.length) {
     const given = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
     const positional = Array.isArray(payload) ? payload : null;
+    const types = info.arg_types ?? [];
     const parts = [];
     args.forEach((arg, i) => {
       const value = positional ? positional[i] : given[arg];
       if (value === undefined) return;
-      params.push(
-        Array.isArray(value)
-          ? pgArrayLiteral(value)
-          : typeof value === 'object' && value !== null
+      const sqlType = String(types[i] ?? '');
+      // PostgREST: json/jsonb parametrlari har doim JSON koʻrinishida
+      // uzatiladi (satr ham qoʻshtir belgilar bilan), massivlar esa PG massiv
+      // literaliga aylanadi. Shu farq `text[]` bilan chaqiriladigan
+      // funksiyalar uchun muhim.
+      const asText =
+        value === null
+          ? null
+          : /^(json|jsonb)$/.test(sqlType)
             ? JSON.stringify(value)
-            : value,
-      );
+            : Array.isArray(value)
+              ? pgArrayLiteral(value)
+              : typeof value === 'object'
+                ? JSON.stringify(value)
+                : value;
+      params.push(asText);
       parts.push(`${quoteIdent(arg)} := $${params.length}`);
     });
     callArgs = parts.join(', ');

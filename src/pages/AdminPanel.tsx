@@ -9,6 +9,7 @@ import {
   Building2,
   ClipboardCheck,
   CreditCard,
+  Database,
   GraduationCap,
   LayoutDashboard,
   ListChecks,
@@ -47,6 +48,7 @@ import {
   SettingsSection,
 } from '../components/admin/PlatformSections';
 import SuperSection from '../components/admin/SuperSection';
+import OwnerSection from '../components/admin/OwnerSection';
 
 interface Tab {
   key: string;
@@ -75,6 +77,7 @@ const TABS: Tab[] = [
   { key: 'notifications', label: 'Xabarlar', icon: Bell, group: 'Tizim' },
   { key: 'settings', label: 'Sozlamalar', icon: SettingsIcon, group: 'Tizim' },
   { key: 'super', label: 'Super-admin', icon: ShieldCheck, group: 'Huquq boshqaruvi', superOnly: true },
+  { key: 'owner', label: 'Owner konsoli', icon: Database, group: 'Huquq boshqaruvi', superOnly: true },
 ];
 
 export default function AdminPanel() {
@@ -239,6 +242,7 @@ export default function AdminPanel() {
         {tabKey === 'notifications' && <NotificationsSection access={access} />}
         {tabKey === 'settings' && <SettingsSection access={access} />}
         {tabKey === 'super' && <SuperSection access={access} onReloadAccess={() => setTick(x => x + 1)} />}
+        {tabKey === 'owner' && <OwnerSection access={access} onReloadAccess={() => setTick(x => x + 1)} />}
       </div>
 
       <footer className="mt-10 border-t border-keleshek-border pt-5">
@@ -278,6 +282,8 @@ function guardOf(tab: string): string {
       return "require_admin('settings_write')";
     case 'super':
       return "require_admin('role_manage')";
+    case 'owner':
+      return "require_admin('owner_console')";
     default:
       return "require_admin('view')";
   }

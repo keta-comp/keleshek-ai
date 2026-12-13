@@ -1620,6 +1620,169 @@ await check('AI hisoboti manbai (generated_by): default, ruxsat etilgan qiymat, 
   return `default=rules, gemini=200, „AI“=${bad.status}`;
 });
 
+// ---------------------------------------------------------------- Owner konsoli
+// `owner_console` — super_admin'dan ham toraytirgan daraja. Bu yerda hem
+// funktsiyaning ozini RLS'dan tashqarida ishlashi, hem ro'yxat (allowlist)
+// tekshiruvi tekshiriladi.
+await check('owner_console: super_admin kiradi, admin/anon kirmaydi', async () => {
+  const { data: own, error } = await userClient.rpc('admin_can', { p_action: 'owner_console' });
+  assert(!error && own === true, `super_admin uchun rad etildi: ${error?.message ?? own}`);
+
+  // Anon so'rov to'g'ridan-to'g'ri fetch bilan: `client('anon')` oldingi
+  // signUp'dan keyin sessiyali bo'lib qoladi (Node'da store bo'lishiladi).
+  const callAs = async (token, fn, body) => {
+    const res = await fetch(`${BASE}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: secret.anonKey, Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body ?? {}),
+    });
+    return { status: res.status, data: await res.json().catch(() => null) };
+  };
+  const anonCan = await callAs(secret.anonKey, 'admin_can', { p_action: 'owner_console' });
+  assert(anonCan.status === 200 && anonCan.data === false, `anon owner_console=${JSON.stringify(anonCan)}`);
+
+  // Oddiy admin (super_admin emas) ham kirolmaydi — konsol egaga tegishli.
+  const plain = await fetch(`${BASE}/auth/v1/signup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: secret.anonKey },
+    body: JSON.stringify({
+      email: `selftest-owner-admin-${Date.now()}@example.uz`,
+      password,
+      data: { full_name: 'Selftest admini' },
+    }),
+  }).then(r => r.json());
+  assert(plain.access_token, `admin hisob ochilmadi: ${JSON.stringify(plain).slice(0, 120)}`);
+  const { error: grantErr } = await service
+    .from('user_roles')
+    .insert({ user_id: plain.id ?? plain.user?.id, role: 'admin' });
+  assert(!grantErr, grantErr?.message);
+
+  const asAdmin = await callAs(plain.access_token, 'admin_can', { p_action: 'owner_console' });
+  assert(asAdmin.data === false, `oddiy admin owner_console=${JSON.stringify(asAdmin.data)}`);
+  const adminTables = await callAs(plain.access_token, 'owner_tables', {});
+  assert(adminTables.status >= 400, `oddiy admin owner_tables ${adminTables.status} oldi`);
+
+  const anonTables = await callAs(secret.anonKey, 'owner_tables', {});
+  assert(anonTables.status >= 400, `anon owner_tables ${anonTables.status} — require_admin ishlamadi`);
+  return 'super_admin=true, anon/oddiy admin=false, owner_tables rad etildi';
+});
+
+await check('owner_tables: public jadvallari va asosiy kalitlari', async () => {
+  const { data, error } = await userClient.rpc('owner_tables');
+  assert(!error, error?.message);
+  assert(Array.isArray(data) && data.length > 40, `jadval soni ${data?.length}`);
+  const cert = data.find(t => t.table === 'certificates');
+  assert(cert?.pk === 'id', `certificates pk: ${JSON.stringify(cert)}`);
+  const settings = data.find(t => t.table === 'platform_settings');
+  assert(settings?.pk === 'key', `platform_settings pk: ${JSON.stringify(settings)}`);
+  return `${data.length} jadval / certificates=${cert.rows} qator`;
+});
+
+await check('owner_browse: qatorlar, ustunlar va matn filtri', async () => {
+  const { data, error } = await userClient.rpc('owner_browse', {
+    p_table: 'platform_settings', p_q: null, p_order: 'key', p_desc: false, p_limit: 50, p_offset: 0,
+  });
+  assert(!error, error?.message);
+  assert(data.columns.includes('value') && data.columns.includes('key'), `ustunlar: ${data.columns}`);
+  assert(data.rows.length >= 4, `platform_settings qatorlari: ${data.rows.length}`);
+  assert(data.total === data.rows.length, `total=${data.total} rows=${data.rows.length}`);
+
+  const key = data.rows[0].key;
+  const found = await userClient.rpc('owner_browse', {
+    p_table: 'platform_settings', p_q: key, p_order: 'key', p_desc: false, p_limit: 10, p_offset: 0,
+  });
+  assert(!found.error, found.error?.message);
+  assert(found.data.rows.some(r => r.key === key), `filter „${key}“ topmadi (${found.data.rows.length} qator)`);
+
+  const bad = await userClient.rpc('owner_browse', { p_table: 'pg_authid' });
+  assert(bad.error, 'notegid jadval oʻqildi — tekshiruv yoʻq');
+  return `${data.rows.length} qator, filtr ${found.data.rows.length} qator, „pg_authid“=${bad.error.message.slice(0, 28)}`;
+});
+
+await check('owner_insert → owner_set_field → owner_delete (RLS dan tashqarida)', async () => {
+  const testKey = 'selftest_owner_key';
+  await service.from('platform_settings').delete().eq('key', testKey);
+
+  const { data: inserted, error: insErr } = await userClient.rpc('owner_insert_row', {
+    p_table: 'platform_settings',
+    p_values: { key: testKey, value: { n: 1 }, description: 'boshlangʻich', is_public: false },
+  });
+  assert(!insErr, insErr?.message);
+  assert(inserted?.key === testKey, `qaytmadi: ${JSON.stringify(inserted)}`);
+  assert(inserted?.updated_at, 'default updated_at tushdi — ustun roʻyxati notoʻgʻri');
+
+  const { data: edited, error: setErr } = await userClient.rpc('owner_set_field', {
+    p_table: 'platform_settings', p_id: testKey, p_field: 'description', p_value: 'tahrirlangan',
+  });
+  assert(!setErr, setErr?.message);
+  assert(edited?.description === 'tahrirlangan', `tahrir qaytmadi: ${JSON.stringify(edited)}`);
+  assert(edited?.value?.n === 1, 'boshqa ustun buzildi');
+
+  const pkGuard = await userClient.rpc('owner_set_field', {
+    p_table: 'platform_settings', p_id: testKey, p_field: 'key', p_value: 'boshqa',
+  });
+  assert(pkGuard.error, 'asosiy kalit tahrirlandi!');
+
+  const typeGuard = await userClient.rpc('owner_set_field', {
+    p_table: 'platform_settings', p_id: testKey, p_field: 'is_public', p_value: 'yolgʻon',
+  });
+  assert(typeGuard.error, `notoʻgʻri tur qabul boʻldi: ${JSON.stringify(typeGuard.data)}`);
+
+  const { error: delErr } = await userClient.rpc('owner_delete_row', { p_table: 'platform_settings', p_id: testKey });
+  assert(!delErr, delErr?.message);
+  const left = await service.from('platform_settings').select('key').eq('key', testKey);
+  assert((left.data ?? []).length === 0, 'qator oʻchmadi');
+
+  const { data: log } = await service
+    .from('activity_logs')
+    .select('action, entity_type')
+    .eq('entity_type', 'platform_settings')
+    .order('created_at', { ascending: false });
+  const actions = (log ?? []).map(l => l.action);
+  assert(actions.includes('owner_write') && actions.includes('owner_insert') && actions.includes('owner_delete'),
+    `jurnalda yozuvlar yoʻq: ${actions.join(',')}`);
+  return 'yozildi/tahrirlandi/oʻchirildi + 3 xil jurnal yozuvi';
+});
+
+await check('owner_delete_row: hisob va rol jadvallari himoyalangan', async () => {
+  const { error } = await userClient.rpc('owner_delete_row', { p_table: 'profiles', p_id: userId });
+  assert(error, 'profiles qatori oʻchirildi!');
+  const roles = await userClient.rpc('owner_delete_row', { p_table: 'user_roles', p_id: '00000000-0000-0000-0000-000000000000' });
+  assert(roles.error, 'user_roles qatori oʻchirildi!');
+  return error.message.slice(0, 48);
+});
+
+await check('owner roʻyxati: oʻzini chiqarib boʻlmaydi, boʻsh massiv = hamma super_admin', async () => {
+  const { error: selfOut } = await userClient.rpc('owner_set_accounts', {
+    p_accounts: ['00000000-0000-0000-0000-000000000001'],
+  });
+  assert(selfOut, 'oʻzini roʻyxatdan chiqardi — konsol yopilardi');
+
+  const { error: badUuid } = await userClient.rpc('owner_set_accounts', { p_accounts: ['salom'] });
+  assert(badUuid, 'UUID boʻlmagan yozuv qabul boʻldi');
+
+  const { data: mine, error } = await userClient.rpc('owner_set_accounts', { p_accounts: [userId] });
+  assert(!error && Array.isArray(mine) && mine.length === 1, error?.message);
+  const can = await userClient.rpc('admin_can', { p_action: 'owner_console' });
+  assert(can.data === true, 'oʻzi roʻyxatda boʻla turib kira olmadi');
+
+  // Ro'yxatda bo'lmagan super_admin — service_role orqali yozib sinab ko'ramiz
+  // (RPC o'zini chiqarishga yo'l qo'ymaydi, shuning uchun to'g'ridan-to'g'ri).
+  await service.from('platform_settings')
+    .upsert({ key: 'owner_console_accounts', value: ['00000000-0000-0000-0000-000000000002'] });
+  const locked = await userClient.rpc('admin_can', { p_action: 'owner_console' });
+  assert(locked.data === false, 'roʻyxatdagi boʻlmagan super_admin kira oldi');
+  const blocked = await userClient.rpc('owner_tables');
+  assert(blocked.error, 'roʻyxatdan tashqaridagi super_admin owner_tables chaqirdi');
+
+  await service.from('platform_settings').delete().eq('key', 'owner_console_accounts');
+  const open = await userClient.rpc('admin_can', { p_action: 'owner_console' });
+  assert(open.data === true, 'boʻsh roʻyxatda kira olmadi');
+  const got = await userClient.rpc('owner_get_accounts');
+  assert(Array.isArray(got.data) && got.data.length === 0, JSON.stringify(got.data));
+  return 'oʻzini chiqarish=rad, boshqa roʻyxat=kira olmaydi, boʻsh=hamma super_admin';
+});
+
 const failed = results.filter(r => r[0] === 'FAIL');
 // Tekshiruv qoldiqlarini bazada qoldirmaymiz: kurs va foydalanuvchi o'chiriladi
 // (courses → course_modules → lessons kaskad orqali ketadi).

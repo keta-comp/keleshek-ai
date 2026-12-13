@@ -25,7 +25,9 @@ export type AdminAction =
   | 'user_delete'
   | 'payment_verify'
   | 'ai_settings'
-  | 'settings_write';
+  | 'settings_write'
+  /** Platforma egasi konsoli — super_admin'dan ham toraytirilgan daraja. */
+  | 'owner_console';
 
 const PROBED_ACTIONS: AdminAction[] = [
   'view',
@@ -42,6 +44,7 @@ const PROBED_ACTIONS: AdminAction[] = [
   'payment_verify',
   'ai_settings',
   'settings_write',
+  'owner_console',
 ];
 
 export interface AdminAccess {

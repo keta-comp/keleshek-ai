@@ -58,6 +58,7 @@ const SCOPES: { action: string; label: string; adminHas: boolean }[] = [
   { action: 'payment_verify', label: 'Toʻlovni tasdiqlash', adminHas: false },
   { action: 'ai_settings', label: 'AI sozlamalari', adminHas: false },
   { action: 'settings_write', label: 'Platforma sozlamalari', adminHas: false },
+  { action: 'owner_console', label: 'Owner konsoli (platforma egasi)', adminHas: false },
 ];
 
 const ROLE_OPTIONS = ['student', 'parent', 'teacher', 'mentor', 'admin', 'super_admin'];

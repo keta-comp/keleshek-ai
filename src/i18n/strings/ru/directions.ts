@@ -36,4 +36,24 @@ export const directions: Record<string, string> = {
   'Statik nusxa — baza ulangach yangilanadi': 'Статическая копия — обновится после подключения базы',
   'Fanlar qabul qoidasi jadvalidagi Fan-1 / Fan-2. Qoraqalpoqistondagi muassasalarda «Ona tili» fani Qoraqalpoq tili hisoblanadi; kod va fanlarni hujjat topshirishdan oldin manbada qayta tekshiring.':
     'Это Предмет-1 / Предмет-2 из таблицы правил приёма. В учреждениях Каракалпакстана предмет «Родной язык» — каракалпакский язык; проверяйте код и предметы в источнике перед подачей документов.',
+  "Yo'nalishlar yuklanmoqda": 'Загружаем направления',
+  'Qaysi kodga, qaysi ikki fandan topshiriladi?': 'На какой код и по каким двум предметам подавать?',
+  'Katalog — milliy tasnifdagi 8 xonali yoʻnalish kodlari va ulardagi Fan-1 / Fan-2 juftligi. Har qator qabul qoidasi jadvalidagi oʻz qatori raqami bilan keladi; jadvaldan tashqaridagi maʼlumot qoʻshilmagan.':
+    'Каталог — это 8-значные коды национальной классификации и пары предметов Fan-1 / Fan-2 к ним. Каждая строка приходит со своим номером в таблице правил приёма; данных вне таблицы здесь нет.',
+  '{count} ta yoʻnalish': '{count} направлений',
+  '{count} ta kirish fani': '{count} вступительных предметов',
+  '{count} ta kasb qamlangan': '{count} профессий охвачено',
+  'Kod, nom yoki fan boʻyicha qidiring — masalan 60610400': 'Ищите по коду, названию или предмету — например 60610400',
+  '{count} ta natija topildi': 'Найдено: {count}',
+  'filtr boʻyicha': 'по фильтру',
+  'Filtrni tozalash': 'Сбросить фильтр',
+  'Bu shartlar boʻyicha yoʻnalish topilmadi': 'По этим условиям направление не найдено',
+  'Kodni toʻliq yozib koʻring yoki filtrni boʻshatiling — katalogda {count} ta qator bor.':
+    'Введите код полностью или сбросьте фильтр — в каталоге {count} строк.',
+  'Kasb boʻyicha': 'По профессии',
+  'Qanday ishlatish': 'Как пользоваться',
+  '1. Kasb testini topshiring — mos kasblar roʻyxati chiqadi.': '1. Пройдите тест на профессию — покажем подходящие направления.',
+  '2. Kasbga mos yoʻnalish kodlaridan birini tanlang.': '2. Выберите один из официальных кодов этой профессии.',
+  '3. Fan-1 va Fan-2 boʻyicha tayyorlaning — ularning ogʻirligi har xil.':
+    '3. Готовьтесь к Fan-1 и Fan-2 — их вес в баллах разный.',
 };

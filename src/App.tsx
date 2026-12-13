@@ -27,6 +27,7 @@ const Results = lazy(() => import('./pages/Results'));
 const CareerDetail = lazy(() => import('./pages/CareerDetail'));
 const Careers = lazy(() => import('./pages/Careers'));
 const Universities = lazy(() => import('./pages/Universities'));
+const Directions = lazy(() => import('./pages/Directions'));
 const Mentors = lazy(() => import('./pages/Mentors'));
 const Pricing = lazy(() => import('./pages/Pricing'));
 const Auth = lazy(() => import('./pages/Auth'));
@@ -275,6 +276,7 @@ function AppContent() {
           <Route path={ROUTES.home} element={<Home />} />
           <Route path={ROUTES.about} element={<About />} />
           <Route path={ROUTES.universities} element={<Universities />} />
+          <Route path={ROUTES.directions} element={<Directions />} />
           <Route path={ROUTES.mentors} element={<Mentors />} />
           <Route path={ROUTES.pricing} element={<Pricing />} />
           <Route path={ROUTES.settings} element={<Settings />} />

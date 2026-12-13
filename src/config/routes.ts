@@ -17,6 +17,7 @@ export const ROUTES = {
   mentor: '/ai-mentor',
   careers: '/kasblar',
   universities: '/universitetlar',
+  directions: '/yonalishlar',
   mentors: '/mentorlar',
   courses: '/kurslar',
   myLearning: '/mening-kurslarim',
@@ -41,6 +42,7 @@ export const PUBLIC_NAV_LINKS: NavLink[] = [
   { href: `${ROUTES.home}${HOME_ANCHORS.features}`, label: 'Imkoniyatlar' },
   { href: `${ROUTES.home}${HOME_ANCHORS.howItWorks}`, label: 'Qanday ishlaydi?' },
   { href: ROUTES.universities, label: 'Universitetlar' },
+  { href: ROUTES.directions, label: "Yo'nalishlar" },
   { href: ROUTES.courses, label: 'Kurslar' },
   { href: ROUTES.pricing, label: 'Narxlar' },
 ];
@@ -52,6 +54,7 @@ export const STUDENT_NAV_LINKS: NavLink[] = [
   { href: ROUTES.mentor, label: 'AI Mentor' },
   { href: ROUTES.careers, label: 'Kasblar' },
   { href: ROUTES.universities, label: 'Universitetlar' },
+  { href: ROUTES.directions, label: "Yo'nalishlar" },
   { href: ROUTES.courses, label: 'Kurslar' },
   { href: ROUTES.myLearning, label: 'Mening kurslarim' },
   { href: ROUTES.pricing, label: 'Narxlar' },
@@ -63,11 +66,13 @@ export const STUDENT_NAV_LINKS: NavLink[] = [
  * ko'chadi. Mobile menyuda to'liq ro'yxat (NAV_LINKS) ochiq qoladi.
  */
 export const PUBLIC_NAV_MORE: NavLink[] = [
+  { href: ROUTES.directions, label: "Yo'nalishlar" },
   { href: `${ROUTES.home}${HOME_ANCHORS.features}`, label: 'Imkoniyatlar' },
   { href: `${ROUTES.home}${HOME_ANCHORS.howItWorks}`, label: 'Qanday ishlaydi?' },
 ];
 
 export const STUDENT_NAV_MORE: NavLink[] = [
+  { href: ROUTES.directions, label: "Yo'nalishlar" },
   { href: ROUTES.myLearning, label: 'Mening kurslarim' },
   { href: ROUTES.pricing, label: 'Narxlar' },
 ];
@@ -101,6 +106,7 @@ export const FOOTER_LINKS: NavLink[] = [
   { href: ROUTES.test, label: 'Kasb testi' },
   { href: ROUTES.careers, label: 'Kasblar' },
   { href: ROUTES.universities, label: 'Universitetlar' },
+  { href: ROUTES.directions, label: "Yo'nalishlar" },
   { href: ROUTES.courses, label: 'Kurslar' },
   { href: ROUTES.pricing, label: 'Narxlar' },
 ];

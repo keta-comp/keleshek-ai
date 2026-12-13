@@ -36,4 +36,23 @@ export const directions: Record<string, string> = {
   'Statik nusxa — baza ulangach yangilanadi': 'Static copy — updates once the database is connected',
   'Fanlar qabul qoidasi jadvalidagi Fan-1 / Fan-2. Qoraqalpoqistondagi muassasalarda «Ona tili» fani Qoraqalpoq tili hisoblanadi; kod va fanlarni hujjat topshirishdan oldin manbada qayta tekshiring.':
     'These are Subject-1 / Subject-2 from the admission rules table. In Karakalpakstan institutions the "Native language" subject is Karakalpak; re-check the code and subjects in the source before submitting documents.',
+  "Yo'nalishlar yuklanmoqda": 'Loading study directions',
+  'Qaysi kodga, qaysi ikki fandan topshiriladi?': 'Which code, and which two subjects do you sit?',
+  'Katalog — milliy tasnifdagi 8 xonali yoʻnalish kodlari va ulardagi Fan-1 / Fan-2 juftligi. Har qator qabul qoidasi jadvalidagi oʻz qatori raqami bilan keladi; jadvaldan tashqaridagi maʼlumot qoʻshilmagan.':
+    'The catalogue lists the 8-digit codes of the national classifier with their Subject-1 / Subject-2 pairs. Every row carries its own line number from the admission rules table; nothing outside that table was added.',
+  '{count} ta yoʻnalish': '{count} study directions',
+  '{count} ta kirish fani': '{count} entry subjects',
+  '{count} ta kasb qamlangan': '{count} careers covered',
+  'Kod, nom yoki fan boʻyicha qidiring — masalan 60610400': 'Search by code, name or subject — for example 60610400',
+  '{count} ta natija topildi': '{count} results found',
+  'filtr boʻyicha': 'matching the filters',
+  'Filtrni tozalash': 'Clear filters',
+  'Bu shartlar boʻyicha yoʻnalish topilmadi': 'No direction matches these filters',
+  'Kodni toʻliq yozib koʻring yoki filtrni boʻshatiling — katalogda {count} ta qator bor.':
+    'Type the full code or clear the filters — the catalogue holds {count} rows.',
+  'Kasb boʻyicha': 'By career',
+  'Qanday ishlatish': 'How to use it',
+  '1. Kasb testini topshiring — mos kasblar roʻyxati chiqadi.': '1. Take the career test to see the matching careers.',
+  '2. Kasbga mos yoʻnalish kodlaridan birini tanlang.': '2. Pick one of the official direction codes for that career.',
+  '3. Fan-1 va Fan-2 boʻyicha tayyorlaning — ularning ogʻirligi har xil.': '3. Prepare for Subject-1 and Subject-2 — they are weighted differently.',
 };

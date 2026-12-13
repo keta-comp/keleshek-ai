@@ -37,4 +37,24 @@ export const directions: Record<string, string> = {
   'Statik nusxa — baza ulangach yangilanadi': 'Statikalıq nusqa — baza jalǵanǵanda jańalanadı',
   'Fanlar qabul qoidasi jadvalidagi Fan-1 / Fan-2. Qoraqalpoqistondagi muassasalarda «Ona tili» fani Qoraqalpoq tili hisoblanadi; kod va fanlarni hujjat topshirishdan oldin manbada qayta tekshiring.':
     'Pánler qabıl etiw qag\'ıdaları kestesindegi Pán-1 / Pán-2. Qaraqalpaqstandaǵı mekemelerde «Ana tili» pán — Qaraqalpaq tili; kod hám pánlerdi hújjet tapsırıwdan aldın dástekte qayta tekseriń.',
+  "Yo'nalishlar yuklanmoqda": 'Baǵdarlar júklenbekte',
+  'Qaysi kodga, qaysi ikki fandan topshiriladi?': 'Qaysı kodǵa hám qaysı eki pánnen tapsırıladı?',
+  'Katalog — milliy tasnifdagi 8 xonali yoʻnalish kodlari va ulardagi Fan-1 / Fan-2 juftligi. Har qator qabul qoidasi jadvalidagi oʻz qatori raqami bilan keladi; jadvaldan tashqaridagi maʼlumot qoʻshilmagan.':
+    'Katalog — milliy tasniftegi 8 xanalı baǵdar kodları hám olarǵa Pán-1 / Pán-2 juplıqları. Hár qator óz qatarı nomeri menen keledi; kestedegi maǵlıwmatan tastqarısı qosılmadı.',
+  '{count} ta yoʻnalish': '{count} baǵdar',
+  '{count} ta kirish fani': '{count} kiriw pán',
+  '{count} ta kasb qamlangan': '{count} kásip qamtıldı',
+  'Kod, nom yoki fan boʻyicha qidiring — masalan 60610400': 'Kod, atama yaki pán boyısha izleń — məselan 60610400',
+  '{count} ta natija topildi': '{count} nátiyje tabıldı',
+  'filtr boʻyicha': 'filtr boyısha',
+  'Filtrni tozalash': 'Filtrlerni tazalaw',
+  'Bu shartlar boʻyicha yoʻnalish topilmadi': 'Bul shártler boyısha baǵdar tabılmadı',
+  'Kodni toʻliq yozib koʻring yoki filtrni boʻshatiling — katalogda {count} ta qator bor.':
+    'Kodtı tolıq jazıń yaki filtrlerni bosatıń — katalogda {count} qator bar.',
+  'Kasb boʻyicha': 'Kásip boyınsha',
+  'Qanday ishlatish': 'Qalay paydalanıw',
+  '1. Kasb testini topshiring — mos kasblar roʻyxati chiqadi.': '1. Kásip testin tapsırıń — sáykes kásipler dizimi shıǵadı.',
+  '2. Kasbga mos yoʻnalish kodlaridan birini tanlang.': '2. Kásiptiń baǵdar kodlarınan birin tańlań.',
+  '3. Fan-1 va Fan-2 boʻyicha tayyorlaning — ularning ogʻirligi har xil.':
+    '3. Pán-1 hám Pán-2 boyısha tayarlanıń — olardıń salmaǵı ar túrli.',
 };

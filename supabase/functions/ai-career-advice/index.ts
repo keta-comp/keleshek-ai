@@ -32,7 +32,7 @@ interface CareerInput {
 interface AnswerInput {
   question: string;
   category: string;
-  selectedOptions: string[];
+  selectedOptions?: string[];
 }
 
 interface ReportInput {
@@ -563,7 +563,7 @@ function buildPrompt(action: Action, payload: RequestPayload): string {
     }`
   ).join("\n");
   const answers = (payload.answers ?? [])
-    .map(a => `• [${a.category}] ${a.question} → ${a.selectedOptions.join(", ")}`)
+    .map(a => `• [${a.category}] ${a.question} → ${(a.selectedOptions ?? []).join(", ")}`)
     .join("\n");
   const riasec = payload.report?.riasec?.join("") ?? "";
   const testComplete = isTestComplete(payload.report, payload.answers);

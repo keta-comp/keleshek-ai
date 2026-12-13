@@ -110,6 +110,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         set({ session: data.session, user: data.session.user });
         const { profile } = await loadProfile(data.session.user.id);
         if (profile) set({ profile });
+        /* Alohida onboarding oqimi olib tashlandi — ism, sinf, hudud va
+           maktab ro'yxatdan o'tishda so'raladi. Shu bayroq o'sha ma'lumot
+           yig'ilganini bildiradi (admin hisob-kitoblari shunga qaraydi). */
+        if (profile && !profile.onboarding_completed) {
+          await get().updateProfile({ onboarding_completed: true });
+        }
         return { error: null };
       }
       // Email tasdiqlash yoqilgan — sessiya yo'q, foydalanuvchini aldamaymiz.

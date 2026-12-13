@@ -6,6 +6,9 @@ export const testRoadmap: Record<string, string> = {
     'Xollánd (RIASEC) modeline tiykarlanǵan qurılımlı bahalaw — juwaplarıńız ballǵa tuwrıdan-tuwrı tásir etedi.',
   'Taxminiy vaqt: 12–15 daqiqa': 'Boljaw waqıtı: 12–15 minut',
   'Testni boshidan boshlaysizmi? Javoblaringiz o\'chiriladi.': 'Testi basınan baslaysızba? Juwaplarıńız óshiriledi.',
+  'Testni o‘tkazib yuborish': 'Testti ótkizip jiberiw',
+  'Javoblaringiz saqlanadi — istalgan payt qaytib davom ettirishingiz mumkin.':
+    'Juwaplarıńız saqlanadı — qálegen waqıtta qaytıp dawam ettiriwińiz múmkin.',
   'Bekor qilish': 'Biykar etiw',
   '{current} / {total}': 'Soraw {current} / {total}',
   'Ixtiyoriy': 'Ixtiyariy',

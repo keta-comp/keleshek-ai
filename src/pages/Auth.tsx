@@ -121,7 +121,11 @@ export default function Auth() {
   const isSignup = mode === 'signup';
   const isRecover = mode === 'recover';
   const strength = passwordStrength(password);
-  const redirectAfter = searchParams.get('redirect') || (isSignup ? ROUTES.onboarding : ROUTES.dashboard);
+  /* Alohida onboarding endi yo'q: ro'yxatdan o'tgan o'quvchi darhol kasb
+     testiga kiradi (testda «o'tkazib yuborish» tugmasi bor), boshqa rollar
+     esa o'z paneliga. `redirect` parametri bo'lsa — u ustun. */
+  const redirectAfter =
+    searchParams.get('redirect') || (isSignup && role === 'student' ? ROUTES.test : ROUTES.dashboard);
 
   const switchMode = (m: Mode) => {
     setMode(m);
@@ -150,10 +154,6 @@ export default function Auth() {
       if (!accepted) return setError(t('Foydalanish shartlariga rozilik bildiring'));
 
       const fullName = `${firstName.trim()} ${lastName.trim()}`;
-      sessionStorage.setItem(
-        'keleshek_signup_draft',
-        JSON.stringify({ fullName, phone: phone.trim(), grade, region, school: school.trim(), role })
-      );
 
       const { error: err, needsConfirmation } = await signUp({
         email: email.trim(),

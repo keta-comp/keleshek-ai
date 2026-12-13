@@ -8,7 +8,6 @@ export const ROUTES = {
   about: '/biz-haqida',
   auth: '/kirish',
   resetPassword: '/parolni-yangilash',
-  onboarding: '/onboarding',
   dashboard: '/dashboard',
   test: '/test',
   results: '/natijalar',

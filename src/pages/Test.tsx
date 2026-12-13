@@ -125,6 +125,12 @@ export default function Test() {
     nextStep();
   };
 
+  /* Butun testni o'tkazib yuborish: javoblar store'da qoladi, foydalanuvchi
+     dashboardga kiradi va keyin istalgan payt davom ettira oladi. */
+  const leaveToDashboard = () => {
+    navigate(user ? ROUTES.dashboard : `${ROUTES.auth}?redirect=${ROUTES.dashboard}`);
+  };
+
   if (!question) return null;
 
   const radius = 52;
@@ -160,6 +166,14 @@ export default function Test() {
               {t('Taxminiy vaqt: 12–15 daqiqa')}
             </span>
             <SyncBadge sync={sync} offline={Boolean(syncError)} />
+            <button
+              onClick={leaveToDashboard}
+              title={t('Javoblaringiz saqlanadi — istalgan payt qaytib davom ettirishingiz mumkin.')}
+              className="flex items-center gap-1.5 rounded-2xl border border-keleshek-border bg-white px-3.5 py-2 text-xs font-semibold text-keleshek-ink transition-all hover:border-keleshek-purple hover:text-keleshek-purple-dark"
+            >
+              <ArrowRight size={14} />
+              {t('Testni o‘tkazib yuborish')}
+            </button>
           </div>
         </div>
 

@@ -6,6 +6,9 @@ export const testRoadmap: Record<string, string> = {
     'A structured assessment based on the Holland (RIASEC) model — your answers directly affect your score.',
   'Taxminiy vaqt: 12–15 daqiqa': 'Estimated time: 12–15 minutes',
   'Testni boshidan boshlaysizmi? Javoblaringiz o\'chiriladi.': 'Restart the test? Your answers will be deleted.',
+  'Testni o‘tkazib yuborish': 'Skip the test',
+  'Javoblaringiz saqlanadi — istalgan payt qaytib davom ettirishingiz mumkin.':
+    'Your answers are saved — you can come back and continue at any time.',
   'Bekor qilish': 'Cancel',
   '{current} / {total}': 'Question {current} of {total}',
   'Ixtiyoriy': 'Optional',

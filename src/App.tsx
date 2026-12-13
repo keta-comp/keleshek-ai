@@ -33,7 +33,6 @@ const Pricing = lazy(() => import('./pages/Pricing'));
 const Auth = lazy(() => import('./pages/Auth'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const Settings = lazy(() => import('./pages/Settings'));
-const Onboarding = lazy(() => import('./pages/Onboarding'));
 const StudentDashboard = lazy(() => import('./pages/StudentDashboard'));
 const TeacherDashboard = lazy(() => import('./pages/TeacherDashboard'));
 const MentorDashboard = lazy(() => import('./pages/MentorDashboard'));
@@ -66,12 +65,12 @@ function ScrollToTop() {
 }
 
 /**
- * Kirish, onboarding va parolni tiklash sahifalari Navbar/Footer shakliga
+ * Kirish va parolni tiklash sahifalari Navbar/Footer shakliga
  * kirmaydi — til almashtirgich shu yerda suzib yuruvchi blok bo'ladi.
  */
 function StandaloneRouteSwitcher() {
   const { pathname } = useLocation();
-  const standalone = [ROUTES.auth, ROUTES.onboarding, ROUTES.resetPassword];
+  const standalone = [ROUTES.auth, ROUTES.resetPassword];
   if (!standalone.some(route => pathname === route || pathname.startsWith(route + '/'))) return null;
   return (
     <div className="pointer-events-none fixed right-4 top-4 z-50 sm:right-6 sm:top-6">
@@ -132,10 +131,6 @@ function DashboardRouter() {
 
   if (!profile) {
     return <Navigate to={`${ROUTES.auth}?redirect=${ROUTES.dashboard}`} replace />;
-  }
-
-  if (!profile.onboarding_completed && profile.role === 'student') {
-    return <Navigate to={ROUTES.onboarding} replace />;
   }
 
   if (profile.role && profile.role !== 'student') {
@@ -217,21 +212,11 @@ function AppContent() {
       <ScrollToTop />
       <StandaloneRouteSwitcher />
       <Routes>
-        {/* Auth va onboarding — alohida, menyusiz */}
+        {/* Auth — alohida, menyusiz */}
         <Route path={ROUTES.auth} element={<Suspense fallback={<RouteFallback />}><Auth /></Suspense>} />
         <Route
           path={ROUTES.resetPassword}
           element={<Suspense fallback={<RouteFallback />}><ResetPassword /></Suspense>}
-        />
-        <Route
-          path={ROUTES.onboarding}
-          element={
-            <AuthGate>
-              <Suspense fallback={<RouteFallback />}>
-                <Onboarding />
-              </Suspense>
-            </AuthGate>
-          }
         />
 
         {/* O'quvchi paneli — yon menyu qobig'i */}

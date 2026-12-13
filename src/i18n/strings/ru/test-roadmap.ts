@@ -6,6 +6,9 @@ export const testRoadmap: Record<string, string> = {
     'Структурированная оценка на основе модели Холланда (RIASEC) — ваши ответы напрямую влияют на баллы.',
   'Taxminiy vaqt: 12–15 daqiqa': 'Примерное время: 12–15 минут',
   'Testni boshidan boshlaysizmi? Javoblaringiz o\'chiriladi.': 'Начать тест заново? Ваши ответы будут удалены.',
+  'Testni o‘tkazib yuborish': 'Пропустить тест',
+  'Javoblaringiz saqlanadi — istalgan payt qaytib davom ettirishingiz mumkin.':
+    'Ваши ответы сохраняются — вы можете вернуться и продолжить в любой момент.',
   'Bekor qilish': 'Отмена',
   '{current} / {total}': 'Вопрос {current} из {total}',
   'Ixtiyoriy': 'Необязательно',

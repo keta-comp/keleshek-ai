@@ -32,9 +32,6 @@ export interface LiveCounters {
   testsCompleted: number;
   roadmapsCreated: number;
   coursesPublished: number;
-  recentSignupTimes: string[];
-  lastSignupAt: string | null;
-  generatedAt: string | null;
 }
 
 export type LiveStatsStatus = 'loading' | 'live' | 'stale' | 'unavailable';
@@ -63,13 +60,7 @@ function asInt(value: unknown, fallback = 0): number {
   return Number.isFinite(n) && n >= 0 ? Math.trunc(n) : fallback;
 }
 
-function asStrings(value: unknown): string[] {
-  return Array.isArray(value) ? value.map(String).filter(Boolean) : [];
-}
-
 function mapCounters(raw: Record<string, unknown>): LiveCounters {
-  const last = typeof raw.last_signup_at === 'string' ? raw.last_signup_at : null;
-  const recent = asStrings(raw.recent_signup_times);
   return {
     registeredTotal: asInt(raw.registered_total),
     registeredToday: asInt(raw.registered_today),
@@ -79,10 +70,6 @@ function mapCounters(raw: Record<string, unknown>): LiveCounters {
     testsCompleted: asInt(raw.tests_completed),
     roadmapsCreated: asInt(raw.roadmaps_created),
     coursesPublished: asInt(raw.courses_published),
-    // `last_signup_at` alohida maydon bo'lsa, ro'yxatni unga qarab to'ldiramiz.
-    recentSignupTimes: recent.length ? recent : last ? [last] : [],
-    lastSignupAt: last ?? recent[0] ?? null,
-    generatedAt: typeof raw.generated_at === 'string' ? raw.generated_at : null,
   };
 }
 
@@ -138,7 +125,7 @@ function stopPolling() {
   }
 }
 
-/** Bir nechta komponent bitta pollerni bo'lishadi (sahifada ikkita panel). */
+/** Barcha obunachilar bitta pollerni bo'lishadi (har so'rovda yangi sessiya emas). */
 export function subscribeLiveStats(listener: (next: LiveStatsSnapshot) => void): () => void {
   listeners.add(listener);
   listener(snapshot);
@@ -149,32 +136,10 @@ export function subscribeLiveStats(listener: (next: LiveStatsSnapshot) => void):
   };
 }
 
-export function useLiveStats(): LiveStatsSnapshot & { sinceMs: number } {
+export function useLiveStats(): LiveStatsSnapshot {
   const [state, setState] = useState<LiveStatsSnapshot>(snapshot);
-  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => subscribeLiveStats(setState), []);
 
-  /* «N soniya oldin» yozuvi har sekundda yangilanadi — so'rov emas, faqat
-     mahalliy soat. Poller to'xtagan (stale) holatda ham ochiq ko'rinadi. */
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  return { ...state, sinceMs: state.syncedAt ? Math.max(0, now - state.syncedAt) : 0 };
-}
-
-/**
- * Sana satrlarini (ISO) xavfsiz vaqtga aylantirish: yaroqsiz bo'lsa null.
- *
- * Postgres `to_char(..., 'OF')` offset'ni `+00` ko'rinishida beradi
- * (`+00:00` emas), JavaScript esa bunday yozuvni rad etadi — shu sabab
- * sabab qisqa offset kengaytiriladi.
- */
-export function parseSignupTime(value: string | null): number | null {
-  if (!value) return null;
-  const normalized = /[+-]\d{2}$/.test(value) ? `${value}:00` : value;
-  const ts = Date.parse(normalized);
-  return Number.isFinite(ts) ? ts : null;
+  return state;
 }

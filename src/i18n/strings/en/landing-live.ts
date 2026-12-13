@@ -1,24 +1,12 @@
 /**
- * "landing-live" qismi — jonli sanoq paneli va tarif narxlari (en).
+ * "landing-live" qismi — roʻyxatdan oʻtganlar soni va tarif narxlari (en).
  * Kalit = o'zbekcha asl matn.
  */
 export const landingLive: Record<string, string> = {
-  'Jonli sanoq': 'Live count',
-  'maʼlumot soʻralmoqda…': 'requesting data…',
-  'oxirgi maʼlumot {n} soniya oldin': 'last data {n} seconds ago',
-  'har 20 sekundda yangilanadi · {n} soniya oldin tekshirildi': 'refreshes every 20 seconds · checked {n} seconds ago',
-  'yangilanmadi': 'not refreshed',
-  "Roʻyxatdan oʻtganlar soni hozircha koʻrsatilmaydi: maʼlumotlar bazasi bilan bogʻlanib boʻlmadi. Biz sonni javob kelgunicha kutamiz va uni hech qachon oʻzimiz hisoblamaymiz.": 'The number of registered users is not shown yet: the database could not be reached. We wait for a real response instead of making up a figure.',
   'hozir': 'just now',
   "odam roʻyxatdan oʻtgan": 'people have signed up',
-  'bugun': 'today',
-  'soʻnggi 7 kunda': 'in the last 7 days',
   'Oʻquvchilar': 'Students',
-  'Ustoz va mentorlar': 'Teachers and mentors',
-  'Topshirilgan test natijalari': 'Test results completed',
-  'Eʼlon qilingan kurslar': 'Published courses',
-  "Sanoq maʼlumotlar bazasidagi roʻyxatdan oʻtishlar ustuniga asoslangan — oxirgi yozuv aniqlanmadi.": 'The count is based on sign-up timestamps in the database — the latest record could not be identified.',
-  "Oxirgi roʻyxatdan oʻtish: {when}. Raqamlar faqat yigʻindi koʻrinishida beriladi, hech qanday shaxsiy maʼlumot koʻrsatilmaydi.": 'Latest sign-up: {when}. Only aggregate numbers are shown — no personal data.',
+  "Raqam maʼlumotlar bazasidagi haqiqiy roʻyxatdan oʻtishlardan sanaladi.": 'The figure counts real sign-ups stored in the database.',
   "Maktab va o'quv markazlari uchun": 'For schools and learning centres',
   'bir sinf emas, butun muassasa': 'not one class — the whole institution',
   "Barcha tariflarni ko'rish": 'See all plans',

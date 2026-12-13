@@ -1,24 +1,12 @@
 /**
- * "landing-live" qismi — jonli sanoq paneli va tarif narxlari (ru).
+ * "landing-live" qismi — roʻyxatdan oʻtganlar soni va tarif narxlari (ru).
  * Kalit = o'zbekcha asl matn.
  */
 export const landingLive: Record<string, string> = {
-  'Jonli sanoq': 'Живой счётчик',
-  'maʼlumot soʻralmoqda…': 'запрос данных…',
-  'oxirgi maʼlumot {n} soniya oldin': 'последние данные {n} секунд назад',
-  'har 20 sekundda yangilanadi · {n} soniya oldin tekshirildi': 'обновляется каждые 20 секунд · проверено {n} секунд назад',
-  'yangilanmadi': 'не обновлялось',
-  "Roʻyxatdan oʻtganlar soni hozircha koʻrsatilmaydi: maʼlumotlar bazasi bilan bogʻlanib boʻlmadi. Biz sonni javob kelgunicha kutamiz va uni hech qachon oʻzimiz hisoblamaymiz.": 'Число зарегистрированных пока не показывается: связаться с базой данных не удалось. Мы ждём реальный ответ, вместо того чтобы придумывать цифру.',
   'hozir': 'только что',
-  "odam roʻyxatdan oʻtgan": 'человек зарегистрировалось',
-  'bugun': 'сегодня',
-  'soʻnggi 7 kunda': 'за последние 7 дней',
+  "odam roʻyxatdan oʻtgan": 'человек зарегистрировано',
   'Oʻquvchilar': 'Ученики',
-  'Ustoz va mentorlar': 'Учителя и наставники',
-  'Topshirilgan test natijalari': 'Результатов теста',
-  'Eʼlon qilingan kurslar': 'Опубликованных курсов',
-  "Sanoq maʼlumotlar bazasidagi roʻyxatdan oʻtishlar ustuniga asoslangan — oxirgi yozuv aniqlanmadi.": 'Счёт основан на времени регистрации в базе данных — последнюю запись определить не удалось.',
-  "Oxirgi roʻyxatdan oʻtish: {when}. Raqamlar faqat yigʻindi koʻrinishida beriladi, hech qanday shaxsiy maʼlumot koʻrsatilmaydi.": 'Последняя регистрация: {when}. Показаны только итоговые числа — без персональных данных.',
+  "Raqam maʼlumotlar bazasidagi haqiqiy roʻyxatdan oʻtishlardan sanaladi.": 'Число посчитано по реальным регистрациям в базе данных.',
   "Maktab va o'quv markazlari uchun": 'Для школ и учебных центров',
   'bir sinf emas, butun muassasa': 'не один класс — всё учреждение',
   "Barcha tariflarni ko'rish": 'Все тарифы',

@@ -16,13 +16,9 @@ export default defineConfig({
     exclude: ['lucide-react'],
     include: ['react-router-dom', 'framer-motion', 'zustand'],
   },
-  build: {
-    // recharts faqat admin panel va o'quvchi analitikasida kerak — alohida
-    // chunk bo'lmasa admin bundle'ini 500 kB dan oshiradi.
-    rollupOptions: {
-      output: {
-        manualChunks: { charts: ['recharts'] },
-      },
-    },
-  },
+  /* `manualChunks: { charts: ['recharts'] }` ataylab olib tashlandi: bu yozuv
+     recharts bilan birga uning bog'liqlarini (react, react-dom) ham shu bo'lakka
+     solib, ularni kirish chunkining STATIK importiga aylantirardi — ya'ni har
+     bir sahifa 510 kB`ni modulepreload qilardi. Recharts faqat kechiktirilib
+     yuklanadigan yo'llarda (admin panel) kerak: bo'lakni Rollup o'zi ajratadi. */
 });

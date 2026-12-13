@@ -1,8 +1,17 @@
 export type { Locale } from './locale';
 export { DEFAULT_LOCALE, LOCALES, LOCALE_META, isLocale, normalizeLocale } from './locale';
-export { currentLocale, setLocale, useLocaleStore } from './localeStore';
+export { currentLocale, initLocale, setLocale, useLocaleStore } from './localeStore';
 export { useLocale, useSetLocale, useT, type TFn } from './hooks';
-export { catalogSize, interpolate, lookup, translate, type Vars } from './translate';
+export {
+  catalogSize,
+  interpolate,
+  isCatalogLoaded,
+  loadCatalog,
+  lookup,
+  registerCatalog,
+  translate,
+  type Vars,
+} from './translate';
 export {
   CURRENCY_LABEL,
   formatDateTime,

@@ -1,17 +1,23 @@
 import type { Locale } from './locale';
-import { catalog as kaa } from './strings/kaa';
-import { catalog as ru } from './strings/ru';
-import { catalog as en } from './strings/en';
 
 export type Vars = Record<string, string | number>;
 
 type Catalog = Record<string, string>;
+type Translatable = Exclude<Locale, 'uz'>;
 
 /**
  * Kalit — o'zbekcha asl matn. Shuning uchun tarjimasi bo'lmagan qator avtomatik
  * o'zbekchada qoladi: bo'sh joy yoki «translation missing» chiqmaydi.
+ *
+ * Kataloglar statik import qilinmaydi: uch katalogning o'zi bosh chunkka ~1,2 MB
+ * matn solib, asosiy auditoriya (o'zbekcha — katalogi yo'q) uchun ham yuklatilardi.
+ * Endi har bir til alohida bo'lakka ajraladi va faqat tanlanganda o'qiladi.
  */
-const CATALOGS: Record<Exclude<Locale, 'uz'>, Catalog> = { kaa, ru, en };
+const LOADERS: Record<Translatable, () => Promise<{ catalog: Catalog }>> = {
+  kaa: () => import('./strings/kaa'),
+  ru: () => import('./strings/ru'),
+  en: () => import('./strings/en'),
+};
 
 const APOSTROPHES = /[\u02BB\u02BC\u2018\u2019`']/g;
 
@@ -20,23 +26,54 @@ function canonical(text: string) {
   return text.replace(APOSTROPHES, "'").replace(/\s+/g, ' ').trim();
 }
 
+const INDEXES: Partial<Record<Translatable, Map<string, string>>> = {};
+
 /**
  * `index.ts` qismlarni ustunlik tartibida yoyadi (core → chrome → kontent), shuning
  * uchun birinchi uchragan kalit yutadi: oddiy obyekt birlashtirishida keyin kelgan
  * qism g‘alaba qozonardi va past ustunli qism asosiy UI atamasini bosib qo‘yardi.
  * Bo‘sh qiymat to‘ldirilgani bilan almashtiriladi.
  */
-const INDEXES: Record<string, Map<string, string>> = Object.fromEntries(
-  (Object.keys(CATALOGS) as string[]).map(code => {
-    const table = new Map<string, string>();
-    for (const [key, value] of Object.entries(CATALOGS[code as keyof typeof CATALOGS])) {
-      const canon = canonical(key);
-      const prev = table.get(canon);
-      if (prev === undefined || (!prev && value)) table.set(canon, value);
-    }
-    return [code, table];
-  }),
-);
+export function registerCatalog(code: Translatable, catalog: Catalog) {
+  const table = INDEXES[code] ?? new Map<string, string>();
+  for (const [key, value] of Object.entries(catalog)) {
+    const canon = canonical(key);
+    const prev = table.get(canon);
+    if (prev === undefined || (!prev && value)) table.set(canon, value);
+  }
+  INDEXES[code] = table;
+}
+
+const inflight: Partial<Record<Translatable, Promise<boolean>>> = {};
+
+/**
+ * Katalogni yuklaydi. Bir marta yetsa — keyin chaqiruv darhol tugaydi.
+ * Tarmoq uzilса `false` qaytadi va matn asl (o'zbekcha) ko'rinishida qoladi:
+ * xato holati uchun alohida ogohlantirish yo'q, chunki har qanday holatda
+ * foydalanuvchi o'qiy oladigan matn ko'radi.
+ */
+export function loadCatalog(locale: Locale): Promise<boolean> {
+  if (locale === 'uz') return Promise.resolve(true);
+  if (INDEXES[locale]) return Promise.resolve(true);
+  const running = inflight[locale];
+  if (running) return running;
+  const task = LOADERS[locale]()
+    .then(mod => {
+      registerCatalog(locale, mod.catalog);
+      inflight[locale] = undefined;
+      return true;
+    })
+    .catch(() => {
+      inflight[locale] = undefined;
+      return false;
+    });
+  inflight[locale] = task;
+  return task;
+}
+
+export function isCatalogLoaded(locale: Locale) {
+  return locale === 'uz' || Boolean(INDEXES[locale]);
+}
 
 export function lookup(locale: Locale, source: string): string {
   if (locale === 'uz') return source;
@@ -96,5 +133,7 @@ export function translate(locale: Locale, source: string, vars?: Vars): string {
 
 /** Tarjima holati — qopish-nisbatini o'lchash uchun (scripts/i18n-audit.mjs). */
 export function catalogSize(locale: Locale) {
-  return locale === 'uz' ? 0 : Object.keys(CATALOGS[locale as Exclude<Locale, 'uz'>]).length;
+  if (locale === 'uz') return 0;
+  const table = INDEXES[locale];
+  return table ? table.size : 0;
 }

@@ -9,7 +9,14 @@ import { catalog as kaaCatalog } from '../src/i18n/strings/kaa';
 import { catalog as ruCatalog } from '../src/i18n/strings/ru';
 import { detectLocale, normalizeLocale } from '../src/i18n/locale';
 import { formatDate, formatMoney, formatNumber } from '../src/i18n/format';
-import { interpolate, lookup, translate } from '../src/i18n/translate';
+import { interpolate, lookup, registerCatalog, translate } from '../src/i18n/translate';
+
+/* Brauzerda katalog dinamik yuklanadi (bosh chunkka 1,2 MB matn tushmasin).
+   Bu skript esa xuddi shu indekslash mantig'ini sinaydi, shuning uchun
+   kataloglarni oldindan qo'lda ro'yxatdan o'tkazamiz. */
+registerCatalog('en', enCatalog);
+registerCatalog('kaa', kaaCatalog);
+registerCatalog('ru', ruCatalog);
 
 let failures = 0;
 function check(label: string, actual: unknown, expected: unknown) {

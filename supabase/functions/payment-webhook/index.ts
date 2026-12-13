@@ -48,6 +48,15 @@ function readEnv(): ProviderEnv {
   return env;
 }
 
+/** Jismni oʻqib boʻlmagan paytda `cb` yoʻq, lekin javob baribir provayder
+ *  tilida boʻlishi kerak: Payme — JSON-RPC xatosi, Click — `error` maydoni,
+ *  Uzum — `{ ok:false }`. */
+function parseFailure(name: ProviderName, message: string): unknown {
+  if (name === 'payme') return { jsonrpc: '2.0', id: null, error: { code: -32700, message, data: {} } };
+  if (name === 'click') return { error: '-1', error_reason: message };
+  return { ok: false, error: message };
+}
+
 /** Provayder kanalini aniqlash: so'rov parametrlari > imzo/jism shakli. */
 function detectProvider(url: URL, req: Request, raw: string): ProviderName | null {
   const explicit = (url.searchParams.get('provider')
@@ -120,7 +129,7 @@ Deno.serve(async (req: Request) => {
   try {
     cb = await adapter.parseCallback(bodyReq, env);
   } catch (e) {
-    return reply(adapter.respond({ error: 'parse_failed', message: String((e as Error)?.message ?? e).slice(0, 200) }), 400);
+    return reply(parseFailure(adapter.name, String((e as Error)?.message ?? e).slice(0, 200)), 400);
   }
 
   if (!cb.verified) {

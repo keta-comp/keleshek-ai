@@ -509,7 +509,7 @@ export default function CareerDetail() {
                         href={dir.sourceUrl}
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-keleshek-purple-dark hover:underline"
+                        className="mt-2 inline-flex items-center gap-1 py-1 text-xs font-semibold text-keleshek-purple-dark hover:underline"
                       >
                         {dir.sourceYear ? t('Manba · {year}', { year: dir.sourceYear }) : t('Manba')}
                         {dir.sourceRow ? ` · #${dir.sourceRow}` : ''}

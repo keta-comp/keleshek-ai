@@ -667,7 +667,7 @@ export default function Results() {
                       href={dir.sourceUrl}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="ml-auto text-keleshek-purple-dark underline-offset-2 hover:underline"
+                      className="ml-auto py-1 text-keleshek-purple-dark underline-offset-2 hover:underline"
                     >
                       {dir.sourceYear ? t('Manba · {year}', { year: dir.sourceYear }) : t('Manba')}
                       {dir.sourceRow ? ` · #${dir.sourceRow}` : ''}

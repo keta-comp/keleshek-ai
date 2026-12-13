@@ -341,7 +341,7 @@ export default function ResultReveal({
                             href={dir.sourceUrl}
                             target="_blank"
                             rel="noreferrer noopener"
-                            className="ml-auto inline-flex items-center gap-1 text-keleshek-purple-dark underline-offset-2 hover:underline"
+                            className="ml-auto inline-flex items-center gap-1 py-1 text-keleshek-purple-dark underline-offset-2 hover:underline"
                           >
                             <ExternalLink size={12} />
                             {dir.sourceYear ? t('Manba · {year}', { year: dir.sourceYear }) : t('Manba')}

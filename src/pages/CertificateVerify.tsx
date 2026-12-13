@@ -37,7 +37,7 @@ export default function CertificateVerify() {
   }, [number]);
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-12 pt-24 sm:px-6">
       <div className="clay rounded-5xl bg-white p-8">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-keleshek-purple-glow text-keleshek-purple-dark">

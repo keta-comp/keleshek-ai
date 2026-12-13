@@ -72,9 +72,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
   }, [location.pathname]);
 
   const fullName = profile?.full_name || user?.email?.split('@')[0] || t('Mehmon');
-  const gradeLabel = profile?.grade
-    ? t(formatGrade(profile.grade))
-    : t(roleLabel[profile?.role || 'student']);
+  // O'quvchida sinf ko'rinadi, xodim/admin hisoblarida esa rol: aks holda
+  // super_admin profili "Talaba" sinfi tufayli oddiy o'quvchidek ko'rinardi.
+  const profileRole = profile?.role || 'student';
+  const gradeLabel =
+    profileRole === 'student' && profile?.grade
+      ? t(formatGrade(profile.grade))
+      : t(roleLabel[profileRole]);
 
   const isActive = (href: string) =>
     location.pathname === href || location.pathname.startsWith(href + '/');

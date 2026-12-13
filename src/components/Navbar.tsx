@@ -84,10 +84,13 @@ export default function Navbar() {
   };
 
   const displayName = profile?.full_name || user?.email?.split('@')[0] || t('Foydalanuvchi');
-  // Panel bilan bir xil qoida: avval daraja ("Talaba", "10-sinf"), bo'lmasa rol.
-  const gradeLabel = profile?.grade
-    ? t(formatGrade(profile.grade))
-    : t(ROLE_LABEL[profile?.role || 'student']);
+  // Panel bilan bir xil qoida: o'quvchida sinf ("Talaba", "10-sinf"),
+  // xodim/admin hisoblarida rol ko'rinadi.
+  const navRole = profile?.role || 'student';
+  const gradeLabel =
+    navRole === 'student' && profile?.grade
+      ? t(formatGrade(profile.grade))
+      : t(ROLE_LABEL[navRole]);
 
   // Rol bo'yicha yuqori menyuni tanlash
   const getNavLinks = () => {

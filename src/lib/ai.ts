@@ -121,11 +121,12 @@ export async function requestAi(body: AiRequest): Promise<AiResponse> {
         return { ...NO_RESULT, message: tr(OFFLINE) };
       }
       console.warn('[ai:request]', text || error);
+      if (parsed.message) console.warn('[ai:message]', parsed.message);
       return {
         ok: false, text: parsed.advice ?? parsed.reply ?? null, report: parsed.report ?? null,
         source: parsed.source ?? null, configured: Boolean(parsed.configured),
         code: parsed.code ?? 'provider_error',
-        message: parsed.message || tr('AI javob bera olmadi.'),
+        message: tr('AI javob bera olmadi.'),
         remaining: parsed.remaining ?? null,
       };
     }
@@ -138,7 +139,7 @@ export async function requestAi(body: AiRequest): Promise<AiResponse> {
       source: parsed.source ?? null,
       configured: Boolean(parsed.configured),
       code: parsed.configured ? null : 'not_configured',
-      message: parsed.message ?? null,
+      message: parsed.configured ? (parsed.message ?? null) : tr(NO_BACKEND),
       remaining: parsed.remaining ?? null,
     };
   } catch (error) {

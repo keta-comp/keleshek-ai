@@ -35,6 +35,15 @@ interface AnswerInput {
   selectedOptions?: string[];
 }
 
+interface CareerEvidenceInput {
+  slug?: string;
+  title?: string;
+  score?: number;
+  coverage?: number;
+  supporting?: { question?: string; answer?: string; weight?: number }[];
+  against?: { question?: string; answer?: string; weight?: number }[];
+}
+
 interface ReportInput {
   riasec?: string[];
   domainScores?: Record<string, number>;
@@ -44,6 +53,12 @@ interface ReportInput {
   answeredCount?: number;
   totalQuestions?: number;
   completeness?: number;
+  /** Dvigatel hisoblagan ishonchlilik (yuqori | o'rtacha | past). */
+  confidence?: { level?: string; score?: number; reasons?: string[] };
+  /** Birinchi yo'nalishni ikkinchisidan farqlovchi haqiqiy javoblar. */
+  rival?: { title?: string; gap?: number; onlyForTop?: string[]; onlyForRival?: string[] } | null;
+  /** Kasb bo'yicha dalillar — izohlar aynan shu javoblarga tayanishi kerak. */
+  evidence?: CareerEvidenceInput[];
 }
 
 const corsOrigin = Deno.env.get("SITE_ORIGIN") ?? "*";
@@ -204,9 +219,45 @@ const PHRASES: Record<Lang, Record<string, string>> = {
   },
 };
 
+/**
+ * Katalog bo'limi matnlari — AI ixtiro qilmasligi uchun "ma'lumot yo'q"
+ * ekanligini tilga moslab aniq aytish kerak.
+ */
+const CATALOG_PHRASES: Record<Lang, Record<string, string>> = {
+  uz: {
+    no_catalog: "KASB KATALOGIDAN MA'LUMOT O'QIB BO'LMADI — universitet, maosh va fan nomlarini yozmang.",
+    no_salary: "katalogda ko'rsatilmagan",
+    unverified: "tekshirilmagan",
+    years: "yil",
+    none: "katalogda yo'q",
+  },
+  ru: {
+    no_catalog: "ДАННЫЕ КАТАЛОГА ПРОЧИТАТЬ НЕ УДАЛОСЬ — не указывайте вузы, зарплаты и предметы.",
+    no_salary: "в каталоге не указано",
+    unverified: "не проверено",
+    years: "лет",
+    none: "нет в каталоге",
+  },
+  en: {
+    no_catalog: "CATALOG DATA COULD NOT BE READ — do not list universities, salaries or subjects.",
+    no_salary: "not listed in the catalog",
+    unverified: "unverified",
+    years: "years",
+    none: "none in the catalog",
+  },
+  // Qaraqalpoqcha matnlar milliy tahrirdan o'tkazelgan.
+  kaa: {
+    no_catalog: "Katalogdan maǵlıwmatdı oqıp alıw múmkin emes — universitet, aqlıq hám páner atların jazbań.",
+    no_salary: "katalogda kórsetilgen joq",
+    unverified: "tekserilmegen",
+    years: "jıl",
+    none: "katalogda joq",
+  },
+};
+
 function phrases(lang?: string): Record<string, string> {
   const code = LANGS.includes(lang ?? "") ? (lang as Lang) : "uz";
-  return PHRASES[code];
+  return { ...PHRASES[code], ...CATALOG_PHRASES[code] };
 }
 
 function fmt(tpl: string, vars: Record<string, string | number>): string {
@@ -295,7 +346,21 @@ Deno.serve(async (req: Request) => {
 
   const started = Date.now();
   const P = phrases(payload.lang);
-  const prompt = buildPrompt(action, payload);
+  /**
+   * AI universitet, maosh va fan nomlarini uydirmasligi uchun kataloq
+   * oldindan bazadan o'qiladi. Suhbatda kerak emas — javob tezligi uchun
+   * faqat maslahat/ hisobot yo'llarida so'raladi.
+   */
+  const catalogTitles = action === "mentor_chat"
+    ? []
+    : (payload.topCareers ?? []).slice(0, 4).map(c => c.title).filter(Boolean);
+  const readClient = verify ??
+    createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+  const facts = catalogTitles.length === 0
+    ? []
+    : await fetchCatalogFacts(readClient, catalogTitles);
+  const catalog = catalogTitles.length === 0 ? "" : catalogBlock(facts, P);
+  const prompt = buildPrompt(action, payload, catalog);
   // Mehmon uchun remaining null — -1 ni uydirmaslik uchun alohida hisoblanadi.
   const nextRemaining = remaining === null ? null : Math.max(0, remaining - 1);
 
@@ -314,13 +379,20 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const result = await callProvider(prompt, action === "generate_report" ? 1600 : 520);
+    const result = await callProvider(prompt, action === "generate_report" ? 2400 : 520);
     const latency = Date.now() - started;
     await logUsage(userId, action, "ok", result.promptTokens, result.completionTokens, latency, null);
 
     if (action === "generate_report") {
       const parsed = parseJsonBlock(result.text);
-      if (parsed) return json({ report: parsed, source: PROVIDER, configured: true, remaining: nextRemaining });
+      if (parsed) {
+        return json({
+          report: groundReport(parsed, payload, facts),
+          source: PROVIDER,
+          configured: true,
+          remaining: nextRemaining,
+        });
+      }
       return json({
         report: structuredFallback(payload, P),
         advice: result.text,
@@ -555,7 +627,111 @@ function isTestComplete(report?: ReportInput, answers?: unknown[]): boolean {
   return (answers?.length ?? 0) >= 10;
 }
 
-function buildPrompt(action: Action, payload: RequestPayload): string {
+interface CatalogFact {
+  name: string;
+  demand?: string | null;
+  salaryMin?: number | null;
+  salaryMax?: number | null;
+  studyYears?: number | null;
+  educationLevel?: string | null;
+  subjects: string[];
+  universities: string[];
+  verification?: string | null;
+}
+
+interface SupabaseClientish {
+  from: (table: string) => {
+    select: (cols: string) => {
+      in: (col: string, values: string[]) => { limit: (n: number) => Promise<{ data: unknown; error: { message: string } | null }> };
+    };
+  };
+}
+
+/**
+ * Kasb katalogidagi HAQIQIY ma'lumot. AI universitet, fan va maoshni
+ * ixtiro qilmasligi uchun funksiya ularni bazadan o'qib prompt'ga qo'yadi.
+ * Kataloq saqlangan joyni interfeys kaliti orqali o'qiy olamiz — yozuv yo'q.
+ */
+async function fetchCatalogFacts(client: unknown, titles: string[]): Promise<CatalogFact[]> {
+  if (!client || titles.length === 0) return [];
+  const q = client as SupabaseClientish;
+  const { data, error } = await q
+    .from("careers")
+    .select(
+      "name, demand, salary_min, salary_max, study_years, education_level, verification_status, " +
+        "career_subjects(subject, importance), career_universities(universities(name))",
+    )
+    .in("name", titles)
+    .limit(titles.length);
+  if (error || !Array.isArray(data)) return [];
+  return (data as Record<string, unknown>[]).map(row => {
+    const subjects = (row.career_subjects ?? []) as { subject?: string; importance?: string }[];
+    const unis = (row.career_universities ?? []) as { universities?: { name?: string } }[];
+    return {
+      name: String(row.name ?? ""),
+      demand: (row.demand as string) ?? null,
+      salaryMin: (row.salary_min as number) ?? null,
+      salaryMax: (row.salary_max as number) ?? null,
+      studyYears: (row.study_years as number) ?? null,
+      educationLevel: (row.education_level as string) ?? null,
+      verification: (row.verification_status as string) ?? null,
+      subjects: subjects.map(s => s?.subject).filter((x): x is string => Boolean(x)).slice(0, 6),
+      universities: unis.map(u => u?.universities?.name).filter((x): x is string => Boolean(x)).slice(0, 8),
+    };
+  }).filter(f => f.name);
+}
+
+function catalogBlock(facts: CatalogFact[], P: Record<string, string>): string {
+  if (facts.length === 0) {
+    return `KASB KATALOGIDAN O'QILGAN MA'LUMOT: ${P.no_catalog}`;
+  }
+  const lines = facts.map(f => {
+    const salary = f.salaryMin || f.salaryMax
+      ? `${f.salaryMin?.toLocaleString("ru-RU") ?? "?"}–${f.salaryMax?.toLocaleString("ru-RU") ?? "?"} so'm`
+      : P.no_salary;
+    return [
+      `- ${f.name}`,
+      `talab: ${f.demand ?? "?"}`,
+      `oylik: ${salary}${f.verification && f.verification !== "verified" ? ` (${P.unverified})` : ""}`,
+      `o'qish: ${f.studyYears ? `${f.studyYears} ${P.years}` : "?"}${f.educationLevel ? ` / ${f.educationLevel}` : ""}`,
+      `fanlar: ${f.subjects.length ? f.subjects.join(", ") : P.none}`,
+      `universitetlar (katalog): ${f.universities.length ? f.universities.join("; ") : P.none}`,
+    ].join(" | ");
+  });
+  return `KASB KATALOGIDAN HAQIQIY MA'LUMOT (bazadan o'qildi — boshqa universitet, fan yoki raqam IXTIRO QILMANG):
+${lines.join("\n")}`;
+}
+
+function evidenceBlock(report: ReportInput | undefined): string {
+  const items = (report?.evidence ?? []).filter(e => e.title);
+  if (items.length === 0) return "";
+  const lines = items.map(e => {
+    const forItems = (e.supporting ?? [])
+      .map(s => `“${s.answer}” (${s.weight > 0 ? "+" : ""}${s.weight}) — ${s.question ?? ""}`)
+      .join("; ");
+    const againstItems = (e.against ?? []).map(s => `“${s.answer}” (${s.weight})`).join("; ");
+    return [
+      `- ${e.title} (${e.score}%):`,
+      forItems ? `kuchaytiruvchi javoblar: ${forItems}` : "",
+      againstItems ? `zid javoblar: ${againstItems}` : "",
+      `o'lchangan qism: ${Math.round((e.coverage ?? 0) * 100)}%`,
+    ].filter(Boolean).join(" ");
+  });
+  const conf = report?.confidence;
+  const rival = report?.rival;
+  const rivalLine = rival?.title
+    ? `\nRaqobatchi yo'nalish ${rival.title}: farq ${rival.gap ?? 0} ball. Faqat birinchisini kuchaytirgan javoblar: ${(
+      rival.onlyForTop ?? []).join("; ") || "—"}; faqat ikkinchisini kuchaytirganlari: ${(
+      rival.onlyForRival ?? []).join("; ") || "—"}.`
+    : "";
+  return `ISHONCH DARAJASI: ${conf?.level ?? "ma'lum emas"} (${conf?.score ?? "?"}/100)${
+    conf?.reasons?.length ? ` — ${conf.reasons.join(" ")}` : ""
+  }.${rivalLine}
+DALILLAR (har bir xulosani shu javoblardan biriga bog'lang):
+${lines.join("\n")}`;
+}
+
+function buildPrompt(action: Action, payload: RequestPayload, catalog: string): string {
   const P = phrases(payload.lang);
   const careers = (payload.topCareers ?? []).map((c, i) =>
     `${i + 1}. ${c.title} — ${c.score}%${c.category ? ` (${c.category})` : ""}${
@@ -593,6 +769,8 @@ Kasb mosliklari:
 ${careers || "ma'lum emas"}
 Tanlangan javoblar:
 ${answers || "ma'lum emas"}
+${evidenceBlock(payload.report)}
+${catalog}
 ${interview ? `Anketa ma'lumotlari:\n${interview}` : ""}`;
 
   if (action === "mentor_chat") {
@@ -609,13 +787,18 @@ O'quvchining oxirgi xabagiga javob bering.`;
   }
 
   if (action === "generate_report") {
-    return `Sen karyera maslahatchisiz. Faqat yuqoridagi HAQIQIY ma'lumotga asoslaning; raqamlarni ixtiro qilmang. Barcha matnli maydonlar ${P.label} bo'lsin.
+    return `Sen karyera maslahatchisiz. Faqat yuqoridagi HAQIQIY ma'lumotga asoslaning.
 ${shared}
-
-Quyidagi JSON'ni qaytaring (boshqa matn yo'q):
+QAT'IY QOIDALAR:
+1) Universitet, fan, maosh va talab haqida faqat "KASB KATALOGIDAN HAQIQIY MA'LUMOT" bo'limidagi ma'lumotni yozing. Bo'sh yoki "katalogda yo'q" deyilgan joyda ro'yxatni bo'sh qoldiring — nom ixtiro qilmang.
+2) Moslik foizlarini (match_score) o'zgartirmang — ular brauzerdagi dvigatelning haqiqiy hisobi.
+3) Har bir xulosa "DALILLAR" bo'limidagi aniq bir javobga tayanishi shart; tayanadigan javob bo'lmasa, xulosani yozmang.
+4) Ishonch darajasi "o'rtacha" yoki "past" bo'lsa, buni matnda ochiq ayting va qaysi savollar yetishmayotganini ko'rsating.
+5) Imtihon ballari/kvota katalogda yo'q — "ma'lum emas" deb yozing.
+Barcha matnli maydonlar ${P.label} bo'lsin. Faqat quyidagi JSON'ni qaytaring (boshqa matn yo'q):
 {
  "personality_type": "RIASEC tipi nomi",
- "personality_summary": "2-3 jumla, aynan ballarga asoslangan",
+ "personality_summary": "2-3 jumla, aynan ballarga va javoblarga asoslangan",
  "strengths": ["3 ta, testdan chiqqan"],
  "weaknesses": ["2 ta, past ballar asosida"],
  "learning_style": "amaliy/nazariy/vizual/ijtimoiy",
@@ -623,9 +806,12 @@ Quyidagi JSON'ni qaytaring (boshqa matn yo'q):
  "career_recommendations": [{"career": "", "match_score": 0, "explanation": "", "pros": [""], "cons": [""]}],
  "recommended_subjects": [""],
  "recommended_exams": [{"name": "", "score_required": "ma'lum emas", "preparation_tips": [""]}],
- "recommended_universities": [{"name": "", "country": "O'zbekiston", "program": "", "match_reason": ""}]
+ "recommended_universities": [{"name": "", "country": "O'zbekiston", "program": "", "match_reason": ""}],
+ "action_plan": [{"period": "30 kun", "goal": "", "steps": [""]}, {"period": "60 kun", "goal": "", "steps": [""]}, {"period": "90 kun", "goal": "", "steps": [""]}],
+ "alternatives_rejected": [{"career": "", "why_not": ""}],
+ "clarifying_questions": ["1-2 ta, o'quvchi o'zi to'ldiradigan aniq savol"]
 }
-match_score testdagi haqiqiy foiz bo'lsin.`;
+match_score testdagi haqiqiy foiz bo'lsin. action_plan — O'zbekiston maktab/OTM sharoitida bajariladigan amaliy qadamlar.`;
   }
 
   return `Sen O'zbekistondagi yoshlar uchun karyera maslahatchisiz.
@@ -709,17 +895,89 @@ function structuredFallback(payload: { topCareers?: CareerInput[]; answers?: Ans
     recommended_subjects: top?.category ? [top.category] : [],
     recommended_exams: [],
     recommended_universities: [],
+    // Qoidali holatda reja va savollar qurilmaydi — ular AI xulosasi bo'lgani
+    // uchun "ma'lumot yo'q" degan yozuv interfeysda bo'limni yashiradi.
+    action_plan: [],
+    alternatives_rejected: [],
+    clarifying_questions: [],
     generated_by: "rules",
     note: complete ? P.note_full : P.note_partial,
   };
 }
 
-function parseJsonBlock(text: string): Record<string, unknown> | null {
-  const match = text.match(/\{[\s\S]*\}/);
-  if (!match) return null;
+/**
+ * Model javobidagi sonlar va OOV nomlari haqiqiy ma'lumotga moslanadi:
+ * - `match_score` — dvigatel hisoblagan foiz (model uni o'zgartira olmaydi);
+ * - `recommended_universities` — faqat katalogda haqiqatan bog'langan OOVlar
+ *   qoladi, aks holda ro'yxat bo'shlaydi va sababi yoziladi.
+ */
+function groundReport(
+  parsed: Record<string, unknown>,
+  payload: RequestPayload,
+  facts: CatalogFact[],
+): Record<string, unknown> {
+  const engineScore = new Map<string, number>();
+  for (const career of payload.topCareers ?? []) {
+    if (career?.title) engineScore.set(career.title.trim().toLowerCase(), career.score);
+  }
+  if (Array.isArray(parsed.career_recommendations)) {
+    parsed.career_recommendations = (parsed.career_recommendations as unknown[]).map(item => {
+      if (!item || typeof item !== "object") return item;
+      const rec = item as Record<string, unknown>;
+      const title = String(rec.career ?? "").trim().toLowerCase();
+      const score = engineScore.get(title);
+      return score === undefined ? rec : { ...rec, match_score: score };
+    });
+  }
+
+  if (Array.isArray(parsed.recommended_universities)) {
+    const known = facts.flatMap(f => f.universities).map(n => n.trim().toLowerCase()).filter(Boolean);
+    const kept = known.length === 0
+      ? []
+      : (parsed.recommended_universities as unknown[]).filter(item => {
+          const name = String((item as Record<string, unknown>)?.name ?? "").trim().toLowerCase();
+          return Boolean(name) && known.some(k => k.includes(name) || name.includes(k));
+        });
+    parsed.recommended_universities = kept;
+    if (parsed.recommended_universities.length === 0) {
+      parsed.university_note = facts.length === 0 ? "catalog_unavailable" : "catalog_empty";
+    }
+  }
+  return parsed;
+}
+
+function tryParseObject(raw: string): Record<string, unknown> | null {
   try {
-    return JSON.parse(match[0]) as Record<string, unknown>;
+    const value = JSON.parse(raw.trim());
+    return value && typeof value === "object" && !Array.isArray(value)
+      ? value as Record<string, unknown>
+      : null;
   } catch {
     return null;
   }
+}
+
+/**
+ * Model javobini bir necha yo'l bilan o'qiydi: ```blok``` → {..} qavslari →
+ * vergul/xato tuzatish. Eski versiya bitta qattiq regex bilan cheklangani
+ * uchun "model javob bermadi" holati tez-tez sodir bo'lardi.
+ */
+function parseJsonBlock(text: string): Record<string, unknown> | null {
+  const candidates: string[] = [];
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenced?.[1]) candidates.push(fenced[1]);
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start >= 0 && end > start) candidates.push(text.slice(start, end + 1));
+  candidates.push(text);
+
+  for (const candidate of candidates) {
+    const direct = tryParseObject(candidate);
+    if (direct) return direct;
+    const repaired = tryParseObject(
+      candidate.replace(/,\s*([}\]])/g, "$1").replace(/[\u201c\u201d]/g, '"'),
+    );
+    if (repaired) return repaired;
+  }
+  return null;
 }

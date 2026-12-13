@@ -90,4 +90,11 @@ export const sharedUi: Record<string, string> = {
     'Например: Академия государственного управления при Кабинете Министров',
   'Masalan: O\'zbek, Rus, Ingliz': 'Например: Узбекский, русский, английский',
   'Masalan: 120000': 'Например: 120000',
+  "CSV": "CSV",
+  "Sertifikat": "Сертификат",
+  "Tekshirish": "Проверка",
+  "Chop etish / PDF": "Печать / PDF",
+  "ushbu sertifikat berildi": "настоящий сертификат вручён",
+  "quyidagi kursni platformada to'liq yakunlagani uchun": "за полное прохождение следующего курса на платформе",
+  "sana ko'rsatilmagan": "дата не указана",
 };

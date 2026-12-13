@@ -11,6 +11,8 @@ import {
   Loader2,
   Map,
   RefreshCw,
+  Scale,
+  ShieldCheck,
   Sparkles,
   Star,
   TrendingUp,
@@ -33,7 +35,7 @@ import {
 } from '../stores/mentorDirectoryStore';
 import { requestAi } from '../lib/ai';
 import { studyYearsLabel } from '../lib/utils';
-import { buildAnswerPayload } from '../lib/aiPayload';
+import { buildContext } from '../lib/aiPayload';
 import { ROUTES } from '../config/routes';
 import { useAuthStore } from '../stores/authStore';
 import { formatNumber } from '../i18n';
@@ -41,6 +43,11 @@ import { useT } from '../i18n/hooks';
 import { LoadingState } from '../components/shared/StateViews';
 
 const DOMAIN_CODES: DomainCode[] = ['R', 'I', 'A', 'S', 'E', 'C'];
+
+/** Kontrast yozmasi `savol → javob`: ikkala qism ham katalogda alohida kalit. */
+function contrastLine(item: string, t: (key: string) => string): string {
+  return item.split(' → ').map(part => t(part)).join(' → ');
+}
 
 /** Kasb kategoriyasi va universitet yo'nalishlari orasidagi so'z mosligi. */
 const CATEGORY_KEYWORDS: Record<string, string[]> = {
@@ -103,21 +110,17 @@ export default function Results() {
     if (!results || results.length === 0 || aiAdvice || aiLoading) return;
     setAiLoading(true);
 
+    /**
+     * Payload `buildContext` orqali yig'iladi: test necha savoldan iboratligi,
+     * qanchasi javoblangani, ishonchlilik va dalillar ham shu yerda — aks holda
+     * AI qisman testni "yakunlangan natija" deb o'qiydi.
+     */
+    const ctx = buildContext(results, scoring, answers);
     void requestAi({
       action: 'career_advice',
-      topCareers: results.map(r => ({
-        title: r.career.title,
-        score: r.score,
-        category: r.career.category,
-        reasons: r.matchReasons,
-      })),
-      answers: buildAnswerPayload(answers),
-      report: {
-        riasec: scoring?.riasecCode ?? [],
-        domainScores: scoring?.domainScores ?? {},
-        strengths: scoring?.strengths ?? [],
-        improvements: scoring?.improvements ?? [],
-      },
+      topCareers: ctx.topCareers,
+      answers: ctx.answers,
+      report: ctx.report,
     }).then(res => {
       if (res.text) {
         setAiAdvice(res.text);
@@ -161,24 +164,63 @@ export default function Results() {
     .filter(s => s.importance === 'yuqori' || s.importance === "o'rta")
     .slice(0, 3);
   const keywords = CATEGORY_KEYWORDS[topCareer.career.category] ?? [topCareer.career.category.toLowerCase()];
-  const recommendedUnis = uniList
+  /**
+   * Kasb katalogidagi HAQIQIY bog'lanishlar (`career_universities`). Avval bu
+   * yerda faqat kategoriya so'zi dastur nomlaridan qidirilardi — natijada
+   * «Tibbiyot» kartasiga ixtiyoriy texnikum tavsiya bo'lib chiqib qolardi.
+   */
+  // `Map` nomi lucide ikonasi bilan to'qnashgani uchun oddiy obyektdan foydalaniladi.
+  const uniByName: Record<string, (typeof uniList)[number]> = {};
+  for (const uni of uniList) uniByName[uni.name.trim().toLowerCase()] = uni;
+  const catalogUnis = topCareer.career.universities
+    .map(name => ({ name, uni: uniByName[name.trim().toLowerCase()] }))
+    .slice(0, 4);
+  /** Bog'lanish bo'lmaganda — faqat nom mosligi, "taxminiy" deb belgilanadi. */
+  const looseUnis = uniList
     .map(uni => ({
       uni,
       matches: uni.programs.filter(p =>
         keywords.some(k => p.toLowerCase().includes(k.toLowerCase())),
       ),
     }))
+    .filter(entry => entry.matches.length > 0)
     .sort((a, b) => b.matches.length - a.matches.length)
     .slice(0, 3);
   const recommendedMentors = matchMentors(mentorItems, [topCareer.career.category, topCareer.career.title], 3);
+  /** Dvigatel dalillari — saralash `results`da saqlanmaydi, scoring'dan olinadi. */
+  const scoredTop = scoring?.careers.find(c => c.slug === topCareer.career.slug);
+  const confidenceStyles: Record<string, string> = {
+    yuqori: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    "o'rtacha": 'bg-amber-50 text-amber-800 border-amber-200',
+    past: 'bg-rose-50 text-rose-700 border-rose-200',
+  };
+  const confidenceLabel = scoring
+    ? { yuqori: t('Yuqori'), "o'rtacha": t("O'rtacha"), past: t('Past') }[scoring.confidence.level]
+    : '—';
 
   const nextSteps = [
-    { icon: Sparkles, title: 'Kasbiy tahlilni oʻqing', note: 'Nega aynan shu kasb — javoblaringizdan hisoblangan izoh', to: ROUTES.aiAnalysis },
-    { icon: Map, title: "Yo'l xaritasini oching", note: 'Bosqichlar, muddat va vazifalar', to: ROUTES.roadmap },
+    {
+      icon: Sparkles,
+      title: 'Kasbiy tahlilni oʻqing',
+      note: 'Nega aynan shu kasb — javoblaringizdan hisoblangan izoh',
+      to: ROUTES.aiAnalysis,
+    },
+    {
+      icon: Map,
+      title: "Yo'l xaritasini oching",
+      note: growth.length
+        ? t('Hal qiluvchi fanlar: {list}', { list: growth.map(g => t(g.name)).join(', ') })
+        : t('Bosqichlar, muddat va vazifalar'),
+      to: ROUTES.roadmap,
+    },
     {
       icon: GraduationCap,
       title: 'Universitetlarni tanlang',
-      note: catalog ? t('{count} ta OTM katalogi — grant va kirish fanlari bilan', { count: uniList.length }) : 'OTM katalogi — grant va kirish fanlari bilan',
+      note: catalogUnis.length > 0
+        ? t('Kasb katalogida {count} ta OTM bog‘langan', { count: catalogUnis.length })
+        : catalog
+          ? t('{count} ta OTM katalogi — grant va kirish fanlari bilan', { count: uniList.length })
+          : 'OTM katalogi — grant va kirish fanlari bilan',
       to: ROUTES.universities,
     },
     { icon: BookOpen, title: 'Kursga yoziling', note: "Bilimni amaliyotga aylantiring", to: ROUTES.courses },
@@ -279,6 +321,90 @@ export default function Results() {
             )}
           </div>
         </div>
+
+        {scoring && (
+          <div className="clay rounded-5xl bg-white p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-keleshek-ink">
+                <ShieldCheck size={17} className="text-keleshek-purple" />
+                {t('Natija qanchalik ishonchli')}
+              </h2>
+              <span
+                className={`rounded-full border px-3 py-1.5 text-xs font-bold ${confidenceStyles[scoring.confidence.level] ?? confidenceStyles.past}`}
+              >
+                {t('Ishonch: {level} · {score}/100', { level: confidenceLabel, score: scoring.confidence.score })}
+              </span>
+            </div>
+            <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+              {scoring.confidence.reasons.map(reason => (
+                <li key={reason} className="flex items-start gap-2 rounded-2xl bg-keleshek-surface px-4 py-3 text-xs leading-relaxed text-keleshek-ink">
+                  <Info size={13} className="mt-0.5 shrink-0 text-keleshek-purple" />
+                  {t(reason)}
+                </li>
+              ))}
+            </ul>
+
+            {scoring.contrast && scoring.contrast.gap >= 0 && (
+              <div className="mt-4 rounded-3xl border border-keleshek-border p-4">
+                <p className="flex items-center gap-2 text-sm font-semibold text-keleshek-ink">
+                  <Scale size={15} className="text-keleshek-purple" />
+                  {t('{top} va {rival} o‘rtasidagi farq — {gap} ball', {
+                    top: t(topCareer.career.title),
+                    rival: t(scoring.contrast.name),
+                    gap: scoring.contrast.gap,
+                  })}
+                </p>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl bg-keleshek-surface px-3.5 py-3">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-keleshek-purple-dark">
+                      {t('Faqat {name}ni kuchaytirgan javoblar', { name: t(topCareer.career.title) })}
+                    </p>
+                    <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-keleshek-muted">
+                      {scoring.contrast.onlyForTop.length > 0
+                        ? scoring.contrast.onlyForTop.map(item => <li key={item}>· {contrastLine(item, t)}</li>)
+                        : <li>· {t('Farqlovchi javob topilmadi')}</li>}
+                    </ul>
+                  </div>
+                  <div className="rounded-2xl bg-keleshek-surface px-3.5 py-3">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-keleshek-muted">
+                      {t('Faqat {name}ni kuchaytirgan javoblar', { name: t(scoring.contrast.name) })}
+                    </p>
+                    <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-keleshek-muted">
+                      {scoring.contrast.onlyForRival.length > 0
+                        ? scoring.contrast.onlyForRival.map(item => <li key={item}>· {contrastLine(item, t)}</li>)
+                        : <li>· {t('Farqlovchi javob topilmadi')}</li>}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {scoredTop && scoredTop.counterReasons.length > 0 && (
+              <div className="mt-4 rounded-3xl bg-amber-50 p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
+                  {t('Nega ehtiyot bo‘lish kerak')}
+                </p>
+                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-amber-900">
+                  {scoredTop.counterReasons.map(item => (
+                    <li key={item} className="flex items-start gap-2">
+                      <TriangleAlert size={12} className="mt-0.5 shrink-0" />
+                      {t(item)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <p className="mt-4 text-xs leading-relaxed text-keleshek-muted">
+              {t('Katalogda hozircha {count} ta yo‘nalish o‘lchanadi — boshqa kasblar natijada ko‘rinmaydi. Ishonch {percent}% qamrov va {answered}/{total} javobdan hisoblangan.', {
+                count: scoring.careers.length,
+                percent: Math.round((scoredTop?.coverage ?? 0) * 100),
+                answered: scoring.answeredCount,
+                total: scoring.totalQuestions,
+              })}
+            </p>
+          </div>
+        )}
 
         <div className="clay rounded-5xl bg-white p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -452,28 +578,53 @@ export default function Results() {
               {t("{category} yo'nalishidagi OTMlar", { category: t(topCareer.career.category) })}
             </div>
             <div className="mt-4 space-y-3">
-              {recommendedUnis.map(({ uni, matches }) => (
-                <div key={uni.id} className="flex items-center gap-4 rounded-3xl bg-white px-4 py-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-keleshek-purple-glow font-display text-xs font-extrabold text-keleshek-purple-dark">
-                    {uni.shortName}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-keleshek-ink">{uni.name}</p>
-                    <p className="mt-0.5 text-xs text-keleshek-muted">
-                      {uni.city} · {matches[0] ?? uni.programs[0]}
-                      {uni.hasGrant ? t(' · grant bor') : ''}
-                    </p>
+              {catalogUnis.length > 0 ? (
+                catalogUnis.map(entry => (
+                  <div key={entry.name} className="flex items-center gap-4 rounded-3xl bg-white px-4 py-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-keleshek-purple-glow font-display text-xs font-extrabold text-keleshek-purple-dark">
+                      {entry.uni?.shortName ?? entry.name.slice(0, 3).toUpperCase()}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-keleshek-ink">{entry.name}</p>
+                      <p className="mt-0.5 truncate text-xs text-keleshek-muted">
+                        {entry.uni
+                          ? `${entry.uni.city}${entry.uni.hasGrant ? t(' · grant bor') : ''}`
+                          : t('Katalog bo‘limida topilmadi')}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                      {t('Kasb bilan bog‘langan')}
+                    </span>
                   </div>
-                  <span className="shrink-0 text-xs font-semibold text-keleshek-muted">
-                    {matches.length > 0
-                      ? t('{count} mos dastur', { count: matches.length })
-                      : t("Umumiy yo'nalish")}
-                  </span>
-                </div>
-              ))}
+                ))
+              ) : looseUnis.length > 0 ? (
+                looseUnis.map(({ uni, matches }) => (
+                  <div key={uni.id} className="flex items-center gap-4 rounded-3xl bg-white px-4 py-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-keleshek-purple-glow font-display text-xs font-extrabold text-keleshek-purple-dark">
+                      {uni.shortName}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-keleshek-ink">{uni.name}</p>
+                      <p className="mt-0.5 truncate text-xs text-keleshek-muted">
+                        {uni.city} · {matches[0]}
+                        {uni.hasGrant ? t(' · grant bor') : ''}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-xs font-semibold text-keleshek-muted">
+                      {t('{count} mos dastur', { count: matches.length })}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="rounded-3xl bg-white px-4 py-3 text-xs leading-relaxed text-keleshek-muted">
+                  {t('Bu kasb uchun katalogda hali birorta OTM bog‘lanmagan. Umumiy katalogdan yo‘nalish qidiring — biz ro‘yxatni to‘ldirib boramiz.')}
+                </p>
+              )}
             </div>
-            <p className="mt-3 text-xs text-keleshek-muted">
-              {t("Dasturlar ro'yxati maktab bazasidan olingan, kirish ballari hali teksharilmagan.")}
+            <p className="mt-3 text-xs leading-relaxed text-keleshek-muted">
+              {catalogUnis.length > 0
+                ? t('Yashil belgi — kasb katalogidagi rasmiy bog‘lanish. Kirish ballari hali teksharilmagan.')
+                : t('Ro‘yxat dastur nomlaridagi so‘z mosligi bo‘yicha topildi — bu rasmiy tavsiya emas, tekshirish kerak.')}
             </p>
             <Link
               to={ROUTES.universities}

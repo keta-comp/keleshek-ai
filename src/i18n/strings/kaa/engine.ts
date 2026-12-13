@@ -199,4 +199,18 @@ export const engine: Record<string, string> = {
   'AI modeli hisobot yozdi': 'AI modeli esabat jazdı',
   'Bu hisobot test javoblaringiz asosida avtomatik tuzildi va maslahat xarakteriga ega. Rasmiy qabul shartlarini universitetlardan tekshiring.':
     'Esabat juwaplarıńız tiykarında avtomatik dúzildi hám másláhát xarakterine iye. Rasmiy qabul shártlerin universitetlerden tekseriń.',
+  "{base} — «{detail}» javobingiz {name} yo'nalishini bevosita kuchaytiradi (+{points} ball).": "{base} — «{detail}» juwabıńız {name} baǵdarın tikkeley kúsheyledi (+{points} ball).",
+  "{name} kasb profili {domains} omillariga tayanadi (kasb katalogidagi profil).": "{name} kásip profili {domains} faktorlarına súyenedi (kásip katalogındaǵı profil).",
+  "{name} yo'nalishi uchun javoblaringizda bevosita dalil topilmadi — natija faqat umumiy profilingizga asoslangan.": "{name} baǵdarı boyınsha juwablardańızda tikkeley dálil tabılmaǵan — nátiyje tek ǵana ulıwma profilińizge súyenedi.",
+  "{base}: «{detail}» javobingiz {name} yo'nalishiga zid ({points} ball).": "{base}: «{detail}» juwabıńız {name} baǵdarına qarsi ({points} ball).",
+  "{name} uchun muhim bo'lgan {domain} omili sizda {percent}% — bu yo'nalishda qo'shimcha kuch talab qilinadi.": "{name} ushın áhmiyetli {domain} faktorińiz {percent}% — bul baǵdarda qosımsha kúsh talap etiledi.",
+  "Barcha majburiy savollar javoblangan.": "Barlıq májburiy sorawlar juwaplanǵan.",
+  "Majburiy savollarning {percent}% i javoblangan — natija to'liq emas.": "Májburiy sorawlardıń {percent}% juwaplanǵan — nátiyje tolıq emes.",
+  "{name} bo'yicha savollarning {percent}% qismi javoblangan.": "{name} boyınsha sorawlardıń {percent}% juwaplandı.",
+  "{name} bo'yicha savollarning faqat {percent}% i javoblangan — bu yo'nalish yetarli o'lchanmagan.": "{name} boyınsha sorawlardıń tek ǵana {percent}% juwaplandı — bul baǵdar jetarli ólshenmedi.",
+  "Yetakchi natija raqobatchidan {gap} ball oldinda.": "Jetekshi nátiyje básektesinen {gap} ball alda.",
+  "Birinchi ({top}) va ikkinchi ({second}) yo'nalish orasidagi farq {gap} ball — ularni birga ko'rib chiqish to'g'ri.": "Birinshi ({top}) hám ekinshi ({second}) baǵdar ortasındaǵı ayırma {gap} ball — olardı birge kóriw durıs.",
+  "Yetakchi yo'nalishning o'zi {percent}% — javoblaringiz hech bir kasbni kuchli tasdiqlamaydi.": "Jetekshi baǵdardıń ózi {percent}% — juwablardańız heshbir kásipti kúshli tastıyıqlamaydı.",
+  "{domains} omillari bo'yicha dalil kam.": "{domains} faktorları boyınsha dálil az.",
+  "Bu natija eski dvigatel versiyasida saqlangan — ishonchlilik hisoblanmagan.": "Bul nátiyje eski motor versiyasında saqlanǵan — isenimlilik esaplanbaǵan.",
 };

@@ -9,7 +9,7 @@ import { CATEGORY_LABELS, orderedQuestions } from '../data/assessmentBank';
 import type { AnswerMap, AnswerValue, ScoringResult } from './assessmentScoring';
 import { useTestStore } from '../stores/testStore';
 import type { CareerMatch } from '../types';
-import type { AiAnswerInput, AiCareerInput, AiReportInput } from './ai';
+import type { AiAnswerInput, AiCareerInput, AiCareerEvidence, AiReportInput } from './ai';
 
 const STATIC_QUESTIONS = orderedQuestions();
 
@@ -32,6 +32,30 @@ function labelFor(questionCode: string, value: AnswerValue): string[] {
   }
   const keys = Array.isArray(value) ? value : [String(value)];
   return keys.map(k => question.options.find(o => o.key === k)?.label ?? k);
+}
+
+function questionText(code: string): string {
+  return bank().find(q => q.code === code)?.text ?? code;
+}
+
+/** Dvigatel dalillarini savol matni bilan birga beradi — model tushunishi uchun. */
+function buildEvidence(scoring: ScoringResult | null): AiCareerEvidence[] {
+  return (scoring?.careers ?? []).slice(0, 3).map(career => ({
+    slug: career.slug,
+    title: career.name,
+    score: career.score,
+    coverage: career.coverage,
+    supporting: career.supporting.slice(0, 4).map(item => ({
+      question: questionText(item.code),
+      answer: item.label,
+      weight: item.weight,
+    })),
+    against: career.against.slice(0, 3).map(item => ({
+      question: questionText(item.code),
+      answer: item.label,
+      weight: item.weight,
+    })),
+  }));
 }
 
 export function buildAnswerPayload(answers: AnswerMap): AiAnswerInput[] {
@@ -57,7 +81,6 @@ export interface AiContext {
   /** Test tugallanmagan — AI chaqiruv oldidan ogohlantirish uchun. */
   hasResult: boolean;
 }
-
 /** Store'dagi holatni o'qiydi; natija bo'lmasa hisoblab ko'radi. */
 export function getAiContext(): AiContext {
   const state = useTestStore.getState();
@@ -107,6 +130,16 @@ export function buildContext(
       answeredCount: scoring?.answeredCount ?? 0,
       totalQuestions: scoring?.totalQuestions ?? 0,
       completeness,
+      confidence: scoring?.confidence,
+      rival: scoring?.contrast
+        ? {
+            title: scoring.contrast.name,
+            gap: scoring.contrast.gap,
+            onlyForTop: scoring.contrast.onlyForTop,
+            onlyForRival: scoring.contrast.onlyForRival,
+          }
+        : null,
+      evidence: buildEvidence(scoring),
     },
     hasResult: Boolean(results && results.length > 0 && scoring && completeness >= 0.8),
   };
@@ -120,5 +153,8 @@ export function summarizeContext(ctx: AiContext): string {
     .map(([k, v]) => `${k}:${v}`)
     .join(' ');
   if (!top) return 'Test natijasi yo‘q — avval kasb testini yakunlang.';
-  return `RIASEC ${(ctx.report.riasec ?? []).join('–') || '—'}; omillar ${domains || '—'}; birinchi yo‘nalish ${top.title} (${top.score}%).`;
+  const conf = ctx.report.confidence;
+  return `RIASEC ${(ctx.report.riasec ?? []).join('–') || '—'}; omillar ${domains || '—'}; birinchi yo‘nalish ${top.title} (${top.score}%)${
+    conf ? `; ishonchlilik ${conf.level} (${conf.score}/100)` : ''
+  }.`;
 }

@@ -5,7 +5,13 @@ import { careers as careerCards } from '../data/careers';
 import { tr } from '../i18n';
 import { loadAssessmentBank } from '../lib/assessmentSource';
 import { scoreAssessment, toResultPayload } from '../lib/assessmentScoring';
-import type { AnswerMap, AnswerValue, ScoringResult } from '../lib/assessmentScoring';
+import type {
+  AnswerMap,
+  AnswerValue,
+  CareerEvidenceItem,
+  ConfidenceLevel,
+  ScoringResult,
+} from '../lib/assessmentScoring';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { claimLegacy, currentUserId, bindUserStorage, userKey } from '../lib/userStorage';
 import type { CareerMatch } from '../types';
@@ -278,7 +284,27 @@ export const useTestStore = create<TestState>((set, get) => ({
       attempt_id: string;
       domain_scores: Record<string, number>;
       top_domains: DomainCode[];
-      match_explanations: { slug: string; score: number; reasons: string[]; evidence: string[] }[];
+      match_explanations: {
+        slug: string;
+        score: number;
+        name?: string;
+        reasons: string[];
+        evidence: string[];
+        supporting?: CareerEvidenceItem[];
+        against?: CareerEvidenceItem[];
+        counter_reasons?: string[];
+        coverage?: number;
+      }[];
+      decision_confidence?: { level?: string; score?: number; reasons?: string[]; notes?: string[] };
+      career_contrast?: {
+        slug?: string;
+        name?: string;
+        gap?: number;
+        only_for_top?: string[];
+        only_for_rival?: string[];
+      } | null;
+      answered_count?: number;
+      total_questions?: number;
       strengths: string[];
       improvements: string[];
       engine_version: string;
@@ -314,6 +340,10 @@ export const useTestStore = create<TestState>((set, get) => ({
         directScore: null,
         reasons: entry.reasons ?? [],
         evidence: entry.evidence ?? [],
+        supporting: entry.supporting ?? [],
+        against: entry.against ?? [],
+        counterReasons: entry.counter_reasons ?? [],
+        coverage: entry.coverage ?? 0,
       })),
       answeredCount: answered,
       totalQuestions: total,
@@ -324,7 +354,34 @@ export const useTestStore = create<TestState>((set, get) => ({
       // tiklangani uchun izohlar ko'ruvchi tilidan qayta quriladi.
       weakDomains,
       lowConfidenceDomains: [],
-      notes: [tr('Bu natija serverdagi saqlangan {answered}/{total} javobdan yuklandi.', { answered, total })],
+      /** Eski urinishlarda ishonchlilik saqlanmagan — yo'qini bor deb ko'rsatilmaydi. */
+      confidence: row.decision_confidence?.level
+        ? {
+            level: row.decision_confidence.level as ConfidenceLevel,
+            score: row.decision_confidence.score ?? 0,
+            reasons: row.decision_confidence.reasons ?? [],
+          }
+        : {
+            level: 'past',
+            score: 0,
+            reasons: [tr('Bu natija eski dvigatel versiyasida saqlangan — ishonchlilik hisoblanmagan.')],
+          },
+      contrast: row.career_contrast?.slug
+        ? {
+            slug: row.career_contrast.slug as CareerSlug,
+            name:
+              CAREER_NAMES[row.career_contrast.slug as CareerSlug] ??
+              row.career_contrast.name ??
+              row.career_contrast.slug,
+            gap: row.career_contrast.gap ?? 0,
+            onlyForTop: row.career_contrast.only_for_top ?? [],
+            onlyForRival: row.career_contrast.only_for_rival ?? [],
+          }
+        : null,
+      notes: [
+        ...(row.decision_confidence?.notes ?? []),
+        tr('Bu natija serverdagi saqlangan {answered}/{total} javobdan yuklandi.', { answered, total }),
+      ],
     };
     set({
       scoring,

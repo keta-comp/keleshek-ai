@@ -29,6 +29,18 @@ import type { CareerSlug, DomainCode, QuestionDef } from '../data/assessmentBank
 export type AnswerValue = string[] | number;
 export type AnswerMap = Record<string, AnswerValue>;
 
+/** Javobning bir kasbga bo'lgan bevosita hissi (bankdagi haqiqiy og'irlik). */
+export interface CareerEvidenceItem {
+  /** Savol kodi (`assessment_questions.code`). */
+  code: string;
+  /** Tanlangan variant yozmasi yoki shkala javobi. */
+  label: string;
+  /** Savolning qaysi bo'limidan kelgani. */
+  category: string;
+  /** Bankdagi bevosita kasb og'irligi (musbat yoki manfiy). */
+  weight: number;
+}
+
 export interface ScoredCareer {
   slug: CareerSlug;
   name: string;
@@ -42,6 +54,36 @@ export interface ScoredCareer {
   reasons: string[];
   /** Moslikka eng ko'p hissa qo'shgan savol kodlari. */
   evidence: string[];
+  /** Bu kasbga bevosita hissa qo'shgan haqiqiy javoblar. */
+  supporting: CareerEvidenceItem[];
+  /** Bu kasbga zid bo'lgan javoblar (bankdagi manfiy og'irliklar). */
+  against: CareerEvidenceItem[];
+  /** Nega bu kasb mos kelmasligi mumkin — javobdan chiqarilgan ogohlantirishlar. */
+  counterReasons: string[];
+  /** Bu kasbga og'irlik beruvchi savollarning qancha qismi javoblangan (0..1). */
+  coverage: number;
+}
+
+/** Yetakchi kasb bilan raqobatchi o'rtasidagi haqiqiy farq. */
+export interface CareerContrast {
+  slug: CareerSlug;
+  name: string;
+  /** Birinchi va ikkinchi natija o'rtasidagi ball farqi. */
+  gap: number;
+  /** Faqat yetakchini kuchaytirgan javoblar. */
+  onlyForTop: string[];
+  /** Faqat raqobatchini kuchaytirgan javoblar. */
+  onlyForRival: string[];
+}
+
+export type ConfidenceLevel = 'yuqori' | "o'rtacha" | 'past';
+
+export interface DecisionConfidence {
+  level: ConfidenceLevel;
+  /** 0..100 — javoblar hajmi, qamrov va natijalar orasidagi farqdan hisoblanadi. */
+  score: number;
+  /** Ishonchlilikni pasaytirgan (yoki oshirgan) aniq sabablar. */
+  reasons: string[];
 }
 
 export interface ScoringResult {
@@ -67,6 +109,10 @@ export interface ScoringResult {
   weakDomains: DomainCode[];
   /** Etarli javob bo'lmagan omillar — natijani ehtiyotkor o'qish kerak. */
   lowConfidenceDomains: DomainCode[];
+  /** Yetakchi natijaga qancha ishonish mumkinligi — hisoblangan, taxmin emas. */
+  confidence: DecisionConfidence;
+  /** Birinchi va ikkinchi kasb o'rtasidagi javoblarga asoslangan farq. */
+  contrast: CareerContrast | null;
   notes: string[];
 }
 
@@ -77,6 +123,21 @@ const CAREER_SLUGS = Object.keys(CAREER_NAMES) as CareerSlug[];
 const DIRECT_WEIGHT = 0.28;
 /** Kamida shuncha majburiy savol javoblanmasa — natija ishonchsiz deb belgilanadi. */
 const MIN_RELIABLE_RATIO = 0.6;
+/** Hech qachon "100% moslik" deb da'vo qilinmaydi — kataloq taxmin, kafolat emas. */
+const CAREER_SCORE_CEILING = 99;
+/** Yetakchi natiyani ishonchli deb bilish uchun raqobatchidan shuncha ball ortiqcha bo'lishi kerak. */
+const CLEAR_MARGIN_POINTS = 12;
+/** Shuncha balldan kam farq — tasodifiy natijalar bilan ham chiqadigan yaqin raqobat. */
+const NEAR_TIE_POINTS = 5;
+const NEAR_TIE_SCORE_CAP = 69;
+/** Yetakchi kasb shuncha balldan past bo'lsa — javoblar biror kasbni tasdiqlamagan. */
+const WEAK_LEAD_SCORE = 40;
+const WEAK_SCORE_CAP = 59;
+const VERY_WEAK_SCORE_CAP = 44;
+
+function round1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
 
 function emptyDomainRecord(): Record<DomainCode, number> {
   return { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
@@ -141,29 +202,49 @@ function topSum(sortedDesc: number[], limit: number, direction: 1 | -1): number 
   return picked.reduce((a, b) => a + b, 0);
 }
 
+interface ContributionItem {
+  label: string;
+  careers: Record<CareerSlug, number>;
+  domains: Record<DomainCode, number>;
+}
+
 interface Contribution {
   domains: Record<DomainCode, number>;
   careers: Record<CareerSlug, number>;
-  labels: string[];
+  /** Har tanlangan variant (yoki shkala) bo'yicha alohida hissa. */
+  items: ContributionItem[];
 }
 
 /** Javoblangan savoldan kelib chiqqan hissa. */
 function contributionOf(question: QuestionDef, answer: AnswerValue): Contribution | null {
   const domains = emptyDomainRecord();
   const careers = Object.fromEntries(CAREER_SLUGS.map(s => [s, 0])) as Record<CareerSlug, number>;
-  const labels: string[] = [];
+  const items: ContributionItem[] = [];
 
   if (question.type === 'slider') {
     const value = typeof answer === 'number' ? answer : Number(answer);
     if (!Number.isFinite(value) || !question.scale) return null;
     const factor = sliderFactor(question.scale, value);
     const effect = question.scale.effect;
+    const item: ContributionItem = {
+      label: `${question.scale.minLabel} → ${value}`,
+      careers: Object.fromEntries(CAREER_SLUGS.map(s => [s, 0])) as Record<CareerSlug, number>,
+      domains: emptyDomainRecord(),
+    };
     if (effect) {
-      for (const code of DOMAIN_ORDER) domains[code] += (effect.domains?.[code] ?? 0) * factor;
-      for (const slug of CAREER_SLUGS) careers[slug] += (effect.careers?.[slug] ?? 0) * factor;
+      for (const code of DOMAIN_ORDER) {
+        const add = (effect.domains?.[code] ?? 0) * factor;
+        domains[code] += add;
+        item.domains[code] = add;
+      }
+      for (const slug of CAREER_SLUGS) {
+        const add = (effect.careers?.[slug] ?? 0) * factor;
+        careers[slug] += add;
+        item.careers[slug] = add;
+      }
     }
-    labels.push(`${question.scale.minLabel} → ${value}`);
-    return { domains, careers, labels };
+    items.push(item);
+    return { domains, careers, items };
   }
 
   const selected = Array.isArray(answer) ? answer : [String(answer)];
@@ -171,11 +252,21 @@ function contributionOf(question: QuestionDef, answer: AnswerValue): Contributio
   if (matched.length === 0) return null;
 
   for (const option of matched) {
-    for (const code of DOMAIN_ORDER) domains[code] += option.domains?.[code] ?? 0;
-    for (const slug of CAREER_SLUGS) careers[slug] += option.careers?.[slug] ?? 0;
-    labels.push(option.label);
+    const item: ContributionItem = {
+      label: option.label,
+      careers: Object.fromEntries(CAREER_SLUGS.map(s => [s, option.careers?.[s] ?? 0])) as Record<
+        CareerSlug,
+        number
+      >,
+      domains: Object.fromEntries(
+        DOMAIN_ORDER.map(c => [c, option.domains?.[c] ?? 0]),
+      ) as Record<DomainCode, number>,
+    };
+    for (const code of DOMAIN_ORDER) domains[code] += item.domains[code];
+    for (const slug of CAREER_SLUGS) careers[slug] += item.careers[slug];
+    items.push(item);
   }
-  return { domains, careers, labels };
+  return { domains, careers, items };
 }
 
 /** Kasbning RIASEC affinitetidan keladigan mosligi (0..100). */
@@ -192,8 +283,8 @@ function affinityScoreFor(slug: CareerSlug, domainScores: Record<DomainCode, num
   return weight > 0 ? sum / weight : 0;
 }
 
-/** Kasbga bir savolning hissi — izoh tanlash uchun. */
-function careerContribution(
+/** Bir javobning kasbga bo'lgan bevosita + affinitet hisasi (izoh saralash uchun). */
+function optionImpact(
   slug: CareerSlug,
   domains: Record<DomainCode, number>,
   careerPoints: number,
@@ -209,6 +300,53 @@ function careerContribution(
   }
   const fromDomains = weight > 0 ? sum / weight : 0;
   return fromDomains + careerPoints * 1.5;
+}
+
+/** Kasb profili uchun muhim, lekin foydalanuvchida past bo'lgan omillar. */
+function weakAffinityDomains(
+  slug: CareerSlug,
+  domainScores: Record<DomainCode, number>,
+): { code: DomainCode; score: number }[] {
+  return DOMAIN_ORDER
+    .filter(code => (CAREER_DOMAIN_AFFINITY[slug][code] ?? 0) >= 0.6)
+    .map(code => ({ code, score: domainScores[code] }))
+    .filter(entry => entry.score < 45)
+    .sort((a, b) => a.score - b.score);
+}
+
+/** Kasb profiliga nisbatan bitta javobning yozmasi (izoh/qarshi izoh uchun). */
+interface EvidenceEntry {
+  question: QuestionDef;
+  label: string;
+  /** Bankdagi bevosita kasb og'irligi (musbat — kuchaytiradi, manfiy — zid). */
+  direct: number;
+  /** Bevosita og'irlik + omil yaqinligi aralashmasi (saralash uchun). */
+  impact: number;
+}
+
+function evidenceItemOf(e: EvidenceEntry): CareerEvidenceItem {
+  return {
+    code: e.question.code,
+    label: e.label,
+    category: e.question.category,
+    weight: round1(e.direct),
+  };
+}
+
+/** Kasbning haqiqiy javoblaridan yig'ilgan musbat dalil og'irligi. */
+function evidenceWeight(career: ScoredCareer): number {
+  return career.supporting.reduce((sum, item) => sum + item.weight, 0);
+}
+
+/** Bir xil savol bir necha marta tanlanishi mumkin — kodlar takrorlanmasin. */
+function uniqueCodes(entries: EvidenceEntry[], limit: number): string[] {
+  const out: string[] = [];
+  for (const entry of entries) {
+    if (out.includes(entry.question.code)) continue;
+    out.push(entry.question.code);
+    if (out.length >= limit) break;
+  }
+  return out;
 }
 
 const REASON_TEMPLATES: Record<string, string> = {
@@ -229,30 +367,90 @@ function translateLabel(label: string): string {
   return value === undefined ? tr(label) : `${tr(name)} → ${value}`;
 }
 
-function buildReasons(
-  slug: CareerSlug,
-  ranked: { question: QuestionDef; contribution: number; labels: string[] }[],
-): string[] {
-  const name = CAREER_NAMES[slug];
-  const reasons = ranked.slice(0, 3).map(entry => {
-    const base = tr(REASON_TEMPLATES[entry.question.category] ?? entry.question.category);
-    // Variant yozmalari kasb/savol katalogidan keladi — ular ham tarjima bo'ladi.
-    const detail = entry.labels.slice(0, 2).map(translateLabel).join(' · ');
-    return tr('{base} ({detail}) {name} yo‘nalishi bilan bevosita mos keladi.', { base, detail, name: tr(name) });
+function evidenceText(entry: EvidenceEntry, careerName: string): string {
+  const base = tr(REASON_TEMPLATES[entry.question.category] ?? entry.question.category);
+  const detail = translateLabel(entry.label);
+  return tr('{base} — «{detail}» javobingiz {name} yo‘nalishini bevosita kuchaytiradi (+{points} ball).', {
+    base,
+    detail,
+    name: tr(careerName),
+    points: round1(entry.direct),
   });
+}
+
+/**
+ * Izohlar faqat shu kasbga bankda haqiqiy musbat og'irlik bergan javoblardan
+ * quriladi. Ilgari affinitetga ko'ra tanlangan javoblar ham "bevosita mos"
+ * deb yozilardi — masalan fizika javobi tibbiyot izohiga kirib ketardi.
+ */
+function buildReasons(slug: CareerSlug, entries: EvidenceEntry[]): string[] {
+  const name = CAREER_NAMES[slug];
+  const seen = new Set<string>();
+  const reasons: string[] = [];
+  for (const entry of entries) {
+    // Bir xil yozmali variantlar (masalan ikki savolda "Biologiya") takrorlanmasin.
+    const fingerprint = `${entry.question.code}|${entry.label}`;
+    if (seen.has(fingerprint)) continue;
+    seen.add(fingerprint);
+    reasons.push(evidenceText(entry, name));
+    if (reasons.length >= 3) break;
+  }
 
   const topAffinity = DOMAIN_ORDER
     .filter(code => (CAREER_DOMAIN_AFFINITY[slug][code] ?? 0) >= 0.6)
     .map(code => RIASEC_DOMAINS[code].nameUz);
   if (topAffinity.length > 0) {
     reasons.push(
-      tr('{name} asosan {domains} omillariga tayanadi (kasb katalogidagi profil).', {
+      tr('{name} kasb profili {domains} omillariga tayanadi (kasb katalogidagi profil).', {
         name: tr(name),
         domains: topAffinity.map(x => tr(x)).join(` ${tr('va')} `),
       }),
     );
   }
+  if (reasons.length === 1) {
+    reasons.unshift(
+      tr('{name} yo‘nalishi uchun javoblaringizda bevosita dalil topilmadi — natija faqat umumiy profilingizga asoslangan.', {
+        name: tr(name),
+      }),
+    );
+  }
   return reasons;
+}
+
+/** Bu kasbga zid bo'lgan javoblar va profil bo'shliqlari. */
+function buildCounterReasons(
+  slug: CareerSlug,
+  against: EvidenceEntry[],
+  domainScores: Record<DomainCode, number>,
+): string[] {
+  const name = CAREER_NAMES[slug];
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const entry of against) {
+    const fingerprint = `${entry.question.code}|${entry.label}`;
+    if (seen.has(fingerprint)) continue;
+    seen.add(fingerprint);
+    out.push(
+      tr('{base}: «{detail}» javobingiz {name} yo‘nalishiga zid ({points} ball).', {
+        base: tr(REASON_TEMPLATES[entry.question.category] ?? entry.question.category),
+        detail: translateLabel(entry.label),
+        name: tr(name),
+        points: round1(entry.direct),
+      }),
+    );
+    if (out.length >= 2) break;
+  }
+  const weak = weakAffinityDomains(slug, domainScores).slice(0, 2);
+  for (const entry of weak) {
+    out.push(
+      tr('{name} uchun muhim boʻlgan {domain} omili sizda {percent}% — bu yoʻnalishda qoʻshimcha kuch talab qilinadi.', {
+        name: tr(name),
+        domain: tr(RIASEC_DOMAINS[entry.code].nameUz),
+        percent: entry.score,
+      }),
+    );
+  }
+  return out;
 }
 
 /**
@@ -274,9 +472,11 @@ export function scoreAssessment(answers: AnswerMap, questions: QuestionDef[] = o
   let requiredTotal = 0;
   let requiredAnswered = 0;
 
-  /** Kasb => savol bo'yicha hissa, izohlar uchun saqlanadi. */
-  const contributions: Record<CareerSlug, { question: QuestionDef; contribution: number; labels: string[] }[]> =
-    Object.fromEntries(CAREER_SLUGS.map(s => [s, []])) as never;
+  /** Kasb => har bir tanlangan javobning hissi — izohlar shundan quriladi. */
+  const entries = Object.fromEntries(CAREER_SLUGS.map(s => [s, [] as EvidenceEntry[]])) as Record<
+    CareerSlug,
+    EvidenceEntry[]
+  >;
 
   for (const question of questions) {
     if (question.isRequired) requiredTotal += 1;
@@ -305,8 +505,12 @@ export function scoreAssessment(answers: AnswerMap, questions: QuestionDef[] = o
     for (const slug of CAREER_SLUGS) careerDirect[slug] += made.careers[slug];
 
     for (const slug of CAREER_SLUGS) {
-      const value = careerContribution(slug, made.domains, made.careers[slug]);
-      if (value > 0) contributions[slug].push({ question, contribution: value, labels: made.labels });
+      for (const item of made.items) {
+        const direct = item.careers[slug] ?? 0;
+        const impact = optionImpact(slug, item.domains, direct);
+        if (direct === 0 && impact <= 0) continue;
+        entries[slug].push({ question, label: item.label, direct, impact });
+      }
     }
   }
 
@@ -343,17 +547,41 @@ export function scoreAssessment(answers: AnswerMap, questions: QuestionDef[] = o
       : null;
     const raw = direct === null ? affinity : affinity * (1 - DIRECT_WEIGHT) + direct * DIRECT_WEIGHT;
 
-    const ranked = contributions[slug].sort((a, b) => b.contribution - a.contribution);
+    const all = entries[slug];
+    const support = all
+      .filter(e => e.direct > 0)
+      .sort((a, b) => b.direct - a.direct || b.impact - a.impact || a.question.code.localeCompare(b.question.code));
+    const conflict = all
+      .filter(e => e.direct < 0)
+      .sort((a, b) => a.direct - b.direct || b.impact - a.impact);
+    /** Bevosita dalil bo'lmagan kasblar uchun omil yaqinligi bo'yicha ketma-ketlik. */
+    const affinityRanked = all
+      .filter(e => e.direct === 0 && e.impact > 0)
+      .sort((a, b) => b.impact - a.impact || a.question.code.localeCompare(b.question.code));
+    const evidencePool = support.length > 0 ? support : affinityRanked;
+    const coverage =
+      bankCareerMax[slug] > 0 ? clamp(careerMax[slug] / bankCareerMax[slug], 0, 1) : 0;
+
     return {
       slug,
       name: CAREER_NAMES[slug],
-      score: Math.round(clamp(raw, 0, 99)),
+      score: Math.round(clamp(raw, 0, CAREER_SCORE_CEILING)),
       affinityScore: Math.round(affinity),
       directScore: direct === null ? null : Math.round(direct),
-      reasons: buildReasons(slug, ranked),
-      evidence: ranked.slice(0, 3).map(r => r.question.code),
+      reasons: buildReasons(slug, support),
+      evidence: uniqueCodes(evidencePool, 3),
+      supporting: support.slice(0, 6).map(evidenceItemOf),
+      against: conflict.slice(0, 4).map(evidenceItemOf),
+      counterReasons: buildCounterReasons(slug, conflict, domainScores),
+      coverage: Math.round(coverage * 100) / 100,
     };
-  }).sort((a, b) => b.score - a.score || a.slug.localeCompare(b.slug));
+  }).sort(
+    (a, b) =>
+      b.score - a.score ||
+      evidenceWeight(b) - evidenceWeight(a) ||
+      b.affinityScore - a.affinityScore ||
+      a.slug.localeCompare(b.slug),
+  );
 
   const completeness = requiredTotal > 0 ? requiredAnswered / requiredTotal : 0;
   const notes: string[] = [];
@@ -390,6 +618,96 @@ export function scoreAssessment(answers: AnswerMap, questions: QuestionDef[] = o
     }),
   );
 
+  /** Ishonchlilik — taxmin emas: qamrov, javoblar hajmi va natijalar farqidan chiqadi. */
+  const top = careers[0];
+  const rival = careers[1];
+  const margin = top ? top.score - (rival?.score ?? 0) : 0;
+  const confidenceReasons: string[] = [];
+  if (completeness >= 1) {
+    confidenceReasons.push(tr('Barcha majburiy savollar javoblangan.'));
+  } else {
+    confidenceReasons.push(
+      tr('Majburiy savollarning {percent}% i javoblangan — natija to‘liq emas.', {
+        percent: Math.round(completeness * 100),
+      }),
+    );
+  }
+  if (top) {
+    confidenceReasons.push(
+      top.coverage >= 0.6
+        ? tr('{name} bo‘yicha savollarning {percent}% qismi javoblangan.', {
+            name: tr(top.name),
+            percent: Math.round(top.coverage * 100),
+          })
+        : tr('{name} bo‘yicha savollarning faqat {percent}% i javoblangan — bu yo‘nalish yetarli o‘lchanmagan.', {
+            name: tr(top.name),
+            percent: Math.round(top.coverage * 100),
+          }),
+    );
+    confidenceReasons.push(
+      margin >= NEAR_TIE_POINTS
+        ? tr('Yetakchi natija raqobatchidan {gap} ball oldinda.', { gap: margin })
+        : tr(
+            'Birinchi ({top}) va ikkinchi ({second}) yo‘nalish orasidagi farq {gap} ball — ularni birga ko‘rib chiqish to‘g‘ri.',
+            { top: tr(top.name), second: tr(rival?.name ?? ''), gap: margin },
+          ),
+    );
+    if (top.score < 40) {
+      confidenceReasons.push(
+        tr('Yetakchi yo‘nalishning o‘zi {percent}% — javoblaringiz hech bir kasbni kuchli tasdiqlamaydi.', {
+          percent: top.score,
+        }),
+      );
+    }
+  }
+  if (lowConfidenceDomains.length > 0) {
+    confidenceReasons.push(
+      tr('{domains} omillari bo‘yicha dalil kam.', {
+        domains: lowConfidenceDomains.map(c => tr(RIASEC_DOMAINS[c].nameUz)).join(', '),
+      }),
+    );
+  }
+  const rawConfidence = Math.round(
+    clamp(
+      completeness * 35 +
+        (top?.coverage ?? 0) * 20 +
+        clamp(margin / CLEAR_MARGIN_POINTS, 0, 1) * 25 +
+        clamp((top?.score ?? 0) / 60, 0, 1) * 20,
+      0,
+      100,
+    ),
+  );
+  /** Farq shovqindan kattaroq bo'lmasa — "yuqori ishonch" bo'la olmaydi. */
+  const nearTie = margin < NEAR_TIE_POINTS;
+  /** Hech bir kasb kuchli tasdiqlanmagan bo'lsa — to'liq javob ham ishonch qo'shmaydi. */
+  const leadScore = top?.score ?? 0;
+  const weakCap =
+    leadScore < 30 ? VERY_WEAK_SCORE_CAP : leadScore < WEAK_LEAD_SCORE ? WEAK_SCORE_CAP : 100;
+  const confidenceScore = Math.min(rawConfidence, nearTie ? NEAR_TIE_SCORE_CAP : 100, weakCap);
+  const confidence: DecisionConfidence = {
+    level: confidenceScore >= 70 ? 'yuqori' : confidenceScore >= 45 ? "o'rtacha" : 'past',
+    score: confidenceScore,
+    reasons: confidenceReasons,
+  };
+
+  /** Birinchi va ikkinchi natijani farqlovchi haqiqiy javoblar. */
+  let contrast: CareerContrast | null = null;
+  if (top && rival) {
+    const topCodes = new Set(top.supporting.map(i => i.code));
+    const rivalCodes = new Set(rival.supporting.map(i => i.code));
+    /** Javob matni yolg'iz «Ha» bo'lib qolmasligi uchun savol bilan birga beriladi. */
+    const textOf = new Map(questions.map(q => [q.code, q.text]));
+    const line = (item: { code: string; label: string }) =>
+      `${textOf.get(item.code) ?? item.code} → ${translateLabel(item.label)}`;
+    contrast = {
+      slug: rival.slug,
+      name: rival.name,
+      gap: top.score - rival.score,
+      onlyForTop: top.supporting.filter(i => !rivalCodes.has(i.code)).slice(0, 3).map(line),
+      onlyForRival: rival.supporting.filter(i => !topCodes.has(i.code)).slice(0, 3).map(line),
+    };
+  }
+
   return {
     engineVersion: ENGINE_VERSION,
     domainScores,
@@ -404,6 +722,8 @@ export function scoreAssessment(answers: AnswerMap, questions: QuestionDef[] = o
     improvements,
     weakDomains: weakest,
     lowConfidenceDomains,
+    confidence,
+    contrast,
     notes,
   };
 }
@@ -427,7 +747,29 @@ export function toResultPayload(result: ScoringResult) {
       direct_score: c.directScore,
       reasons: c.reasons,
       evidence: c.evidence,
+      supporting: c.supporting,
+      against: c.against,
+      counter_reasons: c.counterReasons,
+      coverage: c.coverage,
     })),
+    decision_confidence: {
+      level: result.confidence.level,
+      score: result.confidence.score,
+      reasons: result.confidence.reasons,
+      notes: result.notes,
+    },
+    career_contrast: result.contrast
+      ? {
+          slug: result.contrast.slug,
+          name: result.contrast.name,
+          gap: result.contrast.gap,
+          only_for_top: result.contrast.onlyForTop,
+          only_for_rival: result.contrast.onlyForRival,
+        }
+      : null,
+    answered_count: result.answeredCount,
+    total_questions: result.totalQuestions,
+    completeness: Math.round(result.completeness * 100) / 100,
     strengths: result.strengths,
     improvements: result.improvements,
     recommended_activities: result.careers.slice(0, 3).map(c => tr("{name} bo'yicha amaliy topshiriq bajarish", { name: tr(c.name) })),

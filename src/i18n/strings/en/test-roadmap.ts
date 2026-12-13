@@ -156,4 +156,18 @@ export const testRoadmap: Record<string, string> = {
   'Natija hozircha faqat shu brauzerda saqlangan — serverga yozib bo‘lmadi. Tizimga kirib qayta urinib ko‘ring.':
     'The result is saved only in this browser for now — it could not be written to the server. Sign in and try again.',
   'Natija serverga saqlanmadi': 'The result was not saved to the server',
+  "Hal qiluvchi fanlar: {list}": "Decisive subjects: {list}",
+  "Kasb katalogida {count} ta OTM bog'langan": "{count} universities linked in the career catalog",
+  "Natija qanchalik ishonchli": "How reliable this result is",
+  "Ishonch: {level} · {score}/100": "Confidence: {level} · {score}/100",
+  "{top} va {rival} o'rtasidagi farq — {gap} ball": "Difference between {top} and {rival} — {gap} points",
+  "Faqat {name}ni kuchaytirgan javoblar": "Answers that strengthened only {name}",
+  "Farqlovchi javob topilmadi": "No distinguishing answer found",
+  "Nega ehtiyot bo'lish kerak": "Why to stay cautious",
+  "Katalogda hozircha {count} ta yo'nalish o'lchanadi — boshqa kasblar natijada ko'rinmaydi. Ishonch {percent}% qamrov va {answered}/{total} javobdan hisoblangan.": "The catalog measures {count} tracks for now — other careers do not show up in the result. Confidence comes from {percent}% coverage and {answered}/{total} answers.",
+  "Katalog bo'limida topilmadi": "Not found in the catalog section",
+  "Kasb bilan bog'langan": "Linked to this career",
+  "Bu kasb uchun katalogda hali birorta OTM bog'lanmagan. Umumiy katalogdan yo'nalish qidiring — biz ro'yxatni to'ldirib boramiz.": "No university is linked to this career in the catalog yet. Search the general catalog for a track — we keep filling the list.",
+  "Yashil belgi — kasb katalogidagi rasmiy bog'lanish. Kirish ballari hali teksharilmagan.": "The green badge marks an official link from the career catalog. Entry scores are not verified yet.",
+  "Ro'yxat dastur nomlaridagi so'z mosligi bo'yicha topildi — bu rasmiy tavsiya emas, tekshirish kerak.": "The list is built from word matches in program names — this is not an official recommendation, so verify it.",
 };

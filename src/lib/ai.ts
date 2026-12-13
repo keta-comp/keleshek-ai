@@ -22,6 +22,18 @@ export interface AiAnswerInput {
   selectedOptions: string[];
 }
 
+export interface AiCareerEvidence {
+  slug: string;
+  title: string;
+  score: number;
+  /** Bu kasbga oid savollarning qancha qismi javoblangan (0–1). */
+  coverage: number;
+  /** Bankdagi haqiqiy musbat og'irlikli javoblar. */
+  supporting: { question: string; answer: string; weight: number }[];
+  /** Bankdagi haqiqiy manfiy og'irlikli javoblar. */
+  against: { question: string; answer: string; weight: number }[];
+}
+
 export interface AiReportInput {
   riasec?: DomainCode[];
   domainScores?: Record<string, number>;
@@ -31,6 +43,11 @@ export interface AiReportInput {
   answeredCount?: number;
   totalQuestions?: number;
   completeness?: number;
+  /** Dvigatel hisoblagan ishonchlilik — model buni "taxmin" deb o'qishi kerak. */
+  confidence?: { level: string; score: number; reasons: string[] };
+  /** Birinchi yo'nalishni ikkinchisidan farqlovchi haqiqiy javoblar. */
+  rival?: { title: string; gap: number; onlyForTop: string[]; onlyForRival: string[] } | null;
+  evidence?: AiCareerEvidence[];
 }
 
 export interface AiRequest {

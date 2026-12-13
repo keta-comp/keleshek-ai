@@ -156,4 +156,18 @@ export const testRoadmap: Record<string, string> = {
   'Natija hozircha faqat shu brauzerda saqlangan — serverga yozib bo‘lmadi. Tizimga kirib qayta urinib ko‘ring.':
     'Nátiyje házirshe tek bul brauzerde saqlanǵan — serverge jazıp bolmadı. Sistemaǵa kirip qaytadan urınıp kóriń.',
   'Natija serverga saqlanmadi': 'Nátiyje serverge saqlanmadı',
+  "Hal qiluvchi fanlar: {list}": "Sheshiwshi pándler: {list}",
+  "Kasb katalogida {count} ta OTM bog'langan": "Kásip katalogında baylanǵan OTM: {count}",
+  "Natija qanchalik ishonchli": "Nátiyje qanshelli isenimli",
+  "Ishonch: {level} · {score}/100": "Isenim: {level} · {score}/100",
+  "{top} va {rival} o'rtasidagi farq — {gap} ball": "{top} hám {rival} ortasındaǵı ayırma — {gap} ball",
+  "Faqat {name}ni kuchaytirgan javoblar": "Tek ǵana {name}dı kúsheygen juwaplar",
+  "Farqlovchi javob topilmadi": "Ajıratıwshı juwap tabılmaǵan",
+  "Nega ehtiyot bo'lish kerak": "Nede ehtiyat bolıw kerek",
+  "Katalogda hozircha {count} ta yo'nalish o'lchanadi — boshqa kasblar natijada ko'rinmaydi. Ishonch {percent}% qamrov va {answered}/{total} javobdan hisoblangan.": "Katalogda házir {count} baǵdar ólshenedi — basqa kásipler nátiyjede kórinbeydi. Isenim {percent}% qamtıw hám {answered}/{total} juwaptan esaplandı.",
+  "Katalog bo'limida topilmadi": "Katalog bóliminde tabılmaǵan",
+  "Kasb bilan bog'langan": "Kásip penen baylanǵan",
+  "Bu kasb uchun katalogda hali birorta OTM bog'lanmagan. Umumiy katalogdan yo'nalish qidiring — biz ro'yxatni to'ldirib boramiz.": "Bul kásip ushın katalogda házir birdey OTM baylanǵan emes. Ulıwma katalogdan baǵdar izlemeń — dizimdi toltırıp atırmız.",
+  "Yashil belgi — kasb katalogidagi rasmiy bog'lanish. Kirish ballari hali teksharilmagan.": "Jasıl belgi — kásip katalogındaǵı rásmiy baylanıs. Kiris balları házirde tekserilmegen.",
+  "Ro'yxat dastur nomlaridagi so'z mosligi bo'yicha topildi — bu rasmiy tavsiya emas, tekshirish kerak.": "Dizim baǵdarlama atlarındǵı sóz sáykesligi boyınsha tabıldı — bul rásmiy usınıs emes, tekseriw kerek.",
 };

@@ -68,7 +68,7 @@ export default function CertificateDocument({
               {holderName}
             </p>
             <p className="max-w-md text-sm leading-relaxed text-keleshek-muted">
-              {t('quyidagi kursni platformada to\u2018liq yakunlagani uchun')}
+              {t('quyidagi kursni platformada to‘liq yakunlagani uchun')}
             </p>
             <p className="font-display text-lg font-bold text-keleshek-purple-dark sm:text-xl">
               {courseTitle ?? t("Kurs katalogdan o'chirilgan")}

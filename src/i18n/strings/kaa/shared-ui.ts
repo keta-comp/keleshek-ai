@@ -90,4 +90,11 @@ export const sharedUi: Record<string, string> = {
     'Mısalı: Tashkent Ministrler Kamaǵı qatlısındaǵı AMKT',
   'Masalan: O\'zbek, Rus, Ingliz': 'Mısalı: Ózbek, orıs, inglis',
   'Masalan: 120000': 'Mısalı: 120000',
+  "CSV": "CSV",
+  "Sertifikat": "Sertifikat",
+  "Tekshirish": "Tekseriw",
+  "Chop etish / PDF": "Basıw / PDF",
+  "ushbu sertifikat berildi": "usı sertifikat tapsırıldı",
+  "quyidagi kursni platformada to'liq yakunlagani uchun": "platformada tómendegi kurstı tolıq tamamlaǵanı ushın",
+  "sana ko'rsatilmagan": "sáne kórsetilgen emes",
 };

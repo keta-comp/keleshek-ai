@@ -39,4 +39,7 @@ export const learn: Record<string, string> = {
   "{stages} bosqich, {tasks} vazifa. Sanalar taxminiy rejadir.": '{stages} этап, {tasks} задач. Даты — предварительный план.|{stages} этапа, {tasks} задач. Даты — предварительный план.|{stages} этапов, {tasks} задач. Даты — предварительный план.',
   'Kunlik AI limiti tugadi — ertaga qayta urinib ko\'ring.': 'Дневной лимит AI исчерпан — попробуйте завтра.',
   'AI javob bera olmadi.': 'AI не смог ответить.',
+  "Sertifikatni ko'rish": "Посмотреть сертификат",
+  "Kursni boshlash": "Начать курс",
+  "Kursni qayta ko'rish": "Пройти курс заново",
 };

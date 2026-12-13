@@ -199,4 +199,18 @@ export const engine: Record<string, string> = {
   'AI modeli hisobot yozdi': 'Report written by an AI model',
   'Bu hisobot test javoblaringiz asosida avtomatik tuzildi va maslahat xarakteriga ega. Rasmiy qabul shartlarini universitetlardan tekshiring.':
     'This report was generated automatically from your answers and is advisory only. Confirm official admission requirements with universities.',
+  "{base} — «{detail}» javobingiz {name} yo'nalishini bevosita kuchaytiradi (+{points} ball).": "{base} — your answer “{detail}” directly strengthens the {name} track (+{points} points).",
+  "{name} kasb profili {domains} omillariga tayanadi (kasb katalogidagi profil).": "The {name} career profile relies on {domains} (profile from the career catalog).",
+  "{name} yo'nalishi uchun javoblaringizda bevosita dalil topilmadi — natija faqat umumiy profilingizga asoslangan.": "No direct evidence for {name} in your answers — this result rests only on your overall profile.",
+  "{base}: «{detail}» javobingiz {name} yo'nalishiga zid ({points} ball).": "{base}: your answer “{detail}” works against {name} ({points} points).",
+  "{name} uchun muhim bo'lgan {domain} omili sizda {percent}% — bu yo'nalishda qo'shimcha kuch talab qilinadi.": "The {domain} factor, important for {name}, stands at {percent}% for you — this track needs extra strength.",
+  "Barcha majburiy savollar javoblangan.": "All required questions are answered.",
+  "Majburiy savollarning {percent}% i javoblangan — natija to'liq emas.": "{percent}% of the required questions are answered — the result is incomplete.",
+  "{name} bo'yicha savollarning {percent}% qismi javoblangan.": "{percent}% of the questions for {name} were answered.",
+  "{name} bo'yicha savollarning faqat {percent}% i javoblangan — bu yo'nalish yetarli o'lchanmagan.": "Only {percent}% of the questions for {name} were answered — this track is not measured enough.",
+  "Yetakchi natija raqobatchidan {gap} ball oldinda.": "The leading result is {gap} points ahead of the runner-up.",
+  "Birinchi ({top}) va ikkinchi ({second}) yo'nalish orasidagi farq {gap} ball — ularni birga ko'rib chiqish to'g'ri.": "The gap between first ({top}) and second ({second}) is {gap} points — review them together.",
+  "Yetakchi yo'nalishning o'zi {percent}% — javoblaringiz hech bir kasbni kuchli tasdiqlamaydi.": "The leading track itself is at {percent}% — your answers do not strongly confirm any career.",
+  "{domains} omillari bo'yicha dalil kam.": "Little evidence for the {domains} factors.",
+  "Bu natija eski dvigatel versiyasida saqlangan — ishonchlilik hisoblanmagan.": "This result was saved by an older engine version — confidence was not computed.",
 };

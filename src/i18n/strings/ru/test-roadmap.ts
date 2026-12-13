@@ -156,4 +156,18 @@ export const testRoadmap: Record<string, string> = {
   'Natija hozircha faqat shu brauzerda saqlangan — serverga yozib bo‘lmadi. Tizimga kirib qayta urinib ko‘ring.':
     'Пока результат сохранён только в этом браузере — записать на сервер не удалось. Войдите и попробуйте ещё раз.',
   'Natija serverga saqlanmadi': 'Результат не сохранён на сервере',
+  "Hal qiluvchi fanlar: {list}": "Ключевые предметы: {list}",
+  "Kasb katalogida {count} ta OTM bog'langan": "В каталоге карьер привязано вузов: {count}",
+  "Natija qanchalik ishonchli": "Насколько надёжен результат",
+  "Ishonch: {level} · {score}/100": "Надёжность: {level} · {score}/100",
+  "{top} va {rival} o'rtasidagi farq — {gap} ball": "Разница между {top} и {rival} — {gap} балла",
+  "Faqat {name}ni kuchaytirgan javoblar": "Ответы, усилившие только {name}",
+  "Farqlovchi javob topilmadi": "Различающих ответов не найдено",
+  "Nega ehtiyot bo'lish kerak": "Почему стоит быть осторожнее",
+  "Katalogda hozircha {count} ta yo'nalish o'lchanadi — boshqa kasblar natijada ko'rinmaydi. Ishonch {percent}% qamrov va {answered}/{total} javobdan hisoblangan.": "Каталог пока измеряет {count} направлений — другие карьеры в результате не видны. Надёжность посчитана из {percent}% охвата и {answered}/{total} ответов.",
+  "Katalog bo'limida topilmadi": "В разделе каталога не найдено",
+  "Kasb bilan bog'langan": "Связан с этой карьерой",
+  "Bu kasb uchun katalogda hali birorta OTM bog'lanmagan. Umumiy katalogdan yo'nalish qidiring — biz ro'yxatni to'ldirib boramiz.": "Для этой карьеры в каталоге пока не привязано ни одного вуза. Ищите направление в общем каталоге — мы пополняем список.",
+  "Yashil belgi — kasb katalogidagi rasmiy bog'lanish. Kirish ballari hali teksharilmagan.": "Зелёная метка — официальная связь из каталога карьер. Проходные баллы ещё не проверены.",
+  "Ro'yxat dastur nomlaridagi so'z mosligi bo'yicha topildi — bu rasmiy tavsiya emas, tekshirish kerak.": "Список построен по совпадению слов в названиях программ — это не официальная рекомендация, нужно проверить.",
 };

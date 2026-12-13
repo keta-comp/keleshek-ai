@@ -126,5 +126,116 @@ check(
 );
 check('Payload top_domains 3 ta omil', payload.top_domains.length === 3, payload.top_domains.join(''));
 
+console.log('\n=== 6. Dalil, qamrov va ishonch hisobi ===');
+check(
+  'Tasdiqlovchi dalillar musbat, qarshi dalillar manfiy og\'irlikka ega',
+  sci.result.careers.every(
+    c => c.supporting.every(i => i.weight > 0) && c.against.every(i => i.weight < 0),
+  ),
+  `${sci.result.careers.filter(c => c.supporting.length).length}/${sci.result.careers.length} kasbda dalil bor`,
+);
+const bankCodes = new Map(QUESTIONS.map(q => [q.code, q]));
+check(
+  'Har bir dalil bankdagi haqiqiy savol va variantga tegishli',
+  sci.result.careers.every(c =>
+    [...c.supporting, ...c.against].every(i => {
+      const q = bankCodes.get(i.code);
+      if (!q) return false;
+      if (q.type === 'slider') return q.options.length === 0;
+      return q.options.some(o => o.label === i.label);
+    }),
+  ),
+  `${sci.result.careers.reduce((n, c) => n + c.supporting.length + c.against.length, 0)} ta dalil`,
+);
+check(
+  'Qamrov 0..1 oralig\'ida',
+  sci.result.careers.every(c => c.coverage >= 0 && c.coverage <= 1),
+  `top qamrov ${best.coverage}`,
+);
+check(
+  'Ishonch darajasi ballga mos (≥70 yuqori, ≥45 o\'rtacha)',
+  profiles.every(p => {
+    const c = p.result.confidence;
+    return (
+      ['yuqori', "o'rtacha", 'past'].includes(c.level) && c.score >= 0 && c.score <= 100 &&
+      Number.isInteger(c.score) &&
+      (c.score >= 70 ? c.level === 'yuqori' : c.score >= 45 ? c.level === "o'rtacha" : c.level === 'past')
+    );
+  }),
+  profiles.map(p => `${p.code}:${p.result.confidence.level}/${p.result.confidence.score}`).join(' '),
+);
+check(
+  'Ishonch izohlari kamida 3 ta va ular sonlarga asoslanadi',
+  sci.result.confidence.reasons.length >= 3 && sci.result.confidence.reasons.some(r => /\d/.test(r)),
+  sci.result.confidence.reasons.join(' | ').slice(0, 120),
+);
+const nearTieProfile = profiles.map(p => p.result).find(r => r.careers.length > 1 && r.careers[0].score - r.careers[1].score < 5);
+if (nearTieProfile) {
+  check(
+    'Farq 5 balldan kam bo\'lganda ishonch "yuqori" bo\'lmaydi',
+    nearTieProfile.confidence.level !== 'yuqori',
+    `gap=${nearTieProfile.careers[0].score - nearTieProfile.careers[1].score}, ${nearTieProfile.confidence.level} ${nearTieProfile.confidence.score}`,
+  );
+}
+check(
+  'Bo\'sh javobda ishonch past va sababi bor',
+  empty.confidence.level === 'past' && empty.confidence.reasons.length > 0,
+  `${empty.confidence.level} ${empty.confidence.score}`,
+);
+
+console.log('\n=== 7. Tekis javoblar — sun\'iy yuqori ishonch yo\'q ===');
+const flat: AnswerMap = {};
+for (const q of QUESTIONS) {
+  if (q.type === 'slider') flat[q.code] = q.scale?.min ?? 0;
+  else if (q.type === 'multi_select') flat[q.code] = [q.options[0].key];
+  else flat[q.code] = q.options[0].key;
+}
+const flatResult = scoreAssessment(flat);
+check(
+  'Tekis javoblar "yuqori" ishonch bermaydi',
+  flatResult.confidence.level !== 'yuqori',
+  `${flatResult.confidence.level} ${flatResult.confidence.score} · top=${flatResult.careers[0].score}%`,
+);
+check(
+  'Tekis javoblarda ham top-kasb 100% deb da\'vo qilinmaydi',
+  flatResult.careers.every(c => c.score <= 99),
+  `maks ${Math.max(...flatResult.careers.map(c => c.score))}%`,
+);
+
+console.log('\n=== 8. Raqobatchi bilan farq (contrast) ===');
+const contrast = sci.result.contrast;
+check(
+  'Ikkita natija bo\'lsa contrast mavjud',
+  Boolean(contrast) && contrast!.gap === best.score - sci.result.careers[1].score,
+  contrast ? `${best.name} ↔ ${contrast.name}: ${contrast.gap}` : 'yo\'q',
+);
+check(
+  'Contrast ro\'yxatlari kesishmaydi (faqat bittasini kuchaytirgan javoblar)',
+  !contrast || contrast.onlyForTop.every(x => !contrast.onlyForRival.includes(x)),
+  contrast ? `${contrast.onlyForTop.length}/${contrast.onlyForRival.length} ta` : '',
+);
+const bankTexts = new Set(QUESTIONS.map(q => q.text));
+check(
+  'Contrast yozmasi savol matni bilan boshlanadi («Ha» kabi yalangiz javob qolmaydi)',
+  !contrast || (contrast.onlyForTop.length === 0 || bankTexts.has(contrast.onlyForTop[0].split(' → ')[0])),
+  contrast?.onlyForTop[0] ?? '',
+);
+
+console.log('\n=== 9. Payloaddagi yangi maydonlar ===');
+check(
+  'Payload decision_confidence va career_contrast ni saqlaydi',
+  Boolean(payload.decision_confidence?.level) && ('career_contrast' in payload) &&
+    payload.answered_count === sci.result.answeredCount && payload.total_questions === sci.result.totalQuestions,
+  JSON.stringify(payload.decision_confidence?.level) + ' · ' + payload.completeness,
+);
+check(
+  'Har bir izoh dalil va qamrov bilan yuboriladi',
+  payload.match_explanations.every(
+    e => Array.isArray(e.supporting) && Array.isArray(e.against) && Array.isArray(e.counter_reasons) &&
+      typeof e.coverage === 'number',
+  ),
+  `${payload.match_explanations.length} ta yozuv`,
+);
+
 console.log(failures === 0 ? '\nBarcha tekshiruvlar o\'tdi.' : `\n${failures} ta tekshiruv muvaffaqiyatsiz.`);
 process.exit(failures === 0 ? 0 : 1);

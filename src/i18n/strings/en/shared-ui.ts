@@ -90,4 +90,11 @@ export const sharedUi: Record<string, string> = {
     'e.g. Academy of Public Administration under the Cabinet of Ministers',
   'Masalan: O\'zbek, Rus, Ingliz': 'e.g. Uzbek, Russian, English',
   'Masalan: 120000': 'e.g. 120000',
+  "CSV": "CSV",
+  "Sertifikat": "Certificate",
+  "Tekshirish": "Verification",
+  "Chop etish / PDF": "Print / PDF",
+  "ushbu sertifikat berildi": "this certificate is awarded to",
+  "quyidagi kursni platformada to'liq yakunlagani uchun": "for fully completing the following course on the platform",
+  "sana ko'rsatilmagan": "date not provided",
 };

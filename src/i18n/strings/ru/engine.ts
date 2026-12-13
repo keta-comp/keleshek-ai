@@ -199,4 +199,18 @@ export const engine: Record<string, string> = {
   'AI modeli hisobot yozdi': 'Отчёт написан моделью AI',
   'Bu hisobot test javoblaringiz asosida avtomatik tuzildi va maslahat xarakteriga ega. Rasmiy qabul shartlarini universitetlardan tekshiring.':
     'Отчёт составлен автоматически на основе ваших ответов и носит рекомендательный характер. Официальные условия поступления уточняйте в вузах.',
+  "{base} — «{detail}» javobingiz {name} yo'nalishini bevosita kuchaytiradi (+{points} ball).": "{base}: ваш ответ «{detail}» напрямую усиливает направление «{name}» (+{points} балла).",
+  "{name} kasb profili {domains} omillariga tayanadi (kasb katalogidagi profil).": "Профиль карьеры «{name}» опирается на факторы {domains} (профиль из каталога карьер).",
+  "{name} yo'nalishi uchun javoblaringizda bevosita dalil topilmadi — natija faqat umumiy profilingizga asoslangan.": "Прямых подтверждений по направлению «{name}» в ответах нет — результат опирается только на общий профиль.",
+  "{base}: «{detail}» javobingiz {name} yo'nalishiga zid ({points} ball).": "{base}: ваш ответ «{detail}» работает против направления «{name}» ({points} балла).",
+  "{name} uchun muhim bo'lgan {domain} omili sizda {percent}% — bu yo'nalishda qo'shimcha kuch talab qilinadi.": "Фактор «{domain}», важный для «{name}», у вас на уровне {percent}% — этому направлению нужна дополнительная сила.",
+  "Barcha majburiy savollar javoblangan.": "Все обязательные вопросы отвечены.",
+  "Majburiy savollarning {percent}% i javoblangan — natija to'liq emas.": "Отвечено {percent}% обязательных вопросов — результат неполный.",
+  "{name} bo'yicha savollarning {percent}% qismi javoblangan.": "По направлению «{name}» отвечено {percent}% вопросов.",
+  "{name} bo'yicha savollarning faqat {percent}% i javoblangan — bu yo'nalish yetarli o'lchanmagan.": "По направлению «{name}» отвечено лишь {percent}% вопросов — направление измерено недостаточно.",
+  "Yetakchi natija raqobatchidan {gap} ball oldinda.": "Ведущий результат опережает конкурента на {gap} балла.",
+  "Birinchi ({top}) va ikkinchi ({second}) yo'nalish orasidagi farq {gap} ball — ularni birga ko'rib chiqish to'g'ri.": "Разрыв между первым ({top}) и вторым ({second}) — {gap} балла, их правильнее рассматривать вместе.",
+  "Yetakchi yo'nalishning o'zi {percent}% — javoblaringiz hech bir kasbni kuchli tasdiqlamaydi.": "Само ведущее направление — {percent}%: ответы уверенно не подтверждают ни одну карьеру.",
+  "{domains} omillari bo'yicha dalil kam.": "Мало данных по факторам {domains}.",
+  "Bu natija eski dvigatel versiyasida saqlangan — ishonchlilik hisoblanmagan.": "Этот результат сохранён старой версией движка — надёжность не вычислялась.",
 };

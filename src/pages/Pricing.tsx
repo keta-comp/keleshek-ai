@@ -18,7 +18,7 @@ interface PlanCard extends CheckoutPlan {
   features: string[];
   buttonText: string;
   highlight: boolean;
-  /** `true` — narx bazadan o'qilmadi: «—» ko'rsatiladi, to'lov boshlanmaydi. */
+  /** `true` — tarifda narx yo'q (`amount_uzs` null): «—» ko'rsatiladi, to'lov boshlanmaydi. */
   priceUnknown: boolean;
 }
 
@@ -180,7 +180,7 @@ function Notice({ plan, data }: { plan: string; data: CheckoutResult }) {
 export default function Pricing() {
   const t = useT();
   const pricing = usePricing();
-  const plans = buildPlans(pricing?.student?.amountUzs ?? null);
+  const plans = buildPlans(pricing.student?.amountUzs ?? null);
   const [running, setRunning] = useState<PlanId | null>(null);
   const [outcome, setOutcome] = useState<{ plan: string; data: CheckoutResult } | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);

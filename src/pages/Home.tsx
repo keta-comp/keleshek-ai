@@ -451,9 +451,9 @@ export default function Home() {
   /* Narxlar bazadan: `student_premium` tarifi bo'lmasa kartada «—» turadi
      (o'tmagan narx ixtiro qilinmaydi). */
   const pricing = usePricing();
-  const premiumAmount = pricing?.student?.amountUzs ?? null;
+  const premiumAmount = pricing.student?.amountUzs ?? null;
   const plans = useMemo(() => buildPlans(premiumAmount), [premiumAmount]);
-  const schoolPlans = pricing?.schools ?? [];
+  const schoolPlans = pricing.schools;
 
   /* Lenta uchun taniydigan qisqa nomlar: DB qisqa nomi → tanilgan
      qisqartma (TDTU, WIUT…) → qo'shtirnoq ichidagi nom. Hech biri

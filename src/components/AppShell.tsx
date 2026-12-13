@@ -68,7 +68,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const { user, profile, signOut } = useAuthStore();
   /* Narx `subscription_plans`'dan: sahifadagi raqam bilan chakka
      nomuvofiqlik bo'lmasligi uchun bu yerda ham son yozilmagan. */
-  const premiumAmount = usePricing()?.student?.amountUzs ?? null;
+  const premiumAmount = usePricing().student?.amountUzs ?? null;
 
   useEffect(() => {
     setDrawerOpen(false);

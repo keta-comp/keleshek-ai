@@ -86,8 +86,14 @@ export async function loadPricing(force = false): Promise<PricingModel> {
   return inflight;
 }
 
-export function usePricing(): PricingModel | null {
-  const [model, setModel] = useState<PricingModel | null>(cached);
+/**
+ * Birinchi chizishda seed qiymati ko'rsatiladi: aksi holda narx bazadan
+ * o'qib bo'lgunicha kartada «—» turadi va «narx ma'lum emas» degan
+ * xato xabar paydo bo'ladi. Baza javob bersa son shu yerda almashtiriladi,
+ * `subscription_plans` baribir yagona manba bo'lib qoladi.
+ */
+export function usePricing(): PricingModel {
+  const [model, setModel] = useState<PricingModel>(cached ?? fallback());
   useEffect(() => {
     let alive = true;
     void loadPricing().then((m) => {

@@ -42,7 +42,6 @@ import { isPaymentProviderConfigured } from '../lib/checkout';
 import { usePricing } from '../lib/pricingSource';
 import Reveal from '../components/shared/Reveal';
 import LiveStatCards from '../components/shared/LiveStatCards';
-import RegisteredCount from '../components/shared/RegisteredCount';
 import ScrollPath from '../components/shared/ScrollPath';
 
 const careerIcons: Record<string, typeof Target> = {
@@ -604,17 +603,6 @@ export default function Home() {
                 <Play size={15} className="text-keleshek-purple-dark" />
                 {t('Qanday ishlaydi')}
               </a>
-            </motion.div>
-
-            {/* nechta odam roʻyxatdan oʻtgani — bazadagi haqiqiy yozuvlar
-                soni; sahifa ochiq turganda o'zi oshib boradi. */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.3 }}
-              className="mt-7"
-            >
-              <RegisteredCount />
             </motion.div>
           </div>
 

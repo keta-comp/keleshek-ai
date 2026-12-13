@@ -554,7 +554,7 @@ export default function Auth() {
                             id="region"
                             value={region}
                             onChange={e => setRegion(e.target.value)}
-                            className={`${fieldCls} appearance-none pr-10`}
+                            className={`${fieldCls} appearance-none pl-11 pr-10`}
                           >
                             {regions.map(r => <option key={r} value={r}>{t(r)}</option>)}
                           </select>

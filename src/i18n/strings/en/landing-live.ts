@@ -26,4 +26,5 @@ export const landingLive: Record<string, string> = {
   "Narxlar maʼlumotlar bazasidan oʻqilmadi — tarif jadvalidagi asosiy qiymatlar koʻrsatildi.": 'Prices were not read from the database — the base values from the plan table are shown.',
   "Tarif narxi maʼlumotlar bazasidan oʻqilmadi — soʻrov yuborilmadi, pul yechilmadi va obuna yoqilmadi.": 'The plan price was not read from the database — no request was sent, no money was charged and no subscription was activated.',
   "Narx bazadan oʻqilmadi — quyidagi tugma toʻlov boshlamaydi.": 'Price not read from the database — the button below will not start a payment.',
+  'Yangilash uchun bosing': 'Tap to refresh',
 };

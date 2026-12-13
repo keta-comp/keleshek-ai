@@ -26,4 +26,5 @@ export const landingLive: Record<string, string> = {
   "Narxlar maʼlumotlar bazasidan oʻqilmadi — tarif jadvalidagi asosiy qiymatlar koʻrsatildi.": 'Цены не считаны из базы данных — показаны базовые значения из таблицы тарифов.',
   "Tarif narxi maʼlumotlar bazasidan oʻqilmadi — soʻrov yuborilmadi, pul yechilmadi va obuna yoqilmadi.": 'Цена тарифа не считана из базы данных — запрос не отправлен, деньги не списаны, подписка не активирована.',
   "Narx bazadan oʻqilmadi — quyidagi tugma toʻlov boshlamaydi.": 'Цена не считана из базы данных — кнопка ниже не начнёт оплату.',
+  'Yangilash uchun bosing': 'Нажмите, чтобы обновить',
 };

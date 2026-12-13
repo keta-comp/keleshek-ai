@@ -4,8 +4,9 @@ import { useReducedMotion } from 'framer-motion';
 /**
  * Son «kopib chiqish» effekti: qiymat o'sganda sekin, kamayganda darhol o'tiradi.
  * `target === null` — ma'lumot hali yo'q, hech narsa chizilmaydi.
+ * `replay` o'zgarganda son 0 dan qayta chiqadi (kartani bosganda).
  */
-export default function useCountUp(target: number | null): {
+export default function useCountUp(target: number | null, replay = 0): {
   value: number | null;
   bumped: boolean;
 } {
@@ -28,12 +29,13 @@ export default function useCountUp(target: number | null): {
       setBumped(true);
       clear = window.setTimeout(() => setBumped(false), 1400);
     }
-    if (fromRef.current === target || reduce) {
+    /* Bosilgan son boshidan chiqadi — `reduce` holatida joyiga o'tiradi. */
+    const from = replay > 0 && !reduce ? 0 : fromRef.current;
+    if ((fromRef.current === target && replay === 0) || reduce) {
       setValue(target);
       fromRef.current = target;
       return () => window.clearTimeout(clear);
     }
-    const from = fromRef.current;
     const started = performance.now();
     const duration = 800;
     let raf = 0;
@@ -57,7 +59,7 @@ export default function useCountUp(target: number | null): {
       clearTimeout(fallback);
       clearTimeout(clear);
     };
-  }, [target, reduce]);
+  }, [target, replay, reduce]);
 
   return { value, bumped };
 }

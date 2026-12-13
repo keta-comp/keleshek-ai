@@ -143,3 +143,12 @@ export function useLiveStats(): LiveStatsSnapshot {
 
   return state;
 }
+
+/**
+ * Sonni darhol qayta o'qish (kartani bosganda ishlatiladi). Poller
+ * bilan bitta `refresh()` chaqiriladi — navbatdagi avtomatik yangilanish
+ * shu sabab orqaga surilmaydi.
+ */
+export function refreshLiveStats(): void {
+  void refresh();
+}

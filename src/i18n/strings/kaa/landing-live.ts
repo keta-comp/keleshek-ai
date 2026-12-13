@@ -25,4 +25,5 @@ export const landingLive: Record<string, string> = {
   "Narxlar maʼlumotlar bazasidan oʻqilmadi — tarif jadvalidagi asosiy qiymatlar koʻrsatildi.": 'Bahalar bazadan oqılmadı — tarif kestesindegi tiykarǵı mániller kórsetildi.',
   "Tarif narxi maʼlumotlar bazasidan oʻqilmadi — soʻrov yuborilmadi, pul yechilmadi va obuna yoqilmadi.": 'Tarif bahası bazadan oqılmadı — soraw jiberilmedi, aqsha alınǵan joq, abuna qosılǵan joq.',
   "Narx bazadan oʻqilmadi — quyidagi tugma toʻlov boshlamaydi.": 'Baha bazadan oqılmadı — tómendegi túyme tólem baslamaydı.',
+  'Yangilash uchun bosing': 'Jańalaw ushın basıń',
 };

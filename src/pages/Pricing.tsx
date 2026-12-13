@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Clock, Lock, Plug, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, Lock, Plug, ShieldAlert, Sparkles } from 'lucide-react';
 import { ROUTES } from '../config/routes';
 import { formatMoney, formatNumber } from '../i18n';
 import { useT } from '../i18n/hooks';
+import { usePricing } from '../lib/pricingSource';
 import {
   isPaymentProviderConfigured,
   startCheckout,
@@ -25,43 +26,55 @@ interface PlanCard extends CheckoutPlan {
   features: PlanFeature[];
   buttonText: string;
   highlight: boolean;
+  /** `true` — narx bazadan o'qilmadi: «—» ko'rsatiladi, to'lov boshlanmaydi. */
+  priceUnknown: boolean;
 }
 
-const plans: PlanCard[] = [
-  {
-    id: 'free',
-    name: 'Asosiy',
-    amount: 0,
-    description: "Karyera tanlovida birinchi qadamlar uchun",
-    features: [
-      { label: 'AI kasb testi va natijalar tarixi', state: 'live' },
-      { label: 'Kasb tavsiyalari va moslik izohlari', state: 'live' },
-      { label: 'AI tahlil sahifasi', state: 'live' },
-      { label: "Yo'l xaritasi va vazifa progressi", state: 'live' },
-      { label: "Universitetlar katalogi va saqlangan ro'yxat", state: 'live' },
-      { label: "Yo'nalishlar (kasblar) katalogi", state: 'live' },
-      { label: 'Bepul kurslarga yozilish va darslarni belgilash', state: 'live' },
-      { label: 'AI mentor bilan suhbat', state: 'live' },
-    ],
-    buttonText: 'Bepul boshlash',
-    highlight: false,
-  },
-  {
-    id: 'premium',
-    name: 'Premium',
-    amount: 19900,
-    description: "Karyeringizni rivojlantirish uchun to'liq imkoniyatlar",
-    features: [
-      { label: 'Barcha Asosiy funksiyalari', state: 'live' },
-      { label: 'Premium kurslar', state: 'planned' },
-      { label: 'Mentorlar bilan chat', state: 'planned' },
-      { label: 'Sertifikatlar', state: 'planned' },
-      { label: 'Yangi funksiyalarga erta kirish', state: 'planned' },
-    ],
-    buttonText: "Premiumga o'tish",
-    highlight: true,
-  },
-];
+/**
+ * Narx frontend'da yozilmaydi — `subscription_plans` tarifi (`usePricing`)
+ * yagona manba. Baza o'qilmagan bo'lsa `SEED` qiymati (migratsiyadagi bilan
+ * bir xil) ishlatiladi va sahifa ostida manba ochiq aytiladi.
+ */
+function buildPlans(premiumAmount: number | null): PlanCard[] {
+  return [
+    {
+      id: 'free',
+      name: 'Asosiy',
+      amount: 0,
+      description: "Karyera tanlovida birinchi qadamlar uchun",
+      features: [
+        { label: 'AI kasb testi va natijalar tarixi', state: 'live' },
+        { label: 'Kasb tavsiyalari va moslik izohlari', state: 'live' },
+        { label: 'AI tahlil sahifasi', state: 'live' },
+        { label: "Yo'l xaritasi va vazifa progressi", state: 'live' },
+        { label: "Universitetlar katalogi va saqlangan ro'yxat", state: 'live' },
+        { label: "Yo'nalishlar (kasblar) katalogi", state: 'live' },
+        { label: 'Bepul kurslarga yozilish va darslarni belgilash', state: 'live' },
+        { label: 'AI mentor bilan suhbat', state: 'live' },
+      ],
+      buttonText: 'Bepul boshlash',
+      highlight: false,
+      priceUnknown: false,
+    },
+    {
+      id: 'premium',
+      name: 'Premium',
+      amount: premiumAmount ?? 0,
+      description: "Karyeringizni rivojlantirish uchun to'liq imkoniyatlar",
+      features: [
+        { label: 'Barcha Asosiy funksiyalari', state: 'live' },
+        { label: 'Premium kurslar', state: 'planned' },
+        { label: 'Mentorlar bilan chat', state: 'planned' },
+        { label: 'Sertifikatlar', state: 'planned' },
+        { label: 'Yangi funksiyalarga erta kirish', state: 'planned' },
+      ],
+      buttonText: "Premiumga o'tish",
+      highlight: true,
+      priceUnknown: premiumAmount === null,
+    },
+  ];
+}
+
 
 const faqs = [
   {
@@ -193,12 +206,27 @@ function Notice({ plan, data }: { plan: string; data: CheckoutResult }) {
 
 export default function Pricing() {
   const t = useT();
+  const pricing = usePricing();
+  const plans = buildPlans(pricing?.student?.amountUzs ?? null);
   const [running, setRunning] = useState<PlanId | null>(null);
   const [outcome, setOutcome] = useState<{ plan: string; data: CheckoutResult } | null>(null);
+  const [blocked, setBlocked] = useState<string | null>(null);
   const navigate = useNavigate();
 
   async function run(plan: PlanCard) {
     if (running) return;
+    setOutcome(null);
+    setBlocked(null);
+    if (plan.priceUnknown) {
+      /* Narxsiz checkout — `payments` qatoriga 0 yozib, keyin «pul yechilmadi»
+         demoqchi emasimiz: so'rov umuman yuborilmaydi. */
+      setBlocked(
+        t(
+          'Tarif narxi maʼlumotlar bazasidan oʻqilmadi — soʻrov yuborilmadi, pul yechilmadi va obuna yoqilmadi.',
+        ),
+      );
+      return;
+    }
     setRunning(plan.id);
     const data = await startCheckout(plan);
     setOutcome({ plan: plan.name, data });
@@ -279,7 +307,11 @@ export default function Pricing() {
 
                 <div className="mb-8">
                   <div className="mb-2">
-                    {plan.amount === 0 ? (
+                    {plan.priceUnknown ? (
+                      <div className={`text-4xl font-bold ${plan.highlight ? 'text-white' : 'text-[#0B0B12]'}`}>
+                        —
+                      </div>
+                    ) : plan.amount === 0 ? (
                       <div className={`text-4xl font-bold ${plan.highlight ? 'text-white' : 'text-[#0B0B12]'}`}>
                         {t('Bepul')}
                       </div>
@@ -294,7 +326,12 @@ export default function Pricing() {
                       </div>
                     )}
                   </div>
-                  {plan.highlight && !isPaymentProviderConfigured && (
+                  {plan.priceUnknown && (
+                    <p className={`text-[12.5px] ${plan.highlight ? 'text-white/85' : 'text-keleshek-muted'}`}>
+                      {t('Narx bazadan oʻqilmadi — quyidagi tugma toʻlov boshlamaydi.')}
+                    </p>
+                  )}
+                  {plan.highlight && !plan.priceUnknown && !isPaymentProviderConfigured && (
                     <p className="text-[12.5px] text-white/85">
                       {t("Hozircha yoqib bo'lmaydi — to'lov tizimi ulanmagan.")}
                     </p>
@@ -354,6 +391,27 @@ export default function Pricing() {
               "Ba'zi bo'limlar (AI mentor, yo'l xaritasi va test natijalarini serverda saqlash, kursga yozilish) ishlashi uchun tizimga kirish kerak. Backend sozlanmagan bo'lsa ma'lumotlar faqat shu brauzerda saqlanadi va sahifa buni ochiq yozadi.",
             )}
           </p>
+
+          {pricing?.source === 'seed' && pricing.notice && (
+            <p className="mt-4 flex items-start gap-2 text-[12.5px] leading-relaxed text-keleshek-muted">
+              <ShieldAlert size={14} className="mt-0.5 shrink-0" />
+              <span>{t(pricing.notice)}</span>
+            </p>
+          )}
+
+          {blocked && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              role="status"
+              className="mt-8 flex items-start gap-3 rounded-2xl border border-[#ECECF1] bg-[#FAFAFC] p-6"
+            >
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4F0FF] text-[#5B3DF5]">
+                <Lock size={16} />
+              </span>
+              <p className="text-[13.5px] leading-relaxed text-keleshek-muted">{blocked}</p>
+            </motion.div>
+          )}
 
           {outcome && (
             <motion.div

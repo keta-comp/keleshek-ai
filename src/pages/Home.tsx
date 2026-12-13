@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   motion,
@@ -38,7 +38,10 @@ import { universityDisplayName, universityMarqueeLabel, universityTypeLabel } fr
 import { formatNumber } from '../i18n';
 import { useT } from '../i18n/hooks';
 import { useTestStore } from '../stores/testStore';
+import { isPaymentProviderConfigured } from '../lib/checkout';
+import { usePricing } from '../lib/pricingSource';
 import Reveal from '../components/shared/Reveal';
+import LiveRegisterPanel from '../components/shared/LiveRegisterPanel';
 import ScrollPath from '../components/shared/ScrollPath';
 
 const careerIcons: Record<string, typeof Target> = {
@@ -110,39 +113,67 @@ const pillars = [
   },
 ];
 
-const plans = [
-  {
-    name: 'Bepul',
-    price: 0,
-    period: 'doimiy',
-    note: 'Kasb tanloviga birinchi qadam.',
-    features: [
-      'AI kasb testi',
-      'Kasb tavsiyalari va izohlar',
-      'Universitetlar katalogi',
-      'Yo\'l xaritasi va progress',
-      'Bepul kurslarga yozilish',
-    ],
-    cta: 'Bepul boshlash',
-    to: '/test',
-    featured: false,
-  },
-  {
-    name: 'Premium',
-    price: 19900,
-    period: "so'm / oy",
-    note: 'To\'lov tizimi ulanmagan — hozircha sotib olinmaydi.',
-    features: [
-      'Barcha bepul imkoniyatlar',
-      'Premium kurslar (hozircha mavjud emas)',
-      'Sertifikatlar (hozircha mavjud emas)',
-      'Mentorlar bilan chat (hozircha mavjud emas)',
-    ],
-    cta: 'Narxlarni ko\'rish',
-    to: '/narxlar',
-    featured: true,
-  },
-];
+type LandingPlan = {
+  name: string;
+  /** null — narx bazadan o'qilmadi yoki «kelishuv asosida». */
+  price: number | null;
+  period: string;
+  note: string;
+  features: string[];
+  cta: string;
+  to: string;
+  featured: boolean;
+};
+
+/**
+ * Tarif kartalari. Narx frontend'da yozilmagan — `subscription_plans`
+ * jadvalidan keladi (`usePricing`); baza javob bermaganda migratsiyadagi
+ * seed qiymati ishlatiladi va manba ostida ochiq aytiladi.
+ */
+function buildPlans(premiumAmount: number | null): LandingPlan[] {
+  const sellable = isPaymentProviderConfigured;
+  return [
+    {
+      name: 'Bepul',
+      price: 0,
+      period: 'doimiy',
+      note: 'Kasb tanloviga birinchi qadam.',
+      features: [
+        'AI kasb testi',
+        'Kasb tavsiyalari va izohlar',
+        'Universitetlar katalogi',
+        'Yo\'l xaritasi va progress',
+        'Bepul kurslarga yozilish',
+      ],
+      cta: 'Bepul boshlash',
+      to: '/test',
+      featured: false,
+    },
+    {
+      name: 'Premium',
+      price: premiumAmount,
+      period: "so'm / oy",
+      note: sellable
+        ? 'Oylik obuna — holat faqat to\'lov provayderi tasdig\'i bilan o\'zgaradi.'
+        : 'To\'lov tizimi ulanmagan — hozircha sotib olinmaydi.',
+      features: [
+        'Barcha bepul imkoniyatlar',
+        'Premium kurslar (hozircha mavjud emas)',
+        'Sertifikatlar (hozircha mavjud emas)',
+        'Mentorlar bilan chat (hozircha mavjud emas)',
+      ],
+      cta: 'Narxlarni ko\'rish',
+      to: '/narxlar',
+      featured: true,
+    },
+  ];
+}
+
+/** Maktab tariflari uchun qisqa, tarjimaga muhtoj bo'lmagan nom. */
+function schoolPlanLabel(code: string): string {
+  return code.replace(/^school_/, '').toUpperCase();
+}
+
 
 const faqs = [
   {
@@ -420,6 +451,13 @@ export default function Home() {
   const careerCatalog = useCareerCatalog();
   const careerList = careerCatalog?.list ?? [];
   const careerCount = careerCatalog ? formatNumber(careerCatalog.list.length) : '—';
+
+  /* Narxlar bazadan: `student_premium` tarifi bo'lmasa kartada «—» turadi
+     (o'tmagan narx ixtiro qilinmaydi). */
+  const pricing = usePricing();
+  const premiumAmount = pricing?.student?.amountUzs ?? null;
+  const plans = useMemo(() => buildPlans(premiumAmount), [premiumAmount]);
+  const schoolPlans = pricing?.schools ?? [];
 
   /* Lenta uchun taniydigan qisqa nomlar: DB qisqa nomi → tanilgan
      qisqartma (TDTU, WIUT…) → qo'shtirnoq ichidagi nom. Hech biri
@@ -824,8 +862,17 @@ export default function Home() {
         </div>
       </section>
 
+      {/* -------------------------------------------------- jonli sanoq */}
+      <section id="jonli" className="relative scroll-mt-28 pt-4 sm:pt-8">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <Reveal>
+            <LiveRegisterPanel />
+          </Reveal>
+        </div>
+      </section>
+
       {/* -------------------------------------------------------- plans */}
-      <section className="relative py-16 sm:py-24">
+      <section id="narxlar" className="relative scroll-mt-28 py-16 sm:py-24">
         <div className="halo bottom-0 left-1/2 h-[420px] w-[680px] -translate-x-1/2 bg-keleshek-purple/12" />
         <div className="relative mx-auto max-w-5xl px-4 sm:px-6">
           <Reveal className="text-center">
@@ -860,11 +907,17 @@ export default function Home() {
                   </p>
                   <p className="mt-5 flex items-baseline gap-1.5">
                     <span className="font-display text-4xl font-extrabold tracking-tight">
-                      {formatNumber(plan.price)}
+                      {plan.price === null
+                        ? '—'
+                        : plan.price === 0
+                          ? t('Bepul')
+                          : formatNumber(plan.price)}
                     </span>
-                    <span className={`text-[13px] ${plan.featured ? 'text-white/90' : 'text-keleshek-muted'}`}>
-                      {t(plan.period)}
-                    </span>
+                    {plan.price !== null && plan.price !== 0 && (
+                      <span className={`text-[13px] ${plan.featured ? 'text-white/90' : 'text-keleshek-muted'}`}>
+                        {t(plan.period)}
+                      </span>
+                    )}
                   </p>
 
                   <ul className={`mt-6 flex-1 space-y-3 ${plan.featured ? 'border-white/25' : ''}`}>
@@ -898,6 +951,56 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
+
+          {/* Maktab tariflari — qisqa lentа. To'liq solishtirish «Narxlar»
+              sahifasida: bitta sahifaga barcha tarifni tiqish o'rniga. */}
+          {schoolPlans.length > 0 && (
+            <Reveal delay={0.05}>
+              <div className="clay-inset mt-6 rounded-4xl px-5 py-5 sm:px-7 sm:py-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="font-display text-[15px] font-bold text-keleshek-ink">
+                    {t("Maktab va o'quv markazlari uchun") + ' — ' + t('bir sinf emas, butun muassasa')}
+                  </p>
+                  <Link
+                    to="/narxlar"
+                    className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-keleshek-purple-dark hover:underline"
+                  >
+                    {t('Barcha tariflarni ko\'rish')}
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {schoolPlans.map((plan) => (
+                    <li key={plan.code} className="clay rounded-2xl px-4 py-3">
+                      <p className="font-display text-[12.5px] font-bold tracking-wide text-keleshek-purple-dark">
+                        {schoolPlanLabel(plan.code)}
+                        {plan.recommended && (
+                          <span className="ml-1.5 rounded-full bg-keleshek-purple-glow px-1.5 py-0.5 text-[11px] text-keleshek-purple-deep">
+                            {t('Tavsiya')}
+                          </span>
+                        )}
+                      </p>
+                      <p className="mt-1 font-display text-[17px] font-extrabold text-keleshek-ink">
+                        {plan.amountUzs === null ? t('Kelishuv asosida') : formatNumber(plan.amountUzs)}
+                      </p>
+                      <p className="text-[12px] text-keleshek-muted">
+                        {plan.amountUzs === null
+                          ? t('hajm va modulga qarab narx')
+                          : t('{n} o\'quvchigacha / oy', { n: plan.studentLimit ?? 0 })}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          )}
+
+          {pricing?.source === 'seed' && pricing.notice && (
+            <p className="mt-4 flex items-start justify-center gap-2 text-center text-[12px] leading-relaxed text-keleshek-muted">
+              <ShieldAlert size={13} className="mt-0.5 shrink-0" />
+              <span>{t(pricing.notice)}</span>
+            </p>
+          )}
         </div>
       </section>
 

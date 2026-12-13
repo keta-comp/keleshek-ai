@@ -443,11 +443,15 @@ async function rpcCall(
   fn: string,
   args: Record<string, unknown>,
 ): Promise<{ data: unknown; error: { message: string } | null }> {
+  // Diqqat: `client.rpc` ni alohida o'zgaruvchiga olish `this`ni yo'qotadi —
+  // supabase-js `rpc` ichida `this.rest`ga tayanadi, shuning uchun chaqiruv
+  // `call(client, ...)` bilan birga beriladi.
   const rpc = client.rpc as unknown as (
+    this: unknown,
     name: string,
     params?: Record<string, unknown>,
   ) => Promise<{ data: unknown; error: { message: string } | null }>;
-  return rpc(fn, args);
+  return rpc.call(client, fn, args);
 }
 
 async function logUsage(

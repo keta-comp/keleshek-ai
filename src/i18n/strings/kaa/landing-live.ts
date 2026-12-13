@@ -5,6 +5,9 @@
 export const landingLive: Record<string, string> = {
   "odam roʻyxatdan oʻtgan": 'adam dizimnen ótti',
   'Oʻquvchilar': 'Oqıwshılar',
+  "Hisob qayd etilgan faol o'quvchilar soni — ma'lumotlar bazasidan.": "Esapqa alınǵan belsendi oqıwshılar sanı — maǵlıwmatlar bazasınan.",
+  "Ro'yxatdan o'tgan faol o'qituvchi va mentorlar soni — ma'lumotlar bazasidan.": "Dizimnen ótken belsendi ustaz hám mentorlar sanı — maǵlıwmatlar bazasınan.",
+  "E'lon qilingan va moderatsiyadan o'tgan kurslar soni — ma'lumotlar bazasidan.": "Járiyalanǵan hám moderatsiyadan ótken kurslar sanı — maǵlıwmatlar bazasınan.",
   "Raqam maʼlumotlar bazasidagi haqiqiy roʻyxatdan oʻtishlardan sanaladi.": 'San bazadaǵı háqiqiy dizimnen ótiwler boyınsha esaplanadı.',
   "Maktab va o'quv markazlari uchun": 'Mektep hám oqıw orayları ushın',
   'bir sinf emas, butun muassasa': 'bir klas emes — pútkil mektep',

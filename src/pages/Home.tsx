@@ -41,6 +41,7 @@ import { useTestStore } from '../stores/testStore';
 import { isPaymentProviderConfigured } from '../lib/checkout';
 import { usePricing } from '../lib/pricingSource';
 import Reveal from '../components/shared/Reveal';
+import LiveStatCards from '../components/shared/LiveStatCards';
 import RegisteredCount from '../components/shared/RegisteredCount';
 import ScrollPath from '../components/shared/ScrollPath';
 
@@ -637,6 +638,13 @@ export default function Home() {
               <span>{catalogNotice}</span>
             </p>
           )}
+
+          {/* Real statistika kartalari — o'quvchilar, o'qituvchilar, kurslar.
+              Uchala son ham `landing_counters()` agregatidan: baza javob
+              bermasa kartalar umuman chizilmaydi (0 yoki bezak son yo'q). */}
+          <Reveal delay={0.1} className="mt-4">
+            <LiveStatCards />
+          </Reveal>
         </div>
 
         {/* Universitet monogrammalari — sekin aylanadigan lenta. Katalog

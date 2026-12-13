@@ -202,6 +202,11 @@ function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode;
 
 function AppContent() {
   const { initialize } = useAuthStore();
+  // Kasb testini topshirayotganda suzuvchi robot va uning pufakchasi savol
+  // matnini bosadi va javob tugmalarini qoplaydi — test yo'lidanda umuman
+  // chiqmaydi (natijalar sahifasida yana kerak).
+  const { pathname } = useLocation();
+  const onTestPath = pathname === ROUTES.test || pathname.startsWith(`${ROUTES.test}/`);
 
   useEffect(() => {
     void initialize();
@@ -287,8 +292,8 @@ function AppContent() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
-      {/* Suzuvchi AI yordamchi — barcha sahifalarda */}
-      <AiAssistantWidget />
+      {/* Suzuvchi AI yordamchi — barcha sahifalarda, kasb testidan tashqari. */}
+      {!onTestPath && <AiAssistantWidget />}
       <ConfigBanner />
     </div>
   );

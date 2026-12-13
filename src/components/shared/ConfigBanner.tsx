@@ -15,13 +15,14 @@ function readDismissed() {
 
 /**
  * Backend sozlanmaganda ilova "hammasi ishlayapti" kabi ko'rinmasligi uchun
- * ochiq ogohlantirish ko'rsatadi.
+ * ochiq ogohlantirish ko'rsatadi. Faqat lokal ish muhitida — foydalanuvchi
+ * ko'radigan qurilishda infrastrukturaga oid matn chiqmasligi kerak.
  */
 export default function ConfigBanner() {
   const t = useT();
   const [dismissed, setDismissed] = useState(readDismissed);
 
-  if (isSupabaseConfigured || dismissed) return null;
+  if (!import.meta.env.DEV || isSupabaseConfigured || dismissed) return null;
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 px-3 pb-3 sm:px-5 sm:pb-5">

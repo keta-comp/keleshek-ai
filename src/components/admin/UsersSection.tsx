@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Download, Eye, RefreshCw, ShieldOff, ShieldCheck, Trash2, UserCog } from 'lucide-react';
-import { useT } from '../../i18n/hooks';
+import { useT, type TFn } from '../../i18n/hooks';
 import {
   deleteUser,
   downloadCsv,
@@ -23,6 +23,7 @@ import {
   Drawer,
   Field,
   IconButton,
+  LoadFailed,
   Modal,
   Note,
   Pager,
@@ -38,6 +39,8 @@ import {
   shortId,
   useAction,
   useAdminLoad,
+  ACTION_FAILED,
+  logFailure,
 } from './ui';
 
 const ROLES = ['student', 'teacher', 'mentor', 'parent', 'admin', 'super_admin'];
@@ -62,6 +65,17 @@ function roleTone(role: string | null) {
   if (role === 'admin') return 'warn' as const;
   if (role === 'teacher' || role === 'mentor') return 'info' as const;
   return 'neutral' as const;
+}
+
+// Mutatsiya xatosi interfeysga chiqmaydi: sabab konsolga, koʻrsatiladigan matn ACTION_FAILED.
+function act(t: TFn, action: Pick<ReturnType<typeof useAction>, 'setNotice'>, scope: string, task: () => Promise<{ error: string | null }>) {
+  return async () => {
+    const res = await task();
+    if (!res.error) return res;
+    logFailure(scope, res.error);
+    action.setNotice({ tone: 'error', text: t(ACTION_FAILED) });
+    return { error: t(ACTION_FAILED) };
+  };
 }
 
 export function UsersSection({ access, mode }: { access: AdminAccess; mode: 'students' | 'all' }) {
@@ -108,7 +122,7 @@ export function UsersSection({ access, mode }: { access: AdminAccess; mode: 'stu
   async function runConfirm() {
     if (!confirm) return;
     if (confirm.kind === 'delete') {
-      const ok = await action.run(`del:${confirm.row.id}`, () => deleteUser(confirm.row.id), t('Hisob oʻchirildi.'));
+      const ok = await action.run(`del:${confirm.row.id}`, act(t, action, 'user.delete', () => deleteUser(confirm.row.id)), t('Hisob oʻchirildi.'));
       if (ok) {
         setConfirm(null);
         list.reload();
@@ -118,7 +132,7 @@ export function UsersSection({ access, mode }: { access: AdminAccess; mode: 'stu
     const active = confirm.kind === 'unblock';
     const ok = await action.run(
       `act:${confirm.row.id}`,
-      () => setUserActive(confirm.row.id, active, active ? null : reason.trim() || null),
+      act(t, action, 'user.activate', () => setUserActive(confirm.row.id, active, active ? null : reason.trim() || null)),
       active ? t('Hisob qayta yoqildi.') : t('Hisob bloklandi — foydalanuvchiga xabar yuborildi.')
     );
     if (ok) {
@@ -134,7 +148,7 @@ export function UsersSection({ access, mode }: { access: AdminAccess; mode: 'stu
 
       <SectionCard
         title={t(headline)}
-        description={t('Hisob holati, roli va maʼlumotlari — barcha amallar serverda `require_admin()` orqali tekshiriladi.')}
+        description={t('Hisob holati, roli va maʼlumotlari. Har bir amal server tomonida tekshiriladi.')}
         actions={
           <>
             <Button size="sm" variant="ghost" icon={RefreshCw} onClick={list.reload} busy={list.loading || list.reloading}>
@@ -189,7 +203,7 @@ export function UsersSection({ access, mode }: { access: AdminAccess; mode: 'stu
         {list.loading ? (
           <Rows count={6} />
         ) : list.error ? (
-          <Note tone="error">{t('Hisoblar yuklanmadi:') + ' ' + list.error}</Note>
+          <LoadFailed what={t('Hisoblar')} />
         ) : (
           <>
             <DataTable
@@ -280,9 +294,7 @@ export function UsersSection({ access, mode }: { access: AdminAccess; mode: 'stu
 
       <Note tone="info">
         <p>
-          {t('Bloklangan hisob ilova darajasida toʻxtatiladi: ommaviy roʻyxatdan')} (<code>public_profiles</code>){' '}
-          {t('chiqadi va moderatsiya/imtiyon amallarida tekshiriladi. Identity provayder darajasidagi login bloki real Supabaseʼda GoTrue admin API')}{' '}
-          (<code>admin.users.update</code>) {t('orqali qilinadi — lokal stackda bu qatlam yoʻq.')}
+          {t('Bloklangan hisob ilova darajasida toʻxtatiladi: ommaviy roʻyxatdan chiqadi va moderatsiya/imtiyon amallarida tekshiriladi. Kirishni toʻliq bloklash tashqi kirish xizmati orqali qilinadi.')}
         </p>
       </Note>
 
@@ -343,7 +355,7 @@ function UserDrawer({
       {action.notice && <Note tone={action.notice.tone === 'good' ? 'good' : 'error'}>{action.notice.text}</Note>}
       {state.loading || !o ? (
         state.error ? (
-          <Note tone="error">{state.error}</Note>
+          <LoadFailed what={t('Hisob')} />
         ) : (
           <Rows count={5} />
         )
@@ -371,7 +383,7 @@ function UserDrawer({
                   icon={ShieldOff}
                   disabled={!access.can.user_activate}
                   busy={action.busy === 'block'}
-                  onClick={() => void action.run('block', () => setUserActive(o.profile.id, false, 'Admin tekshiruvi'), t('Bloklandi.'))}
+                  onClick={() => void action.run('block', act(t, action, 'user.block', () => setUserActive(o.profile.id, false, 'Admin tekshiruvi')), t('Bloklandi.'))}
                 >
                   {t('Bloklash')}
                 </Button>
@@ -382,7 +394,7 @@ function UserDrawer({
                   icon={ShieldCheck}
                   disabled={!access.can.user_activate}
                   busy={action.busy === 'unblock'}
-                  onClick={() => void action.run('unblock', () => setUserActive(o.profile.id, true, null), t('Qayta yoqildi.'))}
+                  onClick={() => void action.run('unblock', act(t, action, 'user.unblock', () => setUserActive(o.profile.id, true, null)), t('Qayta yoqildi.'))}
                 >
                   {t('Yoqish')}
                 </Button>
@@ -436,7 +448,7 @@ function UserDrawer({
                     {t(ROLE_LABEL[r.role] ?? r.role)} · {fmtDate(r.granted_at)}
                   </Badge>
                 ))}
-                {!roles.data?.length && <span className="text-sm text-keleshek-muted">{t('user_roles boʻsh.')}</span>}
+                {!roles.data?.length && <span className="text-sm text-keleshek-muted">{t('Rollar belgilanmagan.')}</span>}
               </div>
             )}
           </div>
@@ -486,14 +498,14 @@ function RoleModal({ row, onClose, onDone }: { row: UserRow; onClose: () => void
           <Button
             icon={UserCog}
             busy={action.busy === 'grant'}
-            onClick={() => void action.run('grant', () => setUserRole(row.id, target, true), t('Rol qoʻshildi: {role}', { role: target }))}
+            onClick={() => void action.run('grant', act(t, action, 'role.grant', () => setUserRole(row.id, target, true)), t('Rol qoʻshildi: {role}', { role: target }))}
           >
             {t('Berish')}
           </Button>
           <Button
             variant="danger"
             busy={action.busy === 'revoke'}
-            onClick={() => void action.run('revoke', () => setUserRole(row.id, target, false), t('Rol olindi: {role}', { role: target }))}
+            onClick={() => void action.run('revoke', act(t, action, 'role.revoke', () => setUserRole(row.id, target, false)), t('Rol olindi: {role}', { role: target }))}
           >
             {t('Olib tashlash')}
           </Button>
@@ -508,8 +520,8 @@ function RoleModal({ row, onClose, onDone }: { row: UserRow; onClose: () => void
         <Select value={target} onChange={setTarget} options={ROLES.map(r => ({ value: r, label: `${t(ROLE_LABEL[r])}${have.has(r) ? ` (${t('mavjud')})` : ''}` }))} />
       </Field>
       <p className="text-xs text-keleshek-muted">
-        {t('Asosiy rol:')} <strong>{t(ROLE_LABEL[row.role ?? ''] ?? row.role)}</strong>. {t('Roʻyxatdagi amallar')}{' '}
-        <code>guard_profile_role_change()</code> {t('triggeri bilan ham himoyalangan.')}
+        {t('Asosiy rol:')} <strong>{t(ROLE_LABEL[row.role ?? ''] ?? row.role)}</strong>.{' '}
+        {t('Roʻyxatdagi rol amallari server tomonida ham himoyalan.')}
       </p>
     </Modal>
   );

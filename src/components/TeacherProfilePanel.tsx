@@ -105,7 +105,8 @@ export default function TeacherProfilePanel({ onSaved }: { onSaved?: () => void 
         .maybeSingle();
       if (!alive) return;
       if (error) {
-        setMessage({ kind: 'error', source: 'Profil o‘qilmadi: {msg}', vars: { msg: error.message } });
+        console.warn('[teacher-profile:read]', error.message);
+        setMessage({ kind: 'error', source: "Profilni yuklab bo'lmadi. Sahifani yangilab ko'ring." });
         return;
       }
       if (data) {
@@ -160,7 +161,8 @@ export default function TeacherProfilePanel({ onSaved }: { onSaved?: () => void 
     const { error } = await supabase.from('teacher_profiles').upsert(payload, { onConflict: 'user_id' });
     setSaving(false);
     if (error) {
-      setMessage({ kind: 'error', source: 'Saqlanmadi: {msg}', vars: { msg: error.message } });
+      console.warn('[teacher-profile:save]', error.message);
+      setMessage({ kind: 'error', source: "Saqlanmadi. Ma'lumotlarni tekshirib, qayta urinib ko'ring." });
       return;
     }
     setExists(true);

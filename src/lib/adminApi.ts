@@ -306,7 +306,7 @@ export const listTeacherProfiles = (opts: { verified?: boolean | null } = {}) =>
   let query = supabase
     .from('teacher_profiles')
     .select(
-      'user_id, headline, specialty, bio, experience_years, available, rating, review_count, hourly_rate, is_verified, university, position, updated_at, profile:profiles(id, full_name, role, is_active)'
+      'user_id, headline, specialty, bio, experience_years, available, rating, review_count, hourly_rate, is_verified, university, position, updated_at, profile:profiles!user_id(id, full_name, role, is_active)'
     )
     .order('is_verified', { ascending: false })
     .limit(60);
@@ -659,7 +659,7 @@ export interface AdminCourseRow {
 export const listCourses = async (opts: { status?: string; moderation?: string } = {}): Promise<Result<AdminCourseRow[]>> => {
   let query = supabase
     .from('courses')
-    .select('id, title, description, category, price, is_free, status, moderation_status, moderation_note, moderated_at, enrollment_count, rating, review_count, created_at, published_at, teacher_id, teacher:profiles(id, full_name, role)')
+    .select('id, title, description, category, price, is_free, status, moderation_status, moderation_note, moderated_at, enrollment_count, rating, review_count, created_at, published_at, teacher_id, teacher:profiles!teacher_id(id, full_name, role)')
     .order('created_at', { ascending: false })
     .limit(60);
   if (opts.status) query = query.eq('status', opts.status);
@@ -721,7 +721,7 @@ export const listPayments = (opts: { status?: string; from?: number; limit?: num
   const from = opts.from ?? 0;
   let query = supabase
     .from('payments')
-    .select('id, user_id, course_id, enrollment_id, amount, currency, provider, provider_payment_id, status, is_test, verified_at, failure_reason, created_at, course:courses(title), user:profiles(id, full_name, role)')
+    .select('id, user_id, course_id, enrollment_id, amount, currency, provider, provider_payment_id, status, is_test, verified_at, failure_reason, created_at, course:courses(title), user:profiles!user_id(id, full_name, role)')
     .order('created_at', { ascending: false })
     .range(from, from + limit - 1);
   if (opts.status) query = query.eq('status', opts.status);

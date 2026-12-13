@@ -90,7 +90,6 @@ export const sharedUi: Record<string, string> = {
     'Mısalı: Tashkent Ministrler Kamaǵı qatlısındaǵı AMKT',
   'Masalan: O\'zbek, Rus, Ingliz': 'Mısalı: Ózbek, orıs, inglis',
   'Masalan: 120000': 'Mısalı: 120000',
-  "CSV": "CSV",
   "Sertifikat": "Sertifikat",
   "Tekshirish": "Tekseriw",
   "Chop etish / PDF": "Basıw / PDF",
@@ -117,4 +116,38 @@ export const sharedUi: Record<string, string> = {
   "Ma'lumotlar yuklanmoqda...": 'Maǵlıwmatlar júklenbaqta...',
   "Keyinroq qayta urinib ko'ring.": 'Keyinirek qaytadan urınıp kóriń.',
   "Ma'lumotni saqlab bo'lmadi": 'Maǵlıwmattı saqlap bolmadı',
+  "O'zgarishlarni saqlab bo'lmadi. Qayta urinib ko'ring.": "Ózgerislerdi saqlap bolmadı. Qayta urınıń.",
+  "Video yuklab bo'lmadi. Fayl formati yoki hajmini tekshirib, qayta urinib ko'ring.":
+    "Videoni júklep bolmadı. Fayl formatı yoki kólemine qarap, qayta urınıń.",
+  "So'rov yuborilmadi. Birozdan so'ng qayta urinib ko'ring.": "Soraw jiberilmedi. Az waqıt ótken so'ng qayta urınıń.",
+  "Profilni yuklab bo'lmadi. Sahifani yangilab ko'ring.": "Profilli júklep bolmadı. Betti jańalap shıǵıń.",
+  "Saqlanmadi. Ma'lumotlarni tekshirib, qayta urinib ko'ring.": "Saqlanbadı. Maǵlıwmatlardı tekserip, qayta urınıń.",
+
+  // Qátelik tekstleri (AI, kiriw, mentorlar, sáwbet)
+  "Internet aloqangizni tekshirib, qayta urinib ko'ring.": "Internet baylanısıńızdı tekserip, qayta urınıń.",
+  "AI yordamchi hozircha ishga tayyor emas — birozdan so'ng qayta urinib ko'ring.":
+    "AI járdemshisi házir tayar emes — az waqıttan so'ń qayta urınıń.",
+  'Bu javob test natijangizdan hisoblandi.': 'Bul juwap test nátiyjeńizden esaplandı.',
+  'Kasb testi yakunlanmagan — quyidagilar natija emas, taxmin.':
+    'Kásip testi tamamlanbaǵan — tómendegiler nátiyje emes, boljaw.',
+  'Suhbat tarixi saqlanmadi — xabarlar faqat shu qurilmada qoladi.':
+    'Sáwbet tariyxı saqlanbadı — xabarlar tek osı qurılmada qaladı.',
+  "Server bilan bog'lab bo'lmadi. Internet aloqangizni tekshirib, qayta urinib ko'ring.":
+    "Server menen baylanısıw múmkin bolmadı. Internet baylanısıńızdı tekserip, qayta urınıń.",
+  "Mentorlar ro'yxati hozircha bo'sh — keyinroq qayta tekshiring.":
+    'Mentorlar dizimi házir bos — keyinirek qayta tekseriń.',
+  "Bir xatolik bo'ldi. Qayta urinib ko'ring.": 'Bir qátelik boldı. Qayta urınıń.',
+  "Bildirishnomalarni yuklab bo'lmadi. Sahifani yangilab ko'ring.":
+    'Xabarlamalardı júklep bolmadı. Betti jańalap shıǵıń.',
+
+  // --- yangi: texnik matn orniga tushinarli kórinis
+  "Savollar yuklanmadi — tayyor savollar ishlatilmoqda.": "Sorawlardı júklep bolmadı — tayar sorawlar isletilmekte.",
+  "Davom etish uchun tizimga qaytadan kiring.": "Dawam etiw ushın sistemaga qaytadan kiriń.",
+  "Sotib olish so'rovi yuborilmadi. Birozdan so'ng qayta urinib ko'ring.": "Satıp alıw sorawı jiberilmegen. Az waqıttan so'ń qayta urınıń.",
+  "Server bilan bog'lanib bo'lmadi": "Server menen baylanısıw múmkin bolmadı",
+  "Panel ruxsatingizni serverdan tekshiradi. Javob kelmadi — internet aloqangizni tekshirib, qayta urinib ko'ring. Bu holatda ma'lumot ko'rsatilmaydi.": "Panel sizdiń huqıqıńızdı serverde tekseredi. Juwap kelgendi — internet baylanısıńızdı tekserip qayta urınıń. Bul jaǵdayda maǵlıwmat kórsetilmeydi.",
+  "“{label}” bo'limidagi amallar server tomonida tekshiriladi — ruxsatsiz yozuv saqlanmaydi.": "“{label}” bólimindegi ámeller serverde tekseriledi — huqıqsız jazba saqlanbaydı.",
+  "Hisobingizda administrator ruxsati yo'q. Tugmalarni yashirish huquq o'rnini bosmaydi — bu sahifa va undagi so'rovlar sizga bo'sh qaytadi.": "Esabıńızda administrator huqıqı joq. Túymelerdi jasırıw huqıqtı ornın baspaydı — bul bet hám onıń sorawları sizge bos qaytadı.",
+  "Platforma holati, moderatsiya va boshqaruv bo'limlari.": "Platforma jaǵdayı, moderatsiya hám basqarıw bólimleri.",
+  "“{label}” bo'limidagi o'zgarishlar platformaga darhol ta'sir qiladi — e'tibor bilan tahrirlang.": "“{label}” bólimindegi ózgerisler platformaǵa dáll tásir etedi — abıylı menen tahrirláń.",
 };

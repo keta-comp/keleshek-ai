@@ -36,7 +36,7 @@ export function OverviewSection({ onNavigate }: { onNavigate: (tab: string) => v
   if (!stats.data) {
     return (
       <Note tone="error">
-        {t('Statistika yuklanmadi:') + ' ' + (stats.error ?? t('server javob bermadi'))}
+        {t('{what} yuklanmadi. Sahifani yangilab koʻring.', { what: t('Statistika') })}
         <span className="mt-2 block">
           <Button size="sm" variant="soft" icon={RefreshCw} onClick={stats.reload}>
             {t('Qayta urinish')}

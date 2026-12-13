@@ -90,7 +90,6 @@ export const sharedUi: Record<string, string> = {
     'e.g. Academy of Public Administration under the Cabinet of Ministers',
   'Masalan: O\'zbek, Rus, Ingliz': 'e.g. Uzbek, Russian, English',
   'Masalan: 120000': 'e.g. 120000',
-  "CSV": "CSV",
   "Sertifikat": "Certificate",
   "Tekshirish": "Verification",
   "Chop etish / PDF": "Print / PDF",
@@ -104,4 +103,38 @@ export const sharedUi: Record<string, string> = {
   'Ba\'zi ma\'lumotlar to\'liq yuklanmadi.': 'Some data did not load completely.',
   'Ma\'lumotlar yuklanmoqda...': 'Loading data...',
   'Keyinroq qayta urinib ko\'ring.': 'Try again later.',
+  "O'zgarishlarni saqlab bo'lmadi. Qayta urinib ko'ring.": "Couldn't save the changes. Try again.",
+  "Video yuklab bo'lmadi. Fayl formati yoki hajmini tekshirib, qayta urinib ko'ring.":
+    "Couldn't upload the video. Check the file format or size and try again.",
+  "So'rov yuborilmadi. Birozdan so'ng qayta urinib ko'ring.": 'The request was not sent. Try again in a moment.',
+  "Profilni yuklab bo'lmadi. Sahifani yangilab ko'ring.": "Couldn't load the profile. Refresh the page.",
+  "Saqlanmadi. Ma'lumotlarni tekshirib, qayta urinib ko'ring.": 'Not saved. Check the details and try again.',
+
+  // Xatolik matnlari (AI, kirish, mentorlar, suhbat)
+  "Internet aloqangizni tekshirib, qayta urinib ko'ring.": 'Check your internet connection and try again.',
+  "AI yordamchi hozircha ishga tayyor emas — birozdan so'ng qayta urinib ko'ring.":
+    'The AI assistant is not ready right now — try again in a moment.',
+  'Bu javob test natijangizdan hisoblandi.': 'This answer was computed from your test results.',
+  'Kasb testi yakunlanmagan — quyidagilar natija emas, taxmin.':
+    'The career test is not finished — what follows is an estimate, not a result.',
+  'Suhbat tarixi saqlanmadi — xabarlar faqat shu qurilmada qoladi.':
+    'The chat history was not saved — messages stay on this device only.',
+  "Server bilan bog'lab bo'lmadi. Internet aloqangizni tekshirib, qayta urinib ko'ring.":
+    'The server could not be reached. Check your internet connection and try again.',
+  "Mentorlar ro'yxati hozircha bo'sh — keyinroq qayta tekshiring.":
+    'The mentors list is empty for now — please check again later.',
+  "Bir xatolik bo'ldi. Qayta urinib ko'ring.": 'Something went wrong. Try again.',
+  "Bildirishnomalarni yuklab bo'lmadi. Sahifani yangilab ko'ring.":
+    "Couldn't load the notifications. Refresh the page.",
+
+  // --- yangi: texnik matn orniga tushinarli kórinis
+  "Savollar yuklanmadi — tayyor savollar ishlatilmoqda.": "Questions could not be loaded — the prepared question set is used.",
+  "Davom etish uchun tizimga qaytadan kiring.": "Sign in again to continue.",
+  "Sotib olish so'rovi yuborilmadi. Birozdan so'ng qayta urinib ko'ring.": "The purchase request was not sent. Try again in a moment.",
+  "Server bilan bog'lanib bo'lmadi": "The server could not be reached",
+  "Panel ruxsatingizni serverdan tekshiradi. Javob kelmadi — internet aloqangizni tekshirib, qayta urinib ko'ring. Bu holatda ma'lumot ko'rsatilmaydi.": "The panel checks your permission on the server. No answer — check your internet connection and try again. In this state no data is shown.",
+  "“{label}” bo'limidagi amallar server tomonida tekshiriladi — ruxsatsiz yozuv saqlanmaydi.": "Actions in the “{label}” section are checked on the server — a record without permission is not saved.",
+  "Hisobingizda administrator ruxsati yo'q. Tugmalarni yashirish huquq o'rnini bosmaydi — bu sahifa va undagi so'rovlar sizga bo'sh qaytadi.": "Your account has no administrator permission. Hiding buttons does not replace a right — this page and its requests return empty for you.",
+  "Platforma holati, moderatsiya va boshqaruv bo'limlari.": "Platform status, moderation and management sections.",
+  "“{label}” bo'limidagi o'zgarishlar platformaga darhol ta'sir qiladi — e'tibor bilan tahrirlang.": "Changes in the “{label}” section affect the platform immediately — edit carefully.",
 };

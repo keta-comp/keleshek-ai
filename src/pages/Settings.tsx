@@ -153,7 +153,8 @@ export default function Settings() {
     setSaving(false);
 
     if (updateError) {
-      setError(t('Saqlashda xatolik: {message}', { message: updateError.message }));
+      console.warn('[settings:save]', updateError.message);
+      setError(t("O'zgarishlarni saqlab bo'lmadi. Qayta urinib ko'ring."));
     } else {
       setSuccess(true);
       await fetchProfile();

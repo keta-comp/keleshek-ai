@@ -50,10 +50,11 @@ function translateError(msg: string): string {
   const lower = msg.toLowerCase();
   for (const [key, value] of Object.entries(errorMessages)) {
     if (lower.includes(key.toLowerCase())) {
-      return value || 'Server javob bermadi — sozlamalarni tekshiring';
+      return value || 'Bir xatolik bo‘ldi. Qayta urinib ko‘ring.';
     }
   }
-  return msg;
+  console.warn('[auth:server]', msg);
+  return 'Bir xatolik bo‘ldi. Qayta urinib ko‘ring.';
 }
 
 const grades = GRADE_OPTIONS as unknown as string[];

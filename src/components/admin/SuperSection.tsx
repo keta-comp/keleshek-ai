@@ -30,6 +30,7 @@ import {
   ConfirmPanel,
   DataTable,
   Field,
+  LoadFailed,
   Note,
   Rows,
   SearchBox,
@@ -125,22 +126,17 @@ export default function SuperSection({
   return (
     <div className="space-y-5">
       <Note tone="info">
-        {t('Bu boʻlim faqat super_admin uchun. Sahifaning ochiq boʻlishi huquq bermaydi: har bir yozuv bazada')}{' '}
-        <code className="text-xs">require_admin('role_manage')</code> {t('va')} <code className="text-xs">guard_user_roles()</code>{' '}
-        {t('bilan tekshiriladi.')}
+        {t('Bu boʻlim faqat super administrator uchun. Sahifaning ochiq boʻlishi huquq bermaydi: har bir amal serverda tekshiriladi.')}
       </Note>
 
       {superCount === 0 && (
         <Note tone="error">
-          <p className="font-bold">{t('Hozir birorta hisobda super_admin roli yoʻq.')}</p>
+          <p className="font-bold">{t('Hozir birorta hisobda super administrator roli yoʻq.')}</p>
           <p className="mt-1">
-            {t('Bu rolni interfeysdan berib boʻlmaydi — uni faqat mavjud super_admin yoki bazaga toʻgʻridan-toʻgʻri SQL yozuv orqali oʻrnatish mumkin. Bir marta: Supabase dashboard → SQL editor (service_role sifatida) va:')}
+            {t('Bu rolni interfeysdan berib boʻlmaydi — uni faqat mavjud super administrator yoki server orqali oʻrnatish mumkin.')}
           </p>
-          <pre className="mt-2 overflow-x-auto rounded-xl bg-gray-950 p-3 text-xs text-gray-100">{`insert into public.user_roles (user_id, role)
-values ('<auth.users id>', 'super_admin')
-on conflict do nothing;`}</pre>
-          <p className="mt-2">
-            {t('Keyin shu hisob bilan qayta kiring — panel “Super admin” belgisi bilan ochiladi.')}
+          <p className="mt-1">
+            {t('Tiklash uchun platforma administratori bilan bogʻlaning — u server tomonida rolni qayta qoʻyadi.')}
           </p>
         </Note>
       )}
@@ -158,7 +154,7 @@ on conflict do nothing;`}</pre>
 
       <SectionCard
         title={t('Huquqlar xaritasi')}
-        description={t('USTUNLAR BAZADAN OLINADI — `admin_can()` har bir amal uchun alohida javob beradi, shuning uchun bu jadval sizning hisobingizdagi haqiqiy holatni koʻrsatadi.')}
+        description={t('Huquqlar serverdagi haqiqiy tekshiruvdan olinadi — shuning uchun bu jadval sizning hisobingizdagi holatni koʻrsatadi.')}
       >
         <DataTable
           loading={supers.loading && !supers.data}
@@ -188,7 +184,7 @@ on conflict do nothing;`}</pre>
 
       <SectionCard
         title={t('Kimda admin huquqi bor')}
-        description={t('Haqiqiy manba — `user_roles` jadvali (`profiles.role` faqat uning aksidir).')}
+        description={t('Roʻyxat serverdagi rol yozuvlaridan olinadi; profilga yozilgan belgi faqat uning nusxasi.')}
         actions={
           <Button size="sm" variant="soft" icon={UsersRound} onClick={reload}>
             {t('Qayta oʻqish')}
@@ -198,7 +194,7 @@ on conflict do nothing;`}</pre>
         {supers.loading && !supers.data ? (
           <Rows count={3} />
         ) : (supers.error ?? admins.error) ? (
-          <Note tone="error">{t('Rol yozuvlari oʻqilmadi:') + ' ' + (supers.error ?? admins.error)}</Note>
+          <LoadFailed what={t('Rol yozuvlari')} />
         ) : (
           <DataTable
             rows={holders}
@@ -297,11 +293,11 @@ on conflict do nothing;`}</pre>
         />
       )}
 
-      <SectionCard title={t('Rol jurnali')} description={t("`admin_set_user_role()` har amalni `activity_logs`ga yozadi — kim, kimga, qachon.")}>
+      <SectionCard title={t('Rol jurnali')} description={t('Har bir rol amali tarixga yoziladi — kim, kimga, qachon.')}>
         {journal.loading && !journal.data ? (
           <Rows count={3} />
         ) : journal.error ? (
-          <Note tone="error">{t('Jurnal oʻqilmadi:') + ' ' + journal.error}</Note>
+          <LoadFailed what={t('Jurnal')} />
         ) : (
           <DataTable
             rows={journal.data ?? []}
@@ -362,7 +358,7 @@ function GrantCard({ busy, onDone }: { busy: boolean; onDone: () => void }) {
   return (
     <SectionCard
       title={t('Rol berish')}
-      description={t('Hisobni ism, shahar yoki viloyat boʻyicha toping — email roʻyxatda koʻrsatilmaydi (`profiles`da yoʻq).')}
+      description={t('Hisobni ism, shahar yoki viloyat boʻyicha toping — email bu roʻyxatda koʻrsatilmaydi.')}
     >
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
         <div className="space-y-3">
@@ -370,7 +366,7 @@ function GrantCard({ busy, onDone }: { busy: boolean; onDone: () => void }) {
           {found.loading && !found.data ? (
             <Rows count={2} />
           ) : found.error ? (
-            <Note tone="error">{found.error}</Note>
+            <LoadFailed what={t('Hisoblar')} />
           ) : (
             <DataTable
               rows={found.data ?? []}

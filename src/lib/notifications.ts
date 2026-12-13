@@ -39,6 +39,9 @@ export interface InboxResult {
   error: string | null;
 }
 
+export const INBOX_LOAD_FAILED = "Bildirishnomalarni yuklab bo'lmadi. Sahifani yangilab ko'ring.";
+export const INBOX_ACTION_FAILED = 'Amal bajarilmadi. Qayta urinib koʻring.';
+
 /**
  * Kelishuv: `table(count)` agregati lokal shimda ishlamaydi, shuning uchun
  * o'qilmaganlar soni shu bir tanadan hisoblanadi. 60 ta — ko'z bilan
@@ -51,7 +54,10 @@ export async function fetchInbox(limit = 60): Promise<InboxResult> {
     .order('created_at', { ascending: false })
     .limit(limit);
 
-  if (error) return { items: [], unread: 0, error: error.message };
+  if (error) {
+    console.warn('[notifications:load]', error.message);
+    return { items: [], unread: 0, error: INBOX_LOAD_FAILED };
+  }
   const items = (data ?? []) as unknown as InboxItem[];
   return { items, unread: items.filter(i => !i.is_read).length, error: null };
 }
@@ -62,7 +68,8 @@ export async function markRead(id: string) {
     .update({ is_read: true, read_at: new Date().toISOString() })
     .eq('id', id)
     .eq('is_read', false);
-  return { error: error?.message ?? null };
+  if (error) console.warn('[notifications:read]', error.message);
+  return { error: error ? INBOX_ACTION_FAILED : null };
 }
 
 export async function markAllRead() {
@@ -70,13 +77,15 @@ export async function markAllRead() {
     .from('notifications')
     .update({ is_read: true, read_at: new Date().toISOString() })
     .eq('is_read', false);
-  return { error: error?.message ?? null };
+  if (error) console.warn('[notifications:read-all]', error.message);
+  return { error: error ? INBOX_ACTION_FAILED : null };
 }
 
 /** Xabarni o'chirish — RLS faqat egasiga ruxsat beradi. */
 export async function dismiss(id: string) {
   const { error } = await supabase.from('notifications').delete().eq('id', id);
-  return { error: error?.message ?? null };
+  if (error) console.warn('[notifications:dismiss]', error.message);
+  return { error: error ? INBOX_ACTION_FAILED : null };
 }
 
 export function timeAgo(iso: string): string {

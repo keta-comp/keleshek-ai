@@ -33,7 +33,7 @@ export interface MentorDirectoryResult {
 
 /** Backend sozlanmaganda soxta kishi chiqmaydi — xuddi shu matn hujjat bo'ylab ishlatiladi. */
 export const MENTORS_OFFLINE_NOTICE =
-  "Mentorlar ro'yxati backend ulanganda paydo bo'ladi — hozircha soxta kishi ko'rsatilmaydi.";
+  "Mentorlar ro'yxati hozircha bo'sh — keyinroq qayta tekshiring.";
 
 /**
  * Ommaviy katalog `mentor_directory` view'idan o'qiladi: `teacher_profiles`

@@ -248,8 +248,8 @@ export const useMentorStore = create<MentorState>((set, get) => ({
       notice: result.ok
         ? result.code === 'not_configured'
           ? result.message ?? (ctx.hasResult
-            ? tr('AI kaliti sozlanmagan — javob test natijangizdan hisoblandi.')
-            : tr('AI kaliti sozlanmagan va kasb testi yakunlanmagan — quyidagilar natija emas, taxmin.'))
+            ? tr('Bu javob test natijangizdan hisoblandi.')
+            : tr('Kasb testi yakunlanmagan — quyidagilar natija emas, taxmin.'))
           : null
         : reply.error,
       remaining: result.remaining ?? state.remaining,
@@ -291,7 +291,7 @@ export const useMentorStore = create<MentorState>((set, get) => ({
       }));
       writeLocal(get());
     } catch {
-      set({ notice: tr('Suhbat serverga yozib bo‘lmadi — xabarlar faqat shu brauzerda saqlandi.') });
+      set({ notice: tr('Suhbat tarixi saqlanmadi — xabarlar faqat shu qurilmada qoladi.') });
     }
   },
 

@@ -46,6 +46,7 @@ import {
   DataTable,
   Field,
   IconButton,
+  LoadFailed,
   Modal,
   Note,
   Pager,
@@ -61,6 +62,8 @@ import {
   shortId,
   useAction,
   useAdminLoad,
+  ACTION_FAILED,
+  logFailure,
 } from './ui';
 
 const PAGE = 25;
@@ -82,10 +85,8 @@ export default function OwnerSection({
         <Note tone="error">
           <p className="font-bold">{t('Bu konsol sizning hisobingiz uchun yopiq.')}</p>
           <p className="mt-1">
-            {t('Kerak: 1) hisobda super_admin roli boʻlsin; 2) „owner_console_accounts“ roʻyxati boʻsh boʻlsin yoki sizning id shu yerda tursin. Roʻyxatni faqat kirish huquqi bor hisob oʻzgartira oladi.')}
+            {t('Kerak: 1) hisobda super administrator roli boʻlsin; 2) kirish roʻyxati boʻsh boʻlsin yoki sizning hisobingiz shu yerda tursin. Roʻyxatni faqat kirish huquqi bor hisob oʻzgartira oladi.')}
           </p>
-          <p className="mt-2">{t('Bazada tekshirish (SQL editor, service_role):')}</p>
-          <pre className="mt-2 overflow-x-auto rounded-xl bg-gray-950 p-3 text-xs text-gray-100">{`select public.admin_can('owner_console');`}</pre>
         </Note>
         <Toolbar>
           <Button size="sm" variant="ghost" icon={RefreshCw} onClick={() => onReloadAccess?.()}>
@@ -153,14 +154,14 @@ function Console({ tick, bump, onReloadAccess }: { tick: number; bump: () => voi
       <Note tone="warn">
         <p className="font-bold">{t('Bu yerda yozilgan har bir oʻzgarish bekor qilinmaydi.')}</p>
         <p className="mt-1">
-          {t('Oʻchirish tashqi kalitlar orqali boshqa yozuvlarni ham olib ketishi mumkin (cascade). Shuning uchun avval „Qatorlar“ sonini koʻrib, keyin yozing — interfeys sizga „ha, oʻchirin“ deb iltimos qilmaydi.')}
+          {t('Oʻchirish bogʻlangan boshqa yozuvlarni ham olib ketishi mumkin. Shuning uchun avval sonini koʻrib chiqing, keyin yozing — interfeys sizga „ha, oʻchirin“ deb iltimos qilmaydi.')}
         </p>
       </Note>
 
       <div className="grid gap-5 xl:grid-cols-[320px_minmax(0,1fr)]">
         <SectionCard
           title={t('Jadvallar')}
-          description={t('RLS’dan tashqarida oʻqiladigan public jadvallari — „rows“ soni bazadan olingan haqiqiy hisob.')}
+          description={t('Har bir roʻyxatdagi son — yozuvlarning haqiqiy miqdori.')}
           actions={
             <IconButton icon={RefreshCw} label={t('Yangilash')} onClick={reload} disabled={tables.loading} />
           }
@@ -170,7 +171,7 @@ function Console({ tick, bump, onReloadAccess }: { tick: number; bump: () => voi
             {tables.loading && !tables.data ? (
               <Rows count={6} />
             ) : tables.error ? (
-              <Note tone="error">{t('Jadvallar oʻqilmadi:') + ' ' + tables.error}</Note>
+              <LoadFailed what={t('Jadvallar')} />
             ) : !list.length ? (
               <p className="rounded-2xl bg-keleshek-surface px-4 py-6 text-center text-sm text-keleshek-muted">
                 {t('Mos jadval topilmadi.')}
@@ -221,10 +222,9 @@ function Console({ tick, bump, onReloadAccess }: { tick: number; bump: () => voi
               title={table}
               description={
                 browse.data
-                  ? t('{total} qator / {cols} ustun · kalit: {pk}', {
+                  ? t('{total} qator · {cols} ustun', {
                       total: fmtNum(browse.data.total),
                       cols: columns.length,
-                      pk: pk ?? t('yoʻq'),
                     })
                   : undefined
               }
@@ -263,7 +263,7 @@ function Console({ tick, bump, onReloadAccess }: { tick: number; bump: () => voi
               </form>
 
               {browse.error ? (
-                <Note tone="error">{browse.error}</Note>
+                <LoadFailed what={t('Maʼlumotlar')} />
               ) : (
                 <div className="mt-2">
                   <DataTable<OwnerRow>
@@ -358,10 +358,11 @@ function Console({ tick, bump, onReloadAccess }: { tick: number; bump: () => voi
             if (!id) return;
             const res = await ownerSetField(table, id, field, value);
             if (res.error) {
-              action.setNotice({ tone: 'error', text: res.error });
+              logFailure('owner.field.write', res.error);
+              action.setNotice({ tone: 'error', text: t(ACTION_FAILED) });
               return;
             }
-            action.setNotice({ tone: 'good', text: t('Yozildi: {table}.{field}', { table, field }) });
+            action.setNotice({ tone: 'good', text: t('Yozuv yangilandi.') });
             setEditing(null);
             bump();
             void browse.reload();
@@ -378,10 +379,11 @@ function Console({ tick, bump, onReloadAccess }: { tick: number; bump: () => voi
           onSave={async values => {
             const res = await ownerInsertRow(table, values);
             if (res.error) {
-              action.setNotice({ tone: 'error', text: res.error });
+              logFailure('owner.row.insert', res.error);
+              action.setNotice({ tone: 'error', text: t(ACTION_FAILED) });
               return;
             }
-            action.setNotice({ tone: 'good', text: t('Qator qoʻshildi: {table}', { table }) });
+            action.setNotice({ tone: 'good', text: t('Yozuv qoʻshildi.') });
             setInserting(false);
             bump();
             void browse.reload();
@@ -393,7 +395,7 @@ function Console({ tick, bump, onReloadAccess }: { tick: number; bump: () => voi
         <ConfirmPanel
           title={t('Qatorni oʻchirish')}
           description={t(
-            '{table} jadvalidagi {id} qatori butunlay oʻchiriladi. Tashqi kalitlar orqali bogʻlangan yozuvlar ham ketishi mumkin.',
+            '{table} roʻyxatidagi {id} yozuvi butunlay oʻchiriladi. Unga bogʻlangan boshqa yozuvlar ham ketishi mumkin.',
             { table, id: deleting.id }
           )}
           word={shortId(deleting.id) === deleting.id ? deleting.id : shortId(deleting.id)}
@@ -405,7 +407,10 @@ function Console({ tick, bump, onReloadAccess }: { tick: number; bump: () => voi
                 'del',
                 async () => {
                   const res = await ownerDeleteRow(table, deleting.id);
-                  if (res.error) throw new Error(res.error);
+                  if (res.error) {
+                    logFailure('owner.row.delete', res.error);
+                    throw new Error(t(ACTION_FAILED));
+                  }
                 },
                 t('Oʻchirildi: {id}.', { id: deleting.id })
               )
@@ -528,7 +533,7 @@ function EditModal({
       <Toggle checked={asNull} onChange={setAsNull} label={t('Ustunni NULL qilish')} />
       {error && <Note tone="error">{error}</Note>}
       <Note tone="info">
-        {t('Asosiy kalit oʻzgartirilmaydi; jadvalda „updated_at“ ustuni boʻlsa, u avtomatik yangilanadi.')}
+        {t('Bogʻlovchi kalit oʻzgartirilmaydi; yangilanish vaqti avtomatik yangilanadi.')}
       </Note>
     </Modal>
   );
@@ -588,7 +593,7 @@ function InsertModal({
       </Field>
       {error && <Note tone="error">{error}</Note>}
       <Note tone="info">
-        {t('Yozilmagan ustunlar bazadagi defaultini oladi. Defaulti yoʻq va NOT NULL ustun kerak boʻlsa, baza xato bilan rad etadi.')}
+        {t('Boʻsh qoldirilgan maydonlar avtomatik toʻldiriladi. Majburiy maydon toʻldirilmasa, yozuv saqlanmaydi.')}
       </Note>
     </Modal>
   );
@@ -644,7 +649,10 @@ function AccountsCard({
         'accounts',
         async () => {
           const res = await ownerSetAccounts(ids);
-          if (res.error) throw new Error(res.error);
+          if (res.error) {
+            logFailure('owner.accounts.save', res.error);
+            throw new Error(t(ACTION_FAILED));
+          }
         },
         ids.length ? t('Roʻyxat saqlandi: {n} hisob.', { n: ids.length }) : t('Roʻyxat boʻshatildi — endi hamma super_admin kira oladi.')
       )
@@ -663,7 +671,7 @@ function AccountsCard({
       }
     >
       {accounts.error ? (
-        <Note tone="error">{accounts.error}</Note>
+        <LoadFailed what={t('Hisoblar')} />
       ) : !ids.length ? (
         <Note tone="info">{t('Hozir roʻyxat boʻsh — birinchi boʻlib saqlagan hisoblar cheklov oʻrnatadi.')}</Note>
       ) : (
@@ -736,10 +744,10 @@ function JournalCard({ tick }: { tick: number }) {
   return (
     <SectionCard
       title={t('Soʻnggi owner yozuvlari')}
-      description={t('activity_logs — konsoldagi har bir yozuv: kim, qaysi jadval, qaysi qator.')}
+      description={t('Konsoldagi har bir yozuv tarixga tushadi: kim, qaysi jadval, qaysi qator.')}
     >
       {journal.error ? (
-        <Note tone="error">{journal.error}</Note>
+        <LoadFailed what={t('Jurnal')} />
       ) : (
         <DataTable<OwnerRow>
           loading={journal.loading && !journal.data}

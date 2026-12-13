@@ -74,9 +74,9 @@ export interface AiResponse {
   remaining: number | null;
 }
 
-const OFFLINE = 'Server bilan bog‘lab bo‘lmadi. Backend sozlanmagan (.env) yoki internet yo‘q.';
+const OFFLINE = 'Internet aloqangizni tekshirib, qayta urinib ko‘ring.';
 const NOT_LOGGED_IN = 'AI bilan suhbatlashish uchun tizimga kiring.';
-const NO_BACKEND = 'Backend ulanmagan — AI funksiyasiga so‘rov yubora olmaymiz (.env’dagi Supabase kalitlari to‘ldirilmagan).';
+const NO_BACKEND = 'AI yordamchi hozircha ishga tayyor emas — birozdan so‘ng qayta urinib ko‘ring.';
 const NO_RESULT: AiResponse = {
   ok: false, text: null, report: null, source: null, configured: false,
   code: 'offline', message: null, remaining: null,
@@ -115,16 +115,17 @@ export async function requestAi(body: AiRequest): Promise<AiResponse> {
         };
       }
       if (/401|unauthor/i.test(text) || parsed.code === 'unauthorized') {
-        return { ...NO_RESULT, code: 'unauthorized', message: parsed.error || tr(NOT_LOGGED_IN) };
+        return { ...NO_RESULT, code: 'unauthorized', message: tr(NOT_LOGGED_IN) };
       }
       if (text.includes('Failed to fetch') || error.name === 'TypeError') {
         return { ...NO_RESULT, message: tr(OFFLINE) };
       }
+      console.warn('[ai:request]', text || error);
       return {
         ok: false, text: parsed.advice ?? parsed.reply ?? null, report: parsed.report ?? null,
         source: parsed.source ?? null, configured: Boolean(parsed.configured),
         code: parsed.code ?? 'provider_error',
-        message: parsed.message || text || tr('AI javob bera olmadi.'),
+        message: parsed.message || tr('AI javob bera olmadi.'),
         remaining: parsed.remaining ?? null,
       };
     }
@@ -145,7 +146,8 @@ export async function requestAi(body: AiRequest): Promise<AiResponse> {
     if (message.includes('Failed to fetch') || message.includes('fetch')) {
       return { ...NO_RESULT, message: tr(OFFLINE) };
     }
-    return { ...NO_RESULT, code: 'provider_error', message: error instanceof Error ? message : tr(OFFLINE) };
+    console.warn('[ai:request]', error);
+    return { ...NO_RESULT, code: 'provider_error', message: tr('AI javob bera olmadi.') };
   }
 }
 

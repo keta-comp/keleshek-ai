@@ -202,6 +202,7 @@ export async function introspect(stack) {
     select
       sn.nspname as src_schema,
       c.relname  as src_table,
+      con.conname as conname,
       tgt.oid::regclass::text as target,
       array_agg(sa.attname order by k.ord) as src_columns,
       array_agg(ta.attname order by k.ord) as tgt_columns
@@ -213,10 +214,11 @@ export async function introspect(stack) {
     join pg_attribute sa on sa.attrelid = con.conrelid and sa.attnum = k.srcattn
     join pg_attribute ta on ta.attrelid = con.confrelid and ta.attnum = k.tgattn
     where con.contype = 'f' and sn.nspname in ('public','auth','storage')
-    group by sn.nspname, c.relname, tgt.oid
+    group by sn.nspname, c.relname, con.conname, tgt.oid
   `);
 
   stack.relations = fks.rows.map(r => ({
+    constraint: r.conname,
     srcKey: `${r.src_schema}.${r.src_table}`,
     srcTable: r.src_table,
     srcColumns: r.src_columns,

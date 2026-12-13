@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BadgeCheck, Download, ExternalLink, RefreshCw, ShieldX, Star, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { tr } from '../../i18n';
-import { useT } from '../../i18n/hooks';
+import { useT, type TFn } from '../../i18n/hooks';
 import { ROUTES } from '../../config/routes';
 import {
   countCourseRelations,
@@ -28,6 +28,7 @@ import {
   fmtDate,
   fmtMoney,
   fmtRating,
+  LoadFailed,
   Modal,
   Note,
   Rows,
@@ -38,6 +39,8 @@ import {
   TextArea,
   useAction,
   useAdminLoad,
+  ACTION_FAILED,
+  logFailure,
 } from './ui';
 
 const STATUS_OPTIONS = [
@@ -51,6 +54,17 @@ const MODERATION_OPTIONS = [
   { value: 'approved', label: 'Tasdiqlangan' },
   { value: 'rejected', label: 'Rad etilgan' },
 ];
+
+// Mutatsiya xatosi interfeysga chiqmaydi: sabab konsolga, koʻrsatiladigan matn ACTION_FAILED.
+function act(t: TFn, action: Pick<ReturnType<typeof useAction>, 'setNotice'>, scope: string, task: () => Promise<{ error: string | null }>) {
+  return async () => {
+    const res = await task();
+    if (!res.error) return res;
+    logFailure(scope, res.error);
+    action.setNotice({ tone: 'error', text: t(ACTION_FAILED) });
+    return { error: t(ACTION_FAILED) };
+  };
+}
 
 function moderationBadge(status: string) {
   if (status === 'approved') return <Badge tone="good">{tr('tasdiqlangan')}</Badge>;
@@ -85,7 +99,7 @@ function ModerateModal({ target, onClose, onDone }: { target: NonNullable<Decisi
                 action.setNotice({ tone: 'error', text: t('Rad etish sababi oʻqituvchiga koʻrsatiladi — majburiy.') });
                 return;
               }
-              const ok = await action.run('mod', () => moderateCourse(target.course.id, target.decision, note.trim() || null), 
+              const ok = await action.run('mod', act(t, action, 'course.moderate', () => moderateCourse(target.course.id, target.decision, note.trim() || null)),
                 target.decision === 'approve' ? t('Kurs tasdiqlandi va chop etildi.') : target.decision === 'reject' ? t('Kurs rad etildi, oʻqituvchiga xabar yuborildi.') : t('Qayta tekshiruvga qoʻyildi.'));
               if (ok) onDone();
             }}
@@ -119,9 +133,7 @@ function ModerateModal({ target, onClose, onDone }: { target: NonNullable<Decisi
         />
       </Field>
       <Note tone="info">
-        {t('Tasdiq')} <code>courses.status=published</code> {t('va')} <code>moderation_status=approved</code>{' '}
-        {t('ni bir tranzaksiyada yozadi, rad etish kursni arxivga oladi — ikkalasi ham')} <code>activity_logs</code>{' '}
-        {t('ga tushadi.')}
+        {t('Tasdiqlanganda kurs nashr qilinadi, rad etishda arxivga oʻtadi — ikkalasi ham tarixga yoziladi.')}
       </Note>
     </Modal>
   );
@@ -154,7 +166,7 @@ function DeleteCourseModal({ course, onClose, onDone }: { course: AdminCourseRow
           <Badge tone="warn">{t('{n} sharh', { n: relations.data.reviews })}</Badge>
         </div>
       ) : (
-        <Note tone="error">{t('Bogʻliqliklar sanalmadi:')} {relations.error}</Note>
+        <LoadFailed what={t('Bogʻliqliklar')} />
       )}
     </ConfirmPanel>
   );
@@ -231,7 +243,7 @@ export function CoursesSection({ access }: { access: AdminAccess }) {
         {list.loading ? (
           <Rows count={5} />
         ) : list.error ? (
-          <Note tone="error">{t('Kurslar yuklanmadi:') + ' ' + list.error}</Note>
+          <LoadFailed what={t('Kurslar')} />
         ) : (
           <DataTable
             rows={rows}
@@ -364,7 +376,7 @@ export function ContentSection({ access }: { access: AdminAccess }) {
         {queue.loading ? (
           <Rows count={3} />
         ) : queue.error ? (
-          <Note tone="error">{queue.error}</Note>
+          <LoadFailed what={t('Kurslar')} />
         ) : (queue.data ?? []).length ? (
           <ul className="space-y-3">
             {(queue.data ?? []).map(c => (
@@ -392,7 +404,7 @@ export function ContentSection({ access }: { access: AdminAccess }) {
         )}
       </SectionCard>
 
-      <SectionCard title={t('Tasdiqlanmagan oʻqituvchilar')} description={t('Yangi teacher_profiles — hujjatlarini koʻrib chiqing. Tasdiqlanganda foydalanuvchiga bildirishnoma ketadi.')}>
+      <SectionCard title={t('Tasdiqlanmagan oʻqituvchilar')} description={t('Yangi oʻqituvchi soʻrovlari — hujjatlarini koʻrib chiqing. Tasdiqlanganda foydalanuvchiga bildirishnoma ketadi.')}>
         {teachers.loading ? (
           <Rows count={3} />
         ) : (teachers.data ?? []).length ? (

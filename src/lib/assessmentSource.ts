@@ -48,7 +48,10 @@ async function fromDb(): Promise<AssessmentBank> {
     .eq('is_active', true)
     .order('order_index', { ascending: true })
     .limit(400);
-  if (error) return fallback(tr("Savollar o'qilmadi ({detail}) — statik bank ishlatilmoqda.", { detail: error.message }));
+  if (error) {
+    console.warn('[assessment:bank-load]', error.message);
+    return fallback(tr("Savollar yuklanmadi — tayyor savollar ishlatilmoqda."));
+  }
   const rows = (data ?? []) as QuestionRow[];
   if (rows.length === 0) return fallback(tr("Bazada faol savol yo'q — statik bank ishlatilmoqda."));
 

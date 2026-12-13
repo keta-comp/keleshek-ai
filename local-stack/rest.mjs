@@ -92,13 +92,31 @@ function buildEmbed(stack, srcKey, srcAlias, item, depth = 0) {
     body = item.slice(idx + 1).trim();
   }
   const open = body.indexOf('(');
-  const rawName = cleanHint(open === -1 ? body : body.slice(0, open)).trim();
+  const rawNameFull = (open === -1 ? body : body.slice(0, open)).trim();
+  const rawName = cleanHint(rawNameFull).trim();
   const inner = open === -1 ? '' : body.slice(open + 1, body.lastIndexOf(')'));
   const tgtKey = resolveKey(stack, rawName);
   const label = outName ?? rawName;
 
-  const toOne = stack.relations.find(r => r.srcKey === srcKey && r.tgtKey === tgtKey);
-  const toMany = stack.relations.find(r => r.srcKey === tgtKey && r.tgtKey === srcKey);
+  // PostgREST uslubidagi yo'naltirish: `profiles!courses_teacher_id_fkey(...)`
+  // yoki `profiles!teacher_id(...)`. Ikki tashqi kalitli juftliklarda (masalan
+  // `courses.teacher_id` va `courses.moderated_by`) ishorasiz tanlash
+  // qaysidir ma'noda adashadi, shuning uchun uni hurmat qilamiz.
+  const hints = [...rawNameFull.matchAll(/!([^!,()]+)/g)]
+    .map(m => m[1].trim())
+    .filter(h => h && h !== 'inner' && h !== 'outer');
+  const pickRel = rels => {
+    if (!rels.length) return null;
+    for (const hint of hints) {
+      const byConstraint = rels.find(r => r.constraint === hint);
+      if (byConstraint) return byConstraint;
+      const byColumn = rels.find(r => r.srcColumns.includes(hint) || r.tgtColumns.includes(hint));
+      if (byColumn) return byColumn;
+    }
+    return rels[0];
+  };
+  const toOne = pickRel(stack.relations.filter(r => r.srcKey === srcKey && r.tgtKey === tgtKey));
+  const toMany = pickRel(stack.relations.filter(r => r.srcKey === tgtKey && r.tgtKey === srcKey));
   if (!toOne && !toMany) {
     throw new RestError(400, 'PGRST200', `“${srcKey}” va “${tgtKey}” o'rtasida tashqi kalit yo'q`);
   }

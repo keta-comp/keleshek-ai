@@ -337,6 +337,42 @@ export function Note({
   );
 }
 
+/**
+ * Yuklab bo'lmagan bo'lim. Xodim interfeysida ma'lumot bazasining xabar
+ * ko'rsatmalari (ustun/jadval nomlari, PostgREST kodlari) chiqmaydi —
+ * ular konsolda qoladi, foydalanuvchi esa nima bo'lganini tushunadi.
+ */
+export function LoadFailed({ what }: { what: string }) {
+  const t = useT();
+  return <Note tone="error">{t('{what} yuklanmadi. Sahifani yangilab koʻring.', { what })}</Note>;
+}
+
+/** Amal (saqlash/oʻchirish/tasdiq) yozuvining interfeysdagi matni. */
+export const ACTION_FAILED = 'Amal bajarilmadi. Qayta urinib koʻring.';
+
+/** Sabab konsolda qoladi — interfeysda jadval/ustun nomlari koʻrinmaydi. */
+export function logFailure(scope: string, reason: unknown) {
+  console.warn(`[admin:${scope}]`, reason);
+}
+
+/**
+ * Server matnlari ikki xil: bizning SQL koʻtargan ish xabari (oʻzbekcha,
+ * foydalanuvchiga kerak) va PostgREST/Postgres texnik xato (jadval, ustun,
+ * kod). Ikkinchisi interfeysga chiqmaydi — konsolga yoziladi.
+ */
+const TECHNICAL_ERROR =
+  /PGRST\d+|PostgREST|Supabase|row-level security|relation .* does not exist|column .* does not exist|violates|duplicate key|syntax error|malformed|invalid input syntax|null value in column|more than one relationship|could not|Failed to fetch|authorization|JWT|insert into|update .* set |select .* from /i;
+
+export function friendlyError(scope: string, raw: string | null | undefined, fallbackText: string): string {
+  const text = (raw ?? '').trim();
+  if (!text) return fallbackText;
+  if (TECHNICAL_ERROR.test(text)) {
+    logFailure(scope, text);
+    return fallbackText;
+  }
+  return text;
+}
+
 // ------------------------------------------------------------------------ formalar
 export function Field({
   label,
@@ -784,14 +820,15 @@ export function useAction(onDone?: () => void) {
       try {
         const result = (await task()) as { error?: string | null } | void;
         if (result && result.error) {
-          setNotice({ tone: 'error', text: result.error });
+          setNotice({ tone: 'error', text: friendlyError('action', result.error, tr(ACTION_FAILED)) });
           return false;
         }
         setNotice({ tone: 'good', text: successText ?? tr('Bajarildi.') });
         onDone?.();
         return true;
       } catch (err) {
-        setNotice({ tone: 'error', text: err instanceof Error ? err.message : String(err) });
+        const raw = err instanceof Error ? err.message : String(err);
+        setNotice({ tone: 'error', text: friendlyError('action', raw, tr(ACTION_FAILED)) });
         return false;
       } finally {
         setBusy(null);

@@ -13,7 +13,7 @@ import {
   Badge,
   Button,
   DataTable,
-  Note,
+  LoadFailed,
   Rows,
   SectionCard,
   Select,
@@ -74,7 +74,7 @@ export function ReportsSection({ access }: { access: AdminAccess }) {
       {reports.loading && !r ? (
         <Rows count={4} />
       ) : reports.error ? (
-        <Note tone="error">{t('Hisobotlar yuklanmadi:') + ' ' + reports.error}</Note>
+        <LoadFailed what={t('Hisobotlar')} />
       ) : r ? (
         <>
           <div className="grid gap-5 lg:grid-cols-2">
@@ -169,7 +169,7 @@ export function ReportsSection({ access }: { access: AdminAccess }) {
 
           <SectionCard
             title={t('AI yuklamasi')}
-            description={t('Funksiyalar boʻyicha soʻrov va token sarfi (serverda guruhlangan).')}
+            description={t('Funksiyalar boʻyicha soʻrov va token sarfi.')}
             actions={
               <Button
                 size="sm"
@@ -227,7 +227,7 @@ export function ActivitySection({ access }: { access: AdminAccess }) {
     <div className="space-y-5">
       <SectionCard
         title={t('Platforma jurnali')}
-        description={t('activity_logs — admin amallari va muhim tizim voqealari. Kim, nima, qachon.')}
+        description={t('Admin amallari va muhim voqealar tarixi: kim, nima, qachon.')}
         actions={
           <>
             <Button size="sm" variant="ghost" icon={RefreshCw} onClick={list.reload} busy={list.loading || list.reloading}>
@@ -272,7 +272,7 @@ export function ActivitySection({ access }: { access: AdminAccess }) {
         {list.loading ? (
           <Rows count={6} />
         ) : list.error ? (
-          <Note tone="error">{t('Jurnal yuklanmadi:') + ' ' + list.error}</Note>
+          <LoadFailed what={t('Jurnal')} />
         ) : (
           <DataTable
             rows={list.data ?? []}

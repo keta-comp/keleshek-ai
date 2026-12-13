@@ -33,6 +33,7 @@ import {
   fmtRange,
   fmtRating,
   IconButton,
+  LoadFailed,
   Modal,
   Note,
   NumberInput,
@@ -47,6 +48,8 @@ import {
   Toggle,
   useAction,
   useAdminLoad,
+  ACTION_FAILED,
+  logFailure,
 } from './ui';
 
 const PAGE = 20;
@@ -193,8 +196,7 @@ function UniversityEditor({
         </Field>
       </div>
       <Note tone="info">
-        {t('Tasdiqlanmagan maʼlumot foydalanuvchiga “manba tekshirilmagan” belgisi bilan koʻrsatiladi. Reyting, narx va reyting oʻrnini faqat')}{' '}
-        <code>source_url</code> {t('dagi manba tasdiqlagan qiymatga qoʻyib boring — universitetlarga qoldirilgan kurs sharhlari bu reytingga taʼsir qilmaydi.')}
+        {t('Tasdiqlanmagan maʼlumot foydalanuvchiga “manba tekshirilmagan” belgisi bilan koʻrsatiladi. Reyting, narx va reyting oʻrnini faqat manbada tasdiqlangan qiymatga qoʻyib boring — universitetlarga qoldirilgan kurs sharhlari bu reytingga taʼsir qilmaydi.')}
       </Note>
       {draft.last_verified_at && <p className="text-xs text-keleshek-muted">{t('Oxirgi tekshiruv: {date}', { date: fmtDate(draft.last_verified_at) })}</p>}
     </Modal>
@@ -272,7 +274,7 @@ export function UniversitiesSection({ access }: { access: AdminAccess }) {
         {list.loading ? (
           <Rows count={6} />
         ) : list.error ? (
-          <Note tone="error">{t('Katalog yuklanmadi:') + ' ' + list.error}</Note>
+          <LoadFailed what={t('Katalog')} />
         ) : (
           <>
             <DataTable
@@ -513,7 +515,7 @@ function ProgramsPanel({ university, canWrite, onClose }: { university: Universi
           {list.loading ? (
             <Rows count={5} />
           ) : list.error ? (
-            <Note tone="error">{t('Dasturlar yuklanmadi:') + ' ' + list.error}</Note>
+            <LoadFailed what={t('Dasturlar')} />
           ) : (
             <>
               <DataTable
@@ -641,8 +643,10 @@ function CareerEditor({
       tags: tagsText.split(',').map(s => s.trim()).filter(Boolean),
     });
     setBusy(false);
-    if (res.error) setError(res.error);
-    else onSaved();
+    if (res.error) {
+      logFailure('careers.save', res.error);
+      setError(t(ACTION_FAILED));
+    } else onSaved();
   }
 
   return (
@@ -769,7 +773,7 @@ export function CareersSection({ access }: { access: AdminAccess }) {
         {careers.loading ? (
           <Rows count={5} />
         ) : careers.error ? (
-          <Note tone="error">{t('Kasblar yuklanmadi:') + ' ' + careers.error}</Note>
+          <LoadFailed what={t('Kasblar')} />
         ) : (
           <DataTable
             rows={rows}
@@ -882,8 +886,10 @@ export function CategoriesSection({ access }: { access: AdminAccess }) {
       description: description.trim() || null,
       order_index: order ?? 0,
     });
-    if (res.error) action.setNotice({ tone: 'error', text: res.error });
-    else {
+    if (res.error) {
+      logFailure('categories.save', res.error);
+      action.setNotice({ tone: 'error', text: t(ACTION_FAILED) });
+    } else {
       setEditor(null);
       action.setNotice({ tone: 'good', text: t('Kategoriya saqlandi.') });
       cats.reload();
@@ -896,7 +902,7 @@ export function CategoriesSection({ access }: { access: AdminAccess }) {
 
       <SectionCard
         title={t('Kasb kategoriyalari')}
-        description={t('Kasblar guruhlanadi (order_index — tartib). Kasb oʻchirilmay turib kategoriyani oʻchirish mumkin: FK SET NULL bilan kasblarsiz qoladi.')}
+        description={t('Kasblar shu yerda guruhlanadi va tartib bilan turadi. Kategoriya oʻchirilsa kasblar saqlanadi — ular guruhlanmagan holatda qoladi.')}
         actions={
           <Button size="sm" icon={Plus} disabled={!access.can.category_write} onClick={() => openEditor('new')}>
             {t('Qoʻshish')}
@@ -906,7 +912,7 @@ export function CategoriesSection({ access }: { access: AdminAccess }) {
         {cats.loading ? (
           <Rows count={4} />
         ) : cats.error ? (
-          <Note tone="error">{t('Kategoriyalar yuklanmadi:') + ' ' + cats.error}</Note>
+          <LoadFailed what={t('Kategoriyalar')} />
         ) : (
           <DataTable
             rows={cats.data ?? []}

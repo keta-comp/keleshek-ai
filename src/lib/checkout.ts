@@ -153,10 +153,13 @@ export async function startCoursePurchase(courseId: string): Promise<PurchaseRes
     // bloklangan) sessiya. Bunday holda ham foydalanuvchidan kirish soʻraladi:
     // xatoning SQL matni interfeysda chiqmaydi.
     const authIssue = /kirilmagan|faqat tizimga|user_id_fkey|foreign key/i.test(error.message);
+    console.warn('[checkout:purchase]', error.message);
     return {
       ok: false,
       kind: authIssue ? 'auth_required' : 'failed',
-      detail: error.message,
+      detail: authIssue
+        ? tr('Davom etish uchun tizimga qaytadan kiring.')
+        : tr("Sotib olish so'rovi yuborilmadi. Birozdan so'ng qayta urinib ko'ring."),
     };
   }
 

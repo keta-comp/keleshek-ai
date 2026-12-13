@@ -90,7 +90,6 @@ export const sharedUi: Record<string, string> = {
     'Например: Академия государственного управления при Кабинете Министров',
   'Masalan: O\'zbek, Rus, Ingliz': 'Например: Узбекский, русский, английский',
   'Masalan: 120000': 'Например: 120000',
-  "CSV": "CSV",
   "Sertifikat": "Сертификат",
   "Tekshirish": "Проверка",
   "Chop etish / PDF": "Печать / PDF",
@@ -108,4 +107,38 @@ export const sharedUi: Record<string, string> = {
   'Ma\'lumotlar yuklanmoqda...': 'Данные загружаются…',
   "Keyinroq qayta urinib ko'ring.": 'Попробуйте ещё раз позже.',
   "Ma'lumotni saqlab bo'lmadi": 'Не удалось сохранить данные',
+  "O'zgarishlarni saqlab bo'lmadi. Qayta urinib ko'ring.": 'Не удалось сохранить изменения. Повторите попытку.',
+  "Video yuklab bo'lmadi. Fayl formati yoki hajmini tekshirib, qayta urinib ko'ring.":
+    'Не удалось загрузить видео. Проверьте формат или размер файла и повторите попытку.',
+  "So'rov yuborilmadi. Birozdan so'ng qayta urinib ko'ring.": 'Заявка не отправлена. Повторите попытку через минуту.',
+  "Profilni yuklab bo'lmadi. Sahifani yangilab ko'ring.": 'Не удалось загрузить профиль. Обновите страницу.',
+  "Saqlanmadi. Ma'lumotlarni tekshirib, qayta urinib ko'ring.": 'Не сохранено. Проверьте данные и повторите попытку.',
+
+  // Тексты ошибок (AI, вход, наставники, переписка)
+  "Internet aloqangizni tekshirib, qayta urinib ko'ring.": 'Проверьте подключение к интернету и повторите попытку.',
+  "AI yordamchi hozircha ishga tayyor emas — birozdan so'ng qayta urinib ko'ring.":
+    'AI-помощник пока не готов — повторите попытку через минуту.',
+  'Bu javob test natijangizdan hisoblandi.': 'Этот ответ рассчитан по результатам вашего теста.',
+  'Kasb testi yakunlanmagan — quyidagilar natija emas, taxmin.':
+    'Профориентационный тест не завершён — ниже предположение, а не результат.',
+  'Suhbat tarixi saqlanmadi — xabarlar faqat shu qurilmada qoladi.':
+    'История переписки не сохранилась — сообщения остались только на этом устройстве.',
+  "Server bilan bog'lab bo'lmadi. Internet aloqangizni tekshirib, qayta urinib ko'ring.":
+    'Не удалось связаться с сервером. Проверьте подключение к интернету и повторите попытку.',
+  "Mentorlar ro'yxati hozircha bo'sh — keyinroq qayta tekshiring.":
+    'Список наставников пока пуст — проверьте позже.',
+  "Bir xatolik bo'ldi. Qayta urinib ko'ring.": 'Произошла ошибка. Повторите попытку.',
+  "Bildirishnomalarni yuklab bo'lmadi. Sahifani yangilab ko'ring.":
+    'Не удалось загрузить уведомления. Обновите страницу.',
+
+  // --- yangi: texnik matn orniga tushinarli kórinis
+  "Savollar yuklanmadi — tayyor savollar ishlatilmoqda.": "Не удалось загрузить вопросы — используется подготовленный набор.",
+  "Davom etish uchun tizimga qaytadan kiring.": "Войдите заново, чтобы продолжить.",
+  "Sotib olish so'rovi yuborilmadi. Birozdan so'ng qayta urinib ko'ring.": "Запрос на покупку не отправлен. Повторите попытку через минуту.",
+  "Server bilan bog'lanib bo'lmadi": "Не удалось связаться с сервером",
+  "Panel ruxsatingizni serverdan tekshiradi. Javob kelmadi — internet aloqangizni tekshirib, qayta urinib ko'ring. Bu holatda ma'lumot ko'rsatilmaydi.": "Панель проверяет ваше право на сервере. Ответа нет — проверьте подключение к интернету и повторите. В таком состоянии данные не показываются.",
+  "“{label}” bo'limidagi amallar server tomonida tekshiriladi — ruxsatsiz yozuv saqlanmaydi.": "Действия в разделе «{label}» проверяются на сервере — запись без права не сохраняется.",
+  "Hisobingizda administrator ruxsati yo'q. Tugmalarni yashirish huquq o'rnini bosmaydi — bu sahifa va undagi so'rovlar sizga bo'sh qaytadi.": "У вашего аккаунта нет права администратора. Скрытие кнопок не заменяет право — эта страница и её запросы возвращаются вам пустыми.",
+  "Platforma holati, moderatsiya va boshqaruv bo'limlari.": "Разделы состояния платформы, модерации и управления.",
+  "“{label}” bo'limidagi o'zgarishlar platformaga darhol ta'sir qiladi — e'tibor bilan tahrirlang.": "Изменения в разделе «{label}» сразу влияют на платформу — редактируйте осторожно.",
 };

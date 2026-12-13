@@ -27,6 +27,7 @@ import {
   DataTable,
   Field,
   IconButton,
+  LoadFailed,
   Modal,
   Note,
   Rows,
@@ -41,6 +42,8 @@ import {
   shortId,
   useAction,
   useAdminLoad,
+  ACTION_FAILED,
+  logFailure,
 } from './ui';
 
 // ------------------------------------------------------------------ sozlamalar yadrosi
@@ -49,14 +52,6 @@ import {
  * Edge Function environment oʻzgarchilarida saqlanadi (`admin_set_setting`
  * maxfiy koʻrinishdagi qiymatlarni rad etadi).
  */
-const SECRET_ENV = [
-  { name: 'GEMINI_API_KEY', purpose: 'AI Mentor va karyera tahlili (ai-career-advice)' },
-  { name: 'OPENAI_API_KEY', purpose: 'Ixtiyoriy — provayder “openai” boʻlganda' },
-  { name: 'AI_MODEL', purpose: 'Model nomi muhitda belgilansa, bazadagi sozlamadan ustun boʻladi' },
-  { name: 'SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY', purpose: 'Edge Functionʼning baza bilan ishlashi uchun' },
-  { name: 'SITE_ORIGIN', purpose: 'CORS — faqat shu domenden ruxsat etilgan soʻrovlar' },
-];
-
 const AI_KEYS: { key: string; label: string; kind: 'text' | 'number' | 'bool'; hint: string }[] = [
   { key: 'ai.provider', label: 'Provayder', kind: 'text', hint: 'gemini yoki openai' },
   { key: 'ai.model', label: 'Model', kind: 'text', hint: 'masalan gemini-2.0-flash' },
@@ -172,12 +167,9 @@ function AiSettingsCard({ access, settings, onSaved }: { access: AdminAccess; se
       {action.notice && <Note tone={action.notice.tone === 'good' ? 'good' : 'error'}>{action.notice.text}</Note>}
       <div className="grid gap-4 sm:grid-cols-2">{AI_KEYS.map(field)}</div>
       <Note tone="warn">
-        <p className="font-semibold">{t('API kalitlari bazada saqlanmaydi.')}</p>
+        <p className="font-semibold">{t('API kalitlari bu yerda saqlanmaydi.')}</p>
         <p>
-          {t('Ularni faqat Edge Function muhitiga oʻrnating:')}{' '}
-          <code>supabase secrets set GEMINI_API_KEY=…</code> {t('(yoki lokal stackda')}{' '}
-          <code>local-stack/.env</code>). <code>admin_set_setting</code>{' '}
-          {t('maxfiy koʻrinishdagi qiymatlarni rad etadi — bu himoya kasddan tashqari yozib qoʻyishning oldini oladi.')}
+          {t('Ularni faqat server muhitiga oʻrnating. Shu maydonga maxfiy koʻrinishdagi qiymat yozib qoʻyish rad etiladi — bu tasodifan ochib qoʻyishning oldini oladi.')}
         </p>
       </Note>
     </div>
@@ -210,7 +202,7 @@ export function AiSection({ access }: { access: AdminAccess }) {
     <div className="space-y-5">
       <SectionCard
         title={t('AI provayder sozlamalari')}
-        description={t('Edge Function bazadan oʻqiydi; oʻzgarish keyingi soʻrovdan kuchga kiradi.')}
+        description={t('Oʻzgarish keyingi soʻrovdan boshlab kuchga kiradi.')}
         actions={
           <Button size="sm" variant="ghost" icon={RefreshCw} onClick={settings.reload} busy={settings.loading || settings.reloading}>
             {t('Yangilash')}
@@ -220,26 +212,15 @@ export function AiSection({ access }: { access: AdminAccess }) {
         {settings.loading ? (
           <Rows count={2} />
         ) : settings.error ? (
-          <Note tone="error">{t('Sozlamalar yuklanmadi:') + ' ' + settings.error}</Note>
+          <LoadFailed what={t('Sozlamalar')} />
         ) : (
           <AiSettingsCard access={access} settings={settings.data ?? []} onSaved={settings.reload} />
         )}
       </SectionCard>
 
-      <SectionCard title={t('Talab qilinadigan muhit oʻzgarchilari')} description={t('Kalitlar boʻlmasa funksiya “unconfigured” holatini qaytaradi va baza jurnaliga yoziladi.')}>
-        <ul className="space-y-2 text-sm">
-          {SECRET_ENV.map(e => (
-            <li key={e.name} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <code className="rounded-lg bg-keleshek-surface px-2 py-1 font-semibold text-keleshek-purple-dark">{e.name}</code>
-              <span className="text-keleshek-muted">{t(e.purpose)}</span>
-            </li>
-          ))}
-        </ul>
-      </SectionCard>
-
       <SectionCard
         title={t('AI ishlatish monitoringi')}
-        description={t('Soʻnggi {n} ta yozuv (30 kun oraligʻida). Umumiy statistika admin_stats funksiyasida hisoblanadi.', { n: rows.length })}
+        description={t('Soʻnggi {n} ta yozuv (30 kun oraligʻida).', { n: rows.length })}
         actions={
           <>
             <Button size="sm" variant="ghost" icon={RefreshCw} onClick={usage.reload} busy={usage.loading || usage.reloading}>
@@ -256,7 +237,7 @@ export function AiSection({ access }: { access: AdminAccess }) {
                   rows.map(r => ({
                     id: r.id,
                     vaqt: r.created_at,
-                    funksiya: r.function_name,
+                    xizmat: r.function_name,
                     model: r.model ?? '',
                     holat: r.status,
                     xato_kodi: r.error_code ?? '',
@@ -277,7 +258,7 @@ export function AiSection({ access }: { access: AdminAccess }) {
         {usage.loading ? (
           <Rows count={4} />
         ) : usage.error ? (
-          <Note tone="error">{t('Jurnal yuklanmadi:') + ' ' + usage.error}</Note>
+          <LoadFailed what={t('Jurnal')} />
         ) : (
           <>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -295,7 +276,7 @@ export function AiSection({ access }: { access: AdminAccess }) {
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <Badge tone="neutral">{t('oʻrtacha kechikish:')} {summary.avgLatency !== null ? `${summary.avgLatency} ms` : '—'}</Badge>
-              {summary.unconfigured > 0 && <Badge tone="warn">{t('{n} ta sozlama tekshiruvi rad etilgan', { n: summary.unconfigured })}</Badge>}
+              {summary.unconfigured > 0 && <Badge tone="warn">{t('{n} ta soʻrovda AI kaliti sozlanmagan edi', { n: summary.unconfigured })}</Badge>}
               {!rows.length && <Badge tone="neutral">{t('jurnal boʻsh')}</Badge>}
             </div>
             <DataTable
@@ -328,9 +309,7 @@ export function AiSection({ access }: { access: AdminAccess }) {
       <div className="flex items-center gap-2 text-keleshek-muted">
         <BrainCircuit size={16} />
         <p className="text-xs">
-          Rate limit <code>ai.daily_limit</code> {t('va')} <code>ai_rate_limit_remaining()</code>{' '}
-          {t('orqali hisoblanadi — limitdan chiqish foydalanuvchiga 429 sifatida qaytadi va jurnalga')} <code>rate_limited</code>{' '}
-          {t('deb yoziladi.')}
+          {t('Kunlik limit sozlamadan olinadi — limitdan chiqqanda foydalanuvchiga xabar beriladi va holat jurnalga yoziladi.')}
         </p>
       </div>
     </div>
@@ -421,7 +400,7 @@ export function PaymentsSection({ access }: { access: AdminAccess }) {
 
       <SectionCard
         title={t('Toʻlovlar')}
-        description={t('Holatni faqat admin oʻzgartiradi; qayd jurnalga va kurs qaydnomasiga (payment_status) sinxronlanadi.')}
+        description={t('Holatni faqat admin oʻzgartiradi; qayd jurnalga va kurs qaydnomasiga ham yoziladi.')}
         actions={
           <>
             <Button size="sm" variant="ghost" icon={RefreshCw} onClick={() => { list.reload(); totals.reload(); }} busy={list.loading || list.reloading}>
@@ -466,7 +445,7 @@ export function PaymentsSection({ access }: { access: AdminAccess }) {
         {list.loading ? (
           <Rows count={5} />
         ) : list.error ? (
-          <Note tone="error">{t('Toʻlovlar yuklanmadi:') + ' ' + list.error}</Note>
+          <LoadFailed what={t('Toʻlovlar')} />
         ) : (
           <DataTable
             rows={list.data ?? []}
@@ -526,9 +505,7 @@ export function PaymentsSection({ access }: { access: AdminAccess }) {
       <Note tone="warn">
         <p className="font-semibold">{t('Soxta tushum yaratmang.')} </p>
         <p>
-          {t('Provayder IDʼsiz “captured” faqat')} <code>provider=manual</code>{' '}
-          {t('yozuvlarda ruxsat etiladi (server tekshiruvi). Real integratsiya ishga tushguncha barcha toʻlovlar')}{' '}
-          <code>is_test=true</code> {t('qoladi va moliyaviy xulosada alohida koʻrsatiladi.')}
+          {t('Provayder identifikatorisiz “toʻlangan” holat faqat qoʻlda kiritilgan yozuvlarda ruxsat etiladi (server tekshiruvi). Real integratsiya ishga tushguncha barcha toʻlovlar test belgisi bilan qoladi va moliyaviy xulosada alohida koʻrsatiladi.')}
         </p>
       </Note>
 
@@ -562,12 +539,11 @@ export function PaymentsSection({ access }: { access: AdminAccess }) {
             <Select value={nextStatus} onChange={setNextStatus} options={statusOptions} />
           </Field>
           <Field label={t('Izoh / sabab')}>
-            <TextArea value={note} onChange={setNote} rows={2} placeholder={t('Masalan: payme webhook tasdigʻi, order_id=…')} />
+            <TextArea value={note} onChange={setNote} rows={2} placeholder={t('Masalan: toʻlov tizimi tasdigʻi, raqami…')} />
           </Field>
           {nextStatus === 'captured' && !target.provider_payment_id && target.provider !== 'manual' && (
             <Note tone="error">
-              {t('Bu yozuvda provayder ID yoʻq — server')} <code>captured</code> {t('holatini rad etadi. Avval')}
-              <code> provider_payment_id</code> {t('kiriting yoki provayderni')} <code>manual</code> {t('qiling.')}
+              {t('Bu yozuvda provayder identifikatori yoʻq — server “toʻlangan” holatini rad etadi. Avval provayder raqamini kiriting yoki provayderni “qoʻlda” deb belgilang.')}
             </Note>
           )}
         </Modal>
@@ -619,7 +595,8 @@ export function NotificationsSection({ access }: { access: AdminAccess }) {
     const res = await sendAnnouncement(title.trim(), body.trim(), scope);
     setSending(false);
     if (res.error) {
-      action.setNotice({ tone: 'error', text: res.error });
+      logFailure('announcement.send', res.error);
+      action.setNotice({ tone: 'error', text: t(ACTION_FAILED) });
       return;
     }
     setSentCount(res.data?.sent ?? 0);
@@ -675,7 +652,7 @@ export function NotificationsSection({ access }: { access: AdminAccess }) {
           </div>
         </SectionCard>
 
-        <SectionCard title={t('30 kundagi xabarlar')} description={t('notifications jadvali boʻyicha haqiqiy taqsimot.')}>
+        <SectionCard title={t('30 kundagi xabarlar')} description={t('Yuborilgan xabarlarning haqiqiy taqsimoti.')}>
           {stats.loading ? (
             <Rows count={3} />
           ) : stats.data?.length ? (
@@ -688,7 +665,7 @@ export function NotificationsSection({ access }: { access: AdminAccess }) {
 
       <SectionCard
         title={t('Yuborilgan bildirishnomalar')}
-        description={t('Admin READ policy qoʻshilgani uchun butun platforma xabarlari koʻrinadi.')}
+        description={t('Admin sifatida butun platforma xabarlari koʻrinadi.')}
         actions={
           <Button size="sm" variant="ghost" icon={RefreshCw} onClick={() => { list.reload(); stats.reload(); }} busy={list.loading || list.reloading}>
             {t('Yangilash')}
@@ -699,7 +676,7 @@ export function NotificationsSection({ access }: { access: AdminAccess }) {
         {list.loading ? (
           <Rows count={5} />
         ) : list.error ? (
-          <Note tone="error">{list.error}</Note>
+          <LoadFailed what={t('Bildirishnomalar')} />
         ) : (
           <DataTable
             rows={list.data ?? []}
@@ -845,7 +822,7 @@ export function SettingsSection({ access }: { access: AdminAccess }) {
 
   return (
     <div className="space-y-5">
-      <SectionCard title={t('Ruxsat matritsasi')} description={t('Manba: supabase/migrations/20261210200000_admin_backend.sql — admin_can(). Ushbu jadval shu funksiyadagi roʻyxatni qaytaradi; amalda esa har bir soʻrov serverda qayta tekshiriladi.')}>
+      <SectionCard title={t('Ruxsat matritsasi')} description={t('Bu jadval serverdagi ruxsat roʻyxatini koʻrsatadi; har bir soʻrov amalda qayta tekshiriladi.')}>
         <DataTable
           rows={MATRIX}
           keyOf={m => m.action}
@@ -871,16 +848,13 @@ export function SettingsSection({ access }: { access: AdminAccess }) {
           ]}
         />
         <p className="mt-3 text-xs text-keleshek-muted">
-          {t('Rol brauzerdagi')} <code>profile.role</code>{t('dan emas, serverdagi')} <code>admin_can()</code>{' '}
-          {t('javobidan olinadi. Shuning uchun bu panelni ochish uchun')} <code>user_roles</code>{' '}
-          {t('da admin yozuvi boʻlishi kerak — lokal stackda buni')}{' '}
-          <code>node local-stack/cli.mjs admin &lt;email&gt; &lt;parol&gt;</code> {t('bajaradi.')}.
+          {t('Rol brauzerdagi belgidan emas, server javobidan olinadi — shuning uchun bu panel faqat ruxsati bor hisobda ochiladi.')}
         </p>
       </SectionCard>
 
       <SectionCard
         title={t('Platforma sozlamalari')}
-        description={t('platform_settings — oʻrinbosar qiymatlar ({value: …}) koʻrinishida saqlanadi.')}
+        description={t('Qiymatlar oʻrinbosar koʻrinishida ({value: …}) saqlanadi.')}
         actions={
           <Button size="sm" variant="ghost" icon={RefreshCw} onClick={settings.reload} busy={settings.loading || settings.reloading}>
             {t('Yangilash')}
@@ -890,7 +864,7 @@ export function SettingsSection({ access }: { access: AdminAccess }) {
         {settings.loading ? (
           <Rows count={3} />
         ) : settings.error ? (
-          <Note tone="error">{settings.error}</Note>
+          <LoadFailed what={t('Sozlamalar')} />
         ) : rows.length ? (
           <div className="space-y-3">
             {rows.map(r => (
@@ -900,26 +874,11 @@ export function SettingsSection({ access }: { access: AdminAccess }) {
         ) : (
           <Note tone="warn">
             <p className="flex items-center gap-2">
-              <Settings2 size={16} /> <code>platform_settings</code> {t('boʻsh — Faza 2.5 migratsiyasini qoʻllang.')}
+              <Settings2 size={16} /> {t('Sozlamalar hali kiritilmagan.')}
             </p>
           </Note>
         )}
       </SectionCard>
-
-      <Note tone="info">
-        <p className="font-semibold">{t('Muhit oʻzgarchilari (bazaga emas, server sozlamasiga kiradi)')}</p>
-        <ul className="mt-1 space-y-1 text-sm">
-          {SECRET_ENV.map(e => (
-            <li key={e.name}>
-              <code>{e.name}</code> — {t(e.purpose)}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 text-sm">
-          {t('Frontend uchun:')} <code>VITE_SUPABASE_URL</code>, <code>VITE_SUPABASE_ANON_KEY</code>.{' '}
-          {t('Anon kalit RLS ostida ishlaydi, service_role kaliti brauzerga tushmaydi.')}
-        </p>
-      </Note>
     </div>
   );
 }

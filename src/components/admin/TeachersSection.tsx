@@ -18,6 +18,7 @@ import {
   fmtDate,
   fmtMoney,
   fmtRating,
+  LoadFailed,
   Modal,
   Note,
   Rows,
@@ -81,7 +82,7 @@ export function TeachersSection({ access }: { access: AdminAccess }) {
 
       <SectionCard
         title={t('Oʻqituvchilar va mutaxassislar')}
-        description={t('teacher_profiles — tajriba, daraja va tasdiq holati. Kurslarning oʻzi «Kurslar» boʻlimida boshqariladi.')}
+        description={t('Tajriba, daraja va tasdiq holati shu yerda. Kurslarning oʻzi «Kurslar» boʻlimida boshqariladi.')}
         actions={
           <>
             <Button size="sm" variant="ghost" icon={RefreshCw} onClick={list.reload} busy={list.loading || list.reloading}>
@@ -133,7 +134,7 @@ export function TeachersSection({ access }: { access: AdminAccess }) {
         {list.loading ? (
           <Rows count={5} />
         ) : list.error ? (
-          <Note tone="error">{t('Profillar yuklanmadi:')} {list.error}</Note>
+          <LoadFailed what={t('Profillar')} />
         ) : (
           <DataTable
             rows={rows}
@@ -255,9 +256,7 @@ export function TeachersSection({ access }: { access: AdminAccess }) {
             />
           </Field>
           <Note tone="info">
-            {t('Tasdiq natijasi faqat')} <code>teacher_profiles.is_verified</code>{' '}
-            {t('ustuniga yoziladi va foydalanuvchiga xabar beriladi; jurnal')} <code>activity_logs</code>
-            {t('ga tushadi.')}
+            {t('Tasdiq natijasi faqat profil holatiga yoziladi va foydalanuvchiga xabar beriladi; amal tarixga tushadi.')}
           </Note>
         </Modal>
       )}

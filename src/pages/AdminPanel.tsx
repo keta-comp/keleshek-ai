@@ -132,14 +132,10 @@ export default function AdminPanel() {
     return (
       <Shell>
         <Card className="p-8">
-          <h1 className="font-display text-xl font-extrabold">{t('Maʼlumotlar bazasiga ulanib boʻlmadi')}</h1>
+          <h1 className="font-display text-xl font-extrabold">{t('Server bilan bogʻlanib boʻlmadi')}</h1>
           <p className="mt-2 max-w-2xl text-sm text-keleshek-muted">
-            {t('Panel serverdagi haqiqiy ruxsatlarni soʻraydi (`admin_can`). Soʻrov javobsiz qoldi, shuning uchun bu yerda hech qanday maʼlumot koʻrsatilmayapti — taxminiy statistika chizishdan koʻra bu holda qolish toʻgʻri.')}
+            {t('Panel ruxsatingizni serverdan tekshiradi. Javob kelmadi — internet aloqangizni tekshirib, qayta urinib koʻring. Bu holatda maʼlumot koʻrsatilmaydi.')}
           </p>
-          <div className="mt-5 rounded-2xl bg-gray-950 p-4 font-mono text-xs text-gray-100">
-            <p className="text-gray-400">{t('# lokal stackni yoqish')}</p>
-            <p>node local-stack/cli.mjs start</p>
-          </div>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Button icon={RefreshCw} onClick={() => setTick(x => x + 1)}>
               {t('Qayta urinish')}
@@ -160,7 +156,7 @@ export default function AdminPanel() {
           <Badge tone="bad">{t('Ruxsat yoʻq')}</Badge>
           <h1 className="mt-3 font-display text-xl font-extrabold">{t('Bu sahifa administratorlar uchun')}</h1>
           <p className="mt-2 max-w-2xl text-sm text-keleshek-muted">
-            {t('Server hisobingizda admin ruxsati yoʻqligini aytdi. Menyu yoki tugmalar yashirinishi yetarli emas — har bir administrator amali bazada tekshiriladi, shuning uchun bu sahifa ham, undagi soʻrovlar ham sizga boʻsh qaytadi.')}
+            {t('Hisobingizda administrator ruxsati yoʻq. Tugmalarni yashirish huquq oʻrnini bosmaydi — bu sahifa va undagi soʻrovlar sizga boʻsh qaytadi.')}
           </p>
           <div className="mt-5">
             <Link to={ROUTES.dashboard} className="text-sm font-semibold text-keleshek-purple-dark hover:underline">
@@ -185,7 +181,7 @@ export default function AdminPanel() {
             </Badge>
           </div>
           <p className="mt-1 text-sm text-keleshek-muted">
-            {t('Koʻrsatkichlar bazadan olinadi. Yozish huquqlari server tomonida cheklangan.')}
+            {t('Platforma holati, moderatsiya va boshqaruv boʻlimlari.')}
           </p>
         </div>
         <Button variant="ghost" icon={RefreshCw} onClick={() => setTick(x => x + 1)}>
@@ -277,9 +273,9 @@ export default function AdminPanel() {
 
       <footer className="mt-10 border-t border-keleshek-border pt-5">
         <Note>
-          {t('“{label}” boʻlimidagi yozuvlar bazada', { label: t(active.label) })}{' '}
-          <code className="text-xs">{guardOf(tabKey)}</code>{' '}
-          {t('orqali tekshiriladi. UI gating yozilmasa ham, huquqsiz soʻrov serverda rad etiladi.')}
+          {t('“{label}” boʻlimidagi oʻzgarishlar platformaga darhol taʼsir qiladi — eʼtibor bilan tahrirlang.', {
+            label: t(active.label),
+          })}
         </Note>
       </footer>
     </div>
@@ -380,39 +376,6 @@ function Whoami() {
       </div>
     </div>
   );
-}
-
-/** Bu boʻlim yozuvlarini bazada qaysi tekshiruv himoya qiladi. */
-function guardOf(tab: string): string {
-  switch (tab) {
-    case 'students':
-    case 'users':
-      return "require_admin('user_activate')";
-    case 'teachers':
-    case 'courses':
-      return "require_admin('moderate_course')";
-    case 'content':
-      return "require_admin('moderate_course') / ('review_moderate')";
-    case 'universities':
-    case 'careers':
-    case 'categories':
-    case 'questions':
-      return "jadval siyosati: is_admin()";
-    case 'payments':
-      return "require_admin('payment_verify')";
-    case 'ai':
-      return "require_admin('ai_settings')";
-    case 'notifications':
-      return "require_admin('announce')";
-    case 'settings':
-      return "require_admin('settings_write')";
-    case 'super':
-      return "require_admin('role_manage')";
-    case 'owner':
-      return "require_admin('owner_console')";
-    default:
-      return "require_admin('view')";
-  }
 }
 
 function Shell({ children }: { children: React.ReactNode }) {

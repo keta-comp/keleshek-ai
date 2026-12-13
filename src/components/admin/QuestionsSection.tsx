@@ -21,6 +21,7 @@ import {
   DataTable,
   Field,
   IconButton,
+  LoadFailed,
   Modal,
   Note,
   NumberInput,
@@ -34,6 +35,8 @@ import {
   fmtNum,
   useAction,
   useAdminLoad,
+  ACTION_FAILED,
+  logFailure,
 } from './ui';
 
 const CATEGORIES = ['interests', 'school_subjects', 'skills', 'work_style', 'goals', 'personality'];
@@ -88,7 +91,7 @@ function OptionRowForm({
   return (
     <div className="space-y-3 rounded-3xl border border-keleshek-border bg-keleshek-surface p-4">
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t('value_key (javob kodi)')}>
+        <Field label={t('Javob kodi')}>
           <TextInput value={local.value_key} disabled={disabled} onChange={v => set('value_key', v)} />
         </Field>
         <Field label={t('Koʻrinadigan matn')}>
@@ -232,7 +235,10 @@ function QuestionEditor({
     async () => {
       if (isNew) return { data: [], error: null };
       const res = await listOptions([question.id]);
-      if (res.error) return { data: null, error: res.error };
+      if (res.error) {
+        logFailure('options.load', res.error);
+        return { data: null, error: res.error };
+      }
       return {
         data: (res.data ?? []).map(o => ({
           ...o,
@@ -264,7 +270,7 @@ function QuestionEditor({
       return;
     }
     if (draft.order_index === undefined || draft.order_index === null) {
-      setError(t('order_index — savol tartibi.'));
+      setError(t('Tartib soni kerak.'));
       return;
     }
     let scale = draft.scale_config ?? null;
@@ -273,7 +279,7 @@ function QuestionEditor({
         scale = JSON.parse(scaleText) as Record<string, unknown>;
         setScaleError(null);
       } catch {
-        setScaleError(t('scale_config — toʻgʻri JSON kiriting.'));
+        setScaleError(t('Masshtab sozlamasi — toʻgʻri JSON kiriting.'));
         return;
       }
     }
@@ -282,11 +288,11 @@ function QuestionEditor({
       try {
         branch = parseConditions(JSON.parse(branchText) as unknown) ?? null;
       } catch {
-        setBranchError(t('show_if — massiv JSON boʻlishi kerak.'));
+        setBranchError(t('Koʻrinish sharti — massiv JSON boʻlishi kerak.'));
         return;
       }
       if (!branch) {
-        setBranchError(t('show_if — [{"when":"INT-07","options":["coding"]}] koʻrinishida yozing.'));
+        setBranchError(t('Koʻrinish sharti: [{"when":"INT-05","options":["coding"]}] koʻrinishida yozing.'));
         return;
       }
       const ownCode = isNew ? '' : question.code.toUpperCase();
@@ -312,8 +318,10 @@ function QuestionEditor({
       prompt: draft.prompt.trim(),
     } as Partial<QuestionRow> & { id?: string });
     setBusy(false);
-    if (res.error) setError(res.error);
-    else onSaved();
+    if (res.error) {
+      logFailure('questions.save', res.error);
+      setError(t(ACTION_FAILED));
+    } else onSaved();
   }
 
   return (
@@ -350,7 +358,7 @@ function QuestionEditor({
         <Field label={t('Turi')}>
           <Select value={draft.question_type ?? 'single_select'} onChange={v => set('question_type', v)} options={TYPES.map(o => ({ value: o.value, label: t(o.label) }))} />
         </Field>
-        <Field label={t('Tartib (order_index) *')}>
+        <Field label={t('Tartib *')}>
           <NumberInput value={draft.order_index ?? null} onChange={v => set('order_index', v ?? 0)} min={0} />
         </Field>
         <Field label={t('Kamida variantlar soni')}>
@@ -359,15 +367,15 @@ function QuestionEditor({
         <Field label={t('Eng koʻp variantlar soni')} hint={t('Boʻsh — cheksiz.')}>
           <NumberInput value={draft.max_select ?? null} onChange={v => set('max_select', v)} min={0} />
         </Field>
-        <Field label="engine_version" hint={t('Scoring versiyasi — natijalar shu belgi bilan saqlanadi.')}>
+        <Field label={t('Scoring versiyasi')} hint={t('Natijalar shu belgi bilan saqlanadi.')}>
           <TextInput value={draft.engine_version ?? ''} onChange={v => set('engine_version', v)} />
         </Field>
-        <Field label="scale_config (JSON)" hint={'slider ' + t('turi uchun:') + ' {"min":0,"max":10}'} className="sm:col-span-2">
+        <Field label={t('Masshtab sozlamasi (JSON)')} hint={'slider ' + t('turi uchun:') + ' {"min":0,"max":10}'} className="sm:col-span-2">
           <TextInput value={scaleText} onChange={setScaleText} placeholder="{}" />
           {scaleError && <span className="mt-1 block text-xs font-semibold text-red-600">{scaleError}</span>}
         </Field>
         <Field
-          label="show_if (JSON)"
+          label={t('Koʻrinish sharti (JSON)')}
           hint={t('Boʻsh qoldirilsa savol har doim koʻrinadi; toʻldirilsa faqat shu javoblardan keyin ochiladi.')}
           className="sm:col-span-2"
         >
@@ -442,7 +450,7 @@ export function QuestionsSection({ access }: { access: AdminAccess }) {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(list.data ?? []).length === 0 && !list.loading ? (
-          <Note tone="warn">{t('Bazada savollar yoʻq — `supabase/seed.sql` yoki Faza 3 seedini qoʻllang.')}</Note>
+          <Note tone="warn">{t('Savollar hali kiritilmagan «Test savollari» roʻyxatiga — ularni shu yerdan qoʻshing.')}</Note>
         ) : (
           CATEGORIES.map(c => (
             <button
@@ -478,12 +486,10 @@ export function QuestionsSection({ access }: { access: AdminAccess }) {
       >
         <Note>
           <p>
-            {t('Bu jadval — testning joriy banki.')} <code>Test.tsx</code>{' '}
-            {t('savollarni shu yerdan oʻqiydi: matn, tartib va variantlar tahriri oʻquvchiga darhol yetib boradi.')}
+            {t('Bu roʻyxat — testning joriy savollar banki: matn, tartib va variantlar tahriri oʻquvchiga darhol yetib boradi.')}
           </p>
           <p>
-            {t('Ogʻirlikni oʻzgartirsangiz yoki savolni oʻchirsangiz ballar ham oʻzgaradi — javoblar shu bank boʻyicha baholanadi.')}{' '}
-            <code>npm run verify:bank</code> {t('bazadagi bankni kod ichidagi statik bank bilan solishtiradi: baza toʻliq boʻlmasa ilova statik bankka qaytadi va oʻquvchi boshqa natija oladi.')}
+            {t('Ogʻirlikni oʻzgartirsangiz yoki savolni oʻchirsangiz ballar ham oʻzgaradi — javoblar shu bank boʻyicha baholanadi. Bank toʻliq boʻlmasa, ilova tayyor savollarga qaytadi va oʻquvchi boshqa natija oladi.')}
           </p>
         </Note>
         <div className="flex flex-wrap items-center gap-2">
@@ -494,7 +500,7 @@ export function QuestionsSection({ access }: { access: AdminAccess }) {
         {list.loading ? (
           <Rows count={6} />
         ) : list.error ? (
-          <Note tone="error">{t('Savollar yuklanmadi:')} {list.error}</Note>
+          <LoadFailed what={t('Savollar')} />
         ) : (
           <DataTable
             rows={rows}
@@ -558,8 +564,8 @@ export function QuestionsSection({ access }: { access: AdminAccess }) {
 
       <Note tone="warn">
         {t('Savolni yoki ogʻirliklarni oʻzgartirish')} <strong>{t('eski natijalarni qayta hisoblamaydi')}</strong>
-        {': ' + t('urinishlar snapshot sifatida saqlanadi. Yangi ballar oʻzgarishi uchun')} <code>engine_version</code>
-        {t('ni koʻtarishni unutmang — foydalanuvchiga "natijangiz yangi versiyaning birinchi testi" deb koʻrsatiladi.')}
+        {': ' + t('urinishlar oʻsha holatida saqlanadi. Yangi ballar oʻzgarishi uchun')}{' '}
+        <strong>{t('Scoring versiyasi')}</strong> {t('ni koʻtarishni unutmang — foydalanuvchiga "natijangiz yangi versiyaning birinchi testi" deb koʻrsatiladi.')}
       </Note>
 
       {editor && (
@@ -595,8 +601,7 @@ export function QuestionsSection({ access }: { access: AdminAccess }) {
       )}
 
       <p className="text-xs text-keleshek-muted">
-        {t('Har bir yozuv serverda')} <code>require_admin('question_write')</code>{' '}
-        {t("va RLS policyʼlari orqali tekshiriladi — brauzerdagi rol belgisi faqat tugmalarni yoqish/yashirish uchun xizmat qiladi.")}
+        {t('Har bir yozuv serverda tekshiriladi — brauzerdagi rol belgisi faqat tugmalarni yoqish/yashirish uchun xizmat qiladi.')}
       </p>
     </div>
   );

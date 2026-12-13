@@ -45,7 +45,7 @@ interface AuthState {
 }
 
 const OFFLINE_MESSAGE =
-  'Server bilan bog‘lab bo‘lmadi. Backend sozlanmagan (.env) yoki internet yo‘q.';
+  'Server bilan bog‘lab bo‘lmadi. Internet aloqangizni tekshirib, qayta urinib ko‘ring.';
 
 function toMessage(err: unknown): string {
   if (!err) return '';

@@ -1277,7 +1277,8 @@ function ManageCourse({
     const path = `${userId}/${course.id}/${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`;
     const { error, data } = await supabase.storage.from('videos').upload(path, file);
     if (error) {
-      setUploadNote(t('Yuklash xatosi: {message}', { message: error.message }));
+      console.warn('[teacher:video-upload]', error.message);
+      setUploadNote(t("Video yuklab bo'lmadi. Fayl formati yoki hajmini tekshirib, qayta urinib ko'ring."));
     } else if (data) {
       // `videos` bucketi yopiq: ommaviy URL ishlamaydi. Oʻquvchi faylni
       // `video-playback` edge funksiyasi beradigan signed URL orqali koʻradi,
@@ -1647,7 +1648,8 @@ function PayoutRequest({ available, teacherId, onDone }: {
       .insert({ teacher_id: teacherId, amount: value, status: 'pending', payment_method: method });
     setBusy(false);
     if (error) {
-      setNote(t('So‘rov yuborilmadi: {message}', { message: error.message }));
+      console.warn('[teacher:payout-request]', error.message);
+      setNote(t("So'rov yuborilmadi. Birozdan so'ng qayta urinib ko'ring."));
       return;
     }
     setNote(t('So‘rov yuborildi — administrator ko‘rib chiqishida.'));

@@ -79,7 +79,7 @@ export const assessmentContent_2: Record<string, string> = {
   "Dastur yozish va masala yechish": "Writing programs and solving problems",
   "Sayt va rasm-tasarvuyi yaratish": "Creating websites and graphics",
   "Biologiya sizga nimasi bilan qiziq?": "What do you find interesting about biology?",
-  "biologiya": "Biology",
+  "biologiya": "biology",
   "O‘qitish va ma’ruza qilish": "Teaching and giving lectures",
   "Inson tanasi va kasalliklar": "The human body and diseases",
   "O'simlik, hayvon va ekologiya": "Plants, animals and ecology",

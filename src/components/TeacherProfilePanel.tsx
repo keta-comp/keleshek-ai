@@ -67,9 +67,11 @@ function fromRow(row: ProfileRow): FormState {
   };
 }
 
-const labelCls = 'text-xs font-semibold uppercase tracking-wider text-keleshek-muted';
+/* O'qituvchi panelidagi forma tokenlari bilan bir xil (`FIELD_CLS` /
+   `FIELD_LABEL_CLS`) — panel bo'ylab maydonlar turmarche o'xshamasligi uchun. */
+const labelCls = 'text-[12px] font-bold uppercase tracking-[0.08em] text-keleshek-muted';
 const inputCls =
-  'mt-1.5 w-full rounded-xl border border-keleshek-border bg-white px-3 py-2.5 text-sm text-keleshek-ink outline-none focus:border-keleshek-purple';
+  'mt-1.5 w-full rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3 text-sm text-keleshek-ink outline-none transition-colors placeholder:text-keleshek-muted/80 focus:border-keleshek-purple focus:bg-white focus:ring-4 focus:ring-keleshek-purple/12';
 
 /** Xabar kaliti saqlanadi — tarjima render paytida o'qiladi, til o'zgatsa matn ham yangilanadi. */
 interface FormMessage {
@@ -173,7 +175,7 @@ export default function TeacherProfilePanel({ onSaved }: { onSaved?: () => void 
 
   if (!isSupabaseConfigured) {
     return (
-      <div className="clay rounded-4xl bg-amber-50 p-6 text-sm leading-relaxed text-amber-900">
+      <div className="clay clay-flat rounded-4xl bg-amber-50 p-6 text-sm leading-relaxed text-amber-900">
         <div className="flex items-center gap-2 font-semibold">
           <ShieldAlert size={16} /> {t('Kasbiy profil backend ulanganda ishlaydi')}
         </div>
@@ -188,7 +190,7 @@ export default function TeacherProfilePanel({ onSaved }: { onSaved?: () => void 
 
   if (loading) {
     return (
-      <div className="clay flex items-center gap-2 rounded-4xl bg-white p-6 text-sm text-keleshek-muted">
+      <div className="clay clay-flat flex items-center gap-2 rounded-4xl bg-white p-6 text-sm text-keleshek-muted">
         <Loader2 size={16} className="animate-spin" /> {t('Profil yuklanmoqda...')}
       </div>
     );
@@ -196,7 +198,7 @@ export default function TeacherProfilePanel({ onSaved }: { onSaved?: () => void 
 
   return (
     <div className="space-y-4">
-      <div className="clay rounded-4xl bg-white p-6">
+      <div className="clay clay-flat rounded-4xl bg-white p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-bold text-keleshek-ink">{t('Kasbiy profil')}</h2>
@@ -336,7 +338,7 @@ export default function TeacherProfilePanel({ onSaved }: { onSaved?: () => void 
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-keleshek-purple-dark px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-keleshek-purple-dark disabled:opacity-60"
+              className="btn-primary btn-k inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
             >
               {saving ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
               {saving ? t('Saqlanmoqda...') : exists ? t('Yangilash') : t('Profilni yaratish')}

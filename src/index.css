@@ -210,6 +210,14 @@
       0 32px 56px -24px rgba(var(--k-shadow-color) / 0.42);
   }
 
+  /* Stat/karta panelini bosib bo‘lmaydi — `.clay` ko‘targichi uni
+     «bosiladigan» elementdek ko‘rsatadi. Ushbu klass ko‘tarishni o‘chiradi,
+     soya va chegara o‘z kuchida qoladi. */
+  .clay-flat,
+  .clay-flat:hover {
+    transform: none;
+  }
+
   .clay-tint {
     background: linear-gradient(165deg, #f4f0ff 0%, #e9e3ff 100%);
     border-color: rgba(124, 92, 255, 0.16);

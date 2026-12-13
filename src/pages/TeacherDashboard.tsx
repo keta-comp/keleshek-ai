@@ -9,25 +9,38 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import {
   ArrowLeft,
   Award,
+  BadgeCheck,
   BookOpen,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   CircleDollarSign,
+  ClipboardCheck,
+  Clock,
   Copy,
   Database,
+  Eye,
   Film,
+  GraduationCap,
   HardDrive,
   Layers,
+  LayoutGrid,
+  ListChecks,
+  PenLine,
   Plus,
+  Rocket,
   ShieldAlert,
+  Sparkles,
   Trash2,
+  TrendingUp,
   Upload,
   Users,
+  Wallet,
   X,
 } from 'lucide-react';
 import { ROUTES } from '../config/routes';
@@ -43,13 +56,55 @@ import { cn } from '../lib/utils';
 
 type Tab = 'dashboard' | 'courses' | 'students' | 'earnings' | 'profil';
 
-const TABS: { key: Tab; label: string }[] = [
-  { key: 'dashboard', label: 'Umumiy' },
-  { key: 'courses', label: 'Kurslar' },
-  { key: 'students', label: "O'quvchilar" },
-  { key: 'earnings', label: 'Daromad' },
-  { key: 'profil', label: 'Kasbiy profil' },
+const TABS: { key: Tab; label: string; icon: typeof LayoutGrid }[] = [
+  { key: 'dashboard', label: 'Umumiy', icon: LayoutGrid },
+  { key: 'courses', label: 'Kurslar', icon: BookOpen },
+  { key: 'students', label: "O'quvchilar", icon: Users },
+  { key: 'earnings', label: 'Daromad', icon: Wallet },
+  { key: 'profil', label: 'Kasbiy profil', icon: BadgeCheck },
 ];
+
+/* Bitta joydan boshqariladigan forma uslublari — maydonlar turmarche
+   xilma-xil bo'lib qolmasligi uchun. */
+const FIELD_CLS =
+  'mt-1.5 w-full rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3 text-sm text-keleshek-ink outline-none transition-colors placeholder:text-keleshek-muted/80 focus:border-keleshek-purple focus:bg-white focus:ring-4 focus:ring-keleshek-purple/12';
+const FIELD_LABEL_CLS = 'text-[12px] font-bold uppercase tracking-[0.08em] text-keleshek-muted';
+/* Qator ichidagi kichik maydonlar (`mt` va `w-full` yo'q): narx, to'lov
+   summasi va modul sarlavhasi shu turdagi. */
+const FIELD_CLS_INLINE =
+  'rounded-2xl border border-keleshek-border bg-keleshek-surface px-3 py-2 text-sm text-keleshek-ink outline-none transition-colors placeholder:text-keleshek-muted/80 focus:border-keleshek-purple focus:bg-white focus:ring-4 focus:ring-keleshek-purple/12';
+const FIELD_CLS_ROW = cn(FIELD_CLS_INLINE, 'flex-1 px-4 py-2.5');
+
+/** Kategoriya bo'yicha yumshoq rang — kurs kartasining qopqoq chizig'i. */
+const CATEGORY_TONE: Record<string, string> = {
+  'Dasturlash': 'from-violet-500 to-indigo-500',
+  'Matematika': 'from-sky-500 to-indigo-500',
+  'Til': 'from-emerald-500 to-teal-500',
+  'Tabiiy fanlar': 'from-lime-500 to-emerald-500',
+  'Ijodkorlik': 'from-fuchsia-500 to-violet-500',
+  'Tayyorgarlik': 'from-amber-500 to-orange-500',
+};
+const DEFAULT_TONE = 'from-keleshek-purple to-keleshek-purple-deep';
+
+/**
+ * `teacher_payouts.status` uchun holat belgisi. Faqat jadvalda yozilgan
+ * holatlar chiziladi — «pending» pul oʻtkazildi degani emas, shuning uchun
+ * u sariq (navbatda), yashil emas.
+ */
+const PAYOUT_TONE: Record<string, string> = {
+  pending: 'bg-amber-50 text-amber-800 ring-amber-200',
+  paid: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+  completed: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+  rejected: 'bg-red-50 text-red-700 ring-red-200',
+  failed: 'bg-red-50 text-red-700 ring-red-200',
+};
+const PAYOUT_DOT: Record<string, string> = {
+  pending: 'bg-amber-500',
+  paid: 'bg-emerald-500',
+  completed: 'bg-emerald-500',
+  rejected: 'bg-red-500',
+  failed: 'bg-red-500',
+};
 
 const CONTENT_TYPES: { value: LessonContentType; label: string }[] = [
   { value: 'video', label: 'Video dars' },
@@ -201,6 +256,89 @@ export default function TeacherDashboard() {
 
   const managing = useMemo(() => courses.find(c => c.id === managingId) ?? null, [courses, managingId]);
 
+  const firstDraft = useMemo(
+    () => courses.find(c => c.status === 'draft') ?? null,
+    [courses]
+  );
+
+  /* Yozuvlar sahifasi uchun xulosa — hammasi `course_enrollments` qatorlaridan
+     sanaladi, hech qanday summa yoki foiz qo'lda qo'yilmaydi. */
+  const studentStats = useMemo(() => {
+    const rows = enrollments ?? [];
+    return {
+      total: rows.length,
+      active: rows.filter(e => e.progress !== null && Number(e.progress) > 0).length,
+      done: rows.filter(e => e.progress !== null && Number(e.progress) >= 100).length,
+      paid: rows.filter(e => e.payment_status === 'completed').length,
+    };
+  }, [enrollments]);
+
+  const payoutStats = useMemo(() => {
+    const rows = payouts ?? [];
+    const sum = (pred: (p: PayoutRow) => boolean) =>
+      rows.filter(pred).reduce((s, p) => s + Number(p.amount), 0);
+    return {
+      count: rows.length,
+      pending: rows.filter(p => p.status === 'pending').length,
+      pendingAmount: sum(p => p.status === 'pending'),
+      paidAmount: sum(p => p.status === 'paid' || p.status === 'completed'),
+    };
+  }, [payouts]);
+
+  const goTab = (next: Tab) => {
+    setActiveTab(next);
+    setManagingId(null);
+    navigate(`${ROUTES.teacherDashboard}?tab=${next}`, { replace: true });
+  };
+
+  const goNewCourse = () => {
+    setActiveTab('courses');
+    setManagingId('__new__');
+    navigate(`${ROUTES.teacherDashboard}?tab=courses`, { replace: true });
+  };
+
+  const goFirstDraft = () => {
+    if (!firstDraft) return;
+    setActiveTab('courses');
+    setManagingId(firstDraft.id);
+    navigate(`${ROUTES.teacherDashboard}?tab=courses`, { replace: true });
+  };
+
+  /* Nazorat bandlari — faqat mavjud kurs ma'lumotidan yuritiladi.
+     Kurs bo'lmasa bandlar bajarilmagan deb qoladi (soxta «100%» yo'q). */
+  const ready: { label: string; hint: string; done: boolean; goto?: () => void }[] = [
+    {
+      label: 'Birinchi kurs yaratildi',
+      hint: "Kurs bo‘lmasa o‘quvchi ko‘radigan hech narsa yo‘q.",
+      done: courses.length > 0,
+      goto: goNewCourse,
+    },
+    {
+      label: 'Dastur to‘liq',
+      hint: 'Har kursda kamida bitta modul va bitta dars bo‘lishi kerak.',
+      done: courses.length > 0 && courses.every(c => draftStats(c).modules > 0 && draftStats(c).lessons > 0),
+      goto: goFirstDraft,
+    },
+    {
+      label: 'Tavsif yozilgan',
+      hint: "O‘quvchi kurs sahifasida avval tavsifni o‘qiydi — bo‘sh qoldirmang.",
+      done: courses.length > 0 && courses.every(c => c.description.trim().length > 0),
+      goto: goFirstDraft,
+    },
+    {
+      label: 'Narx yoki bepullik belgilangan',
+      hint: "Pullik kurs uchun to‘lov provayderi sozlanmagan — narx faqat maʼlumot.",
+      done: courses.length > 0 && courses.every(c => c.isFree || c.price > 0),
+      goto: goFirstDraft,
+    },
+    {
+      label: 'Katalogda ochiq kurs bor',
+      hint: "Eʼlon qilingan kurs admin tasdig‘idan o‘tmasa katalogda ko‘rinmaydi.",
+      done: courses.some(c => c.status === 'published' && (!c.synced || c.moderation === 'approved')),
+      goto: () => goTab('courses'),
+    },
+  ];
+
   const copyLink = (id: string) => {
     void navigator.clipboard.writeText(`${window.location.origin}${ROUTES.courses}/${id}`);
     setCopiedId(id);
@@ -209,46 +347,152 @@ export default function TeacherDashboard() {
 
   if (!hydrated) return <LoadingState label={t('Kurslaringiz yuklanmoqda...')} />;
 
+  const teacherName = profile?.full_name?.trim() || t('Muallif');
+  const initials = teacherName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(w => w[0]?.toUpperCase() ?? '')
+    .join('');
+  const totalMinutes = Math.round(
+    courses.reduce((s, c) => s + draftStats(c).minutes, 0)
+  );
+  const publishedShare = totals.courses ? Math.round((totals.published / totals.courses) * 100) : 0;
+
+  /* Tab yonidagi sonlar faqat haqiqiy yozuvdan: bazadan o'qilmagan son
+     ko'rsatkich umuman chizilmaydi (0 aldamchi ko'rinadi). */
+  const tabCount: Partial<Record<Tab, number>> = {
+    courses: courses.length || undefined,
+    students: enrollments && enrollments.length ? enrollments.length : undefined,
+    earnings: payouts && payouts.length ? payouts.length : undefined,
+  };
+
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-keleshek-ink">
-            {t("O'qituvchi paneli")}
-          </h1>
-          <p className="mt-1.5 flex items-center gap-2 text-sm text-keleshek-muted">
-            {profile?.full_name ?? t('Muallif')}
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-keleshek-border px-2.5 py-1 text-xs">
-              {storage === 'server' ? <Database size={12} /> : <HardDrive size={12} />}
-              {storage === 'server' ? t('server bilan sinxron') : t('shu brauzerda saqlanadi')}
-            </span>
-          </p>
-        </div>
-        <div className="flex gap-2">
-          {TABS.map(tab => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => {
-                setActiveTab(tab.key);
-                setManagingId(null);
-                navigate(`${ROUTES.teacherDashboard}?tab=${tab.key}`, { replace: true });
-              }}
-              className={cn(
-                'rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
-                activeTab === tab.key
-                  ? 'bg-keleshek-purple-dark text-white'
-                  : 'border border-keleshek-border bg-white text-keleshek-muted hover:bg-keleshek-surface',
-              )}
-            >
-              {t(tab.label)}
-            </button>
-          ))}
-        </div>
-      </div>
+    <MotionConfig reducedMotion="user">
+      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+        {/* -------------------------------------------------------- header */}
+        <motion.header
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.2, 0.8, 0.25, 1] }}
+          className="glass-deep relative overflow-hidden rounded-5xl px-5 py-6 text-white sm:px-8 sm:py-7"
+        >
+          <span aria-hidden="true" className="halo -right-20 -top-28 h-64 w-64 bg-white/16" />
+          <span aria-hidden="true" className="halo -bottom-32 left-8 h-60 w-60 bg-keleshek-purple-light/25" />
+
+          <div className="relative flex flex-wrap items-start justify-between gap-x-6 gap-y-5">
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.16em] text-white/85">
+                <Sparkles size={13} /> {t("O'qituvchi paneli")}
+              </p>
+              <div className="mt-3.5 flex items-center gap-3.5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-3xl bg-white/15 font-display text-[17px] font-extrabold ring-1 ring-white/30 sm:h-14 sm:w-14 sm:text-lg">
+                  {initials || <GraduationCap size={20} />}
+                </span>
+                <div className="min-w-0">
+                  <h1 className="truncate font-display text-[22px] font-extrabold leading-tight tracking-tight sm:text-[30px]">
+                    {teacherName}
+                  </h1>
+                  <p className="mt-1 text-[13px] leading-snug text-white/85">
+                    {t('{count} kurs', { count: totals.courses })} ·{' '}
+                    {t('{count} dars', { count: totals.lessons })} · {totalMinutes}{' '}
+                    {t("daqiqa material")}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="glass-frost inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-white">
+                {storage === 'server' ? <Database size={12} /> : <HardDrive size={12} />}
+                {storage === 'server' ? t('server bilan sinxron') : t('shu brauzerda saqlanadi')}
+              </span>
+              <Link
+                to={ROUTES.courses}
+                className="glass-frost btn-k inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold text-white hover:bg-white/20"
+              >
+                <Eye size={14} /> {t("Kurslarimni ko'rish")}
+              </Link>
+              <button
+                type="button"
+                onClick={goNewCourse}
+                className="btn-k inline-flex items-center gap-1.5 bg-white px-4 py-2 text-[13px] font-bold text-keleshek-purple-deep shadow-depth-sm hover:bg-keleshek-purple-glow"
+              >
+                <Plus size={15} /> {t('Yangi kurs')}
+              </button>
+            </div>
+          </div>
+
+          {/* Tayyorlik chizig'i — qancha kurs o'quvchiga ochiq, qanchasi
+              hali qoralama. Faqat `courses` holatlaridan hisoblanadi. */}
+          <div className="relative mt-6">
+            <div className="flex items-center justify-between text-[12px] font-semibold text-white/85">
+              <span>
+                {t('{count} tasi eʼlon qilingan', { count: totals.published })}
+                {totals.courses > totals.published &&
+                  ` · ${t('{count} qoralama', { count: totals.courses - totals.published })}`}
+              </span>
+              <span className="tabular-nums">{publishedShare}%</span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${publishedShare}%` }}
+                transition={{ duration: 0.7, ease: [0.2, 0.8, 0.25, 1] }}
+                className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-teal-200"
+              />
+            </div>
+          </div>
+        </motion.header>
+
+        {/* --------------------------------------------------------- tabs */}
+        <nav className="sticky top-[65px] z-20 -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="clay scrollbar-hide flex gap-1 overflow-x-auto rounded-full p-1.5">
+            {TABS.map(tab => {
+              const active = activeTab === tab.key;
+              const count = tabCount[tab.key];
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => goTab(tab.key)}
+                  aria-current={active ? 'true' : undefined}
+                  className={cn(
+                    'relative inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-[13.5px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-keleshek-purple focus-visible:ring-offset-2',
+                    active ? 'text-white' : 'text-keleshek-muted hover:text-keleshek-ink'
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="teacher-tab"
+                      /* Pill `overflow-x-auto` ichida: `layoutScroll` aytmasa
+                         lenta siljigan payt o'lchov noto'g'ri bo'ladi. */
+                      layoutScroll
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-full bg-gradient-to-br from-keleshek-purple to-keleshek-purple-deep shadow-depth-sm"
+                    />
+                  )}
+                  <tab.icon size={15} className="relative" />
+                  <span className="relative">{t(tab.label)}</span>
+                  {count !== undefined && (
+                    <span
+                      className={cn(
+                        'relative rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums',
+                        active ? 'bg-white/22 text-white' : 'bg-keleshek-surface text-keleshek-muted'
+                      )}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
 
       {notice && (
-        <div className="clay flex items-start gap-3 rounded-3xl bg-amber-50 p-4 text-sm leading-relaxed text-amber-800">
+        <div className="clay clay-flat flex items-start gap-3 rounded-3xl bg-amber-50 p-4 text-sm leading-relaxed text-amber-800">
           <ShieldAlert size={16} className="mt-0.5 shrink-0" />
           <p className="flex-1">{notice}</p>
           <button type="button" onClick={dismissNotice} className="text-xs font-semibold underline">
@@ -258,44 +502,165 @@ export default function TeacherDashboard() {
       )}
 
       {activeTab === 'dashboard' && (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            { value: String(totals.courses), label: t('Kurslarim'), unit: t('{count} tasi eʼlon qilingan', { count: totals.published }), icon: BookOpen },
-            { value: String(totals.lessons), label: t('Darslar'), unit: t('{count} modul', { count: courses.reduce((s, c) => s + c.modules.length, 0) }), icon: Layers },
-            {
-              value: totals.students === null ? '—' : String(totals.students),
-              label: t("O'quvchilar yozuvi"),
-              unit: totals.students === null ? t('maʼlumot bazasi ulanmagan') : t('jadvaldagi yozuvlar'),
-              icon: Users,
-            },
-            {
-              // Valyuta so'zi `unit` ichida — soni alohida formatlaymiz,
-              // aks holda «0 so'mso'm» chiqadi.
-              value: totals.revenue === null ? '—' : formatNumber(totals.revenue),
-              label: t('Daromad'),
-              unit: totals.revenue === null ? t("to'lov yozuvlari yo‘q") : t("so'm (yozuvlar bo'yicha)"),
-              icon: CircleDollarSign,
-            },
-          ].map(card => (
-            <div key={card.label} className="clay rounded-4xl bg-white p-5">
-              <span className="clay-icon flex h-11 w-11 items-center justify-center rounded-2xl bg-keleshek-purple-glow text-keleshek-purple-dark">
-                <card.icon size={19} />
-              </span>
-              <p className="mt-4 font-display text-3xl font-extrabold text-keleshek-ink">
-                {card.value}
-                <span className="ml-1 text-sm font-semibold text-keleshek-muted">{card.unit}</span>
-              </p>
-              <p className="mt-1 text-sm text-keleshek-muted">{card.label}</p>
+        <div className="space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              {
+                value: String(totals.courses),
+                label: t('Kurslarim'),
+                unit: t('{count} tasi eʼlon qilingan', { count: totals.published }),
+                src: 'courses',
+                icon: BookOpen,
+                tone: 'from-violet-400 to-keleshek-purple',
+                chip: 'bg-violet-50 text-violet-600',
+              },
+              {
+                value: String(totals.lessons),
+                label: t('Darslar'),
+                unit: t('{count} modul', { count: courses.reduce((s, c) => s + c.modules.length, 0) }),
+                src: 'course_modules · lessons',
+                icon: Layers,
+                tone: 'from-sky-400 to-indigo-400',
+                chip: 'bg-sky-50 text-sky-600',
+              },
+              {
+                value: totals.students === null ? '—' : String(totals.students),
+                label: t("O'quvchilar yozuvi"),
+                unit: totals.students === null ? t('maʼlumot bazasi ulanmagan') : t('jadvaldagi yozuvlar'),
+                src: 'course_enrollments',
+                icon: Users,
+                tone: 'from-emerald-400 to-teal-400',
+                chip: 'bg-emerald-50 text-emerald-600',
+                missing: totals.students === null,
+              },
+              {
+                // Valyuta so'zi `unit` ichida — soni alohida formatlaymiz,
+                // aks holda «0 so'mso'm» chiqadi.
+                value: totals.revenue === null ? '—' : formatNumber(totals.revenue),
+                label: t('Daromad'),
+                unit: totals.revenue === null ? t("to'lov yozuvlari yo‘q") : t("so'm (yozuvlar bo'yicha)"),
+                src: 'course_enrollments · amount_paid',
+                icon: CircleDollarSign,
+                tone: 'from-amber-400 to-orange-400',
+                chip: 'bg-amber-50 text-amber-600',
+                missing: totals.revenue === null,
+              },
+            ].map((card, i) => (
+              <motion.div
+                key={card.src}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: i * 0.06, ease: [0.2, 0.8, 0.25, 1] }}
+                className="clay clay-flat relative overflow-hidden rounded-4xl bg-white p-5"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn('absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-85', card.tone)}
+                />
+                <span className={cn('clay-icon flex h-11 w-11 items-center justify-center rounded-2xl', card.chip)}>
+                  <card.icon size={19} />
+                </span>
+                <p
+                  className={cn(
+                    'mt-4 font-display text-[34px] font-extrabold leading-none tabular-nums tracking-tight',
+                    card.missing ? 'text-keleshek-muted' : 'text-keleshek-ink'
+                  )}
+                >
+                  {card.value}
+                </p>
+                <p className="mt-2 text-[13.5px] font-bold text-keleshek-ink">{card.label}</p>
+                <p className="mt-0.5 text-xs leading-snug text-keleshek-muted">{card.unit}</p>
+                <p className="mt-2.5 font-mono text-[10.5px] leading-none text-keleshek-muted">{card.src}</p>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-5">
+            {/* Tayyorlik nazorati — bandlar foydalanuvchining o'z kurslari
+                holatidan hisoblanadi; bajarılmagan band tegishli bo'limga
+                olib kiradi (bezak tugma yo'q). */}
+            <div className="clay clay-flat rounded-4xl bg-white p-5 sm:p-6 lg:col-span-3">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="k-eyebrow flex items-center gap-1.5">
+                    <ListChecks size={14} /> {t('Tayyorlik nazorati')}
+                  </p>
+                  <h2 className="mt-1.5 font-display text-lg font-extrabold text-keleshek-ink">
+                    {t('Kursni o‘quvchiga ochish uchun')}
+                  </h2>
+                </div>
+                <span className="shrink-0 rounded-2xl bg-keleshek-purple-glow px-3 py-1.5 font-display text-sm font-extrabold tabular-nums text-keleshek-purple-dark">
+                  {ready.filter(r => r.done).length}/{ready.length}
+                </span>
+              </div>
+
+              <ul className="mt-4 space-y-2.5">
+                {ready.map(item => (
+                  <li key={item.label} className="flex items-start gap-3">
+                    <span
+                      className={cn(
+                        'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full',
+                        item.done ? 'bg-emerald-50 text-emerald-600' : 'bg-keleshek-surface text-keleshek-muted'
+                      )}
+                    >
+                      {item.done ? <CheckCircle2 size={14} /> : <Clock size={13} />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-keleshek-ink">{t(item.label)}</span>
+                      <span className="mt-0.5 block text-xs leading-snug text-keleshek-muted">{t(item.hint)}</span>
+                    </span>
+                    {!item.done && item.goto && (
+                      <button
+                        type="button"
+                        onClick={item.goto}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-keleshek-border bg-white px-3 py-1.5 text-xs font-bold text-keleshek-purple-dark hover:bg-keleshek-purple-glow"
+                      >
+                        {t('O‘tish')} <ChevronRight size={12} />
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
-          ))}
-          <div className="clay rounded-4xl bg-white p-5 sm:col-span-2 xl:col-span-4">
-            <p className="text-sm leading-relaxed text-keleshek-muted">
-              {t('Bu sahifadagi raqamlar faqat haqiqiy yozuvlardan hisoblanadi: kurslar —')}{' '}
-              <code className="rounded bg-keleshek-surface px-1.5 py-0.5 text-xs">courses</code>{' '}
-              {t('jadvali yoki shu brauzerdagi lokal kurslar, o\'quvchilar va daromad esa')}{' '}
-              <code className="rounded bg-keleshek-surface px-1.5 py-0.5 text-xs">course_enrollments</code>{' '}
-              {t('bilan')} <code className="rounded bg-keleshek-surface px-1.5 py-0.5 text-xs">teacher_payouts</code>.{' '}
-              {t("Ma'lumot bo'lmasa «—» ko'rsatiladi, nol emas.")}
+
+            <div className="clay clay-flat clay-tint rounded-4xl p-5 sm:p-6 lg:col-span-2">
+              <p className="k-eyebrow flex items-center gap-1.5">
+                <Rocket size={14} /> {t('Tez amallar')}
+              </p>
+              <div className="mt-4 space-y-2.5">
+                {[
+                  { icon: Plus, label: t('Yangi kurs'), onClick: goNewCourse, disabled: false },
+                  { icon: PenLine, label: t('Birinchi qoralamani tahrirlash'), onClick: goFirstDraft, disabled: !firstDraft },
+                  { icon: Wallet, label: t("To'lov so'rovi yuborish"), onClick: () => goTab('earnings'), disabled: false },
+                  { icon: BadgeCheck, label: t('Kasbiy profilni to‘ldirish'), onClick: () => goTab('profil'), disabled: false },
+                ].map(action => (
+                  <button
+                    key={action.label}
+                    type="button"
+                    onClick={action.onClick}
+                    disabled={action.disabled}
+                    className="flex w-full items-center gap-3 rounded-3xl border border-keleshek-border bg-white px-4 py-3 text-left text-sm font-semibold text-keleshek-ink transition-all hover:-translate-y-0.5 hover:border-keleshek-purple/40 hover:shadow-depth-sm disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                  >
+                    <action.icon size={16} className="shrink-0 text-keleshek-purple-dark" />
+                    <span className="min-w-0 flex-1">{action.label}</span>
+                    <ChevronRight size={15} className="shrink-0 text-keleshek-muted" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="clay clay-flat rounded-4xl bg-white p-5">
+            <p className="flex items-start gap-2.5 text-sm leading-relaxed text-keleshek-muted">
+              <ClipboardCheck size={16} className="mt-0.5 shrink-0 text-keleshek-purple-dark" />
+              <span>
+                {t('Bu sahifadagi raqamlar faqat haqiqiy yozuvlardan hisoblanadi: kurslar —')}{' '}
+                <code className="rounded bg-keleshek-surface px-1.5 py-0.5 text-xs">courses</code>{' '}
+                {t('jadvali yoki shu brauzerdagi lokal kurslar, o\'quvchilar va daromad esa')}{' '}
+                <code className="rounded bg-keleshek-surface px-1.5 py-0.5 text-xs">course_enrollments</code>{' '}
+                {t('bilan')} <code className="rounded bg-keleshek-surface px-1.5 py-0.5 text-xs">teacher_payouts</code>.{' '}
+                {t("Ma'lumot bo'lmasa «—» ko'rsatiladi, nol emas.")}
+              </span>
             </p>
           </div>
         </div>
@@ -341,96 +706,283 @@ export default function TeacherDashboard() {
       )}
 
       {activeTab === 'students' && (
-        <div className="clay rounded-5xl bg-white p-6">
-          <h2 className="font-display text-lg font-bold text-keleshek-ink">{t('Kursga yozilganlar')}</h2>
+        <div className="clay clay-flat rounded-5xl bg-white p-5 sm:p-7">
+          <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+            <div className="mr-auto">
+              <p className="k-eyebrow">{t("O'quvchilar")}</p>
+              <h2 className="mt-1.5 font-display text-xl font-extrabold text-keleshek-ink sm:text-2xl">
+                {t('Kursga yozilganlar')}
+              </h2>
+            </div>
+            {/* Ro'yxat `.limit(500)` bilan cheklangan: 500 dan ko'p yozuvda
+                ham sanov shu chegarada qoladi, «jami» deb alday olmaymiz. */}
+            <p className="text-xs font-mono text-keleshek-muted">course_enrollments · ≤500</p>
+          </div>
+
+          {enrollments && enrollments.length > 0 && (
+            <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+              {[
+                { k: 'total', v: studentStats.total, l: t("Jami yozuv"), i: Users },
+                {
+                  k: 'active',
+                  v: studentStats.active,
+                  l: t('Boshlab ketgan'),
+                  i: TrendingUp,
+                },
+                { k: 'done', v: studentStats.done, l: t('Yakunlagan'), i: BadgeCheck },
+                { k: 'paid', v: studentStats.paid, l: t("To'langan"), i: CircleDollarSign },
+              ].map(cell => {
+                const Icon = cell.i;
+                return (
+                  <div
+                    key={cell.k}
+                    className="clay clay-flat clay-inset flex items-center gap-2.5 rounded-3xl px-3.5 py-3 sm:px-4"
+                  >
+                    <Icon size={15} className="shrink-0 text-keleshek-purple-dark" />
+                    <div className="min-w-0">
+                      <p className="font-display text-[19px] font-extrabold leading-none tabular-nums text-keleshek-ink">
+                        {cell.v}
+                      </p>
+                      <p className="mt-1 truncate text-[11.5px] text-keleshek-muted">{cell.l}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
           {!isSupabaseConfigured ? (
-            <p className="mt-4 rounded-3xl bg-keleshek-surface p-5 text-sm leading-relaxed text-keleshek-muted">
+            <p className="mt-5 rounded-3xl bg-keleshek-surface p-5 text-sm leading-relaxed text-keleshek-muted">
               {t("O'quvchilar ro'yxati faqat ma'lumot bazasida saqlanadi")} (<code>course_enrollments</code>).{' '}
               {t("Backend ulanmagan — shu brauzerda yaratilgan kurslarning yozuvchilari bo'lmaydi, chunki ular serverga yuborilmagan.")}
             </p>
           ) : !enrollments || enrollments.length === 0 ? (
-            <p className="mt-4 rounded-3xl bg-keleshek-surface p-5 text-sm text-keleshek-muted">
+            <p className="mt-5 rounded-3xl bg-keleshek-surface p-5 text-sm text-keleshek-muted">
               {t("Hozircha birorta o'quvchi yozilmagan.")} {t("Ro'yxat")}{' '}
               <code>course_enrollments</code> {t("bo'yicha jonli yangilanadi.")}
             </p>
           ) : (
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="text-xs uppercase tracking-wider text-keleshek-muted">
-                  <tr>
-                    <th className="py-2 pr-4">{t('Kurs')}</th>
-                    <th className="py-2 pr-4">{t('Yozilgan')}</th>
-                    <th className="py-2 pr-4">{t('Bosqich')}</th>
-                    <th className="py-2">{t("To'lov")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {enrollments.map((e, i) => (
-                    <tr key={`${e.course_id}-${e.created_at}-${i}`} className="border-t border-keleshek-border">
-                      <td className="py-2.5 pr-4 font-medium text-keleshek-ink">
-                        {courses.find(c => c.id === e.course_id)?.title ?? t('Kurs o‘chirilgan')}
-                      </td>
-                      <td className="py-2.5 pr-4 text-keleshek-muted">{e.created_at.slice(0, 10)}</td>
-                      <td className="py-2.5 pr-4 text-keleshek-muted">
-                        {e.progress === null ? t('hisoblanmagan') : `${Math.round(Number(e.progress))}%`}
-                      </td>
-                      <td className="py-2.5 text-keleshek-muted">
-                        {e.payment_status === 'completed'
-                          ? formatMoney(Number(e.amount_paid ?? 0))
-                          : e.payment_status}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="mt-4 text-xs leading-relaxed text-keleshek-muted">
+            <ul className="mt-5 space-y-2.5">
+              {enrollments.map((e, i) => {
+                const pct = e.progress === null ? null : Math.round(Number(e.progress));
+                const paid = e.payment_status === 'completed';
+                return (
+                  <li
+                    key={`${e.course_id}-${e.created_at}-${i}`}
+                    className="motion-safe:animate-rise rounded-3xl border border-keleshek-border bg-keleshek-surface/70 p-4 transition-colors hover:border-keleshek-purple/30 hover:bg-white"
+                    style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}
+                  >
+                    <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
+                      <div className="min-w-[190px] flex-1">
+                        <p className="text-[14.5px] font-bold leading-snug text-keleshek-ink">
+                          {courses.find(c => c.id === e.course_id)?.title ?? t('Kurs o‘chirilgan')}
+                        </p>
+                        <p className="mt-1 flex items-center gap-1.5 text-xs text-keleshek-muted">
+                          <Clock size={12} /> {e.created_at.slice(0, 10)}
+                        </p>
+                      </div>
+                      <div className="w-full min-w-[150px] sm:w-auto sm:flex-1">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-keleshek-muted">
+                            {t('Bosqich')}
+                          </span>
+                          <span className="font-display text-[13px] font-extrabold tabular-nums text-keleshek-ink">
+                            {pct === null ? t('hisoblanmagan') : `${pct}%`}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white ring-1 ring-inset ring-keleshek-border">
+                          {pct !== null && (
+                            <motion.div
+                              initial={{ width: 0 }}
+                              animate={{ width: `${Math.max(0, Math.min(100, pct))}%` }}
+                              transition={{ duration: 0.7, ease: [0.2, 0.8, 0.25, 1] }}
+                              className={`h-full rounded-full ${
+                                pct >= 100
+                                  ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
+                                  : 'bg-gradient-to-r from-keleshek-purple to-keleshek-purple-deep'
+                              }`}
+                            />
+                          )}
+                        </div>
+                      </div>
+                      <div className="ml-auto shrink-0">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${
+                            paid
+                              ? 'bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-200'
+                              : 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200'
+                          }`}
+                        >
+                          {paid ? <Check size={12} /> : <Clock size={12} />}
+                          {paid
+                            ? e.amount_paid === null
+                              ? t('summa kiritilmagan')
+                              : formatMoney(Number(e.amount_paid))
+                            : e.payment_status}
+                        </span>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {enrollments && enrollments.length > 0 && (
+            <p className="mt-5 flex items-start gap-2.5 rounded-3xl bg-keleshek-purple-glow p-4 text-xs leading-relaxed text-keleshek-muted">
+              <ShieldAlert size={14} className="mt-0.5 shrink-0 text-keleshek-purple-dark" />
+              <span>
                 {t("RLS o'quvchining shaxsiy ma'lumotini")} (<code>profiles</code>){' '}
-                {t("o'qituvchiga bermaydi — shuning uchun bu yerda faqat yozuv faktlari ko'rsatiladi.")}
-              </p>
-            </div>
+                {t("o'qituvchiga bermaydi — shuning uchun bu yerda faqat yozuv faktlari ko'rsatiladi.")}{' '}
+                {t("Foizlar sahifani ochish paytida bazadan o‘qilgan qiymatlar; hisoblanmagan yozuvlar nolga aylantirilmaydi.")}
+              </span>
+            </p>
           )}
         </div>
       )}
 
       {activeTab === 'earnings' && (
-        <div className="clay rounded-5xl bg-white p-6">
-          <h2 className="font-display text-lg font-bold text-keleshek-ink">{t("Daromad va to'lov so'rovlari")}</h2>
+        <div className="clay clay-flat rounded-5xl bg-white p-5 sm:p-7">
+          <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+            <div className="mr-auto">
+              <p className="k-eyebrow">{t('Daromad')}</p>
+              <h2 className="mt-1.5 font-display text-xl font-extrabold text-keleshek-ink sm:text-2xl">
+                {t("Daromad va to'lov so'rovlari")}
+              </h2>
+              <p className="mt-1.5 max-w-[62ch] text-[13px] leading-relaxed text-keleshek-muted">
+                {t("Bu yerdagi har bir summa yozuvlardan yig‘iladi. Pul harakatlanmagunicha «tushdi» deb yozilmaydi.")}
+              </p>
+            </div>
+            <p className="text-xs font-mono text-keleshek-muted">course_enrollments · teacher_payouts</p>
+          </div>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            {[
+              {
+                k: 'earned',
+                label: t('Yozuvlardan hisoblangan'),
+                src: 'course_enrollments',
+                icon: CircleDollarSign,
+                tone: 'bg-violet-50 text-violet-600',
+                value: !isSupabaseConfigured || totals.revenue === null ? null : totals.revenue,
+                tip: t("To'langan yozuvlarning summasi — baza javob bermasa nol ko‘rsatilmaydi."),
+              },
+              {
+                k: 'pending',
+                label: t("Navbatdagi so'rovlar"),
+                src: 'teacher_payouts · pending',
+                icon: Clock,
+                tone: 'bg-amber-50 text-amber-600',
+                value: !isSupabaseConfigured || payouts === null ? null : payoutStats.pendingAmount,
+                tip: t("So'rov yuborilgan, lekin admin hali tasdiqlamagan summa."),
+              },
+              {
+                k: 'paid',
+                label: t("O'tkazilgan deb belgilangan"),
+                src: 'teacher_payouts · paid',
+                icon: BadgeCheck,
+                tone: 'bg-emerald-50 text-emerald-600',
+                value: !isSupabaseConfigured || payouts === null ? null : payoutStats.paidAmount,
+                tip: t("Jadvalda holati paid/completed bo'lgan yozuvlar yig'indisi."),
+              },
+            ].map(card => {
+              const Icon = card.icon;
+              const missing = card.value === null;
+              return (
+                <div key={card.k} className="clay clay-flat rounded-4xl p-4 sm:p-5">
+                  <span
+                    className={`flex h-9 w-9 items-center justify-center rounded-2xl ${card.tone}`}
+                    aria-hidden="true"
+                  >
+                    <Icon size={16} strokeWidth={2.1} />
+                  </span>
+                  <p
+                    className={`mt-3.5 font-display text-[19px] font-extrabold leading-tight tabular-nums tracking-tight sm:text-[22px] ${
+                      missing ? 'text-keleshek-muted' : 'text-keleshek-ink'
+                    }`}
+                  >
+                    {missing ? '—' : formatMoney(card.value as number)}
+                  </p>
+                  <p className="mt-1 text-[12.5px] font-semibold leading-snug text-keleshek-ink">
+                    {card.label}
+                  </p>
+                  {/* Hislash tartibi faqat `title`da qolmasin: telefon ekranida
+                      tooltip yoʻq, bu izoh esa koʻrinishi kerak. */}
+                  <p className="mt-1 text-[11.5px] leading-snug text-keleshek-muted">{t(card.tip)}</p>
+                  <p className="mt-1.5 font-mono text-[10.5px] leading-none text-keleshek-muted/85">
+                    {card.src}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
           {!isSupabaseConfigured ? (
-            <p className="mt-4 rounded-3xl bg-keleshek-surface p-5 text-sm leading-relaxed text-keleshek-muted">
+            <p className="mt-5 rounded-3xl bg-keleshek-surface p-5 text-sm leading-relaxed text-keleshek-muted">
               {t("To'lov tizimi sozlanmagan. Haqiqiy provayder (Payme/Click/Uzum) ulangach")}{' '}
               <code>payments</code> {t('jadvalidagi')} <code>completed</code>{' '}
               {t("yozuvlar hisobga olinadi — hozircha bu bo'limda hech qanday summa «tushdi» deb ko'rsatilmaydi.")}
             </p>
-          ) : !payouts || payouts.length === 0 ? (
-            <p className="mt-4 rounded-3xl bg-keleshek-surface p-5 text-sm text-keleshek-muted">
-              <code>teacher_payouts</code> {t("jadvalida so'rov yozuvlari yo'q.")}
-            </p>
           ) : (
-            <ul className="mt-4 space-y-2">
-              {payouts.map(p => (
-                <li key={p.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-keleshek-surface p-4 text-sm">
-                  <span className="font-semibold text-keleshek-ink">{formatMoney(p.amount)}</span>
-                  <span className="rounded-full bg-white px-2.5 py-1 text-xs text-keleshek-muted">{p.status}</span>
-                  <span className="text-xs text-keleshek-muted">{p.created_at.slice(0, 10)}</span>
-                  <span className="ml-auto text-xs text-keleshek-muted">{p.payment_method ?? t('usul ko‘rsatilmagan')}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {isSupabaseConfigured && (
-            <PayoutRequest
-              available={totals.revenue ?? 0}
-              teacherId={user?.id ?? null}
-              onDone={async () => {
-                const pay = await supabase
-                  .from('teacher_payouts')
-                  .select('id, amount, status, created_at, payment_method')
-                  .eq('teacher_id', user?.id ?? '')
-                  .order('created_at', { ascending: false })
-                  .limit(100);
-                if (!pay.error) setPayouts((pay.data as PayoutRow[]) ?? []);
-              }}
-            />
+            <div className="mt-5 rounded-4xl border border-keleshek-border bg-keleshek-surface/60 p-4 sm:p-5">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h3 className="font-display text-[15px] font-extrabold text-keleshek-ink">
+                  {t("To'lov so'rovlari")}
+                </h3>
+                <p className="text-xs text-keleshek-muted">
+                  {payouts === null
+                    ? t("soni maʼlum emas — soʻrov yuborilmagan")
+                    : t('{count} yozuv', { count: payoutStats.count })}
+                  {payouts !== null && payoutStats.pending > 0
+                    ? ` · ${t('{count} tasdiqlanmagan', { count: payoutStats.pending })}`
+                    : ''}
+                </p>
+              </div>
+              {!payouts || payouts.length === 0 ? (
+                <p className="mt-3 rounded-3xl bg-white p-4 text-sm text-keleshek-muted">
+                  <code>teacher_payouts</code> {t("jadvalida so'rov yozuvlari yo'q.")}
+                </p>
+              ) : (
+                <ul className="mt-3 space-y-2">
+                  {payouts.map(p => (
+                    <li
+                      key={p.id}
+                      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-3xl bg-white p-3.5 text-sm shadow-depth-sm"
+                    >
+                      <span className="font-display font-extrabold tabular-nums text-keleshek-ink">
+                        {formatMoney(p.amount)}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-bold ring-1 ring-inset ${PAYOUT_TONE[p.status] ?? 'bg-white text-keleshek-muted ring-keleshek-border'}`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${PAYOUT_DOT[p.status] ?? 'bg-keleshek-muted'}`}
+                          aria-hidden="true"
+                        />
+                        {p.status}
+                      </span>
+                      <span className="text-xs text-keleshek-muted">{p.created_at.slice(0, 10)}</span>
+                      <span className="ml-auto font-mono text-[11px] text-keleshek-muted">
+                        {p.payment_method ?? t('usul ko‘rsatilmagan')}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <PayoutRequest
+                available={totals.revenue}
+                teacherId={user?.id ?? null}
+                onDone={async () => {
+                  const pay = await supabase
+                    .from('teacher_payouts')
+                    .select('id, amount, status, created_at, payment_method')
+                    .eq('teacher_id', user?.id ?? '')
+                    .order('created_at', { ascending: false })
+                    .limit(100);
+                  if (!pay.error) setPayouts((pay.data as PayoutRow[]) ?? []);
+                }}
+              />
+            </div>
           )}
         </div>
       )}
@@ -438,16 +990,20 @@ export default function TeacherDashboard() {
       {activeTab === 'profil' && <TeacherProfilePanel />}
 
       {storage === 'local' && activeTab === 'courses' && (
-        <p className="glass rounded-3xl bg-white/70 p-4 text-xs leading-relaxed text-keleshek-muted">
-          {t('Lokal rejim: kurslar shu brauzerdagi')} <code>keleshek:teacher-courses:v1</code>{' '}
+        <p className="clay clay-flat clay-inset flex items-start gap-2.5 rounded-4xl p-5 text-xs leading-relaxed text-keleshek-muted">
+          <HardDrive size={15} className="mt-0.5 shrink-0 text-keleshek-purple-dark" />
+          <span>
+          {t('Lokal rejim: kurslar shu brauzerdagi')} <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px]">keleshek:teacher-courses:v1</code>{' '}
           {t('da saqlanadi va katalogda «shu brauzerdagi kurs» belgisi bilan chiqadi. Serverga yuborish uchun')}{' '}
           <Link to={ROUTES.auth} className="font-semibold text-keleshek-purple-dark hover:underline">
             {t('tizimga kiring')}
           </Link>{' '}
-          {t('va')} <code>VITE_SUPABASE_*</code> {t('kalitlarini sozlang.')}
+          {t('va')} <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px]">VITE_SUPABASE_*</code> {t('kalitlarini sozlang.')}
+          </span>
         </p>
       )}
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
 
@@ -469,25 +1025,34 @@ function CoursesTab({
   const t = useT();
   return (
     <div className="space-y-4">
-      <div className="clay flex flex-wrap items-center gap-3 rounded-4xl bg-white p-4">
-        <button
-          type="button"
-          onClick={onCreate}
-          className="btn-primary btn-k inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white"
-        >
-          <Plus size={15} /> {t('Yangi kurs')}
-        </button>
-        <label className="ml-auto flex items-center gap-2 text-xs text-keleshek-muted">
+      <div className="clay clay-flat flex flex-wrap items-center gap-3 rounded-4xl bg-white p-4 sm:p-5">
+        <div className="mr-auto min-w-0">
+          <p className="k-eyebrow">{t('Kurslarim')}</p>
+          <p className="mt-1 text-sm text-keleshek-muted">
+            {t('{count} kurs', { count: courses.length })} ·{' '}
+            {t('{count} tasi eʼlon qilingan', {
+              count: courses.filter(c => c.status === 'published').length,
+            })}
+          </p>
+        </div>
+        <label className="flex items-center gap-2 text-xs font-semibold text-keleshek-muted">
           {t('Tartib')}
           <select
             value={sort}
             onChange={e => onSort(e.target.value as CourseFilters['sort'])}
-            className="rounded-xl border border-keleshek-border bg-white px-3 py-1.5 text-xs font-semibold text-keleshek-ink"
+            className="rounded-2xl border border-keleshek-border bg-keleshek-surface px-3.5 py-2 text-xs font-semibold text-keleshek-ink outline-none focus:border-keleshek-purple focus:bg-white"
           >
             <option value="newest">{t('Avval yangi')}</option>
             <option value="lessons">{t('Darslar soni')}</option>
           </select>
         </label>
+        <button
+          type="button"
+          onClick={onCreate}
+          className="btn-primary btn-k inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white"
+        >
+          <Plus size={15} /> {t('Yangi kurs')}
+        </button>
       </div>
 
       {courses.length === 0 ? (
@@ -499,101 +1064,157 @@ function CoursesTab({
         />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
-          {courses.map(course => {
+          {courses.map((course, i) => {
             const stats = draftStats(course);
             const badge = courseBadge(course);
+            const tone = CATEGORY_TONE[course.category] ?? DEFAULT_TONE;
             return (
-              <div key={course.id} className="clay rounded-4xl bg-white p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h3 className="font-display text-lg font-bold leading-snug text-keleshek-ink">{course.title}</h3>
-                    <p className="mt-1 text-xs text-keleshek-muted">
-                      {course.category} · {course.isFree ? t('bepul') : formatMoney(course.price)}
-                    </p>
-                  </div>
-                  <span
-                    className={cn(
-                      'shrink-0 rounded-full px-3 py-1 text-xs font-semibold',
-                      badge.tone,
-                    )}
-                  >
-                    {t(badge.label)}
-                  </span>
-                </div>
-
-                <p className="mt-3 line-clamp-2 text-sm text-keleshek-muted">
-                  {course.description || t('Tavsif kiritilmagan.')}
-                </p>
-
-                <div className="mt-4 flex flex-wrap gap-2 text-xs text-keleshek-muted">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-keleshek-surface px-3 py-1.5">
-                    <Layers size={13} /> {t('{count} modul', { count: stats.modules })}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-keleshek-surface px-3 py-1.5">
-                    <BookOpen size={13} /> {t('{count} dars', { count: stats.lessons })}
-                  </span>
-                  {!course.synced && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-keleshek-border px-3 py-1.5">
-                      <HardDrive size={13} /> {t('serverga yuborilmagan')}
+              <motion.article
+                key={course.id}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: Math.min(i, 6) * 0.05, ease: [0.2, 0.8, 0.25, 1] }}
+                className="clay overflow-hidden rounded-4xl bg-white"
+              >
+                <span aria-hidden="true" className={cn('block h-1.5 w-full bg-gradient-to-r', tone)} />
+                <div className="p-5 sm:p-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-keleshek-muted">
+                        {course.category}
+                      </p>
+                      <h3 className="mt-1 font-display text-[19px] font-extrabold leading-snug text-keleshek-ink">
+                        {course.title}
+                      </h3>
+                    </div>
+                    <span
+                      className={cn(
+                        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold',
+                        badge.tone
+                      )}
+                    >
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
+                      {t(badge.label)}
                     </span>
-                  )}
-                </div>
+                  </div>
 
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onManage(course.id)}
-                    className="btn-k inline-flex items-center gap-1.5 rounded-xl border border-keleshek-border px-3.5 py-2 text-xs font-semibold text-keleshek-ink hover:bg-keleshek-purple-glow"
-                  >
-                    <Film size={13} /> {t('Dasturni tahrirlash')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onPublish(course.id)}
-                    disabled={course.status === 'published'}
-                    className="btn-k inline-flex items-center gap-1.5 rounded-xl border border-keleshek-border px-3.5 py-2 text-xs font-semibold text-keleshek-ink hover:bg-keleshek-purple-glow disabled:opacity-40"
-                  >
-                    <CheckCircle2 size={13} /> {t('Eʼlon qilish')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onCopy(course.id)}
-                    className="btn-k inline-flex items-center gap-1.5 rounded-xl border border-keleshek-border px-3.5 py-2 text-xs font-semibold text-keleshek-ink hover:bg-keleshek-surface"
-                  >
-                    {copiedId === course.id ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
-                    {copiedId === course.id ? t('Nusxalandi') : t('Havolani nusxalash')}
-                  </button>
-                  {confirmId === course.id ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onRemove(course.id);
-                          setConfirmId(null);
-                        }}
-                        className="rounded-xl bg-red-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-600"
+                  <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-keleshek-muted">
+                    {course.description || t('Tavsif kiritilmagan.')}
+                  </p>
+
+                  <div className="mt-4 grid grid-cols-3 gap-2 rounded-3xl bg-keleshek-surface p-3">
+                    {[
+                      { icon: Layers, value: stats.modules, label: t('modul'), id: 'modules' },
+                      { icon: BookOpen, value: stats.lessons, label: t('dars'), id: 'lessons' },
+                      { icon: Clock, value: stats.minutes, label: t('daqiqa'), id: 'minutes' },
+                    ].map(cell => (
+                      <div key={cell.id} className="text-center">
+                        <cell.icon size={14} className="mx-auto text-keleshek-purple-dark" />
+                        <p className="mt-1 font-display text-[17px] font-extrabold tabular-nums leading-none text-keleshek-ink">
+                          {cell.value}
+                        </p>
+                        <p className="mt-1 text-[11px] text-keleshek-muted">{cell.label}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-3.5 flex flex-wrap items-center gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-keleshek-purple-glow px-3 py-1.5 font-semibold text-keleshek-purple-dark">
+                      <CircleDollarSign size={13} />
+                      {course.isFree ? t('bepul') : formatMoney(course.price)}
+                    </span>
+                    {course.hasCertificate && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-keleshek-border px-3 py-1.5 font-semibold text-keleshek-muted">
+                        <Award size={13} /> {t('Sertifikat beriladi')}
+                      </span>
+                    )}
+                    {!course.synced && (
+                      <span
+                        className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 font-semibold text-amber-800"
+                        title={t('Kurs hali serverga yuborilmagan — katalogda koʻrinmaydi.')}
                       >
-                        {t("Ha, o'chirish")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmId(null)}
-                        className="rounded-xl border border-keleshek-border px-3.5 py-2 text-xs font-semibold text-keleshek-muted"
-                      >
-                        {t('Bekor')}
-                      </button>
-                    </>
-                  ) : (
+                        <HardDrive size={13} /> {t('serverga yuborilmagan')}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-keleshek-border pt-4">
                     <button
                       type="button"
-                      onClick={() => setConfirmId(course.id)}
-                      className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-red-100 px-3 py-2 text-xs font-semibold text-red-500 hover:bg-red-50"
+                      onClick={() => onManage(course.id)}
+                      className="btn-primary btn-k inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold text-white"
                     >
-                      <Trash2 size={13} /> {t("O'chirish")}
+                      <PenLine size={14} /> {t('Dasturni tahrirlash')}
                     </button>
-                  )}
+                    <button
+                      type="button"
+                      onClick={() => onPublish(course.id)}
+                      disabled={course.status === 'published'}
+                      className="btn-k inline-flex items-center gap-1.5 rounded-full border border-keleshek-border bg-white px-3.5 py-2 text-[13px] font-semibold text-keleshek-ink hover:bg-keleshek-purple-glow disabled:opacity-40"
+                    >
+                      <CheckCircle2 size={14} /> {t('Eʼlon qilish')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onCopy(course.id)}
+                      title={t('Kurs havolasini nusxalash')}
+                      className="btn-k inline-flex items-center gap-1.5 rounded-full border border-keleshek-border bg-white px-3.5 py-2 text-[13px] font-semibold text-keleshek-ink hover:bg-keleshek-surface"
+                    >
+                      {copiedId === course.id ? (
+                        <Check size={14} className="text-emerald-600" />
+                      ) : (
+                        <Copy size={14} />
+                      )}
+                      {copiedId === course.id ? t('Nusxalandi') : t('Havolani nusxalash')}
+                    </button>
+                    <AnimatePresence mode="wait" initial={false}>
+                      {confirmId === course.id ? (
+                        <motion.span
+                          key="confirm"
+                          initial={{ opacity: 0, x: 8 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: 8 }}
+                          transition={{ duration: 0.18 }}
+                          className="ml-auto flex items-center gap-2"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onRemove(course.id);
+                              setConfirmId(null);
+                            }}
+                            className="rounded-full bg-red-500 px-3.5 py-2 text-[13px] font-bold text-white hover:bg-red-600"
+                          >
+                            {t("Ha, o'chirish")}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmId(null)}
+                            className="rounded-full border border-keleshek-border px-3.5 py-2 text-[13px] font-semibold text-keleshek-muted hover:bg-keleshek-surface"
+                          >
+                            {t('Bekor')}
+                          </button>
+                        </motion.span>
+                      ) : (
+                        <motion.button
+                          key="delete"
+                          type="button"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.18 }}
+                          onClick={() => setConfirmId(course.id)}
+                          className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-transparent p-2 text-keleshek-muted transition-colors hover:border-red-100 hover:bg-red-50 hover:text-red-600"
+                          title={t("Kursni o'chirish")}
+                          aria-label={t("Kursni o'chirish")}
+                        >
+                          <Trash2 size={15} />
+                        </motion.button>
+                      )}
+                    </AnimatePresence>
+                  </div>
                 </div>
-              </div>
+              </motion.article>
             );
           })}
         </div>
@@ -614,7 +1235,7 @@ function NewCourseForm({
   const invalid = form.title.trim().length < 4;
 
   return (
-    <div className="clay rounded-5xl bg-white p-6">
+    <div className="clay clay-flat rounded-5xl bg-white p-6">
       <div className="flex items-center gap-3">
         <button type="button" onClick={onCancel} className="inline-flex items-center gap-1 text-sm font-medium text-keleshek-muted hover:text-keleshek-ink">
           <ArrowLeft size={14} /> {t('Orqaga')}
@@ -624,30 +1245,30 @@ function NewCourseForm({
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <label className="text-sm sm:col-span-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Kurs nomi')}</span>
+          <span className={FIELD_LABEL_CLS}>{t('Kurs nomi')}</span>
           <input
             value={form.title}
             onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
             placeholder={t('Masalan: 9-sinf algebrani noldan mustahkamlash')}
-            className="mt-1.5 w-full rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3 text-sm outline-none focus:border-keleshek-purple focus:bg-white"
+            className={FIELD_CLS}
           />
         </label>
         <label className="text-sm sm:col-span-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Tavsif')}</span>
+          <span className={FIELD_LABEL_CLS}>{t('Tavsif')}</span>
           <textarea
             value={form.description}
             onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
             rows={3}
             placeholder={t('Kurs kimlar uchun va nima beradi')}
-            className="mt-1.5 w-full rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3 text-sm outline-none focus:border-keleshek-purple focus:bg-white"
+            className={FIELD_CLS}
           />
         </label>
         <label className="text-sm">
-          <span className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Kategoriya')}</span>
+          <span className={FIELD_LABEL_CLS}>{t('Kategoriya')}</span>
           <select
             value={form.category}
             onChange={e => setForm(p => ({ ...p, category: e.target.value }))}
-            className="mt-1.5 w-full rounded-2xl border border-keleshek-border bg-white px-4 py-3 text-sm outline-none focus:border-keleshek-purple"
+            className={cn(FIELD_CLS, "bg-white")}
           >
             {COURSE_CATEGORIES.map(c => (
               <option key={c} value={c}>{c}</option>
@@ -655,7 +1276,7 @@ function NewCourseForm({
           </select>
         </label>
         <label className="text-sm">
-          <span className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t("Narx (so'm)")}</span>
+          <span className={FIELD_LABEL_CLS}>{t("Narx (so'm)")}</span>
           <input
             type="number"
             min={0}
@@ -663,16 +1284,16 @@ function NewCourseForm({
             value={form.price}
             disabled={form.isFree}
             onChange={e => setForm(p => ({ ...p, price: e.target.value }))}
-            className="mt-1.5 w-full rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3 text-sm outline-none focus:border-keleshek-purple disabled:opacity-50"
+            className={cn(FIELD_CLS, "disabled:opacity-50")}
           />
         </label>
         <div className="flex flex-wrap gap-4 text-sm sm:col-span-2">
           <label className="inline-flex items-center gap-2">
-            <input type="checkbox" checked={form.isFree} onChange={e => setForm(p => ({ ...p, isFree: e.target.checked, price: e.target.checked ? '0' : p.price }))} className="h-4 w-4 accent-[#7C5CFF]" />
+            <input type="checkbox" checked={form.isFree} onChange={e => setForm(p => ({ ...p, isFree: e.target.checked, price: e.target.checked ? '0' : p.price }))} className="h-4 w-4 accent-keleshek-purple" />
             {t('Bepul kurs')}
           </label>
           <label className="inline-flex items-center gap-2">
-            <input type="checkbox" checked={form.hasCertificate} onChange={e => setForm(p => ({ ...p, hasCertificate: e.target.checked }))} className="h-4 w-4 accent-[#7C5CFF]" />
+            <input type="checkbox" checked={form.hasCertificate} onChange={e => setForm(p => ({ ...p, hasCertificate: e.target.checked }))} className="h-4 w-4 accent-keleshek-purple" />
             {t('Sertifikat beriladi')}
           </label>
         </div>
@@ -763,7 +1384,7 @@ function ManageCourse({
 
   return (
     <div className="space-y-5">
-      <div className="clay rounded-5xl bg-white p-6">
+      <div className="clay clay-flat rounded-5xl bg-white p-6">
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={onBack} className="inline-flex items-center gap-1 text-sm font-medium text-keleshek-muted hover:text-keleshek-ink">
             <ArrowLeft size={14} /> {t('Kurslar')}
@@ -791,28 +1412,28 @@ function ManageCourse({
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="text-sm sm:col-span-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Kurs nomi')}</span>
+            <span className={FIELD_LABEL_CLS}>{t('Kurs nomi')}</span>
             <input
               value={course.title}
               onChange={e => onUpdate({ title: e.target.value })}
-              className="mt-1.5 w-full rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3 text-sm outline-none focus:border-keleshek-purple focus:bg-white"
+              className={FIELD_CLS}
             />
           </label>
           <label className="text-sm sm:col-span-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Tavsif')}</span>
+            <span className={FIELD_LABEL_CLS}>{t('Tavsif')}</span>
             <textarea
               value={course.description}
               rows={3}
               onChange={e => onUpdate({ description: e.target.value })}
-              className="mt-1.5 w-full rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-3 text-sm outline-none focus:border-keleshek-purple focus:bg-white"
+              className={FIELD_CLS}
             />
           </label>
           <label className="text-sm">
-            <span className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Kategoriya')}</span>
+            <span className={FIELD_LABEL_CLS}>{t('Kategoriya')}</span>
             <select
               value={course.category}
               onChange={e => onUpdate({ category: e.target.value })}
-              className="mt-1.5 w-full rounded-2xl border border-keleshek-border bg-white px-4 py-3 text-sm outline-none focus:border-keleshek-purple"
+              className={cn(FIELD_CLS, "bg-white")}
             >
               {COURSE_CATEGORIES.map(c => (
                 <option key={c} value={c}>{c}</option>
@@ -821,7 +1442,7 @@ function ManageCourse({
           </label>
           <div className="flex flex-col justify-end gap-2 text-sm">
             <label className="inline-flex items-center gap-2">
-              <input type="checkbox" checked={course.isFree} onChange={e => onUpdate({ isFree: e.target.checked, price: e.target.checked ? 0 : course.price })} className="h-4 w-4 accent-[#7C5CFF]" />
+              <input type="checkbox" checked={course.isFree} onChange={e => onUpdate({ isFree: e.target.checked, price: e.target.checked ? 0 : course.price })} className="h-4 w-4 accent-keleshek-purple" />
               {t('Bepul kurs')}
             </label>
             {!course.isFree && (
@@ -833,13 +1454,13 @@ function ManageCourse({
                   step={1000}
                   value={course.price}
                   onChange={e => onUpdate({ price: Number(e.target.value) || 0 })}
-                  className="w-32 rounded-xl border border-keleshek-border bg-keleshek-surface px-3 py-1.5 text-sm outline-none focus:border-keleshek-purple"
+                  className={cn(FIELD_CLS_INLINE, "w-32")}
                 />
                 {t("so'm")}
               </label>
             )}
             <label className="inline-flex items-center gap-2">
-              <input type="checkbox" checked={course.hasCertificate} onChange={e => onUpdate({ hasCertificate: e.target.checked })} className="h-4 w-4 accent-[#7C5CFF]" />
+              <input type="checkbox" checked={course.hasCertificate} onChange={e => onUpdate({ hasCertificate: e.target.checked })} className="h-4 w-4 accent-keleshek-purple" />
               {t('Sertifikat beriladi')}
             </label>
           </div>
@@ -853,7 +1474,7 @@ function ManageCourse({
         )}
       </div>
 
-      <div className="clay rounded-5xl bg-white p-6">
+      <div className="clay clay-flat rounded-5xl bg-white p-6">
         <h2 className="font-display text-lg font-bold text-keleshek-ink">{t('Kurs dasturi')}</h2>
 
         <div className="mt-4 flex flex-wrap gap-3">
@@ -861,7 +1482,7 @@ function ManageCourse({
             value={moduleTitle}
             onChange={e => setModuleTitle(e.target.value)}
             placeholder={t('Yangi modul nomi')}
-            className="flex-1 rounded-2xl border border-keleshek-border bg-keleshek-surface px-4 py-2.5 text-sm outline-none focus:border-keleshek-purple focus:bg-white"
+            className={FIELD_CLS_ROW}
           />
           <button
             type="button"
@@ -883,9 +1504,9 @@ function ManageCourse({
         ) : (
           <div className="mt-5 space-y-4">
             {course.modules.map((module, mi) => (
-              <div key={module.id} className="overflow-hidden rounded-3xl border border-keleshek-border">
-                <div className="flex items-center gap-3 bg-keleshek-surface px-4 py-3">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-keleshek-purple-glow text-xs font-bold text-keleshek-purple-dark">
+              <div key={module.id} className="clay clay-flat overflow-hidden rounded-4xl border border-keleshek-border">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-keleshek-border bg-keleshek-purple-glow/70 px-4 py-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white font-display text-xs font-extrabold text-keleshek-purple-dark shadow-depth-sm">
                     {mi + 1}
                   </span>
                   <p className="min-w-0 flex-1 truncate text-sm font-semibold text-keleshek-ink">{module.title}</p>
@@ -893,7 +1514,7 @@ function ManageCourse({
                   <button
                     type="button"
                     onClick={() => setOpenLessonFor(openLessonFor === module.id ? null : module.id)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-keleshek-border bg-white px-2.5 py-1 text-xs font-semibold text-keleshek-ink hover:bg-keleshek-purple-glow"
+                    className="inline-flex items-center gap-1 rounded-full border border-keleshek-border bg-white px-3 py-1.5 text-xs font-semibold text-keleshek-ink hover:bg-keleshek-purple-glow"
                   >
                     {openLessonFor === module.id ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
                     {t("Dars qo'shish")}
@@ -901,7 +1522,7 @@ function ManageCourse({
                   <button
                     type="button"
                     onClick={() => onRemoveModule(module.id)}
-                    className="rounded-lg border border-red-100 bg-white p-1.5 text-red-500 hover:bg-red-50"
+                    className="rounded-full border border-red-100 bg-white p-1.5 text-red-500 hover:bg-red-50"
                     title={t("Modulni o'chirish")}
                   >
                     <X size={13} />
@@ -912,7 +1533,7 @@ function ManageCourse({
                   <ul className="divide-y divide-keleshek-border bg-white">
                     {module.lessons.map(l => (
                       <li key={l.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-keleshek-surface text-keleshek-purple-dark">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-keleshek-surface text-keleshek-purple-dark">
                           {l.contentType === 'video' ? <Film size={13} /> : l.contentType === 'quiz' ? <Award size={13} /> : <BookOpen size={13} />}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -927,7 +1548,7 @@ function ManageCourse({
                         <button
                           type="button"
                           onClick={() => onRemoveLesson(l.id)}
-                          className="rounded-lg border border-red-100 p-1.5 text-red-500 hover:bg-red-50"
+                          className="shrink-0 rounded-full border border-red-100 p-1.5 text-red-500 hover:bg-red-50"
                         >
                           <Trash2 size={13} />
                         </button>
@@ -936,23 +1557,32 @@ function ManageCourse({
                   </ul>
                 )}
 
-                {openLessonFor === module.id && (
-                  <div className="border-t border-keleshek-border bg-keleshek-surface/60 p-4">
+                <AnimatePresence initial={false}>
+                  {openLessonFor === module.id && (
+                    <motion.div
+                      key="lesson-form"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.24, ease: [0.2, 0.8, 0.25, 1] }}
+                      className="overflow-hidden border-t border-keleshek-border bg-keleshek-surface/60"
+                    >
+                      <div className="p-4">
                     <div className="grid gap-3 sm:grid-cols-2">
                       <label className="text-sm sm:col-span-2">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Dars nomi')}</span>
+                        <span className={FIELD_LABEL_CLS}>{t('Dars nomi')}</span>
                         <input
                           value={lesson.title}
                           onChange={e => setLesson(p => ({ ...p, title: e.target.value }))}
-                          className="mt-1.5 w-full rounded-2xl border border-keleshek-border bg-white px-4 py-2.5 text-sm outline-none focus:border-keleshek-purple"
+                          className={cn(FIELD_CLS, "bg-white py-2.5")}
                         />
                       </label>
                       <label className="text-sm">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Tur')}</span>
+                        <span className={FIELD_LABEL_CLS}>{t('Tur')}</span>
                         <select
                           value={lesson.contentType}
                           onChange={e => setLesson(p => ({ ...p, contentType: e.target.value as LessonContentType }))}
-                          className="mt-1.5 w-full rounded-2xl border border-keleshek-border bg-white px-4 py-2.5 text-sm outline-none focus:border-keleshek-purple"
+                          className={cn(FIELD_CLS, "bg-white py-2.5")}
                         >
                           {CONTENT_TYPES.map(c => (
                             <option key={c.value} value={c.value}>{t(c.label)}</option>
@@ -960,35 +1590,35 @@ function ManageCourse({
                         </select>
                       </label>
                       <label className="text-sm">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Davomiyligi (daqiqa)')}</span>
+                        <span className={FIELD_LABEL_CLS}>{t('Davomiyligi (daqiqa)')}</span>
                         <input
                           type="number"
                           min={0}
                           value={lesson.durationMin}
                           onChange={e => setLesson(p => ({ ...p, durationMin: e.target.value }))}
-                          className="mt-1.5 w-full rounded-2xl border border-keleshek-border bg-white px-4 py-2.5 text-sm outline-none focus:border-keleshek-purple"
+                          className={cn(FIELD_CLS, "bg-white py-2.5")}
                         />
                       </label>
                       {lesson.contentType === 'text' && (
                         <label className="text-sm sm:col-span-2">
-                          <span className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Dars matni')}</span>
+                          <span className={FIELD_LABEL_CLS}>{t('Dars matni')}</span>
                           <textarea
                             value={lesson.textContent}
                             rows={5}
                             onChange={e => setLesson(p => ({ ...p, textContent: e.target.value }))}
-                            className="mt-1.5 w-full rounded-2xl border border-keleshek-border bg-white px-4 py-2.5 text-sm outline-none focus:border-keleshek-purple"
+                            className={cn(FIELD_CLS, "bg-white py-2.5")}
                           />
                         </label>
                       )}
                       {lesson.contentType === 'video' && (
                         <>
                           <label className="text-sm sm:col-span-2">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Video URL (YouTube yoki fayl)')}</span>
+                            <span className={FIELD_LABEL_CLS}>{t('Video URL (YouTube yoki fayl)')}</span>
                             <input
                               value={lesson.videoUrl}
                               onChange={e => setLesson(p => ({ ...p, videoUrl: e.target.value }))}
                               placeholder={t('https://youtube.com/watch?v=... yoki https://...mp4')}
-                              className="mt-1.5 w-full rounded-2xl border border-keleshek-border bg-white px-4 py-2.5 text-sm outline-none focus:border-keleshek-purple"
+                              className={cn(FIELD_CLS, "bg-white py-2.5")}
                             />
                           </label>
                           <div className="sm:col-span-2">
@@ -1038,11 +1668,11 @@ function ManageCourse({
                         </p>
                       )}
                       <label className="text-sm sm:col-span-2">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Qisqa izoh')}</span>
+                        <span className={FIELD_LABEL_CLS}>{t('Qisqa izoh')}</span>
                         <input
                           value={lesson.description}
                           onChange={e => setLesson(p => ({ ...p, description: e.target.value }))}
-                          className="mt-1.5 w-full rounded-2xl border border-keleshek-border bg-white px-4 py-2.5 text-sm outline-none focus:border-keleshek-purple"
+                          className={cn(FIELD_CLS, "bg-white py-2.5")}
                         />
                       </label>
                       <label className="inline-flex items-center gap-2 text-sm sm:col-span-2">
@@ -1050,7 +1680,7 @@ function ManageCourse({
                           type="checkbox"
                           checked={lesson.isPreview}
                           onChange={e => setLesson(p => ({ ...p, isPreview: e.target.checked }))}
-                          className="h-4 w-4 accent-[#7C5CFF]"
+                          className="h-4 w-4 accent-keleshek-purple"
                         />
                         {t("Ochiq dars — yozilmagan o'quvchi ham ko'radi")}
                       </label>
@@ -1078,8 +1708,10 @@ function ManageCourse({
                     >
                       <Plus size={15} /> {t("Darsni qo'shish")}
                     </button>
-                  </div>
-                )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             ))}
           </div>
@@ -1089,7 +1721,11 @@ function ManageCourse({
   );
 }
 
-function PayoutRequest({ available, teacherId, onDone }: { available: number; teacherId: string | null; onDone: () => Promise<void> }) {
+function PayoutRequest({ available, teacherId, onDone }: {
+  available: number | null;
+  teacherId: string | null;
+  onDone: () => Promise<void>;
+}) {
   const t = useT();
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState('click');
@@ -1121,35 +1757,45 @@ function PayoutRequest({ available, teacherId, onDone }: { available: number; te
   };
 
   return (
-    <div className="mt-5 rounded-3xl bg-keleshek-surface p-4">
-      <p className="text-sm font-semibold text-keleshek-ink">{t("To'lov so'rovi")}</p>
-      <p className="mt-1 text-xs leading-relaxed text-keleshek-muted">
-        {t("Hisoblangan summa yozuvlar bo'yicha: {amount}. So'rov yuborish pulni harakatlatmaydi — u faqat navbatga qo'yiladi.", { amount: formatMoney(available) })}
+    <div className="clay clay-flat clay-inset mt-5 rounded-4xl p-4 sm:p-5">
+      <p className="font-display text-[15px] font-extrabold text-keleshek-ink">
+        {t("To'lov so'rovi")}
       </p>
-      <div className="mt-3 flex flex-wrap gap-3">
-        <input
-          type="number"
-          min={0}
-          value={amount}
-          onChange={e => setAmount(e.target.value)}
-          placeholder={t("Summa (so'm)")}
-          className="w-40 rounded-xl border border-keleshek-border bg-white px-3 py-2 text-sm outline-none focus:border-keleshek-purple"
-        />
-        <select
-          value={method}
-          onChange={e => setMethod(e.target.value)}
-          className="rounded-xl border border-keleshek-border bg-white px-3 py-2 text-sm outline-none focus:border-keleshek-purple"
-        >
-          <option value="click">Click</option>
-          <option value="payme">Payme</option>
-          <option value="uzum">Uzum</option>
-          <option value="bank">{t("Bank o'tkazmasi")}</option>
-        </select>
+      <p className="mt-1 max-w-[64ch] text-xs leading-relaxed text-keleshek-muted">
+        {t("Hisoblangan summa yozuvlar bo'yicha: {amount}. So'rov yuborish pulni harakatlatmaydi — u faqat navbatga qo'yiladi.", {
+          amount: available === null ? t("maʼlum emas") : formatMoney(available),
+        })}
+      </p>
+      <div className="mt-3.5 flex flex-wrap items-end gap-3">
+        <label className="text-sm">
+          <span className={FIELD_LABEL_CLS}>{t("Summa (so'm)")}</span>
+          <input
+            type="number"
+            min={0}
+            value={amount}
+            onChange={e => setAmount(e.target.value)}
+            placeholder={t("Summa (so'm)")}
+            className={cn(FIELD_CLS_INLINE, 'mt-1.5 w-40 bg-white')}
+          />
+        </label>
+        <label className="text-sm">
+          <span className={FIELD_LABEL_CLS}>{t("To'lov usuli")}</span>
+          <select
+            value={method}
+            onChange={e => setMethod(e.target.value)}
+            className={cn(FIELD_CLS_INLINE, 'mt-1.5 bg-white')}
+          >
+            <option value="click">Click</option>
+            <option value="payme">Payme</option>
+            <option value="uzum">Uzum</option>
+            <option value="bank">{t("Bank o'tkazmasi")}</option>
+          </select>
+        </label>
         <button
           type="button"
           onClick={() => void request()}
           disabled={busy}
-          className="btn-k rounded-xl border border-keleshek-border bg-white px-4 py-2 text-sm font-semibold text-keleshek-ink hover:bg-keleshek-purple-glow disabled:opacity-50"
+          className="btn-k inline-flex items-center gap-1.5 rounded-full border border-keleshek-border bg-white px-4 py-2.5 text-sm font-semibold text-keleshek-ink hover:bg-keleshek-purple-glow disabled:opacity-50"
         >
           {busy ? t('Yuborilmoqda...') : t("So'rov yuborish")}
         </button>

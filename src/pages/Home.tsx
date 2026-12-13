@@ -479,11 +479,14 @@ export default function Home() {
      ketmaydi. */
   const marqueeDuration = `${Math.max(90, marqueeUnis.length * 6.7)}s`;
 
+  /* `src` — son qayerdan kelishi. Katalog sonlari bazadan o'qiladi (statik
+     nusxaga qaytadi), `ilova` esa sahifaning o'zida belgilangan ro'yxat:
+     buni yashirib "jonli ma'lumot" deb ko'rsatish mumkin emas. */
   const stats = [
-    { value: careerCount, label: 'Kasb yo\'nalishi' },
-    { value: uniCount, label: 'Universitet ma\'lumotlari' },
-    { value: `${steps.length}`, label: 'AI tahlil bosqichi' },
-    { value: `${BANK_CATEGORIES.length}`, label: 'Test bo\'limi' },
+    { value: careerCount, label: 'Kasb yo\'nalishi', src: 'careers' },
+    { value: uniCount, label: 'Universitet ma\'lumotlari', src: 'universities' },
+    { value: `${steps.length}`, label: 'AI tahlil bosqichi', src: 'ilova' },
+    { value: `${BANK_CATEGORIES.length}`, label: 'Test bo\'limi', src: 'test-bank' },
   ];
 
   /* Katalog bazadan o'qilmasa statik faylga qaytadi. Raqamlar «jonli»
@@ -629,6 +632,9 @@ export default function Home() {
                   {stat.value}
                 </p>
                 <p className="mt-1 text-xs text-keleshek-muted">{t(stat.label)}</p>
+                <p className="mt-1 font-mono text-[10.5px] leading-none text-keleshek-muted">
+                  {t(stat.src)}
+                </p>
               </div>
             ))}
           </Reveal>

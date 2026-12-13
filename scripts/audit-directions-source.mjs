@@ -26,6 +26,7 @@ for (const raw of lines) {
 
 const seen = new Map();
 let bad = 0;
+let nameDiff = 0;
 for (const r of rows) {
   const issues = [];
   if (!/^\d{8}$/.test(r.code)) issues.push('KOD 8 XONALI EMAS');
@@ -37,6 +38,13 @@ for (const r of rows) {
     if (!rec.text.includes(r.code)) issues.push(`KOD YO'Q (pdf=${(rec.text.match(/\d{8}/) || ['?'])[0]})`);
     if (!norm(rec.text).includes(norm(r.fan1))) issues.push(`FAN1 '${r.fan1}' yo'q`);
     if (!norm(rec.text).includes(norm(r.fan2))) issues.push(`FAN2 '${r.fan2}' yo'q`);
+    // Nom — PDF imlosi bilan solishtirish. Farq xato emas: PDFda harakat
+    // belgilari tushirilgan (rule 2), shuning uchun imlo tiklangan qatorlar
+    // bor. Shu sabab alohida sanaladi va `bad`ga kirmaydi.
+    if (!norm(rec.text).includes(norm(r.name))) {
+      nameDiff++;
+      console.log(`~ ${r.code} nom farqi: seed="${r.name}" pdf="${rec.text.replace(/\d{8}/, '').trim().slice(0, 60)}"`);
+    }
   }
   if (issues.length) bad++;
   console.log(
@@ -47,4 +55,11 @@ for (const r of rows) {
     ].filter(Boolean).join(' | '),
   );
 }
-console.log(`\nJami ${rows.length} qator, muammo ${bad}.`);
+const pdfCodes = new Set();
+for (const rec of records.values()) for (const m of rec.text.matchAll(/\d{8}/g)) pdfCodes.add(m[0]);
+const uncovered = [...pdfCodes].filter(c => !seen.has(c)).length;
+console.log(
+  `\nJami ${rows.length} qator, muammo ${bad}, nom farqi ${nameDiff}.` +
+    `\nPDF: ${records.size} ta jadval qatori, ${pdfCodes.size} ta noyob kod — katalogda ${rows.length} tasi, qamilmagan ${uncovered} ta.` +
+    `\nKatalogdagi kodlarning PDFda yoʻqlari: ${[...seen.keys()].filter(c => !pdfCodes.has(c)).length} ta (0 boʻlishi kerak).`,
+);

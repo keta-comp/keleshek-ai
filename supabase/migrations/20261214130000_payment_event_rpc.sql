@@ -42,7 +42,6 @@ CREATE OR REPLACE FUNCTION public.billing_record_payment_event(
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp
-SET keleshek.internal_billing = 'on'
 AS $$
 DECLARE
   v_role text := public.claim_role();
@@ -54,6 +53,7 @@ DECLARE
   v_step jsonb;
   v_act  jsonb := '{}'::jsonb;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF v_role <> 'service_role' AND NOT public.is_admin() THEN
     RAISE EXCEPTION 'To''lov holatini faqat provayder tasdigi (service_role) yoki administrator yozadi'
       USING ERRCODE = '42501';
@@ -209,11 +209,11 @@ CREATE OR REPLACE FUNCTION public.billing_activate_course_purchase(p_payment_id 
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp
-SET keleshek.internal_billing = 'on'
 AS $$
 DECLARE
   v_pay public.payments%ROWTYPE;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF public.claim_role() <> 'service_role' AND NOT public.is_admin() THEN
     RAISE EXCEPTION 'Kursga kirishni faqat to''lov tasdigi ochadi' USING ERRCODE = '42501';
   END IF;

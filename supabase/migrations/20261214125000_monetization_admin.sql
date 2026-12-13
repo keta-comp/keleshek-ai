@@ -32,11 +32,12 @@ $$;
 -- saqlaydi. Eski qiymat jurnalga yoziladi.
 CREATE OR REPLACE FUNCTION public.admin_set_commission_rate(p_percent integer)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_old integer;
   v_uid uuid := auth.uid();
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   PERFORM public.require_admin('commission_settings');
   IF p_percent IS NULL OR p_percent < 0 OR p_percent > 50 THEN
     RAISE EXCEPTION 'Komissiya 0–50% oralig''ida bo''lishi kerak', p_percent USING ERRCODE = '22023';
@@ -69,11 +70,12 @@ CREATE OR REPLACE FUNCTION public.admin_set_subscription_status(
   p_days integer DEFAULT NULL
 )
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_sub public.subscriptions%ROWTYPE;
   v_end timestamptz;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   PERFORM public.require_admin('subscription_manage');
   IF p_status NOT IN ('trialing','active','past_due','canceled','expired') THEN
     RAISE EXCEPTION 'Noma''lum obuna holati: %', p_status USING ERRCODE = '22P02';
@@ -125,10 +127,11 @@ $$;
 -- ================================================================ umumiy ko'rsatkich
 CREATE OR REPLACE FUNCTION public.admin_billing_overview()
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_out jsonb;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   PERFORM public.require_admin('monetization_view');
 
   SELECT jsonb_build_object(
@@ -206,10 +209,11 @@ CREATE OR REPLACE FUNCTION public.admin_transactions(
   p_offset integer DEFAULT 0
 )
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_out jsonb;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   PERFORM public.require_admin('monetization_view');
 
   WITH scope AS (
@@ -269,11 +273,12 @@ $$;
 -- Oylik daromad manbalar bo'yicha, MRR, yechishlar, qaytarishlar, hajm.
 CREATE OR REPLACE FUNCTION public.admin_monetization_analytics(p_days integer DEFAULT 180)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_out jsonb;
   v_span integer := least(greatest(coalesce(p_days, 180), 7), 730);
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   PERFORM public.require_admin('monetization_view');
 
   SELECT jsonb_build_object(
@@ -339,10 +344,11 @@ $$;
 -- ============================================================== maktablar ro'yxati
 CREATE OR REPLACE FUNCTION public.admin_list_schools(p_status text DEFAULT NULL)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_rows jsonb;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   PERFORM public.require_admin('school_manage');
 
   SELECT coalesce(jsonb_agg(row_to_json(r)::jsonb ORDER BY r.created_at DESC), '[]'::jsonb) INTO v_rows
@@ -373,10 +379,11 @@ $$;
 -- ================================================== navbatlar: to'lovlar/yechishlar
 CREATE OR REPLACE FUNCTION public.admin_payout_queue(p_status text DEFAULT NULL)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_rows jsonb;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   PERFORM public.require_admin('payout_review');
   SELECT coalesce(jsonb_agg(row_to_json(q)::jsonb ORDER BY q.created_at DESC), '[]'::jsonb) INTO v_rows
   FROM (
@@ -398,10 +405,11 @@ $$;
 
 CREATE OR REPLACE FUNCTION public.admin_marketplace_queue(p_scope text DEFAULT 'products')
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_rows jsonb;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   PERFORM public.require_admin('marketplace_moderate');
 
   IF p_scope = 'applications' THEN
@@ -441,11 +449,12 @@ CREATE OR REPLACE FUNCTION public.admin_review_teacher_application(
   p_user_id uuid, p_approve boolean, p_note text DEFAULT NULL
 )
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := auth.uid();
   v_row public.teacher_profiles%ROWTYPE;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   PERFORM public.require_admin('marketplace_moderate');
 
   SELECT * INTO v_row FROM public.teacher_profiles WHERE user_id = p_user_id FOR UPDATE;
@@ -488,12 +497,13 @@ CREATE OR REPLACE FUNCTION public.admin_activate_school(
   p_school_id uuid, p_plan_code text DEFAULT 'school_standard', p_days integer DEFAULT 30
 )
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_school public.school_accounts%ROWTYPE;
   v_plan public.subscription_plans%ROWTYPE;
   v_sub public.subscriptions%ROWTYPE;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   PERFORM public.require_admin('school_manage');
   SELECT * INTO v_school FROM public.school_accounts WHERE id = p_school_id FOR UPDATE;
   IF NOT FOUND THEN

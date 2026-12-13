@@ -39,15 +39,25 @@ function useCountUp(target: number | null): { value: number | null; bumped: bool
     const started = performance.now();
     const duration = 800;
     let raf = 0;
+    const settle = () => {
+      setValue(target);
+      fromRef.current = target;
+    };
+    /* Yashirin tabda requestAnimationFrame umuman ishlamaydi — son
+       «—» bo'lib qolmasligi uchun qiymat taymer bilan ham yopiladi. */
+    const fallback = setTimeout(settle, duration + 80);
     const step = (now: number) => {
       const p = Math.min(1, (now - started) / duration);
       const eased = 1 - Math.pow(1 - p, 3);
       setValue(Math.round(from + (target - from) * eased));
       if (p < 1) raf = requestAnimationFrame(step);
-      else fromRef.current = target;
+      else settle();
     };
     raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(fallback);
+    };
   }, [target, reduce]);
 
   return { value, bumped };

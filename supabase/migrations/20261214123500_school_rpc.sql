@@ -42,7 +42,8 @@ CREATE POLICY "school_invites_read_school" ON public.school_invites
 -- ------------------------------------------------------- yordamchi: maktab chegarasi
 CREATE OR REPLACE FUNCTION public.school_seat_limit(p_school_id uuid)
 RETURNS integer
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT set_config('keleshek.internal_billing', 'on', true);
   SELECT coalesce(p.student_limit, 0)
     FROM public.subscriptions s
     JOIN public.subscription_plans p ON p.code = s.plan_code
@@ -56,17 +57,19 @@ $$;
 
 CREATE OR REPLACE FUNCTION public.school_student_count(p_school_id uuid)
 RETURNS integer
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT set_config('keleshek.internal_billing', 'on', true);
   SELECT count(*)::int FROM public.school_members
    WHERE school_id = p_school_id AND role = 'student';
 $$;
 
 CREATE OR REPLACE FUNCTION public.billing_new_invite_code()
 RETURNS text
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_code text;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   LOOP
     v_code := upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8));
     EXIT WHEN NOT EXISTS (SELECT 1 FROM public.school_invites WHERE code = v_code);
@@ -87,11 +90,12 @@ CREATE OR REPLACE FUNCTION public.school_create(
   p_contact_email text DEFAULT NULL
 )
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_school public.school_accounts%ROWTYPE;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF length(trim(coalesce(p_name, ''))) < 2 THEN
     RAISE EXCEPTION 'Maktab nomi kamida 2 belgidan iborat bo''lsin';
   END IF;
@@ -135,7 +139,7 @@ CREATE OR REPLACE FUNCTION public.school_checkout_start(
   p_provider text DEFAULT 'payme'
 )
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_school public.school_accounts%ROWTYPE;
@@ -143,6 +147,7 @@ DECLARE
   v_existing public.payments%ROWTYPE;
   v_payment public.payments%ROWTYPE;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   SELECT * INTO v_school FROM public.school_accounts WHERE id = p_school_id FOR UPDATE;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Maktab topilmadi' USING ERRCODE = 'P0002';
@@ -202,12 +207,13 @@ $$;
 -- ==================================================================== sinflar
 CREATE OR REPLACE FUNCTION public.school_class_create(p_name text, p_grade smallint DEFAULT NULL)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_school uuid := public.school_of(v_uid);
   v_id uuid;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF v_school IS NULL OR coalesce(public.school_role_of(v_uid), '') <> 'school_admin' THEN
     RAISE EXCEPTION 'Sinf qo''shishni faqat maktab administratori qila oladi' USING ERRCODE = '42501';
   END IF;
@@ -235,7 +241,7 @@ CREATE OR REPLACE FUNCTION public.school_invite_create(
   p_phone text DEFAULT NULL
 )
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_school uuid := public.school_of(v_uid);
@@ -244,6 +250,7 @@ DECLARE
   v_code text;
   v_invite public.school_invites%ROWTYPE;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF v_school IS NULL OR coalesce(public.school_role_of(v_uid), '') <> 'school_admin' THEN
     RAISE EXCEPTION 'Taklifnava yuborishni faqat maktab administratori qila oladi' USING ERRCODE = '42501';
   END IF;
@@ -284,7 +291,7 @@ $$;
 -- yagona huquq manbayiga aylanadi (shaxsiy 19 000 so'm undirilmaydi).
 CREATE OR REPLACE FUNCTION public.school_join(p_code text)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_invite public.school_invites%ROWTYPE;
@@ -292,6 +299,7 @@ DECLARE
   v_used integer;
   v_school public.school_accounts%ROWTYPE;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF public.school_of(v_uid) IS NOT NULL THEN
     RAISE EXCEPTION 'Siz allaqachon bir maktabga birikkansiz. Chiqish uchun maktab administratoriga murojaat qiling.'
       USING ERRCODE = '23514';
@@ -354,7 +362,7 @@ $$;
 -- Maktab holati — /maktab/obuna sahifasi uchun yagona manba.
 CREATE OR REPLACE FUNCTION public.school_subscription_state()
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_school uuid := public.school_of(v_uid);
@@ -365,6 +373,7 @@ DECLARE
   v_invites jsonb;
   v_invoices jsonb;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF v_school IS NULL THEN
     RETURN jsonb_build_object('ok', false, 'kind', 'no_school');
   END IF;

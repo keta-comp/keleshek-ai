@@ -17,7 +17,8 @@
 -- Baza sozlanmagan bo'lsa 10% (spec qiymati).
 CREATE OR REPLACE FUNCTION public.monetization_commission_bps()
 RETURNS integer
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT set_config('keleshek.internal_billing', 'on', true);
   SELECT public.billing_setting_int('monetization.commission_rate_percent', 10) * 100;
 $$;
 
@@ -36,10 +37,11 @@ CREATE OR REPLACE FUNCTION public.wallet_post(
   p_note              text DEFAULT NULL
 )
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_wallet public.teacher_wallets%ROWTYPE;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF coalesce(current_setting('keleshek.internal_wallet', true), '') <> 'on' THEN
     RAISE EXCEPTION 'Bu funksiya faqat ichki biznes-amallar ichidan chaqiriladi'
       USING ERRCODE = '42501';
@@ -96,11 +98,12 @@ CREATE OR REPLACE FUNCTION public.teacher_apply(
   p_university text DEFAULT NULL, p_position text DEFAULT NULL
 )
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_row public.teacher_profiles%ROWTYPE;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF length(trim(coalesce(p_headline,''))) < 3 THEN
     RAISE EXCEPTION 'Malumoto''ngizni kamida 3 belgi bilan yozing';
   END IF;
@@ -147,7 +150,7 @@ CREATE OR REPLACE FUNCTION public.marketplace_order_start(
   p_idempotency_key text DEFAULT NULL
 )
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_product public.marketplace_products%ROWTYPE;
@@ -157,6 +160,7 @@ DECLARE
   v_commission integer;
   v_key text;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   SELECT * INTO v_product FROM public.marketplace_products WHERE id = p_product_id;
   IF NOT FOUND OR v_product.status <> 'published' OR v_product.moderation_status <> 'approved' THEN
     RAISE EXCEPTION 'Mahsulot sotuvda emas' USING ERRCODE = 'P0002';
@@ -218,7 +222,7 @@ $$;
 -- Chaqiruvchi: payment-webhook Edge Function yoki admin manual tasdigi.
 CREATE OR REPLACE FUNCTION public.marketplace_order_confirm(p_payment_id uuid)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_role text := public.claim_role();
   v_pay public.payments%ROWTYPE;
@@ -226,6 +230,7 @@ DECLARE
   v_product public.marketplace_products%ROWTYPE;
   v_wallet jsonb;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF v_role <> 'service_role' AND NOT public.is_admin() THEN
     RAISE EXCEPTION 'Buyurtmani faqat to''lov tasdigi yoki administrator tasdiqlaydi'
       USING ERRCODE = '42501';
@@ -311,13 +316,14 @@ $$;
 -- ============================ qaytarish oynasidan keyin daromadni "mavjud"ga o'tkazish
 CREATE OR REPLACE FUNCTION public.marketplace_release_earnings(p_order_id uuid)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_role text := public.claim_role();
   v_order public.marketplace_orders%ROWTYPE;
   v_window integer := public.billing_setting_int('monetization.refund_window_days', 7);
   v_wallet jsonb;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF v_role <> 'service_role' AND NOT public.is_admin() THEN
     RAISE EXCEPTION 'Daromadni faqat server tasdigi yoki administrator o''tkazadi' USING ERRCODE = '42501';
   END IF;
@@ -365,7 +371,7 @@ $$;
 
 CREATE OR REPLACE FUNCTION public.marketplace_release_due()
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_role text := public.claim_role();
   r record;
@@ -373,6 +379,7 @@ DECLARE
   v_released integer := 0;
   v_skipped integer := 0;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF v_role <> 'service_role' AND NOT public.is_admin() THEN
     RAISE EXCEPTION 'Faqat server yoki administrator ishga tushiradi' USING ERRCODE = '42501';
   END IF;
@@ -405,7 +412,7 @@ CREATE OR REPLACE FUNCTION public.payout_request(
   p_idempotency_key text DEFAULT NULL
 )
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_wallet public.teacher_wallets%ROWTYPE;
@@ -413,6 +420,7 @@ DECLARE
   v_key text;
   v_min integer := 10000;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF p_amount_uzs IS NULL OR p_amount_uzs < v_min THEN
     RAISE EXCEPTION 'Minimal yechish summasi % so''m', v_min USING ERRCODE = '22023';
   END IF;
@@ -483,12 +491,13 @@ $$;
 -- Haqiqiy o'tkazma bajarilgach payout_mark_paid chaqiriladi.
 CREATE OR REPLACE FUNCTION public.payout_decide(p_payout_id uuid, p_approve boolean, p_note text DEFAULT NULL)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_payout public.teacher_payouts%ROWTYPE;
   v_amount integer;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF NOT public.is_admin() THEN
     RAISE EXCEPTION 'Yechish so''rovini faqat administrator qaror qiladi' USING ERRCODE = '42501';
   END IF;
@@ -548,12 +557,13 @@ $$;
 
 CREATE OR REPLACE FUNCTION public.payout_mark_paid(p_payout_id uuid, p_transaction_id text DEFAULT NULL)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_payout public.teacher_payouts%ROWTYPE;
   v_amount integer;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF NOT public.is_admin() THEN
     RAISE EXCEPTION 'Faqat administrator o''tkazmani yakunlangan deb belgilaydi' USING ERRCODE = '42501';
   END IF;
@@ -606,7 +616,7 @@ CREATE OR REPLACE FUNCTION public.refund_issue(
   p_reason text DEFAULT 'Kelishilgan bekor qilish'
 )
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_order public.marketplace_orders%ROWTYPE;
@@ -617,6 +627,7 @@ DECLARE
   v_wallet public.teacher_wallets%ROWTYPE;
   v_new_status text;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF NOT public.is_admin() THEN
     RAISE EXCEPTION 'Qaytarishni faqat administrator amalga oshiradi' USING ERRCODE = '42501';
   END IF;
@@ -714,7 +725,7 @@ $$;
 -- TeacherDashboard avval summani brauzerda hisoblardi — endi yagona manba.
 CREATE OR REPLACE FUNCTION public.teacher_earnings_state()
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_wallet public.teacher_wallets%ROWTYPE;
@@ -722,6 +733,7 @@ DECLARE
   v_ledger jsonb;
   v_summary jsonb;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   SELECT * INTO v_wallet FROM public.teacher_wallets WHERE teacher_id = v_uid;
 
   SELECT jsonb_build_object(
@@ -776,12 +788,13 @@ CREATE OR REPLACE FUNCTION public.marketplace_product_review(
   p_product_id uuid, p_decision text, p_note text DEFAULT NULL
 )
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_product public.marketplace_products%ROWTYPE;
   v_next text;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF NOT public.is_admin() THEN
     RAISE EXCEPTION 'Mahsulotni faqat administrator tasdiqlaydi' USING ERRCODE = '42501';
   END IF;

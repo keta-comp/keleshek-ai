@@ -16,22 +16,25 @@
 -- ------------------------------------------------------- ichki yordamchilar
 CREATE OR REPLACE FUNCTION public.billing_setting_int(p_key text, p_default integer)
 RETURNS integer
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT set_config('keleshek.internal_billing', 'on', true);
   SELECT coalesce((SELECT (value ->> 'value')::int FROM public.platform_settings WHERE key = p_key), p_default);
 $$;
 
 CREATE OR REPLACE FUNCTION public.claim_role()
 RETURNS text
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT set_config('keleshek.internal_billing', 'on', true);
   SELECT coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role', 'anon');
 $$;
 
 CREATE OR REPLACE FUNCTION public.require_billing_auth()
 RETURNS uuid
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := auth.uid();
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF public.claim_role() <> 'authenticated' OR v_uid IS NULL THEN
     RAISE EXCEPTION 'Bu amal uchun tizimga kirish kerak' USING ERRCODE = '42501';
   END IF;
@@ -142,7 +145,7 @@ CREATE OR REPLACE FUNCTION public.premium_checkout_start(
   p_user_id   uuid DEFAULT NULL
 )
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_caller uuid := public.require_billing_auth();
   v_uid    uuid := coalesce(p_user_id, v_caller);
@@ -151,6 +154,7 @@ DECLARE
   v_existing public.payments%ROWTYPE;
   v_payment  public.payments%ROWTYPE;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF p_user_id IS NOT NULL AND p_user_id <> v_caller AND NOT public.is_admin() THEN
     RAISE EXCEPTION 'Boshqa foydalanuvchi uchun to''lov boshlab bo''lmaydi' USING ERRCODE = '42501';
   END IF;
@@ -221,11 +225,12 @@ $$;
 -- yaqin xabar beriladi va yangi to'lov so'raladi.
 CREATE OR REPLACE FUNCTION public.premium_set_auto_renew(p_auto_renew boolean)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_sub public.subscriptions%ROWTYPE;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   SELECT * INTO v_sub FROM public.subscriptions
    WHERE user_id = v_uid AND status IN ('trialing','active','past_due')
    ORDER BY current_period_end DESC LIMIT 1 FOR UPDATE;
@@ -247,12 +252,13 @@ $$;
 -- premium_cancel — muddat oxirigacha kirish saqlanadi (yoki immediate).
 CREATE OR REPLACE FUNCTION public.premium_cancel(p_immediate boolean DEFAULT false)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_sub public.subscriptions%ROWTYPE;
   v_until timestamptz;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   SELECT * INTO v_sub FROM public.subscriptions
    WHERE user_id = v_uid AND status IN ('trialing','active','past_due')
    ORDER BY current_period_end DESC LIMIT 1 FOR UPDATE;
@@ -289,7 +295,7 @@ $$;
 -- YAGONA funksiya. Chaqiruvchi — payment-webhook (service_role) yoki admin.
 CREATE OR REPLACE FUNCTION public.billing_activate_subscription(p_payment_id uuid)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_role text := public.claim_role();
   v_pay  public.payments%ROWTYPE;
@@ -302,6 +308,7 @@ DECLARE
   v_target uuid;
   v_reused boolean := false;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF v_role <> 'service_role' AND NOT public.is_admin() THEN
     RAISE EXCEPTION 'Obunani faqat to''lov tasdigi (service_role) yoki administrator yoqadi'
       USING ERRCODE = '42501';
@@ -422,7 +429,7 @@ $$;
 -- qolganlariga xabar beradi. Edge Function cron yoki admin bosadi.
 CREATE OR REPLACE FUNCTION public.billing_sweep_due()
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_role text := public.claim_role();
   r public.subscriptions%ROWTYPE;
@@ -431,6 +438,7 @@ DECLARE
   v_target uuid;
   v_notify uuid;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF v_role <> 'service_role' AND NOT public.is_admin() THEN
     RAISE EXCEPTION 'Sweep faqat administrator/server tomonidan ishga tushiriladi'
       USING ERRCODE = '42501';
@@ -490,7 +498,7 @@ $$;
 -- ======================================================= /obuna uchun holat
 CREATE OR REPLACE FUNCTION public.student_subscription_state()
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET keleshek.internal_billing = 'on' AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_uid uuid := public.require_billing_auth();
   v_ent jsonb;
@@ -499,6 +507,7 @@ DECLARE
   v_history jsonb;
   v_days integer;
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   v_ent := public.user_entitlement(v_uid);
 
   IF coalesce(v_ent ->> 'source', 'none') = 'individual' THEN

@@ -11,10 +11,15 @@
 --
 -- Yechim — 20261210210000dagandek alohida producer: notifications jadvaliga
 -- bevosita yozadi (owner RLS'ni aylanib o'tadi), lekin faqat ichki jarayon
--- chaqirganda. Himoya — GUC belgisi: funksiya chaqiruvisi monetizatsiya
--- funksiyasining `SET keleshek.internal_billing = 'on'` klapeydo ichida
--- boʻlishi kerak. `/rpc/monetization_notify` bevosita chaqirigʻida belgi
--- boʻlmagani uchun 42501 beradi — xabar tarqatish mijoz qoʻlida emas.
+-- chaqirganda. Himoya — GUC belgisi: monetizatsiya funksiyalari tananing
+-- boshida `set_config('keleshek.internal_billing', 'on', true)` chaqiradi.
+-- (`SET keleshek.internal_billing` koʻrinishidagi funksiya atributi
+-- boshqariladigan Postgres'da 42501 bilan rad etiladi — Supabase'da
+-- `set_config` ish vaqtida ruxsat etilganligi tekshirildi.)
+-- `/rpc/monetization_notify` bevosita chaqirigʻida belgi boʻlmagani uchun
+-- 42501 beradi — xabar tarqatish mijoz qoʻlida emas. Belgi tranzaksiyagacha
+-- yashaydi, shuning uchun asosiy chegara baribir RLS: mijoz tomonida
+-- policies faqat oʻqishni ochadi (yozish SECURITY DEFINER funksiyalarda).
 -- ---------------------------------------------------------------------------
 
 CREATE OR REPLACE FUNCTION public.monetization_notify(
@@ -69,9 +74,9 @@ CREATE OR REPLACE FUNCTION public.monetization_notify_admins(
 RETURNS integer
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp
-SET keleshek.internal_billing = 'on'
 AS $$
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   RETURN public.monetization_notify(
     ARRAY(SELECT DISTINCT ur.user_id FROM public.user_roles ur
            WHERE ur.role IN ('admin', 'super_admin')),
@@ -115,11 +120,11 @@ CREATE OR REPLACE FUNCTION public.log_user_action(
 RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp
-SET keleshek.internal_billing = 'on'
 AS $$
 DECLARE
   v_uid uuid := auth.uid();
 BEGIN
+  PERFORM set_config('keleshek.internal_billing', 'on', true);
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'Amal jurnaliga egasi yoʻq' USING ERRCODE = '42501';
   END IF;

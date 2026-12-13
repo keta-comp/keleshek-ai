@@ -589,13 +589,13 @@ export default function Home() {
 
         {/* ---------------------------------------------------- stats rail */}
         <div className="relative mx-auto mt-20 max-w-7xl px-4 sm:px-6">
-          <Reveal className="grid grid-cols-2 gap-y-6 rounded-4xl border border-keleshek-border bg-white px-6 py-7 sm:grid-cols-4 sm:px-8">
+          <Reveal className="grid grid-cols-2 gap-x-6 gap-y-7 rounded-4xl border border-keleshek-border bg-white px-6 py-7 sm:grid-cols-4 sm:gap-x-8 sm:px-8">
             {stats.map((stat) => (
-              <div key={stat.label} className="text-center sm:text-left">
+              <div key={stat.label} className="min-w-0 text-center sm:text-left">
                 <p className="font-display text-2xl font-extrabold tracking-tight text-keleshek-ink sm:text-3xl">
                   {stat.value}
                 </p>
-                <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t(stat.label)}</p>
+                <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-keleshek-muted">{t(stat.label)}</p>
               </div>
             ))}
           </Reveal>

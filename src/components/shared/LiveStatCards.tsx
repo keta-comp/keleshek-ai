@@ -11,12 +11,13 @@ interface CardSpec {
   icon: typeof Users;
   /** Piktogramma planshetining tekis tusi (fon + yozuv rangi). */
   iconTint: string;
-  /** Raqam ostidagi nozik qoida chizig'i. */
-  rule: string;
+  /** Pastki-o'ng burchakdagi to'lqinning ikki qatlami. */
+  waveSoft: string;
+  waveDeep: string;
   read: (c: LiveCounters) => number;
 }
 
-/* Uchta son ham `landing_counters()` agregatidan olinadi — ya'ni bazadagi
+/* Uchala son ham `landing_counters()` agregatidan olinadi — ya'ni bazadagi
    haqiqiy qatorlar sanog'i. Klientda `select(count)` qilsak RLS tufayli 0
    qaytardi, shuning uchun sanov serverda bajariladi. */
 const CARDS: CardSpec[] = [
@@ -25,7 +26,8 @@ const CARDS: CardSpec[] = [
     label: "O'quvchilar",
     icon: Users,
     iconTint: 'bg-keleshek-purple-glow text-keleshek-purple-dark',
-    rule: 'bg-keleshek-purple-dark',
+    waveSoft: '#EAE1FF',
+    waveDeep: '#C9B8FF',
     read: c => c.students,
   },
   {
@@ -33,7 +35,8 @@ const CARDS: CardSpec[] = [
     label: "O'qituvchilar",
     icon: Presentation,
     iconTint: 'bg-emerald-50 text-emerald-700',
-    rule: 'bg-emerald-600',
+    waveSoft: '#E1F6EC',
+    waveDeep: '#B4E6D0',
     read: c => c.teachers,
   },
   {
@@ -41,10 +44,26 @@ const CARDS: CardSpec[] = [
     label: 'Kurslar',
     icon: BookOpen,
     iconTint: 'bg-amber-50 text-amber-700',
-    rule: 'bg-amber-500',
+    waveSoft: '#FDEEDC',
+    waveDeep: '#F8D3A6',
     read: c => c.coursesPublished,
   },
 ];
+
+/** Kartani pastki-o'ng burchagidagi nozik qatlamli to'lqin. */
+function Wave({ soft, deep }: { soft: string; deep: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 140 64"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute bottom-0 right-0 h-[62%] w-[66%]"
+    >
+      <path d="M0 60C26 40 52 62 80 42 100 28 120 16 140 6v58H0z" fill={soft} />
+      <path d="M0 64C22 52 48 60 76 46 98 35 120 28 140 22v42H0z" fill={deep} opacity="0.7" />
+    </svg>
+  );
+}
 
 function StatCard({ spec, target }: { spec: CardSpec; target: number }) {
   const t = useT();
@@ -54,35 +73,31 @@ function StatCard({ spec, target }: { spec: CardSpec; target: number }) {
   if (value === null) return null;
 
   return (
-    <div
-      className={cn(
-        /* Kartani bosib bo'lmaydi — `.clay` ko'targichi ishlatilmaydi: tekis
-           oq sirt, 1px chegara, tus faqat ikonka planshetida va tag chizig'ida. */
-        'flex flex-col items-start gap-2 rounded-3xl border border-keleshek-border bg-white px-2.5 py-3 sm:gap-3 sm:px-5 sm:py-5',
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'relative flex h-8 w-8 items-center justify-center rounded-2xl sm:h-11 sm:w-11',
-          spec.iconTint,
-        )}
-      >
-        <Icon strokeWidth={2.2} className="h-4 w-4 sm:h-[19px] sm:w-[19px]" />
-      </span>
-      <div className="min-w-0">
-        <p
+    <div className="relative isolate overflow-hidden rounded-3xl border border-keleshek-border bg-white px-3 py-3.5 shadow-[0_14px_34px_-24px_rgba(76,47,214,0.45)] sm:px-6 sm:py-6">
+      <Wave soft={spec.waveSoft} deep={spec.waveDeep} />
+      <div className="relative z-10 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
+        <span
+          aria-hidden="true"
           className={cn(
-            'font-display text-[22px] font-extrabold leading-none tabular-nums tracking-tight transition-colors duration-500 sm:text-[34px]',
-            bumped ? 'text-emerald-600' : 'text-keleshek-ink',
+            'flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl sm:h-12 sm:w-12',
+            spec.iconTint,
           )}
         >
-          {formatNumber(value)}
-        </p>
-        <span aria-hidden="true" className={cn('mt-1.5 block h-[3px] w-8 rounded-full sm:mt-2 sm:w-11', spec.rule)} />
-        <p className="mt-1.5 text-[12.5px] font-semibold leading-snug text-keleshek-muted sm:mt-2.5 sm:text-[13.5px]">
-          {t(spec.label)}
-        </p>
+          <Icon strokeWidth={2.2} className="h-4 w-4 sm:h-[22px] sm:w-[22px]" />
+        </span>
+        <div className="min-w-0">
+          <p
+            className={cn(
+              'font-display text-[22px] font-extrabold leading-none tabular-nums tracking-tight transition-colors duration-500 sm:text-[32px]',
+              bumped ? 'text-emerald-600' : 'text-keleshek-ink',
+            )}
+          >
+            {formatNumber(value)}
+          </p>
+          <p className="mt-1 text-[13px] font-medium leading-snug text-keleshek-muted sm:mt-1.5 sm:text-[15px]">
+            {t(spec.label)}
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -91,7 +106,7 @@ function StatCard({ spec, target }: { spec: CardSpec; target: number }) {
 /**
  * Landing uchun uchta real statistika kartasi: o'quvchilar, o'qituvchilar,
  * kurslar. Baza javob bermaguncha (yoki umuman javob bo'lmasa) kartalar
- * chizilmaydi: joýga 0 yoki bezak son qo'yilmaydi.
+ * chizilmaydi: joyiga 0 yoki bezak son qo'yilmaydi.
  */
 export default function LiveStatCards({ className = '' }: { className?: string }) {
   const { counters } = useLiveStats();
@@ -99,7 +114,7 @@ export default function LiveStatCards({ className = '' }: { className?: string }
 
   return (
     <div className={className}>
-      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+      <div className="grid grid-cols-3 gap-2 sm:gap-5">
         {CARDS.map(spec => (
           <StatCard key={spec.key} spec={spec} target={spec.read(counters)} />
         ))}

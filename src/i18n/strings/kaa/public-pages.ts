@@ -4,7 +4,7 @@ export const publicPages: Record<string, string> = {
   "O'quvchilar uchun AI platforma": 'Oqıwshılar ushın AI platforması',
   'Kelajagingizni': 'Keleshegińizdi',
   'ishonchli': 'isenimli',
-  'rejalashtir.': 'rejelestiriń.',
+  'rejalashtiring.': 'rejelestiriń.',
   "Qobiliyatingizni aniqlang, mos kasbni toping, universitetni tanlang va maqsadingizgacha bo'lgan yo'lni bosqichma-bosqich ko'ring.":
     'Qábiletińizdi anıqlań, mas kásipti tabıń, universitetti tańlań hám maqsetińizge shekemgi joldı qádembe-qádem kóriń.',
   'Kasb testini boshlash': 'Kásip testin baslaw',

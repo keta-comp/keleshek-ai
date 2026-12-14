@@ -532,7 +532,7 @@ export default function Home() {
               {t('ishonchli')}
               <br />
               <span className="relative inline-block text-keleshek-purple-dark">
-                {t('rejalashtir.')}
+                {t('rejalashtiring.')}
                 <svg
                   viewBox="0 0 240 14"
                   preserveAspectRatio="none"

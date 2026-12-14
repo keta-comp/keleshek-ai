@@ -118,8 +118,27 @@ for (const block of ld) {
 }
 check('index.html: JSON-LD parse qilinadi', ld.length > 0 && !ldBroken, `${ld.length} blok`);
 check('index.html: WebSite + Organization', ldTypes.includes('WebSite') && ldTypes.includes('Organization'), ldTypes.join(', '));
-const manifest = JSON.parse(read('public/manifest.webmanifest')) as { name?: string; start_url?: string; icons?: unknown[] };
+const manifest = JSON.parse(read('public/manifest.webmanifest')) as {
+  name?: string;
+  start_url?: string;
+  icons?: { src?: string }[];
+};
 check('manifest: name/start_url/icons', Boolean(manifest.name) && manifest.start_url === '/' && (manifest.icons?.length ?? 0) > 0);
+check(
+  'manifest: ikon fayllari mavjud',
+  (manifest.icons ?? []).every(i => i.src && existsSync(join(ROOT, 'public', i.src.replace(/^\//, '')))),
+  (manifest.icons ?? []).map(i => i.src).join(', ')
+);
+
+/* --- 6. favicon ------------------------------------------------------------- */
+const ico = readFileSync(join(ROOT, 'public', 'favicon.ico'));
+const icoCount = ico.length > 4 ? ico.readUInt16LE(4) : 0;
+check('favicon.ico: haqiqiy ICO fayli', ico.length > 6 && ico.readUInt16LE(0) === 0 && ico.readUInt16LE(2) === 1 && icoCount > 0, `${ico.length} bayt, ${icoCount} rasm`);
+check('index.html: favicon.ico eʼlon qilingan', /<link rel="icon" href="\/favicon\.ico"/.test(html));
+const pngIcon = html.match(/<link rel="icon" type="image\/png" sizes="192x192" href="([^"]+)"/)?.[1] ?? null;
+check('index.html: 192px PNG ikon', Boolean(pngIcon) && existsSync(join(ROOT, 'public', String(pngIcon).replace(/^\//, ''))), String(pngIcon));
+const apple = html.match(/<link rel="apple-touch-icon" href="([^"]+)"/)?.[1] ?? null;
+check('index.html: apple-touch-icon fayli', Boolean(apple) && existsSync(join(ROOT, 'public', String(apple).replace(/^\//, ''))), String(apple));
 const ogBytes = ogRel && existsSync(join(ROOT, 'public', ogRel)) ? statSync(join(ROOT, 'public', ogRel)).size : 0;
 check('og:image hajmi ≤3 MB', ogBytes > 0 && ogBytes <= 3 * 1024 * 1024, `${Math.round(ogBytes / 1024)} kB`);
 

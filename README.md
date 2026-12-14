@@ -605,6 +605,14 @@ bir-biri bilan solishtiradi: indekslanadigan har yo'l sitemap'da, sitemap'da
 robots.txt taqiqlagan yo'l, yopiq yo'llardan esa `X-Robots-Tag` bloksiz qolgani
 bo'lmasin.
 
+**Brend rasmi.** `public/favicon.ico` va `public/images/icons/icon-*.png`
+`npm run favicon` (`scripts/make-favicon.mjs`) bilan
+`public/images/logo.png`dan yasaladi — qidiruv natijasi va brauzer yorlig'idagi
+rasm shu fayllardan olinadi (Yandex birinchi navbatda `/favicon.ico`ni
+so'raydi, SPA fallback esa unga HTML qaytarmasin). Logo almashtirilsa shu
+buyruq qayta ishga tushiriladi va `npm run verify:seo` fayllar o'rnida turishini
+tekshiradi.
+
 **Katalog yuklanishi.** `translate.ts` kataloglarni statik import qilmaydi — har til
 `strings/<til>` boʻlagiga alohida ajraladi va `loadCatalog()` orqali faqat tanlangan
 payda oʻqiladi. `main.tsx` birinchi rendergacha `initLocale()` ni kutadi, shuning

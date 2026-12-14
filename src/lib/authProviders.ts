@@ -226,3 +226,122 @@ export function normalizeTelegramPayload(raw: unknown): TelegramAuthPayload | nu
   }
   return payload;
 }
+
+/* ------------------------------------- Qaytish oynasi: `#tgAuthResult` payload'i
+ *
+ * Telegram tasdiqlashdan so'ng ikki yo'l bilan qaytadi:
+ *   1) popupda `postMessage` — buni `Telegram.Login` o'zi eshitadi;
+ *   2) `return_to` sahifasiga `#tgAuthResult=<base64 JSON>` — mobil/whicha-savatli
+ *      brauzerlarda asosiy yo'l.
+ * Ikkinchisini skript faqat `init()` chaqirilgan oynada o'qiydi. Qaytish oynasi esa
+ * bizning `/kirish` sahifamiz: agar uni o'zimiz o'qimasak, foydalanuvchi Telegram'da
+ * «Allow» bosib, hech narsa bo'lmagan tab'da qoladi. Shu uchun payload'ni shu yerda
+ * o'qib, asl ko'zmaga (opener) uzatamiz; opener bo'lmasa — kirishni shu oynada
+ * tugatamiz.
+ *
+ * Xavfsizlik: uzatilgan payload qayta tekshirilmaydi, lekin bu xavfsiz — HISOB
+ * faqat server Telegram imzosini (`hash`) bot tokeni bilan tekshirgach ochiladi,
+ * shuning uchun soxta xabar biror imtiyoz bermaydi.
+ */
+
+const RELAY_TYPE = 'keleshek:telegram-result';
+const RELAY_ACK = 'keleshek:telegram-ack';
+const RELAY_DONE = 'keleshek:telegram-relayed';
+const HASH_RE = /([#&?])tgAuthResult=([A-Za-z0-9\-_=]*)$/;
+const RELAY_WAIT_MS = 1500;
+
+/** URL-safe base64 → obyekt. `atob` latin1 beradi, shuning uchun UTF-8 deb yechamiz. */
+function decodeBase64Json(raw: string): unknown {
+  let b64 = raw.replace(/-/g, '+').replace(/_/g, '/');
+  const pad = b64.length % 4;
+  if (pad === 1) return null;
+  if (pad > 0) b64 += '='.repeat(4 - pad);
+  const bytes = Uint8Array.from(window.atob(b64), ch => ch.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+/** Hash'dagi payload'ni o'qiydi va URL'dan tozalaydi (qayta bosilmasligi uchun). */
+export function takeTelegramHashPayload(): TelegramAuthPayload | null {
+  if (typeof window === 'undefined') return null;
+  const match = window.location.hash.match(HASH_RE);
+  if (!match) return null;
+  const rest = window.location.hash.replace(HASH_RE, match[1] === '#' ? '' : match[1]);
+  window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${rest}`);
+  try {
+    return normalizeTelegramPayload(decodeBase64Json(match[2]));
+  } catch {
+    return null;
+  }
+}
+
+let handoffStarted = false;
+
+/**
+ * Qaytish oynasida bir marta chaqiriladi. Hash'ni o'qish React umridan MUSTAQIL:
+ * StrictMode effektni ikki marta ishga tushiradi — birinchi yurishda yo'qolgan
+ * payload ikkinchisida bo'lmaydi, shuning uchun ishni modul darajasida bajarib,
+ * natijani `onTelegramHandoff` orqali qaytaramiz.
+ *
+ * Yo'llar: asl ko'zma bor va javob bersa — kirishni o'sha ochadi; javob bo'lmasa
+ * (sahifa yopilgan/yangilangan yoki mobil brauzer `opener` bog'lamini uzgan) —
+ * o'zimizda ochamiz.
+ */
+export function startTelegramHandoff(): void {
+  if (handoffStarted || typeof window === 'undefined') return;
+  handoffStarted = true;
+  const payload = takeTelegramHashPayload();
+  if (!payload) return;
+
+  const finishHere = () => window.postMessage({ type: RELAY_TYPE, payload }, window.location.origin);
+  const opener = window.opener as Window | null;
+  if (!opener) return finishHere();
+
+  let acked = false;
+  const onAck = (event: MessageEvent) => {
+    if (event.origin !== window.location.origin) return;
+    if ((event.data as { type?: string } | null)?.type === RELAY_ACK) acked = true;
+  };
+  window.addEventListener('message', onAck);
+  try {
+    opener.postMessage({ type: RELAY_TYPE, payload }, window.location.origin);
+  } catch {
+    window.removeEventListener('message', onAck);
+    return finishHere();
+  }
+  window.setTimeout(() => {
+    window.removeEventListener('message', onAck);
+    if (acked) {
+      window.postMessage({ type: RELAY_DONE }, window.location.origin);
+    } else {
+      finishHere();
+    }
+  }, RELAY_WAIT_MS);
+}
+
+export interface TelegramHandoffHandlers {
+  /** Payload shu oynada kirishni tugatishi kerak. */
+  onPayload: (payload: TelegramAuthPayload) => void;
+  /** Payload asl ko'zmaga uzatildi — bu oyna keraksiz. */
+  onRelayed: () => void;
+}
+
+/** Qaytish oynasidan (yoki o'zimizdan) kelgan xabarlarni eshitadi. */
+export function onTelegramHandoff(handlers: TelegramHandoffHandlers): () => void {
+  const handler = (event: MessageEvent) => {
+    if (event.origin !== window.location.origin) return;
+    const data = event.data as { type?: string; payload?: unknown } | null;
+    if (!data || typeof data.type !== 'string') return;
+    if (data.type === RELAY_DONE) return handlers.onRelayed();
+    if (data.type !== RELAY_TYPE) return;
+    const payload = normalizeTelegramPayload(data.payload);
+    if (!payload) return;
+    try {
+      (event.source as Window | null)?.postMessage({ type: RELAY_ACK }, window.location.origin);
+    } catch {
+      /* oyna yopilgan — natijaga ta'siri yo'q */
+    }
+    handlers.onPayload(payload);
+  };
+  window.addEventListener('message', handler);
+  return () => window.removeEventListener('message', handler);
+}

@@ -97,4 +97,6 @@ export const authFlow: Record<string, string> = {
     'Не удалось войти через Telegram. Попробуйте ещё раз.',
   'Telegram oynasi ochilmadi. Brauzerda yangi oynalarni bloklashni o‘chirib, qayta urinib ko‘ring.':
     'Окно Telegram не открылось. Отключите блокировку всплывающих окон в браузере и попробуйте ещё раз.',
+  'Telegram tasdiqlandi. Bu oynani yopishingiz mumkin — kirish avvalgi sahifada davom etadi.':
+    'Telegram подтверждён. Это окно можно закрыть — вход продолжится на прежней странице.',
 };

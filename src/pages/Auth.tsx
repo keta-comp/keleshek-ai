@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -30,10 +30,12 @@ import { isHostedSupabase, MIN_PASSWORD_LENGTH } from '../config/env';
 import {
   clearAuthIntent,
   normalizeTelegramPayload,
+  onTelegramHandoff,
   openTelegramLogin,
   prepareTelegramWidget,
   readAuthIntent,
   saveAuthIntent,
+  startTelegramHandoff,
   useAuthProviders,
 } from '../lib/authProviders';
 import { formatNumber } from '../i18n';
@@ -193,6 +195,7 @@ export default function Auth() {
   const [busy, setBusy] = useState<null | 'google' | 'telegram'>(null);
   const hasProviders = providers.google || providers.telegramBotId !== null;
   const returnedRef = useRef(false);
+  const telegramDoneRef = useRef(false);
 
   /* Provayderdan qaytish: Google sessiyani URL orqali olib keladi va
      supabase-js uni o'zi o'qiydi. Qolgan ish — tanlangan roltni yozib,
@@ -228,25 +231,50 @@ export default function Auth() {
     /* Xato bo'lmasa — brauzer Google sahifasiga ketmoqda. */
   };
 
-  const completeTelegram = async (raw: unknown) => {
-    const payload = normalizeTelegramPayload(raw);
-    if (!payload) return; // oyna yopildi yoki foydalanuvchi rad etdi
-    const { error: err } = await signInWithTelegram(payload);
-    if (err) {
-      clearAuthIntent();
-      setError(translateError(err));
-    }
-    /* Muvaffaqiyatda sessiya o'rnatiladi — yuqoridagi effekt qaytaradi. */
-  };
+  const completeTelegram = useCallback(
+    async (raw: unknown) => {
+      const payload = normalizeTelegramPayload(raw);
+      if (!payload) return; // oyna yopildi yoki foydalanuvchi rad etdi
+      if (telegramDoneRef.current) return; // bitta tasdiqlash — bitta kirish urinishi
+      telegramDoneRef.current = true;
+      setBusy(null);
+      const { error: err } = await signInWithTelegram(payload);
+      if (err) {
+        clearAuthIntent();
+        setError(translateError(err));
+      }
+      /* Muvaffaqiyatda sessiya o'rnatiladi — yuqoridagi effekt qaytaradi. */
+    },
+    [signInWithTelegram],
+  );
+
+  /* Telegram oynasi qaytgan holat: popup `postMessage` qilsa uni skriptning o'zi
+     yetkazadi; yangi tab'ga aylansa yoki `return_to` orqali qaytsa — payload shu
+     sahifaning hash'ida qoladi va uni biz o'qib asl ko'zmaga uzatamiz. */
+  useEffect(() => {
+    const stop = onTelegramHandoff({
+      onPayload: payload => void completeTelegram(payload),
+      onRelayed: () => {
+        telegramDoneRef.current = true;
+        setBusy(null);
+        setInfo(t('Telegram tasdiqlandi. Bu oynani yopishingiz mumkin — kirish avvalgi sahifada davom etadi.'));
+        window.close();
+      },
+    });
+    startTelegramHandoff();
+    return stop;
+  }, [completeTelegram, t]);
 
   const startTelegram = () => {
     if (isSignup && !accepted) return setError(t('Foydalanish shartlariga rozilik bildiring'));
     setError(null);
+    setInfo(null);
+    telegramDoneRef.current = false;
     saveAuthIntent(redirectAfter, role);
     setBusy('telegram');
     const status = openTelegramLogin(providers.telegramBotId ?? 0, telegramLang(locale), raw => {
-      setBusy(null);
-      void completeTelegram(raw);
+      if (raw) void completeTelegram(raw);
+      else setBusy(null); /* oyna yopildi — tasdiqlash bo'lmadi */
     });
     if (status !== 'opened') {
       setBusy(null);
@@ -255,6 +283,9 @@ export default function Auth() {
         t("Telegram oynasi ochilmadi. Brauzerda yangi oynalarni bloklashni o‘chirib, qayta urinib ko‘ring."),
       );
     }
+    /* Oyna yopilib hech narsa kelmasa ham tugma abadiy aylanib qolmaydi: natija
+       keyinroq yetib kelsa — kirish baribir davom etadi. */
+    window.setTimeout(() => setBusy(prev => (prev === 'telegram' && !telegramDoneRef.current ? null : prev)), 90_000);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

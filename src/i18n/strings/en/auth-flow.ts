@@ -98,4 +98,6 @@ export const authFlow: Record<string, string> = {
     'Telegram sign-in failed. Please try again.',
   'Telegram oynasi ochilmadi. Brauzerda yangi oynalarni bloklashni o‘chirib, qayta urinib ko‘ring.':
     'The Telegram window did not open. Turn off pop-up blocking in your browser and try again.',
+  'Telegram tasdiqlandi. Bu oynani yopishingiz mumkin — kirish avvalgi sahifada davom etadi.':
+    'Telegram confirmed. You can close this window — sign-in continues on the previous page.',
 };

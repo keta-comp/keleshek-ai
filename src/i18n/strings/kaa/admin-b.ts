@@ -380,7 +380,15 @@ export const adminB: Record<string, string> = {
   "Ro'yxat serverdagi rol yozuvlaridan olinadi; profilga yozilgan belgi faqat uning nusxasi.": "Dizim serverdegi rol jazbalarınan oqıladı; profilga jazılǵan belgi tek olardıń nusqası.",
   "Har bir rol amali tarixga yoziladi — kim, kimga, qachon.": "Hár bir rol ámeli tariyxqa jazıladı — kim, kime, qashan.",
   "Hisobni ism, shahar yoki viloyat bo'yicha toping — email bu ro'yxatda ko'rsatilmaydi.": "Esaptı atı, qalası yaki waıtı boyınsha tabıń — email bul dizimde kórsetilmeydi.",
-  "Tajriba, daraja va tasdiq holati shu yerda. Kurslarning o'zi «Kurslar» bo'limida boshqariladi.": "Tájiribe, dáreje hám tastıyıqlaw jaǵdayı bul jerde. Kurstıń ózi «Kurslar» bóliminde basqarıladı.",
+  "O'qituvchi yoki mentor rolidagi barcha hisoblar. Tasdiq kasbiy profilga qo'yiladi; kurslarning o'zi «Kurslar» bo'limida boshqariladi.": "Ustaz yamasa mentor rolindegi barlıq esaplar. Tastıyıqlaw kásipplik profilge qoyıladı; kurstıń ózi «Kurslar» bóliminde basqarıladı.",
+  "{n} ta hisob o'qituvchi rolida, lekin kasbiy profilini hali to'ldirmagan. Ular o'z panelidagi «Kasbiy profil» bo'limini saqlaganda ma'lumotlari shu jadvalga tushadi.":
+    "{n} esap ustaz rolinde, biraq kásiplik profilin háli tolıqtırmaǵan. Óz panelindegi «Kásipplik profil» bólimin saqlaǵanda maǵlıwmatları bul kestege túsedi.",
+  "Hali o'qituvchi yoki mentor rolidagi hisob yo'q — ular ro'yxatdan o'tishda shu rol tanlansa yoki admin rol bersa paydo bo'ladi.":
+    "Házirshe ustaz yamasa mentor rolindegi esap joq — olar dizimnen ótiwde bul roldi tańlasa yamasa ádmin rol berse payda boladı.",
+  "Kasbiy profili to'ldirilmagan": "Kásiplik profili tolıqtırılmagen",
+  "profil yo'q": "profil joq",
+  "Kasbiy profil to'ldirilmagan — tasdiqlash uchun avval u kerak.": "Kásiplik profili tolıqtırılmagen — tastıyıqlaw ushın aldın ol kerek.",
+  "tasdiq uchun profil kerak": "tastıyıqlaw ushın profil kerek",
   "Tasdiq natijasi faqat profil holatiga yoziladi va foydalanuvchiga xabar beriladi; amal tarixga tushadi.": "Tastıyıqlaw nátiyjesi tek profil jaǵdayına jazıladı hám paydalanıwshıǵa xabar beriledi; ámel tariyxqa tusedi.",
   "Hisob holati, roli va ma'lumotlari. Har bir amal server tomonida tekshiriladi.": "Esap jaǵdayı, roli hám maǵlıwmatları. Hár bir ámel serverde tekseriledi.",
   "Bloklangan hisob ilova darajasida to'xtatiladi: ommaviy ro'yxatdan chiqadi va moderatsiya/imtiyon amallarida tekshiriladi. Kirishni to'liq bloklash tashqi kirish xizmati orqali qilinadi.": "Bloklangan esap ilova dárejesinde toqtatıladı: ámeldegi dizimnen shıǵadı hám moderatsiya/imtiyon ámellerinde tekseriledi. Kiristi tolıq bloklaw sırtqı kiriz xizmeti arqalı qilinadi.",

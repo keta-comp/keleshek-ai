@@ -380,7 +380,15 @@ export const adminB: Record<string, string> = {
   "Ro'yxat serverdagi rol yozuvlaridan olinadi; profilga yozilgan belgi faqat uning nusxasi.": "The list is read from role records on the server; the badge written to the profile is only a copy of them.",
   "Har bir rol amali tarixga yoziladi — kim, kimga, qachon.": "Every role action is recorded — who, to whom, when.",
   "Hisobni ism, shahar yoki viloyat bo'yicha toping — email bu ro'yxatda ko'rsatilmaydi.": "Find an account by name, city or region — email is not shown in this list.",
-  "Tajriba, daraja va tasdiq holati shu yerda. Kurslarning o'zi «Kurslar» bo'limida boshqariladi.": "Experience, level and verification state live here. The courses themselves are managed in the «Courses» section.",
+  "O'qituvchi yoki mentor rolidagi barcha hisoblar. Tasdiq kasbiy profilga qo'yiladi; kurslarning o'zi «Kurslar» bo'limida boshqariladi.": "Every account with the teacher or mentor role. Verification applies to the professional profile; the courses themselves are managed in the «Courses» section.",
+  "{n} ta hisob o'qituvchi rolida, lekin kasbiy profilini hali to'ldirmagan. Ular o'z panelidagi «Kasbiy profil» bo'limini saqlaganda ma'lumotlari shu jadvalga tushadi.":
+    "{n} account has the teacher role but has not filled in its professional profile yet. Once the owner saves the «Professional profile» section in their panel, the details appear in this table.|{n} accounts have the teacher role but have not filled in their professional profiles yet. Once the owners save the «Professional profile» section in their panel, the details appear in this table.",
+  "Hali o'qituvchi yoki mentor rolidagi hisob yo'q — ular ro'yxatdan o'tishda shu rol tanlansa yoki admin rol bersa paydo bo'ladi.":
+    "No account has the teacher or mentor role yet — they appear here when the role is chosen at sign-up or granted by an admin.",
+  "Kasbiy profili to'ldirilmagan": "Professional profile not filled in",
+  "profil yo'q": "no profile",
+  "Kasbiy profil to'ldirilmagan — tasdiqlash uchun avval u kerak.": "The professional profile is empty — it has to be filled in before it can be verified.",
+  "tasdiq uchun profil kerak": "profile needed to verify",
   "Tasdiq natijasi faqat profil holatiga yoziladi va foydalanuvchiga xabar beriladi; amal tarixga tushadi.": "The verification result is written only to the profile state and the user is notified; the action goes to the history.",
   "Hisob holati, roli va ma'lumotlari. Har bir amal server tomonida tekshiriladi.": "Account status, role and details. Every action is checked on the server.",
   "Bloklangan hisob ilova darajasida to'xtatiladi: ommaviy ro'yxatdan chiqadi va moderatsiya/imtiyon amallarida tekshiriladi. Kirishni to'liq bloklash tashqi kirish xizmati orqali qilinadi.": "A blocked account is stopped at the app level: it leaves the public list and is re-checked in moderation and access actions. A full sign-in block is done through the external authentication service.",

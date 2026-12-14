@@ -290,6 +290,8 @@ export const listUsers = (opts: { role?: string; q?: string; from?: number; limi
  */
 export interface TeacherProfileRow {
   user_id: string;
+  /** `false` — hisob oʻqituvchi rolida, lekin kasbiy profilni hali toʻldirmagan. */
+  has_profile: boolean;
   headline: string | null;
   specialty: string | null;
   bio: string | null;
@@ -301,21 +303,79 @@ export interface TeacherProfileRow {
   is_verified: boolean;
   university: string | null;
   position: string | null;
-  updated_at: string;
+  updated_at: string | null;
   profile?: { id: string; full_name: string | null; role: string | null; is_active: boolean } | null;
 }
 
-export const listTeacherProfiles = (opts: { verified?: boolean | null } = {}) => {
-  let query = supabase
-    .from('teacher_profiles')
-    .select(
-      'user_id, headline, specialty, bio, experience_years, available, rating, review_count, hourly_rate, is_verified, university, position, updated_at, profile:profiles!user_id(id, full_name, role, is_active)'
-    )
-    .order('is_verified', { ascending: false })
-    .limit(60);
-  if (opts.verified !== null && opts.verified !== undefined) query = query.eq('is_verified', opts.verified);
-  return read<TeacherProfileRow[]>(() => query);
+interface TeacherAccountRow {
+  id: string;
+  full_name: string | null;
+  role: string | null;
+  is_active: boolean;
+}
+
+type TeacherProfileDetail = Omit<TeacherProfileRow, 'user_id' | 'has_profile' | 'profile' | 'updated_at'> & {
+  user_id: string;
+  updated_at: string | null;
 };
+
+/**
+ * Roʻyxat asosi — ROL, `teacher_profiles` emas. Kasbiy yozuv faqat oʻqituvchi
+ * oʻz panelida «Kasbiy profil»ni toʻldirganda paydo boʻladi, shuning uchun
+ * jadvalda profili boʻlmagan hisoblar ham `has_profile: false` bilan turadi:
+ * aks holda birinchi oʻqituvchilari «hech kim yoʻq» boʻlib koʻrinardi.
+ * Embed (`profiles!user_id`) ishlatilmaydi — lokal shim buni qaytarmaydi.
+ */
+export async function listTeacherProfiles(
+  opts: { verified?: boolean | null } = {},
+): Promise<Result<TeacherProfileRow[]>> {
+  const accounts = await read<TeacherAccountRow[]>(() =>
+    supabase
+      .from('profiles')
+      .select('id, full_name, role, is_active')
+      .in('role', ['teacher', 'mentor'])
+      .order('created_at', { ascending: false })
+      .limit(120),
+  );
+  if (accounts.error) return { data: null, error: accounts.error };
+
+  const details = await read<TeacherProfileDetail[]>(() =>
+    supabase
+      .from('teacher_profiles')
+      .select(
+        'user_id, headline, specialty, bio, experience_years, available, rating, review_count, hourly_rate, is_verified, university, position, updated_at',
+      )
+      .limit(500),
+  );
+  if (details.error) return { data: null, error: details.error };
+
+  const byUser = new Map((details.data ?? []).map(row => [row.user_id, row]));
+  const rows = (accounts.data ?? [])
+    .map<TeacherProfileRow>(acc => {
+      const tp = byUser.get(acc.id);
+      return {
+        user_id: acc.id,
+        has_profile: Boolean(tp),
+        headline: tp?.headline ?? null,
+        specialty: tp?.specialty ?? null,
+        bio: tp?.bio ?? null,
+        experience_years: tp?.experience_years ?? null,
+        available: tp?.available ?? true,
+        rating: tp?.rating ?? 0,
+        review_count: tp?.review_count ?? 0,
+        hourly_rate: tp?.hourly_rate ?? null,
+        is_verified: tp?.is_verified ?? false,
+        university: tp?.university ?? null,
+        position: tp?.position ?? null,
+        updated_at: tp?.updated_at ?? null,
+        profile: { id: acc.id, full_name: acc.full_name, role: acc.role, is_active: acc.is_active },
+      };
+    })
+    .filter(r => opts.verified === null || opts.verified === undefined || r.is_verified === opts.verified)
+    .sort((a, b) => Number(b.is_verified) - Number(a.is_verified) || Number(b.has_profile) - Number(a.has_profile));
+
+  return { data: rows, error: null };
+}
 
 /**
  * Lokal stack'dagi PostgREST o'rinbosari `table(count)` agregat embed'ini va

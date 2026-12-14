@@ -54,7 +54,8 @@ export function TeachersSection({ access }: { access: AdminAccess }) {
       .some(v => String(v).toLowerCase().includes(needle));
   });
 
-  const unverified = (list.data ?? []).filter(r => !r.is_verified).length;
+  const unverified = (list.data ?? []).filter(r => r.has_profile && !r.is_verified).length;
+  const noProfile = (list.data ?? []).filter(r => !r.has_profile).length;
 
   async function submit() {
     if (!target) return;
@@ -80,9 +81,15 @@ export function TeachersSection({ access }: { access: AdminAccess }) {
         </Note>
       )}
 
+      {noProfile > 0 && (
+        <Note tone="info">
+          {t('{n} ta hisob oʻqituvchi rolida, lekin kasbiy profilini hali toʻldirmagan. Ular oʻz panelidagi «Kasbiy profil» boʻlimini saqlaganda maʼlumotlari shu jadvalga tushadi.', { n: noProfile })}
+        </Note>
+      )}
+
       <SectionCard
         title={t('Oʻqituvchilar va mutaxassislar')}
-        description={t('Tajriba, daraja va tasdiq holati shu yerda. Kurslarning oʻzi «Kurslar» boʻlimida boshqariladi.')}
+        description={t('Oʻqituvchi yoki mentor rolidagi barcha hisoblar. Tasdiq kasbiy profilga qoʻyiladi; kurslarning oʻzi «Kurslar» boʻlimida boshqariladi.')}
         actions={
           <>
             <Button size="sm" variant="ghost" icon={RefreshCw} onClick={list.reload} busy={list.loading || list.reloading}>
@@ -99,6 +106,7 @@ export function TeachersSection({ access }: { access: AdminAccess }) {
                   rows.map(r => ({
                     id: r.user_id,
                     ism: r.profile?.full_name ?? '',
+                    kasbiy_profil: r.has_profile ? 'ha' : 'yoq',
                     lavozim: r.position ?? '',
                     universitet: r.university ?? '',
                     yo_nalish: r.specialty ?? '',
@@ -139,7 +147,11 @@ export function TeachersSection({ access }: { access: AdminAccess }) {
           <DataTable
             rows={rows}
             keyOf={r => r.user_id}
-            empty={t('Bu shartda oʻqituvchi topilmadi.')}
+            empty={
+              (list.data ?? []).length
+                ? t('Bu shartda oʻqituvchi topilmadi.')
+                : t('Hali oʻqituvchi yoki mentor rolidagi hisob yoʻq — ular roʻyxatdan oʻtishda shu rol tanlansa yoki admin rol bersa paydo boʻladi.')
+            }
             columns={[
               {
                 key: 'name',
@@ -147,21 +159,32 @@ export function TeachersSection({ access }: { access: AdminAccess }) {
                 render: r => (
                   <div className="min-w-[190px]">
                     <p className="font-semibold text-keleshek-ink">{r.profile?.full_name || shortId(r.user_id)}</p>
-                    <p className="text-xs text-keleshek-muted">{r.headline || t('Sarlavha kiritilmagan')}</p>
+                    <p className="text-xs text-keleshek-muted">
+                      {r.has_profile ? r.headline || t('Sarlavha kiritilmagan') : t('Kasbiy profili toʻldirilmagan')}
+                    </p>
                   </div>
                 ),
               },
               { key: 'spec', label: t('Yoʻnalish'), render: r => <span className="text-keleshek-muted">{r.specialty || '—'}</span> },
-              { key: 'exp', label: t('Tajriba'), render: r => <span className="tabular-nums">{t('{n} yil', { n: r.experience_years ?? 0 })}</span> },
+              {
+                key: 'exp',
+                label: t('Tajriba'),
+                render: r => (
+                  <span className="tabular-nums">{r.has_profile ? t('{n} yil', { n: r.experience_years ?? 0 }) : '—'}</span>
+                ),
+              },
               {
                 key: 'rating',
                 label: t('Reyting'),
-                render: r => (
-                  <span className="inline-flex items-center gap-1 tabular-nums">
-                    <Star size={13} className="text-amber-500" />
-                    {fmtRating(r.rating, r.review_count)}
-                  </span>
-                ),
+                render: r =>
+                  r.has_profile ? (
+                    <span className="inline-flex items-center gap-1 tabular-nums">
+                      <Star size={13} className="text-amber-500" />
+                      {fmtRating(r.rating, r.review_count)}
+                    </span>
+                  ) : (
+                    <span className="text-keleshek-muted">—</span>
+                  ),
               },
               {
                 key: 'rate',
@@ -171,14 +194,34 @@ export function TeachersSection({ access }: { access: AdminAccess }) {
               {
                 key: 'available',
                 label: t('Holat'),
-                render: r => (r.available ? <Badge tone="good">{t('band emas')}</Badge> : <Badge>{t('band')}</Badge>),
+                render: r =>
+                  r.has_profile ? (
+                    r.available ? <Badge tone="good">{t('band emas')}</Badge> : <Badge>{t('band')}</Badge>
+                  ) : (
+                    <span className="text-keleshek-muted">—</span>
+                  ),
               },
               {
                 key: 'verified',
                 label: t('Tasdiq'),
-                render: r => (r.is_verified ? <Badge tone="good">{t('tasdiqlangan')}</Badge> : <Badge tone="warn">{t('kutilmoqda')}</Badge>),
+                render: r =>
+                  !r.has_profile ? (
+                    <Badge>{t('profil yoʻq')}</Badge>
+                  ) : r.is_verified ? (
+                    <Badge tone="good">{t('tasdiqlangan')}</Badge>
+                  ) : (
+                    <Badge tone="warn">{t('kutilmoqda')}</Badge>
+                  ),
               },
-              { key: 'updated', label: t('Yangilangan'), render: r => <span className="whitespace-nowrap text-xs text-keleshek-muted">{fmtDate(r.updated_at)}</span> },
+              {
+                key: 'updated',
+                label: t('Yangilangan'),
+                render: r => (
+                  <span className="whitespace-nowrap text-xs text-keleshek-muted">
+                    {r.updated_at ? fmtDate(r.updated_at) : '—'}
+                  </span>
+                ),
+              },
               {
                 key: 'actions',
                 label: '',
@@ -192,7 +235,14 @@ export function TeachersSection({ access }: { access: AdminAccess }) {
                       {t('Ommaviy roʻyxat')}
                       <ExternalLink size={12} />
                     </Link>
-                    {r.is_verified ? (
+                    {!r.has_profile ? (
+                      <span
+                        className="text-xs text-keleshek-muted"
+                        title={t('Kasbiy profil toʻldirilmagan — tasdiqlash uchun avval u kerak.')}
+                      >
+                        {t('tasdiq uchun profil kerak')}
+                      </span>
+                    ) : r.is_verified ? (
                       <Button
                         size="sm"
                         variant="danger"

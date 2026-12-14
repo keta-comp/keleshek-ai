@@ -380,7 +380,15 @@ export const adminB: Record<string, string> = {
   "Ro'yxat serverdagi rol yozuvlaridan olinadi; profilga yozilgan belgi faqat uning nusxasi.": "Список читается из записей ролей на сервере; отметка в профиле — лишь их копия.",
   "Har bir rol amali tarixga yoziladi — kim, kimga, qachon.": "Каждое действие с ролью записывается — кто, кому, когда.",
   "Hisobni ism, shahar yoki viloyat bo'yicha toping — email bu ro'yxatda ko'rsatilmaydi.": "Ищите аккаунт по имени, городу или области — email в этом списке не показывается.",
-  "Tajriba, daraja va tasdiq holati shu yerda. Kurslarning o'zi «Kurslar» bo'limida boshqariladi.": "Опыт, уровень и статус подтверждения находятся здесь. Сами курсы управляются в разделе «Курсы».",
+  "O'qituvchi yoki mentor rolidagi barcha hisoblar. Tasdiq kasbiy profilga qo'yiladi; kurslarning o'zi «Kurslar» bo'limida boshqariladi.": "Все аккаунты с ролью преподавателя или наставника. Подтверждение относится к профессиональному профилю; сами курсы управляются в разделе «Курсы».",
+  "{n} ta hisob o'qituvchi rolida, lekin kasbiy profilini hali to'ldirmagan. Ular o'z panelidagi «Kasbiy profil» bo'limini saqlaganda ma'lumotlari shu jadvalga tushadi.":
+    "{n} аккаунт имеет роль преподавателя, но профессиональный профиль ещё не заполнен. Как только владелец сохранит раздел «Профессиональный профиль» в своей панели, данные появятся в этой таблице.|{n} аккаунта имеют роль преподавателя, но профессиональный профиль ещё не заполнен. Как только владельцы сохранят раздел «Профессиональный профиль» в своей панели, данные появятся в этой таблице.|{n} аккаунтов имеют роль преподавателя, но профессиональный профиль ещё не заполнен. Как только владельцы сохранят раздел «Профессиональный профиль» в своей панели, данные появятся в этой таблице.",
+  "Hali o'qituvchi yoki mentor rolidagi hisob yo'q — ular ro'yxatdan o'tishda shu rol tanlansa yoki admin rol bersa paydo bo'ladi.":
+    "Аккаунтов с ролью преподавателя или наставника пока нет — они появятся, если роль выбрана при регистрации или выдана администратором.",
+  "Kasbiy profili to'ldirilmagan": "Профессиональный профиль не заполнен",
+  "profil yo'q": "нет профиля",
+  "Kasbiy profil to'ldirilmagan — tasdiqlash uchun avval u kerak.": "Профессиональный профиль не заполнен — сначала его нужно заполнить, чтобы подтвердить.",
+  "tasdiq uchun profil kerak": "для подтверждения нужен профиль",
   "Tasdiq natijasi faqat profil holatiga yoziladi va foydalanuvchiga xabar beriladi; amal tarixga tushadi.": "Результат подтверждения пишется только в состояние профиля, пользователю приходит сообщение; действие попадает в историю.",
   "Hisob holati, roli va ma'lumotlari. Har bir amal server tomonida tekshiriladi.": "Состояние аккаунта, роль и данные. Каждое действие проверяется на сервере.",
   "Bloklangan hisob ilova darajasida to'xtatiladi: ommaviy ro'yxatdan chiqadi va moderatsiya/imtiyon amallarida tekshiriladi. Kirishni to'liq bloklash tashqi kirish xizmati orqali qilinadi.": "Заблокированный аккаунт останавливается на уровне приложения: он уходит из публичного списка и проверяется в модерации и действиях с доступом. Полную блокировку входа выполняет внешний сервис авторизации.",

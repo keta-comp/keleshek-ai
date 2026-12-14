@@ -360,6 +360,10 @@ export function ContentSection({ access }: { access: AdminAccess }) {
   const [reason, setReason] = useState('');
   const action = useAction();
 
+  // `admin_set_teacher_verified` kasbiy profili boʻlmagan hisobda xatoga uchraydi,
+  // shuuning uchun navbatda faqat profili bor nomzodlar turadi.
+  const teacherQueue = (teachers.data ?? []).filter(p => p.has_profile);
+
   return (
     <div className="space-y-5">
       {action.notice && <Note tone={action.notice.tone === 'good' ? 'good' : 'error'}>{action.notice.text}</Note>}
@@ -407,9 +411,9 @@ export function ContentSection({ access }: { access: AdminAccess }) {
       <SectionCard title={t('Tasdiqlanmagan oʻqituvchilar')} description={t('Yangi oʻqituvchi soʻrovlari — hujjatlarini koʻrib chiqing. Tasdiqlanganda foydalanuvchiga bildirishnoma ketadi.')}>
         {teachers.loading ? (
           <Rows count={3} />
-        ) : (teachers.data ?? []).length ? (
+        ) : teacherQueue.length ? (
           <ul className="space-y-3">
-            {(teachers.data ?? []).map(prof => (
+            {teacherQueue.map(prof => (
               <li key={prof.user_id} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-keleshek-border bg-keleshek-surface p-4">
                 <div className="min-w-[240px]">
                   <p className="font-semibold text-keleshek-ink">{prof.profile?.full_name || shortId(prof.user_id)}</p>

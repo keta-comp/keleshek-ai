@@ -7,6 +7,8 @@
  *   --file   staging JSON (format pastda yozilgan)
  *   --write  supabase/migrations/20261215120000_programs_from_sites.sql yozadi
  *   --apply  lokal stack'da bajaradi (server TO'XTATILGAN bo'lishi shart — AGENTS.md)
+ *   --out    migratsiya fayli nomi (--write bilan)
+ *   --delete-from <url-oldi>  shu manbaning eski qatorlarini bir tranzaksiyada almashtiradi
  *
  * Uydirma ma'lumot kiritilmaydi: `source_url`i bo'lmagan butun mancha rad
  * etiladi, `has_grant` faqat manba ochiq aytgan bo'lsa true, yozilgan qatorlar
@@ -166,9 +168,11 @@ const values = rows
   )
   .join(',\n');
 
-const sql = `-- Oliy ta'lim dasturlari — tashqi rasmiy manbadan (${fetchedAt}).
+const insertSql = `-- Oliy ta'lim dasturlari — tashqi rasmiy manbadan (${fetchedAt}).
 --
 -- Har qator o'z source_url'idagi sahifadan olingan; uydirma nom yo'q.
+-- Portaldagi nomlar faqat imlo bo'yicha tozalanadi (tutuq belgisi, turkcha
+-- atamalar) — ma'no va manba o'zgarmaydi, qatorlar «needs_review» holatida.
 -- Tekshiruv: node local-stack/import-programs.mjs --file <staging.json>
 -- Maqbuli hali inson ko'rigidan o'tmagan — verification_status = 'needs_review'.
 -- Takror ishlatish mumkin: (university_id, name, degree_level) unikal.
@@ -193,6 +197,23 @@ ON CONFLICT (university_id, name, degree_level) DO UPDATE
        has_grant      = university_programs.has_grant OR excluded.has_grant,
        source_url     = excluded.source_url;
 `;
+
+/**
+ * `--delete-from <url-oldi>` — shu manbadan avval yozilgan qatorlarni yangilari
+ * bilan almashtiradi (masalan imlo tuzatilgandan keyin qayta import). Bir
+ * tranzaksiyada bajariladi: qatorlar bir zumda yo'qolib qolmaydi.
+ */
+const WIPE = arg('--delete-from');
+const sql = WIPE
+  ? `BEGIN;
+
+DELETE FROM public.university_programs
+ WHERE source_url LIKE ${q(WIPE + '%')};
+
+${insertSql}
+COMMIT;
+`
+  : insertSql;
 
 if (flag('--write')) {
   const out = join(ROOT, 'supabase', 'migrations', OUT_NAME);

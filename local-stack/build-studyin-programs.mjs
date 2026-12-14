@@ -38,7 +38,7 @@ const ORD_TO_UZ = [
   [/[ÓóÔô]/g, m => (/[OÓÔ]/.test(m) ? 'O' : 'o')],
   [/[ÚúÛû]/g, m => (/[UÚÛ]/.test(m) ? 'U' : 'u')],
   [/[Ñń]/g, m => (m === 'Ñ' ? 'N' : 'n')],
-  [/[’‘`´]/g, "'"],
+  [/[’‘`´ʻʼ‛]/g, "'"],
   // Portaldagi ba'zi qatorlar kirillcha aralash yozilgan («АТ-servis», «aхborot»,
   // «Rus tili»). Faqat mos tovushli harflar almashtiriladi — so'z o'zgarmaydi.
   [ /К/g, 'K'], [/к/g, 'k'], [/А/g, 'A'], [/а/g, 'a'], [/Е/g, 'E'], [/е/g, 'e'],
@@ -51,6 +51,32 @@ function toUz(value) {
   let s = String(value ?? '');
   for (const [re, to] of ORD_TO_UZ) s = s.replace(re, to);
   return s.replace(/\s+/g, ' ').replace(/[.,;:\s]+$/, '').trim();
+}
+
+/**
+ * Portaldagi «uz» lokali tutuq belgisini tushirib qoldiradi («oqitish»,
+ * «ozbek», «suniiy», «boyicha»). Faqat portaldan olingan nomlarga tatbiq
+ * etiladi; «injiniring»ga tegilmaydi — milliy tasnifda ham shu atama
+ * (60610400 «Dasturiy injiniring»), ya'ni u xato emas. Ma'no o'zgarmaydi.
+ */
+const SPELL = [
+  [/\boqitish\b/gi, "o'qitish"],
+  [/\boqituvchi/gi, "o'qituvchi"],
+  [/\bozbek\b/gi, "o'zbek"],
+  [/\bboyicha\b/gi, "bo'yicha"],
+  [/\bboshlangich\b/gi, "boshlang'ich"],
+  [/\bsuniiy\b/gi, "sun'iy"],
+  [/\bintelekt\b/gi, 'intellekt'],
+];
+
+function fixSpelling(value) {
+  let s = String(value ?? '');
+  for (const [re, to] of SPELL) {
+    s = s.replace(re, m => (m.charAt(0) === m.charAt(0).toUpperCase() ? to.charAt(0).toUpperCase() + to.slice(1) : to));
+  }
+  // Texnik yozuv xatolari: «(BSIT)Axborot…», «Iqtisodiyot(tarmoqlar…».
+  s = s.replace(/^\([A-Za-z]{2,6}\)\s*/, '').replace(/([A-Za-z])\(/g, '$1 (');
+  return s.replace(/\s+/g, ' ').trim();
 }
 
 /** "4 yil", "4,5 yil", "2.5 yil" → butun son yoki null (ixtiyoriy hisob yo'q). */
@@ -107,6 +133,7 @@ for (const m of MATCHES.accepted) {
       // ta'lim. Logopediya». Chet el kodi bizning `direction_code`mayiz bilan
       // chalg'itadi — prefiks olinadi, nomning o'zi o'zgarmaydi.
       name = name.replace(/^\d{2}(?:\.\d{2})+\s*[—–-]\s*/, '').trim();
+      name = fixSpelling(name);
       // Almashtirishdan keyin ham kirill/qo'shimcha belgi qolsa — nom shunday
       // holicha qoladi va HISOBOTGA chiqadi (ko'z bilan tuzatiladi).
       const odd = name.match(/[Ѐ-ӿ]/g);

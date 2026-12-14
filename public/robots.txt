@@ -8,6 +8,7 @@
 User-agent: *
 Allow: /
 Disallow: /dashboard
+Disallow: /natijalar
 Disallow: /rejaim
 Disallow: /ai-tahlil
 Disallow: /ai-mentor

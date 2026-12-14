@@ -85,6 +85,13 @@ const PRIVATE: Record<string, string> = {
   '/admin': 'Boshqaruv paneli',
 };
 
+/**
+ * `npm run verify:seo` shu ikki ro'yxatni oladi: sitemap, robots.txt va
+ * `_headers` sahifa ro'yxatidan orqada qolmasligi shu yerda sinaladi.
+ */
+export const SEO_INDEXABLE = INDEXABLE;
+export const SEO_PRIVATE = PRIVATE;
+
 export function seoForPath(pathname: string, t: (source: string) => string): SeoOptions | null {
   const path = pathname.replace(/\/+$/, '') || '/';
 

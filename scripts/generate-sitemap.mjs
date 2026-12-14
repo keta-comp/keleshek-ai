@@ -28,6 +28,7 @@ const STATIC_PATHS = [
   { path: '/biz-haqida', priority: '0.7', freq: 'monthly' },
   { path: '/mentorlar', priority: '0.7', freq: 'weekly' },
   { path: '/test', priority: '0.8', freq: 'monthly' },
+  { path: '/fikr', priority: '0.5', freq: 'monthly' },
   { path: '/kirish', priority: '0.4', freq: 'monthly' },
 ];
 

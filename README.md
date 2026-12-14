@@ -600,7 +600,10 @@ skript faqat statik yo'llar bilan fayl yozadi va ogohlantiradi. Shu sabab
 sitemap'ni deploy oldidan yangilash kerak. Server tomonida qo'shimcha
 `X-Robots-Tag: noindex, nofollow` `public/_headers`da (panel, yo'l xaritasi,
 sertifikat holati, sozlamalar) — brauzer JavaScript'ni bajarmagan krawler ham
-shu belgini oladi.
+shu belgini oladi. `npm run verify:seo` (`scripts/verify-seo.ts`) shu to'rtasini
+bir-biri bilan solishtiradi: indekslanadigan har yo'l sitemap'da, sitemap'da
+robots.txt taqiqlagan yo'l, yopiq yo'llardan esa `X-Robots-Tag` bloksiz qolgani
+bo'lmasin.
 
 **Katalog yuklanishi.** `translate.ts` kataloglarni statik import qilmaydi — har til
 `strings/<til>` boʻlagiga alohida ajraladi va `loadCatalog()` orqali faqat tanlangan
@@ -642,6 +645,7 @@ npm run verify:scoring    # baholash dvigatelining sonli tekshiruvi
 npm run verify:bank       # bazadagi savollar banki ↔ statik bank: kodlar, ogʻirliklar, tartib
 npm run verify:roadmap    # reja dvigateli: uzluksiz oynalar, determinizm, soxta belgilar yo'qligi
 npm run verify:i18n       # til qatlami: qidiruv, fallback, sana/son formati
+npm run verify:seo        # head matnlari ↔ sitemap ↔ robots.txt ↔ noindex sarlavhalari mosligi
 npm run verify:ai         # AI javoblari: manba, limit, «sozlanmagan» holati ochiqmi
 npm run db:selftest       # server + haqiqiy supabase-js: RLS, triggerlar, RPC, storage
 npm run db:selftest:stack # shu testlarni serverni o'zi ochib, TOZA yopib bajaradi
@@ -650,7 +654,7 @@ npm run build
 ```
 
 `.github/workflows/ci.yml` har push'da quyidagilarni bajardi: `typecheck`, `lint`,
-`build`, `verify:scoring`, `verify:roadmap`, `verify:i18n`, `i18n:audit`, `i18n:content`
+`build`, `verify:scoring`, `verify:roadmap`, `verify:i18n`, `verify:seo`, `i18n:audit`, `i18n:content`
 va edge funksiyalar uchun `deno check`. `db:selftest`, `verify:bank`, `verify:ai` va
 `db:audit` CI'da YO'Q — ular lokal PGlite serverini va `local-stack/dev-secret.json`ni
 (repo'da kirmaydi) talab qiladi, shuning uchun mashinada qo'lda ishga tushiriladi.

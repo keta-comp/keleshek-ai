@@ -63,4 +63,8 @@ export const directions: Record<string, string> = {
   'Milliy tasnifdagi 8 xonali yo\'nalish kodlari va ulardagi Fan-1 / Fan-2 juftligi — bir joyda.': 'The 8-digit direction codes from the national classifier and their Subject-1 / Subject-2 pairs — in one place.',
   'Kodni to\'liq yozib ko\'ring yoki filtrni bo\'shatiling — katalogda {count} ta yo\'nalish bor.': 'Try typing the full code or clearing the filter — the catalog holds {count} directions.',
   'Qoraqalpoqistondagi muassasalarda «Ona tili» fani Qoraqalpoq tili hisoblanadi.': 'At institutions in Karakalpakstan, the "Native language" subject means the Karakalpak language.',
+  'Bu yoʻnalish boʻyicha OTM roʻyxati hali kiritilmagan': 'No university list has been entered for this direction yet.',
+  '{count} ta OTM beradi': 'Offered by {count} universities',
+  '+{count} yana': '+{count} more',
+  '{count} ta yoʻnalishda OTM roʻyxati bor': '{count} directions with a university list',
 };

@@ -88,4 +88,8 @@ export const directions: Record<string, string> = {
     'В профессии «{career}» зарплата растёт от начальной должности до старшей.',
   "Bu kasb uchun maosh oralig'i ko'rsatilmagan.": 'Диапазон зарплаты для этой профессии не указан.',
   'deb belgilangan.': '.',
+  'Bu yoʻnalish boʻyicha OTM roʻyxati hali kiritilmagan': 'Список вузов по этому направлению пока не внесён.',
+  '{count} ta OTM beradi': 'В {count} вузах',
+  '+{count} yana': '+{count} ещё',
+  '{count} ta yoʻnalishda OTM roʻyxati bor': 'по {count} направлениям есть список вузов',
 };

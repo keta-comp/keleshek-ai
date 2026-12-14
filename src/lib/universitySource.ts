@@ -29,6 +29,8 @@ export interface CatalogUniversity extends University {
   programsFromDb: boolean;
   /** DB `short_name` — admin yozgan rasmiy qisqartma; hisoblangan `shortName`dan farqli. */
   shortNameOfficial: string | null;
+  /** DB `slug` — yo'nalish kartasidagi OTM havolasi shu orqali ochiladi. Statikda yo'q. */
+  slug: string | null;
   /**
    * DB `region` — Qoraqalpoqiston OTMlarini ajratish uchun kerak: `city`
    * ba'zan tuman nomi bilan almashgan, `region` esa viloyatni saqlaydi.
@@ -280,6 +282,7 @@ function mapRow(
     name: row.name,
     shortName: universityAbbrev(row.name, row.short_name),
     shortNameOfficial: (row.short_name ?? '').trim() || null,
+    slug: (row.slug ?? '').trim() || null,
     region: (row.region ?? '').trim() || null,
     primarySubjects,
     city: row.city ?? row.region ?? tr('Aniqlanmagan'),
@@ -326,6 +329,7 @@ function fromStatic(): CatalogUniversity[] {
     imageSourceUrl: null,
     programsFromDb: false,
     shortNameOfficial: u.shortName || null,
+    slug: null,
     region: null,
     primarySubjects: [],
   }));

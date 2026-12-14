@@ -5,8 +5,8 @@
  * olinadi. Filtrlar, sahifalash, saqlash va solishtirish — barchasi haqiqiy
  * amalni bajaradi; hero statistikasi katalogdan hisoblanadi.
  */
-import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -273,6 +273,22 @@ export default function Universities() {
 
   const list = useMemo(() => catalog?.list ?? [], [catalog]);
   const savedIds = useMemo(() => new Set(savedItems.map(i => i.id)), [savedItems]);
+
+  /**
+   * «Yo'nalishlar» sahifasidagi OTM havolasi: `/universitetlar?otsm=<slug>`
+   * katalog yuklanishi bilan shu muassasaning kartochkasini ochadi. Slug
+   * topilmasa jim qoladi — ro'yxat bo'sh emas, shuncha havola eskirgan.
+   */
+  const [params] = useSearchParams();
+  const deepLink = params.get('otsm');
+  const openedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!deepLink || !catalog || openedRef.current === deepLink) return;
+    const found = catalog.list.find(u => u.slug === deepLink);
+    if (!found) return;
+    openedRef.current = deepLink;
+    setDetail(found);
+  }, [catalog, deepLink]);
 
   const cities = useMemo(
     () => ['Barchasi', ...[...new Set(list.map(u => u.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'uz'))],

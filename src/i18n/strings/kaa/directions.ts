@@ -93,4 +93,8 @@ export const directions: Record<string, string> = {
   "Bu kasb uchun ma'lumot kiritilmagan.": 'Bul kásip ushın maǵlıwmat kiritilmegen.',
   "Filtrlardan foydalanib, kasb natijangizga mos OTMlarni solishtiring.":
     'Filtrlerden paydalanıp, kásip nátiyjeńizge sáykes OTMlardı salıstırıń.',
+  'Bu yoʻnalish boʻyicha OTM roʻyxati hali kiritilmagan': 'Bul baǵdar boyınsha OTM dizimi házire kiritilmegen.',
+  '{count} ta OTM beradi': '{count} OTM beredi',
+  '+{count} yana': '+{count} taǵı',
+  '{count} ta yoʻnalishda OTM roʻyxati bor': '{count} baǵdarda OTM dizimi bar',
 };

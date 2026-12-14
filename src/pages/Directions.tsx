@@ -9,18 +9,22 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, GraduationCap, Search, SlidersHorizontal, X } from 'lucide-react';
+import { BookOpen, Building2, ChevronLeft, ChevronRight, ExternalLink, GraduationCap, Search, SlidersHorizontal, X } from 'lucide-react';
 import { EmptyState, LoadingState } from '../components/shared/StateViews';
 import { ROUTES } from '../config/routes';
 import { careers } from '../data/careers';
 import { useDirectionCatalog } from '../hooks/useDirectionCatalog';
+import { useDirectionProviders } from '../hooks/useDirectionProviders';
 import { useT } from '../i18n/hooks';
 import { subjectFrequency, type StudyDirection } from '../lib/directionSource';
+import { universityDisplayName } from '../lib/universitySource';
 
 const PAGE_SIZE = 12;
 /** Mobil ekranda filtr chiplari natijalarni ekran ostiga itaradi — shuning uchun
  *  avvalgi bir nechtasi ko'rinadi, qolgani «Ko'proq» bilan ochiladi. */
 const CHIP_LIMIT = 5;
+/** Bir yo'nalish kartochkasidagi OTMlar ro'yxati — qolgasi «yana» bilan ochiladi. */
+const PROVIDER_LIMIT = 4;
 
 /** Apostrof va koʻrinish belgilari qidiruvga taʼsir qilmasligi uchun. */
 function norm(value: string): string {
@@ -115,15 +119,94 @@ function pageNumbers(page: number, pages: number): (number | 'ellipsis')[] {
   return out;
 }
 
+/**
+ * Yo'nalishni beruvchi OTMlar. Ro'yxat bazadagi `direction_code` bog'lanishidan
+ * keladi — shu bog'lanish bo'lmagan qatorda OTM haqida hech narsa davo
+ * qilinmaydi, faqat «hali kiritilmagan» deyiladi.
+ */
+function Providers({
+  code,
+  entry,
+  queryReady,
+  expanded,
+  onToggle,
+}: {
+  code: string;
+  entry: { total: number; list: { name: string; slug: string | null; city: string | null }[] } | undefined;
+  /** So'rov bajarilmagan (baza ulangmagan) holatda bo'shliq haqida yozmaymiz. */
+  queryReady: boolean;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  const t = useT();
+  if (!entry) {
+    if (!queryReady) return null;
+    return (
+      <p className="mt-2 text-[11px] font-semibold text-keleshek-muted">
+        {t('Bu yoʻnalish boʻyicha OTM roʻyxati hali kiritilmagan')}
+      </p>
+    );
+  }
+  const shown = expanded ? entry.list : entry.list.slice(0, PROVIDER_LIMIT);
+  const hidden = entry.total - shown.length;
+  return (
+    <div className="mt-2 rounded-2xl bg-keleshek-surface px-3 py-2">
+      <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-keleshek-muted">
+        <Building2 size={12} className="text-keleshek-purple" />
+        {t('{count} ta OTM beradi', { count: entry.total })}
+      </div>
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+        {shown.map(u => {
+          const label = t(universityDisplayName(u.name));
+          const text = u.city ? `${label} · ${t(u.city)}` : label;
+          return u.slug ? (
+            <Link
+              key={`${code}-${u.slug}`}
+              to={`${ROUTES.universities}?otsm=${encodeURIComponent(u.slug)}`}
+              className="text-[11px] font-semibold leading-snug text-keleshek-purple-dark underline-offset-2 hover:underline"
+            >
+              {text}
+            </Link>
+          ) : (
+            <span key={`${code}-${u.name}`} className="text-[11px] font-semibold leading-snug text-keleshek-ink">
+              {text}
+            </span>
+          );
+        })}
+        {hidden > 0 && (
+          <button
+            type="button"
+            onClick={onToggle}
+            className="text-[11px] font-bold text-keleshek-purple-dark hover:underline"
+          >
+            {t('+{count} yana', { count: hidden })}
+          </button>
+        )}
+        {expanded && entry.total > PROVIDER_LIMIT && (
+          <button
+            type="button"
+            onClick={onToggle}
+            className="text-[11px] font-semibold text-keleshek-muted hover:text-keleshek-ink hover:underline"
+          >
+            {t('Yashirish')}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function Directions() {
   const t = useT();
   const catalog = useDirectionCatalog();
+  const providers = useDirectionProviders();
   const [search, setSearch] = useState('');
   const [career, setCareer] = useState('Barchasi');
   const [subject, setSubject] = useState('Barchasi');
   const [page, setPage] = useState(1);
   const [moreCareers, setMoreCareers] = useState(false);
   const [moreSubjects, setMoreSubjects] = useState(false);
+  const [openProviders, setOpenProviders] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     document.title = t("Rasmiy o'qish yo'nalishlari") + ' — Keleshek AI';
@@ -198,6 +281,13 @@ export default function Directions() {
           <span className="rounded-full bg-keleshek-surface px-3 py-1.5 text-keleshek-ink">
             {t('{count} ta kasb qamlangan', { count: careers.filter(c => (careerCounts[c.slug] ?? 0) > 0).length })}
           </span>
+          {providers && (
+            <span className="rounded-full bg-keleshek-surface px-3 py-1.5 text-keleshek-ink">
+              {t('{count} ta yoʻnalishda OTM roʻyxati bor', {
+                count: list.filter(d => providers.has(d.code)).length,
+              })}
+            </span>
+          )}
         </div>
       </motion.div>
 
@@ -308,6 +398,13 @@ export default function Directions() {
                     </span>
                   </div>
                   {dir.note && <p className="mt-1.5 text-[11px] leading-relaxed text-keleshek-muted">{t(dir.note)}</p>}
+                  <Providers
+                    code={dir.code}
+                    entry={providers?.get(dir.code)}
+                    queryReady={providers !== null}
+                    expanded={Boolean(openProviders[dir.code])}
+                    onToggle={() => setOpenProviders(v => ({ ...v, [dir.code]: !v[dir.code] }))}
+                  />
                   <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
                     {dir.careers.map(slug => (
                       <Link

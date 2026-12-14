@@ -72,13 +72,11 @@ const row = (
 export const STUDY_DIRECTIONS: StudyDirectionSeed[] = [
   // ---------------------------------------------------------------- dasturchi
   row('60610400', 'Dasturiy injiniring', 'Matematika', 'Fizika', 105, ['dasturchi'], 20),
-  row('60610500', "Sun'iy intellekt", 'Matematika', 'Fizika', 106, ['dasturchi'], 18,
-    'PDF matnida apostrofsiz «Suniy intellekt».'),
+  row('60610500', "Sun'iy intellekt", 'Matematika', 'Fizika', 106, ['dasturchi'], 18),
   row('60610200', 'Axborot xavfsizligi', 'Matematika', 'Fizika', 103, ['dasturchi'], 16),
   row('60611200', 'Kiberxavfsizlik injiniringi', 'Matematika', 'Fizika', 113, ['dasturchi'], 16),
   row('60610300', 'Kompyuter injiniringi', 'Matematika', 'Fizika', 104, ['dasturchi', 'muhandis'], 14),
-  row('60610100', 'Axborot tizimlari va texnologiyalari', 'Matematika', 'Fizika', 102, ['dasturchi'], 12,
-    'PDF matnida «texnologiyari» — chop etish xatosi.'),
+  row('60610100', 'Axborot tizimlari va texnologiyalari', 'Matematika', 'Fizika', 102, ['dasturchi'], 12),
   row('60611100', 'Infokommunikatsiya injiniringi', 'Matematika', 'Fizika', 112, ['dasturchi', 'muhandis'], 10),
   row('60540200', 'Amaliy matematika', 'Matematika', 'Fizika', 101, ['dasturchi', 'iqtisodchi', 'o-qituvchi'], 8),
   row('60530600', 'Mexanika va matematik modellashtirish', 'Matematika', 'Fizika', 97, ['dasturchi', 'muhandis'], 6),

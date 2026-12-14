@@ -226,4 +226,20 @@ export const leftovers: Record<string, string> = {
   'TATU Nukus': 'TATU Nókis',
   'O\'zbekistondagi IT ta\'lim etakchisi TATU ning Nukusdagi filiali. Mintaqada IT mutaxassislar tayyorlaydi.': 'Ózbekstandagı IT bilimniń jetekshisi TATUnıń Nókistegi filialı. Aymaqta IT mutaxassısların tayarlaydı.',
   '.': '.',
+  // Ustoz paneli — to'lov so'rovi holati belgilari.
+  "to‘langan": "tólenǵen",
+
+  // Modal/pencere yopish tugmasi — ekran o'quvchi uchun nom.
+  "Yopish": "Jabıw",
+
+  // ── Video pleyer boshqaruvlari (ekan o‘quvchi uchun tugma nomi) ──
+  "Ijro etish": "Iyge qoyıw",
+  "Pauza": "Pauza",
+  "10 soniya orqaga": "10 sekund artqa",
+  "10 soniya oldinga": "10 sekund aldınǵa",
+  "Ovozni yoqish": "Dawıstı qostıw",
+  "Ovozni o‘chirish": "Dawıstı óshiriw",
+  "To‘liq ekran": "Tolıq ekran",
+  "To‘liq ekrandan chiqish": "Tolıq ekrannan shıǵıw",
+  "Ovoz balandligi": "Dawıs balandlıǵı",
 };

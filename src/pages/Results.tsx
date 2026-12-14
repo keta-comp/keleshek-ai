@@ -340,7 +340,7 @@ export default function Results() {
           </div>
         )}
 
-        <div className="grid gap-5 xl:grid-cols-[1fr_0.95fr]">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_0.95fr]">
           <div className="relative overflow-hidden rounded-4xl bg-keleshek-purple-deep p-7 text-white">
                         <div className="relative">
               <p className="text-xs font-semibold uppercase tracking-wider text-white">{t("Sizga eng mos yo'nalish")}</p>
@@ -508,7 +508,7 @@ export default function Results() {
           </div>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <div className="clay clay-flat rounded-4xl bg-white p-6">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
               <Star size={14} className="text-amber-500" />
@@ -675,7 +675,7 @@ export default function Results() {
           )}
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <div className="clay clay-flat rounded-4xl bg-white p-6">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-keleshek-muted">
               <GraduationCap size={14} className="text-keleshek-purple-dark" />
@@ -685,7 +685,7 @@ export default function Results() {
               {revealUniversities.length > 0 ? (
                 revealUniversities.map(entry => (
                   <div key={entry.name} className="rounded-3xl border border-keleshek-border bg-keleshek-surface px-4 py-3">
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-keleshek-purple/20 bg-keleshek-purple-glow font-display text-xs font-extrabold text-keleshek-purple-dark">
                         {entry.uni?.shortName ?? entry.name.slice(0, 3).toUpperCase()}
                       </span>

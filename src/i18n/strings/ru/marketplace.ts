@@ -319,4 +319,17 @@ export const marketplace: Record<string, string> = {
   // Bo'sh qolgan kalitlar (i18n-merge --check + .cache/i18n-missing-ru.json).
   "Filtrlardan foydalanib, kasb natijangizga mos OTMlarni solishtiring.":
     'С помощью фильтров сравнивайте вузы, подходящие по результатам теста.',
+
+  // ── Pricing FAQ (Pricing.tsx dagi `faqs` massivi) ───────────────
+  "Bepul tarifda nima bor?": "Что входит в бесплатный тариф?",
+  "Profil, kasblar va universitetlar kataloglari, asosiy kasb testi, bepul kurslarga yozilish va kunlik cheklangan AI so'rovlari. Ro'yxatdan o'tishdan keyin shu darhol ishlaydi.": "Профиль, каталоги профессий и университетов, основной профтест, запись на бесплатные курсы и ограниченное число ежедневных запросов к ИИ. Всё это работает сразу после регистрации.",
+  "Premiumda nima qo'shiladi?": "Что добавляется в Premium?",
+  "Asosiy testning kengaytirilgan bo'limlari, bir necha barobar ko'p AI so'rovi, shaxsiy o'quv yo'l xaritasi va universitet tavsiyalarining to'liq ro'yxati. Bepul tarifdagi imkoniyatlar Premiumda ham saqlanadi.": "Расширенные разделы основного теста, в несколько раз больше запросов к ИИ, личная карта учебного пути и полный список рекомендаций университетов. Возможности бесплатного тарифа в Premium тоже сохраняются.",
+  "To'lov vaqtincha mavjud emas — kartangizdan pul yechilmaydi. Shu sabab Premium imkoniyatlari hozircha faqat platforma administratori yoqqan hisoblarda ishlaydi.": "Оплата временно недоступна — с карты ничего не списывается. Поэтому возможности Premium пока включены только на тех аккаунтах, которые включил администратор платформы.",
+  "AI so‘rovi limiti qanday hisoblanadi?": "Как считается лимит запросов к ИИ?",
+  "Limit kunlik va server tomonida tekshiriladi: Bepul tarifda son kamroq, Premiumda bir necha barobar ko'p. Limit tugaganda AI sahifasi buni ochiq aytadi — javob taqlid qilinmaydi.": "Лимит дневной и проверяется на сервере: в бесплатном тарифе запросов меньше, в Premium — в несколько раз больше. Когда лимит исчерпан, страница ИИ говорит об этом открыто — ответ не имитируется.",
+  "Obuna yoqilganda bekor qilish shu sahifa va sozlamalar orqali ko'rsatiladi; davr oxirigacha imkoniyatlar saqlanadi.": "Когда подписки запустят, отменить их можно будет на этой странице и в настройках; возможности сохраняются до конца периода.",
+  "Maktablar uchun tarif bormi?": "Есть ли тариф для школ?",
+  "Maktab va o'quv markazlari uchun sinf obunasi alohida — uchta maktab tarifining narxi «Narxlar» bo'limidagi maktab bloki va administrator hisob-qaydidan ko'rinadi.": "Для школ и учебных центров предусмотрена отдельная подписка на класс — цены трёх школьных тарифов видны в школьном блоке раздела «Цены» и в отчёте администратора.",
+
 };

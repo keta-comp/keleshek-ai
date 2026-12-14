@@ -5,7 +5,7 @@
  * "bezak" tugma yoʻq. Amal natijasi `useAction` orqali inline xabar koʻrinishida
  * beriladi (loyihada toast tizimi ulanmagan).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -78,17 +78,30 @@ export function useAdminLoad<T>(loader: () => Promise<{ data: T | null; error: s
     fetching: true,
   });
   const [tick, setTick] = useState(0);
-  const alive = useRef(true);
 
   useEffect(() => {
-    alive.current = true;
+    // Bayroq effect ICHIDA lokal: `useRef` bo'lsa u ikkala qatorga ham
+    // umumiy — eski so'rov javobi `alive`ni qaytadan yoqqanini ko'rib,
+    // yangi natijani ustidan yozib tashlaydi (kechikkan qidiruv/sahifa).
+    let alive = true;
     setState(s => ({ ...s, fetching: true }));
-    void loader().then(result => {
-      if (!alive.current) return;
-      setState({ data: result.data, error: result.error, fetching: false });
-    });
+    void loader()
+      .then(result => {
+        if (!alive) return;
+        setState({ data: result.data, error: result.error, fetching: false });
+      })
+      // `.catch` bo'lmasa `fetching` abadiy `true` qoladi: skelet aylanadi,
+      // xato bloki (LoadFailed) hech qachon ko'rinmaydi.
+      .catch((err: unknown) => {
+        if (!alive) return;
+        setState(s => ({
+          ...s,
+          error: err instanceof Error ? err.message : String(err),
+          fetching: false,
+        }));
+      });
     return () => {
-      alive.current = false;
+      alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, tick]);

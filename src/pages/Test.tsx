@@ -45,6 +45,14 @@ export default function Test() {
   const [askingRestart, setAskingRestart] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
+  /* Xabar yangilansa taymer ham qayta o'rnatiladi: avvalgisi yangisini
+     ertasiga o'chirib qo'ymasligi uchun. */
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 2600);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
   /* Tarif serverdan o'qiladi: holat kelgach ko'rinadigan ro'yxat va indeks
      qayta chegaralanadi (store'dagi `shownOf` shu qiymatni ishlatadi). */
   useEffect(() => {
@@ -105,7 +113,6 @@ export default function Test() {
       setAnswer(question.code, [...selected, optionKey]);
     } else {
       setNotice(t('Bu savolda ko‘pi bilan {max} ta variant tanlanadi.', { max }));
-      setTimeout(() => setNotice(null), 2600);
     }
   };
 
@@ -113,7 +120,6 @@ export default function Test() {
     if (!question) return;
     if (question.isRequired && !isAnswered) {
       setNotice(t('Bu savolga javob berying — javobsiz davom etib bo‘lmaydi.'));
-      setTimeout(() => setNotice(null), 2600);
       return;
     }
     if (!isLast) {

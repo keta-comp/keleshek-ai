@@ -338,7 +338,7 @@ function fromStatic(): CatalogUniversity[] {
   }));
 }
 
-export async function loadUniversityCatalog(): Promise<UniversityCatalog> {
+async function fetchUniversityCatalog(): Promise<UniversityCatalog> {
   if (!isSupabaseConfigured) {
     return {
       list: fromStatic(),
@@ -395,6 +395,21 @@ export async function loadUniversityCatalog(): Promise<UniversityCatalog> {
       notice: tr('Server javob bermadi — statik katalog ko‘rsatilmoqda.'),
     };
   }
+}
+
+/**
+ * Katalog ~500 qatorni bir so'rovda olib keladi — sahifalar orasida o'tganda
+ * uni qayta tortish kerak emas (`directionProviders.ts`dagi kabi). Statik
+ * fallback keshlanmaydi: server tiklansa keyingi tashrif haqiqiy ro'yxatni oladi.
+ */
+let pendingCatalog: Promise<UniversityCatalog> | null = null;
+
+export function loadUniversityCatalog(): Promise<UniversityCatalog> {
+  pendingCatalog ??= fetchUniversityCatalog().then(result => {
+    if (result.source !== 'db') pendingCatalog = null;
+    return result;
+  });
+  return pendingCatalog;
 }
 
 /** Ism solishtirish uchun: kichik harf, qavs/vergoil va qo'shimchalari olib tashlanadi. */

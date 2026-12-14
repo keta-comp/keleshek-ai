@@ -61,7 +61,10 @@ interface ReportInput {
   evidence?: CareerEvidenceInput[];
 }
 
-const corsOrigin = Deno.env.get("SITE_ORIGIN") ?? "*";
+// SITE_ORIGIN sozlanmasa `*` qaytmasligi kerak (lokal stack `*` ni o'zi
+// beradi — local-stack/server.mjs), aks holda production'da istalgan sayt
+// funksiya javobini o'qiy oladi.
+const corsOrigin = Deno.env.get("SITE_ORIGIN") || "https://keleshek-ai.uz";
 const baseHeaders: Record<string, string> = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",

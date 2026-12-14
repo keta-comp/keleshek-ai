@@ -17,6 +17,7 @@
  * keyin o'qiladi. 15 daqiqadan eski niyat e'tiborga olinmaydi.
  */
 import { useEffect, useState } from 'react';
+import { ROUTES } from '../config/routes';
 import { backendKey, backendUrl, isSupabaseConfigured } from './supabase';
 
 export interface AuthProviders {
@@ -105,9 +106,33 @@ export function useAuthProviders(): AuthProviders {
 
 /* ------------------------------------------------------------------ niyat */
 
-export function saveAuthIntent(redirect: string, role: string): void {
+/**
+ * Kirishdan keyin qaysi sahifaga qaytish — foydalanuvchi beradigan qiymat
+ * (`?redirect=` URL parametri) va sessionStorage'dagi yozuv. Ikkalasi ham
+ * ishonchsiz: tashqi manzilga ruxsat berilsa «open redirect» hosil bo'ladi —
+ * foydalanuvchi haqiqiy saytga kirdim deb soxta sahifaga tushadi, token esa
+ * URL orqali u yoqqa oqib ketadi. Shuning uchun FAQAT shu saytning ichki yo'li
+ * qabul qilinadi: boshlanishi `/`, lekin `//domen` yoki `/\domen` emas.
+ *
+ * `URL` orqali qayta yig'ish shu sabab kerak: brauzer `/\` ni `/` bilan bir
+ * xil deb hisoblaydi, oddiy `startsWith('//')` tekshiruvi aldangan bo'ladi.
+ */
+export function safeInternalPath(raw: string | null | undefined): string | null {
+  const value = (raw ?? '').trim();
+  if (!value.startsWith('/')) return null;
   try {
-    sessionStorage.setItem(INTENT_KEY, JSON.stringify({ redirect, role, at: Date.now() }));
+    const parsed = new URL(value, 'https://keleshek.local');
+    if (parsed.origin !== 'https://keleshek.local') return null;
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return null;
+  }
+}
+
+export function saveAuthIntent(redirect: string, role: string): void {
+  const safe = safeInternalPath(redirect) ?? ROUTES.dashboard;
+  try {
+    sessionStorage.setItem(INTENT_KEY, JSON.stringify({ redirect: safe, role, at: Date.now() }));
   } catch {
     /* yashirin rejimda sessionStorage yo'q — qaytish sahifasi default bo'ladi */
   }
@@ -118,7 +143,8 @@ export function readAuthIntent(): AuthIntent | null {
     const stored = sessionStorage.getItem(INTENT_KEY);
     if (!stored) return null;
     const parsed = JSON.parse(stored) as Partial<AuthIntent>;
-    const redirect = typeof parsed.redirect === 'string' ? parsed.redirect : '';
+    // Yozuv foydalanuvchi qo'lida (devtools orqali yoziladi) — qayta tekshiramiz.
+    const redirect = safeInternalPath(parsed.redirect) ?? '';
     const role = typeof parsed.role === 'string' ? parsed.role : 'student';
     if (!redirect || typeof parsed.at !== 'number') return null;
     if (Date.now() - parsed.at > INTENT_TTL_MS) {

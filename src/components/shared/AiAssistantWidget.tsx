@@ -117,6 +117,19 @@ export default function AiAssistantWidget() {
   const lastMessage = messages[messages.length - 1];
   const poseTimer = useRef<number | null>(null);
 
+  // To'rt faza rasmi hammasi ~760 KB — ularni sahifa yuklanayotgani bilan
+  // so'rash LCP'ni sekinlashtiradi. Avval faqat ko'rinayotgan faza yuklanadi,
+  // qolganlari birinchi ekrandan keyin qo'shiladi (crossfade keyin ham ishlaydi).
+  const [phasesWarmed, setPhasesWarmed] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setPhasesWarmed(true), 1500);
+    return () => window.clearTimeout(id);
+  }, []);
+  const phaseSrc = useCallback(
+    (phase: RobotPhase) => (phasesWarmed || robotPhase === phase ? robotImage(phase) : undefined),
+    [phasesWarmed, robotPhase]
+  );
+
   /** Pozani bir zumga ko'rsatadi, so'ng kutish holatiga qaytadi (qotib qolmaydi). */
   const flashPose = useCallback((phase: RobotPhase, ms: number) => {
     setRobotPhase(phase);
@@ -362,8 +375,9 @@ export default function AiAssistantWidget() {
               {ROBOT_PHASES.map(p => (
                 <img
                   key={p}
-                  src={robotImage(p)}
+                  src={phaseSrc(p)}
                   alt=""
+                  decoding="async"
                   draggable={false}
                   className={`absolute inset-0 m-auto h-full w-auto object-contain [filter:drop-shadow(0_12px_24px_rgba(91,61,245,0.35))] transition-opacity duration-300 ${
                     robotPhase === p ? 'opacity-100' : 'opacity-0'
@@ -547,8 +561,9 @@ export default function AiAssistantWidget() {
           {ROBOT_PHASES.map(p => (
             <img
               key={p}
-              src={robotImage(p)}
+              src={phaseSrc(p)}
               alt=""
+              decoding="async"
               draggable={false}
               className={`absolute inset-0 m-auto h-full w-auto max-w-none object-contain [filter:drop-shadow(0_10px_22px_rgba(91,61,245,0.45))] transition-opacity duration-300 ${
                 robotPhase === p ? 'opacity-100' : 'opacity-0'

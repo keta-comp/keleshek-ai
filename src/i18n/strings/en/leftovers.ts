@@ -184,4 +184,20 @@ export const leftovers: Record<string, string> = {
   'Ma\'lumot kiritilmagan': 'No data entered',
   'Ma\'lumotni saqlab bo\'lmadi': 'The data could not be saved',
   '.': '.',
+  // Ustoz paneli — to'lov so'rovi holati belgilari.
+  "to‘langan": "paid",
+
+  // Modal/pencere yopish tugmasi — ekran o'quvchi uchun nom.
+  "Yopish": "Close",
+
+  // ── Video pleyer boshqaruvlari (ekan o‘quvchi uchun tugma nomi) ──
+  "Ijro etish": "Play",
+  "Pauza": "Pause",
+  "10 soniya orqaga": "Back 10 seconds",
+  "10 soniya oldinga": "Forward 10 seconds",
+  "Ovozni yoqish": "Unmute",
+  "Ovozni o‘chirish": "Mute",
+  "To‘liq ekran": "Fullscreen",
+  "To‘liq ekrandan chiqish": "Exit fullscreen",
+  "Ovoz balandligi": "Volume",
 };

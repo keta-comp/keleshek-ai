@@ -42,7 +42,7 @@ import {
   X,
 } from 'lucide-react';
 import { ROUTES } from '../config/routes';
-import { formatMoney, formatNumber } from '../i18n/format';
+import { formatDate, formatMoney, formatNumber } from '../i18n/format';
 import { useT } from '../i18n/hooks';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { COURSE_CATEGORIES, type CourseFilters } from '../lib/courseCatalog';
@@ -104,6 +104,19 @@ const PAYOUT_DOT: Record<string, string> = {
   completed: 'bg-emerald-500',
   rejected: 'bg-red-500',
   failed: 'bg-red-500',
+};
+
+/**
+ * Status matni bazadagi xom qiymat (`pending`) emas — interfeysda
+ * foydalanuvchi tilida ko'rsatiladi. Kalit `t()` ichida, shuning uchun har bir
+ * qiymat uchta katalogda ham bo'lishi shart (`npm run i18n:audit`).
+ */
+const PAYOUT_LABEL: Record<string, string> = {
+  pending: 'kutilmoqda',
+  paid: 'to‘langan',
+  completed: 'yakunlangan',
+  rejected: 'rad etilgan',
+  failed: 'xato',
 };
 
 const CONTENT_TYPES: { value: LessonContentType; label: string }[] = [
@@ -191,6 +204,14 @@ export default function TeacherDashboard() {
   const [payouts, setPayouts] = useState<PayoutRow[] | null>(null);
   const [managingId, setManagingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  /* «Nusxa olindi» belgisi o'z vaqtida o'chadi; yangi nusxa bosilsa taymer
+     qaytadan yuritiladi (eski taymer yangisini ertasiga o'chirmaydi). */
+  useEffect(() => {
+    if (!copiedId) return;
+    const timer = setTimeout(() => setCopiedId(null), 2000);
+    return () => clearTimeout(timer);
+  }, [copiedId]);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [sort, setSort] = useState<CourseFilters['sort']>('newest');
 
@@ -341,7 +362,6 @@ export default function TeacherDashboard() {
   const copyLink = (id: string) => {
     void navigator.clipboard.writeText(`${window.location.origin}${ROUTES.courses}/${id}`);
     setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
   };
 
   if (!hydrated) return <LoadingState label={t('Kurslaringiz yuklanmoqda...')} />;
@@ -742,7 +762,7 @@ export default function TeacherDashboard() {
                           {courses.find(c => c.id === e.course_id)?.title ?? t('Kurs o‘chirilgan')}
                         </p>
                         <p className="mt-1 flex items-center gap-1.5 text-xs text-keleshek-muted">
-                          <Clock size={12} /> {e.created_at.slice(0, 10)}
+                          <Clock size={12} /> {formatDate(e.created_at)}
                         </p>
                       </div>
                       <div className="w-full min-w-[150px] sm:w-auto sm:flex-1">
@@ -894,9 +914,9 @@ export default function TeacherDashboard() {
                           className={`h-1.5 w-1.5 rounded-full ${PAYOUT_DOT[p.status] ?? 'bg-keleshek-muted'}`}
                           aria-hidden="true"
                         />
-                        {p.status}
+                        {t(PAYOUT_LABEL[p.status] ?? p.status)}
                       </span>
-                      <span className="text-xs text-keleshek-muted">{p.created_at.slice(0, 10)}</span>
+                      <span className="text-xs text-keleshek-muted">{formatDate(p.created_at)}</span>
                       <span className="ml-auto font-mono text-[12.5px] text-keleshek-muted">
                         {p.payment_method ?? t('usul ko‘rsatilmagan')}
                       </span>

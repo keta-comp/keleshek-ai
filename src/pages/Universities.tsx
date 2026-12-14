@@ -135,6 +135,14 @@ function DetailPanel({
   const t = useT();
   const tuition = (min: number, max: number) => `${mlnLabel(min, t)}–${mlnLabel(max, t)} ${t("so'm")}`;
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-6" onClick={onClose}>
       <div
@@ -149,7 +157,7 @@ function DetailPanel({
               {uni.established ? t(' · {year}-yilda tashkil etilgan', { year: uni.established }) : ''}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-keleshek-muted hover:bg-[#F4F0FF]">
+          <button type="button" onClick={onClose} aria-label={t('Yopish')} className="rounded-lg p-1.5 text-keleshek-muted hover:bg-[#F4F0FF]">
             <X size={18} />
           </button>
         </div>

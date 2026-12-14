@@ -604,12 +604,14 @@ export default function Roadmap() {
                     {t('Bu kasb uchun maʼlumot kiritilmagan.')}
                   </p>
                 )}
-                <Link
-                  to={`${ROUTES.careers}/${roadmap.goalCareerSlug ?? ''}`}
-                  className="btn-k mt-4 flex items-center justify-center gap-2 rounded-2xl border border-keleshek-border py-3 text-sm font-semibold text-keleshek-ink hover:bg-keleshek-purple-glow"
-                >
-                  {t('Kasb kartasini ochish')} <ArrowRight size={15} />
-                </Link>
+                {roadmap.goalCareerSlug && (
+                  <Link
+                    to={`${ROUTES.careers}/${roadmap.goalCareerSlug}`}
+                    className="btn-k mt-4 flex items-center justify-center gap-2 rounded-2xl border border-keleshek-border py-3 text-sm font-semibold text-keleshek-ink hover:bg-keleshek-purple-glow"
+                  >
+                    {t('Kasb kartasini ochish')} <ArrowRight size={15} />
+                  </Link>
+                )}
               </div>
 
               {/* Kasbni almashtirish */}

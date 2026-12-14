@@ -34,6 +34,7 @@ import {
   openTelegramLogin,
   prepareTelegramWidget,
   readAuthIntent,
+  safeInternalPath,
   saveAuthIntent,
   startTelegramHandoff,
   useAuthProviders,
@@ -180,9 +181,11 @@ export default function Auth() {
   const strength = passwordStrength(password);
   /* Alohida onboarding endi yo'q: ro'yxatdan o'tgan o'quvchi darhol kasb
      testiga kiradi (testda «o'tkazib yuborish» tugmasi bor), boshqa rollar
-     esa o'z paneliga. `redirect` parametri bo'lsa — u ustun. */
+     esa o'z paneliga. `redirect` parametri bo'lsa — u ustun, lekin faqat
+     shu saytning ichki yo'li bo'lsa (tashqi manzil e'tiborga olinmaydi). */
   const redirectAfter =
-    searchParams.get('redirect') || (isSignup && role === 'student' ? ROUTES.test : ROUTES.dashboard);
+    safeInternalPath(searchParams.get('redirect')) ||
+    (isSignup && role === 'student' ? ROUTES.test : ROUTES.dashboard);
 
   const switchMode = (m: Mode) => {
     setMode(m);
@@ -191,6 +194,13 @@ export default function Auth() {
     setSuccess(false);
     setAwaitingEmail(false);
   };
+
+  /* `?mode=` sahifa qayta yuklanmasdan o'zzatdan o'zgarsa (menyu havolasi),
+     forma eski rejimda qolmasin. */
+  useEffect(() => {
+    if (mode !== initialMode) switchMode(initialMode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialMode]);
 
   const [busy, setBusy] = useState<null | 'google' | 'telegram'>(null);
   const hasProviders = providers.google || providers.telegramBotId !== null;

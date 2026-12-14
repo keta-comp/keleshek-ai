@@ -321,4 +321,17 @@ export const marketplace: Record<string, string> = {
   'Mentorlar ro\'yxati vaqtincha mavjud emas.': 'The mentor list is temporarily unavailable.',
   'Mentorlar ro\'yxati vaqtincha mavjud emas': 'The mentor list is temporarily unavailable',
   'Filtrlardan foydalanib, kasb natijangizga mos OTMlarni solishtiring.': 'Use the filters to compare universities that match your career test result.',
+
+  // ── Pricing FAQ (Pricing.tsx dagi `faqs` massivi) ───────────────
+  "Bepul tarifda nima bor?": "What is included in the free plan?",
+  "Profil, kasblar va universitetlar kataloglari, asosiy kasb testi, bepul kurslarga yozilish va kunlik cheklangan AI so'rovlari. Ro'yxatdan o'tishdan keyin shu darhol ishlaydi.": "Profile, career and university catalogues, the core career test, enrolment in free courses and a limited number of daily AI requests. All of it works right after sign-up.",
+  "Premiumda nima qo'shiladi?": "What does Premium add?",
+  "Asosiy testning kengaytirilgan bo'limlari, bir necha barobar ko'p AI so'rovi, shaxsiy o'quv yo'l xaritasi va universitet tavsiyalarining to'liq ro'yxati. Bepul tarifdagi imkoniyatlar Premiumda ham saqlanadi.": "Extended sections of the core test, several times more AI requests, a personal learning-path map and the full list of university recommendations. Free-plan features are kept in Premium too.",
+  "To'lov vaqtincha mavjud emas — kartangizdan pul yechilmaydi. Shu sabab Premium imkoniyatlari hozircha faqat platforma administratori yoqqan hisoblarda ishlaydi.": "Payment is temporarily unavailable — nothing is charged to your card. That is why Premium features currently work only on accounts enabled by the platform administrator.",
+  "AI so‘rovi limiti qanday hisoblanadi?": "How is the AI request limit counted?",
+  "Limit kunlik va server tomonida tekshiriladi: Bepul tarifda son kamroq, Premiumda bir necha barobar ko'p. Limit tugaganda AI sahifasi buni ochiq aytadi — javob taqlid qilinmaydi.": "The limit is daily and checked on the server: the free plan allows fewer requests, Premium several times more. When the limit runs out, the AI page says so openly — no answer is imitated.",
+  "Obuna yoqilganda bekor qilish shu sahifa va sozlamalar orqali ko'rsatiladi; davr oxirigacha imkoniyatlar saqlanadi.": "Once subscriptions launch, cancelling them will be offered on this page and in Settings; features remain until the end of the period.",
+  "Maktablar uchun tarif bormi?": "Is there a plan for schools?",
+  "Maktab va o'quv markazlari uchun sinf obunasi alohida — uchta maktab tarifining narxi «Narxlar» bo'limidagi maktab bloki va administrator hisob-qaydidan ko'rinadi.": "Schools and study centres have a separate class subscription — the prices of the three school plans appear in the school block of the Pricing section and in the administrator report.",
+
 };

@@ -43,6 +43,9 @@ local-stack/storage/
 # Supabase'ga yuklash uchun yaratilgan SQL fayllar (supabase-prepare.mjs chiqishi)
 supabase/generated/
 
+# Bazadan chiqarilgan nusxalar (ichida FISH/pochta va boshqa shaxsiy ma'lumot).
+supabase/backups/
+
 # Vaqtinchalik ish fayllari
 local-stack/tmp-*
 local-stack/.egov-*.json

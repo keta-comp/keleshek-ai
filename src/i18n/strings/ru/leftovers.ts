@@ -181,4 +181,20 @@ export const leftovers: Record<string, string> = {
   'Toshkent Axborot Texnologiyalari Universiteti Nukus filiali': 'Нукусский филиал Ташкентского университета информационных технологий',
   'TATU Nukus': 'ТУИТ Нукус',
   'O\'zbekistondagi IT ta\'lim etakchisi TATU ning Nukusdagi filiali. Mintaqada IT mutaxassislar tayyorlaydi.': 'Нукусский филиал ТУИТ — лидера IT-образования в Узбекистане. Готовит IT-специалистов для региона.',
+  // Ustoz paneli — to'lov so'rovi holati belgilari.
+  "to‘langan": "оплачен",
+
+  // Modal/pencere yopish tugmasi — ekran o'quvchi uchun nom.
+  "Yopish": "Закрыть",
+
+  // ── Video pleyer boshqaruvlari (ekan o‘quvchi uchun tugma nomi) ──
+  "Ijro etish": "Воспроизвести",
+  "Pauza": "Пауза",
+  "10 soniya orqaga": "На 10 секунд назад",
+  "10 soniya oldinga": "На 10 секунд вперёд",
+  "Ovozni yoqish": "Включить звук",
+  "Ovozni o‘chirish": "Выключить звук",
+  "To‘liq ekran": "Полноэкранный режим",
+  "To‘liq ekrandan chiqish": "Выйти из полноэкранного режима",
+  "Ovoz balandligi": "Громкость",
 };

@@ -435,6 +435,8 @@ export default function SecureVideoPlayer({
         {/* Center play/pause */}
         <div className="absolute inset-0 flex items-center justify-center">
           <button
+            type="button"
+            aria-label={isPlaying ? t('Pauza') : t('Ijro etish')}
             onClick={togglePlay}
             className="w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/30 transition-all"
           >
@@ -466,6 +468,8 @@ export default function SecureVideoPlayer({
             <div className="flex items-center gap-3">
               {/* Skip back */}
               <button
+                type="button"
+                aria-label={t('10 soniya orqaga')}
                 onClick={() => skip(-10)}
                 className="p-2 text-white/90 hover:text-white transition-colors relative group"
               >
@@ -474,12 +478,19 @@ export default function SecureVideoPlayer({
               </button>
 
               {/* Play/pause */}
-              <button onClick={togglePlay} className="p-2 text-white hover:text-violet-400 transition-colors">
+              <button
+                type="button"
+                aria-label={isPlaying ? t('Pauza') : t('Ijro etish')}
+                onClick={togglePlay}
+                className="p-2 text-white hover:text-violet-400 transition-colors"
+              >
                 {isPlaying ? <Pause size={24} /> : <Play size={24} />}
               </button>
 
               {/* Skip forward */}
               <button
+                type="button"
+                aria-label={t('10 soniya oldinga')}
                 onClick={() => skip(10)}
                 className="p-2 text-white/90 hover:text-white transition-colors relative group"
               >
@@ -489,11 +500,17 @@ export default function SecureVideoPlayer({
 
               {/* Volume */}
               <div className="flex items-center gap-2">
-                <button onClick={toggleMute} className="p-2 text-white/90 hover:text-white transition-colors">
+                <button
+                  type="button"
+                  aria-label={isMuted ? t('Ovozni yoqish') : t('Ovozni o‘chirish')}
+                  onClick={toggleMute}
+                  className="p-2 text-white/90 hover:text-white transition-colors"
+                >
                   {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
                 </button>
                 <input
                   type="range"
+                  aria-label={t('Ovoz balandligi')}
                   min="0"
                   max="1"
                   step="0.1"
@@ -513,6 +530,8 @@ export default function SecureVideoPlayer({
               {/* Settings */}
               <div className="relative">
                 <button
+                  type="button"
+                  aria-label={t('Sozlamalar')}
                   onClick={() => setShowSettings(!showSettings)}
                   className="p-2 text-white/90 hover:text-white transition-colors"
                 >
@@ -547,6 +566,8 @@ export default function SecureVideoPlayer({
 
               {/* Fullscreen */}
               <button
+                type="button"
+                aria-label={isFullscreen ? t('To‘liq ekrandan chiqish') : t('To‘liq ekran')}
                 onClick={toggleFullscreen}
                 className="p-2 text-white/90 hover:text-white transition-colors"
               >

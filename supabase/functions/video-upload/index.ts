@@ -1,8 +1,10 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const SITE_ORIGIN = Deno.env.get('SITE_ORIGIN');
+// Sozlanmagan holatda ham yovvoyi origin ruxsat etilmaydi (lokal stack `*` ni
+// o'zi beradi — local-stack/server.mjs).
 const corsHeaders = {
-  'Access-Control-Allow-Origin': SITE_ORIGIN || '*',
+  'Access-Control-Allow-Origin': SITE_ORIGIN || 'https://keleshek-ai.uz',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Client-Info, Apikey',
 };

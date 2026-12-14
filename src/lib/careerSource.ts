@@ -131,7 +131,7 @@ function fromStatic(): CatalogCareer[] {
   }));
 }
 
-export async function loadCareerCatalog(): Promise<CareerCatalog> {
+async function fetchCareerCatalog(): Promise<CareerCatalog> {
   if (!isSupabaseConfigured) {
     return {
       list: fromStatic(),
@@ -164,6 +164,20 @@ export async function loadCareerCatalog(): Promise<CareerCatalog> {
       notice: tr('Server javob bermadi — statik kasblar kartasi ko‘rsatilmoqda.'),
     };
   }
+}
+
+/**
+ * Kasblar kartasi ham butun sessiya davomida o'zgarmaydi — bir marta tortiladi
+ * (`directionProviders.ts`dagi kabi). Statik fallback keshlanmaydi.
+ */
+let pendingCatalog: Promise<CareerCatalog> | null = null;
+
+export function loadCareerCatalog(): Promise<CareerCatalog> {
+  pendingCatalog ??= fetchCareerCatalog().then(result => {
+    if (result.source !== 'db') pendingCatalog = null;
+    return result;
+  });
+  return pendingCatalog;
 }
 
 export function findCareer(list: CatalogCareer[], slug: string): CatalogCareer | undefined {

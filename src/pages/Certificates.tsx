@@ -24,6 +24,14 @@ export default function Certificates() {
   const { items, status, loading, load } = useCertificates();
   const profile = useAuthStore(s => s.profile);
   const [copied, setCopied] = useState<string | null>(null);
+
+  /* Nusxa olingan havolani belgilaydigan yozuv o'zi yo'qoladi — taymer
+     unmount'da tozalanadi. */
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(null), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
   const [viewing, setViewing] = useState<StudentCertificate | null>(null);
 
   useEffect(() => {
@@ -33,7 +41,6 @@ export default function Certificates() {
   const copyLink = (path: string) => {
     void navigator.clipboard.writeText(`${window.location.origin}${path}`);
     setCopied(path);
-    setTimeout(() => setCopied(null), 2000);
   };
 
   // `loading` bilan kutamiz: `status` birinchi yuklanishgacha `idle`da qoladi,

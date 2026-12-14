@@ -296,6 +296,9 @@ export default function Navbar() {
 
           {/* Mobile toggle */}
           <button
+            type="button"
+            aria-label={t('Menyu')}
+            aria-expanded={menuOpen}
             className="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-50"
             onClick={() => setMenuOpen(!menuOpen)}
           >

@@ -41,7 +41,8 @@ const SUPABASE_URL = (ENV.get('SUPABASE_URL') ?? '').replace(/\/+$/, '');
 const SERVICE_KEY = ENV.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const BOT_TOKEN = ENV.get('TELEGRAM_BOT_TOKEN') ?? '';
 const BOT_USERNAME = (ENV.get('TELEGRAM_BOT_USERNAME') ?? '').replace(/^@/, '');
-const SITE_ORIGIN = ENV.get('SITE_ORIGIN') ?? '*';
+// SITE_ORIGIN sozlanmasa ham yovvoyi origin emas, o'z saytimiz qaytadi.
+const SITE_ORIGIN = ENV.get('SITE_ORIGIN') || 'https://keleshek-ai.uz';
 
 /** Telegram payload'ida ruxsat etilgan maydonlar — boshqasi hisobga olinmaydi. */
 const ALLOWED_FIELDS = [

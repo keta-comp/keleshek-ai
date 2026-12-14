@@ -357,4 +357,17 @@ export const marketplace: Record<string, string> = {
     'Házirsha bul baǵdarda mentor profili joq — AI Mentor birde juwap beredi.',
   "Mentor test javoblaringizni biladi — maslahat umumiy emas, sizga tegishli bo'ladi.":
     'Mentor test juwaplarıńızdı biledi — máslahát ulıwma emes, sizge tiyisli boladı.',
+
+  // ── Pricing FAQ (Pricing.tsx dagi `faqs` massivi) ───────────────
+  "Bepul tarifda nima bor?": "Tegin tarifte neşe bar?",
+  "Profil, kasblar va universitetlar kataloglari, asosiy kasb testi, bepul kurslarga yozilish va kunlik cheklangan AI so'rovlari. Ro'yxatdan o'tishdan keyin shu darhol ishlaydi.": "Profil, kásipler hám universitetler katalogları, tiykarǵı kásiptest, tegin kurslarǵa jazılıw hám kúnlik sheklangen AI sўranıwları. Dizimnen ótkenen keyin bulardıń hámmesi isleydi.",
+  "Premiumda nima qo'shiladi?": "Premiumda ne qosıladi?",
+  "Asosiy testning kengaytirilgan bo'limlari, bir necha barobar ko'p AI so'rovi, shaxsiy o'quv yo'l xaritasi va universitet tavsiyalarining to'liq ro'yxati. Bepul tarifdagi imkoniyatlar Premiumda ham saqlanadi.": "Tiykarǵı testtiń keńeytilgen bólimleri, birneshe ese kóp AI sўranıwı, jeke oqıw jolı kartası hám universitetler usınıslarınıń tolıq tizimi. Tegin tariftegi múmkinshilikler Premiumda da saqlanadı.",
+  "To'lov vaqtincha mavjud emas — kartangizdan pul yechilmaydi. Shu sabab Premium imkoniyatlari hozircha faqat platforma administratori yoqqan hisoblarda ishlaydi.": "Tólem waqıtınsha joq — kartańızdan aqsha túsirilmeydi. Sonlıqtan Premium múmkinshilikleri házirsha tek ǵana platforma administratorı qosqan esaplarda isleydi.",
+  "AI so‘rovi limiti qanday hisoblanadi?": "AI sўranıwı limiti qalay esaplanadı?",
+  "Limit kunlik va server tomonida tekshiriladi: Bepul tarifda son kamroq, Premiumda bir necha barobar ko'p. Limit tugaganda AI sahifasi buni ochiq aytadi — javob taqlid qilinmaydi.": "Limit kúnlik hám serverde tekseriledi: Tegin tarifte sanı az, Premiumda birneshe ese kóp. Limit bitkende AI beti bul haqqında ashıq aytadı — juwap jasalmaydı.",
+  "Obuna yoqilganda bekor qilish shu sahifa va sozlamalar orqali ko'rsatiladi; davr oxirigacha imkoniyatlar saqlanadi.": "Abuna iske túsken soń, onı biykar qılıw bul bet hám sozlemeler arqalı kórsetiledi; múmkinshilikler davir aqırına shek saqlanadı.",
+  "Maktablar uchun tarif bormi?": "Mektepler ushın tarif bar ma?",
+  "Maktab va o'quv markazlari uchun sinf obunasi alohida — uchta maktab tarifining narxi «Narxlar» bo'limidagi maktab bloki va administrator hisob-qaydidan ko'rinadi.": "Mektep hám oqıw orayları ushın sinif abunası ayrı — úsh mektep tarifiniń nárejesi «Náreji» bólimindegi mektep blogınan hám administrator esabınan kórinedi.",
+
 };

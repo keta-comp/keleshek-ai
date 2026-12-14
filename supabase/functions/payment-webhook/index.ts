@@ -27,8 +27,13 @@ const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const ENV = Deno.env;
 
+// SITE_ORIGIN sozlanmasa `*` qaytmasligi kerak: aks holda istalgan sayt bu
+// eshik javobini o'qiy oladi. Lokal stackda `*` ataylab beriladi
+// (local-stack/server.mjs), production'da esa o'z manzilimiz — xavfsiz sukut.
+const SITE_ORIGIN = Deno.env.get('SITE_ORIGIN') || 'https://keleshek-ai.uz';
+
 const CORS: Record<string, string> = {
-  'access-control-allow-origin': Deno.env.get('SITE_ORIGIN') ?? '*',
+  'access-control-allow-origin': SITE_ORIGIN,
   'access-control-allow-headers': 'authorization,apikey,content-type,x-signature',
   'access-control-allow-methods': 'POST,GET,OPTIONS',
 };

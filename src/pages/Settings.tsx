@@ -88,6 +88,25 @@ export default function Settings() {
   const [passwordSuccess, setPasswordSuccess] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
 
+  /* Uchta «saqlandi» belgisi bir oynada yoqilishi mumkin: har birini alohida
+     effect o'chiradi — shunda birinchi taymer yangisini ertasiga yo'q
+     qilmaydi va unmount'da qolib ketmaydi. */
+  useEffect(() => {
+    if (!success) return;
+    const timer = setTimeout(() => setSuccess(false), 3000);
+    return () => clearTimeout(timer);
+  }, [success]);
+  useEffect(() => {
+    if (!prefsSaved) return;
+    const timer = setTimeout(() => setPrefsSaved(false), 3000);
+    return () => clearTimeout(timer);
+  }, [prefsSaved]);
+  useEffect(() => {
+    if (!passwordSuccess) return;
+    const timer = setTimeout(() => setPasswordSuccess(false), 3000);
+    return () => clearTimeout(timer);
+  }, [passwordSuccess]);
+
   useEffect(() => {
     // `user` sessiya o‘qilib bo‘lganidan keyingina to‘ladi. Tekshiruv tugamagan
     // holda yo‘naltirsak, sahifani F5 qilgan foydalanuvchi «chiqib ketgan»
@@ -158,7 +177,6 @@ export default function Settings() {
     } else {
       setSuccess(true);
       await fetchProfile();
-      setTimeout(() => setSuccess(false), 3000);
     }
   };
 
@@ -218,7 +236,6 @@ export default function Settings() {
     setPrefs({ ...DEFAULT_PREFS, ...(stored.prefs as Partial<NotifPrefs>) });
     setPrefsStored(true);
     setPrefsSaved(true);
-    setTimeout(() => setPrefsSaved(false), 3000);
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {
@@ -245,7 +262,6 @@ export default function Settings() {
       setPasswordSuccess(true);
       setNewPassword('');
       setConfirmNewPassword('');
-      setTimeout(() => setPasswordSuccess(false), 3000);
     }
   };
 

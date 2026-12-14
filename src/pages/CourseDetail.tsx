@@ -306,7 +306,7 @@ function LessonPlayer({ lesson, onClose, onToggle, onMarkDone, onProgress, onRef
             {lesson.durationSec > 0 && <> · {t('{count} daqiqa', { count: Math.round(lesson.durationSec / 60) })}</>}
           </p>
         </div>
-        <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-gray-600 hover:bg-gray-800 hover:text-white">
+        <button type="button" onClick={onClose} aria-label={t('Yopish')} className="rounded-lg p-1.5 text-gray-600 hover:bg-gray-800 hover:text-white">
           <X size={16} />
         </button>
       </div>
@@ -383,6 +383,11 @@ export default function CourseDetail() {
   const [open, setOpen] = useState(true);
   const [activeLesson, setActiveLesson] = useState<DraftLesson | null>(null);
   const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const playerRef = useRef<HTMLDivElement | null>(null);
@@ -597,7 +602,6 @@ export default function CourseDetail() {
               onClick={() => {
                 void navigator.clipboard.writeText(window.location.href);
                 setCopied(true);
-                setTimeout(() => setCopied(false), 2000);
               }}
               className="btn-k mt-5 inline-flex items-center gap-1.5 rounded-xl border border-keleshek-border px-4 py-2 text-xs font-semibold text-keleshek-ink hover:bg-keleshek-purple-glow"
             >

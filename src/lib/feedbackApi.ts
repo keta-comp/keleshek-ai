@@ -62,6 +62,7 @@ const EMPTY_COUNTS: Record<FeedbackStatus, number> = {
 export const FEEDBACK_ERROR_KEY: Record<string, string> = {
   signed_out: 'Bu amal uchun tizimga kirish kerak.',
   bad_kind: 'Murojaat turini tanlang.',
+  bad_device: 'Bu brauzer murojaat qabul qila olmaydi.',
   too_short: 'Kamida 10 ta belgi yozing — shunda fikringiz aniq bo‘ladi.',
   too_long: 'Juda uzun. 2000 belgigacha yozing.',
   rate_limited: 'So‘nggi bir soatda yetarlicha murojaat yubordingiz. Birozdan keyin qayta urinib ko‘ring.',
@@ -77,6 +78,44 @@ export async function submitFeedback(
     p_kind: kind,
     p_message: message,
     p_page: page,
+  });
+  const res = (data ?? {}) as { ok?: boolean; id?: string; error?: string };
+  if (error) return { ok: false, id: null, error: error.message ?? 'submit_failed' };
+  if (res.ok !== true) return { ok: false, id: null, error: res.error ?? 'submit_failed' };
+  return { ok: true, id: res.id ?? null, error: null };
+}
+
+const DEVICE_KEY = 'keleshek:device:v1';
+let deviceFallback: string | null = null;
+
+/**
+ * Qurilma kaliti — foydalanuvchini «tani» uchun emas, spam chegarasi uchun.
+ * Hisobsiz xato hisoboti shu kalit bo'yicha cheklanadi; localStorage yozilmagan
+ * holda kalit faqat shu sessiyada yashaydi (server baribir qabul qiladi).
+ */
+export function deviceId(): string {
+  try {
+    const stored = localStorage.getItem(DEVICE_KEY);
+    if (stored && /^[a-z0-9_-]{8,64}$/.test(stored)) return stored;
+    const created = crypto.randomUUID();
+    localStorage.setItem(DEVICE_KEY, created);
+    return created;
+  } catch {
+    deviceFallback ??= crypto.randomUUID();
+    return deviceFallback;
+  }
+}
+
+/**
+ * Chirash sahifasi hisoboti. Matn — ilovaning o'zi yasadigan digest, erkin
+ * matn emas, shuning uchun uni hisobsiz yuborish mumkin. Kirgan
+ * foydalanuvchini server `submit_feedback` chegaralariga uzatadi.
+ */
+export async function submitErrorReport(message: string, page: string | null): Promise<SubmitResult> {
+  const { data, error } = await supabase.rpc('submit_error_report', {
+    p_message: message,
+    p_page: page,
+    p_device: deviceId(),
   });
   const res = (data ?? {}) as { ok?: boolean; id?: string; error?: string };
   if (error) return { ok: false, id: null, error: error.message ?? 'submit_failed' };

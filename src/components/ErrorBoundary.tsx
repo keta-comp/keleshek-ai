@@ -3,7 +3,7 @@ import { AlertOctagon, Check, Loader2 } from 'lucide-react';
 import { tr } from '../i18n';
 import { ErrorState } from './shared/StateViews';
 import { errorDigest, recordError } from '../lib/diagnostics';
-import { FEEDBACK_ERROR_KEY, submitFeedback } from '../lib/feedbackApi';
+import { FEEDBACK_ERROR_KEY, submitErrorReport } from '../lib/feedbackApi';
 
 interface Props {
   children: ReactNode;
@@ -53,7 +53,7 @@ function ErrorFallback({ error }: { error: Error }) {
     setSend('sending');
     setReason(null);
     try {
-      const res = await submitFeedback('xato', errorDigest(), window.location.pathname);
+      const res = await submitErrorReport(errorDigest(), window.location.pathname);
       if (res.ok) {
         setSend('sent');
         return;
@@ -101,7 +101,7 @@ function ErrorFallback({ error }: { error: Error }) {
                 {tr('Xabar yuborildi. Rahmat!')}
               </span>
             )}
-            {send === 'failed' && `${tr('Yuborib bo‘lmadi')}${reason ? `: ${reason}` : ''}`}
+            {send === 'failed' && `${tr('Yuborib bo‘lmadi')}${reason ? `: ${tr(reason)}` : ''}`}
           </span>
         </div>
       </div>

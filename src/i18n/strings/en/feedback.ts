@@ -48,6 +48,7 @@ export const feedback: Record<string, string> = {
   'So‘nggi bir soatda yetarlicha murojaat yubordingiz. Birozdan keyin qayta urinib ko‘ring.':
     'You have already sent several messages in the last hour. Please try again later.',
   'Bu matn allaqachon yuborilgan.': 'This text has already been sent.',
+  'Bu brauzer murojaat qabul qila olmaydi.': 'This browser cannot accept the report.',
   'Yangi': 'New',
   "Ko'rib chiqildi": 'Reviewed',
   'Javob berildi': 'Answered',

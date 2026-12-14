@@ -45,6 +45,7 @@ export const feedback: Record<string, string> = {
   'So‘nggi bir soatda yetarlicha murojaat yubordingiz. Birozdan keyin qayta urinib ko‘ring.':
     'Aqırǵı bir saatte jetarli murajat iberdiniz. Birazdan keyin qayta urınıp kóriń.',
   'Bu matn allaqachon yuborilgan.': 'Bul mətin burın iberilgen.',
+  'Bu brauzer murojaat qabul qila olmaydi.': 'Bul brauzer murajat qabıl qılalmaydı.',
   'Yangi': 'Jańa',
   "Ko'rib chiqildi": 'Kórip shıǵıldı',
   'Javob berildi': 'Juwap berildi',

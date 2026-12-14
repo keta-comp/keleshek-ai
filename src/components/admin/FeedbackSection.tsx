@@ -232,8 +232,10 @@ function FeedbackCard({
   return (
     <article className="rounded-3xl border border-keleshek-border bg-white p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-bold text-keleshek-ink">{row.name}</span>
-        <Badge tone="neutral">{t(ROLE_LABEL[row.role ?? 'student'] ?? row.role ?? '')}</Badge>
+        <span className="text-sm font-bold text-keleshek-ink">{row.user_id ? row.name : t('Mehmon')}</span>
+        {row.user_id && (
+          <Badge tone="neutral">{t(ROLE_LABEL[row.role ?? 'student'] ?? row.role ?? '')}</Badge>
+        )}
         <Badge tone="info">{t(KIND_LABEL[row.kind])}</Badge>
         <Badge tone={STATUS_TONE[row.status]}>{t(STATUS_LABEL[row.status])}</Badge>
         <span className="ml-auto whitespace-nowrap text-xs text-keleshek-muted">{fmtDate(row.created_at)}</span>

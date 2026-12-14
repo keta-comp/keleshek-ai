@@ -47,6 +47,7 @@ export const feedback: Record<string, string> = {
   'So‘nggi bir soatda yetarlicha murojaat yubordingiz. Birozdan keyin qayta urinib ko‘ring.':
     'За последний час вы уже отправили достаточно обращений. Попробуйте позже.',
   'Bu matn allaqachon yuborilgan.': 'Этот текст уже был отправлен.',
+  'Bu brauzer murojaat qabul qila olmaydi.': 'Этот браузер не принимает обращения.',
   'Yangi': 'Новое',
   "Ko'rib chiqildi": 'Рассмотрено',
   'Javob berildi': 'Отвечено',

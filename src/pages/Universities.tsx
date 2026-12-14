@@ -483,12 +483,12 @@ export default function Universities() {
             {t('Jami')} <span className="font-semibold text-[#0B0B12]">{filtered.length}</span> {t('ta universitet')}{' '}
             {filtered.length > PAGE_SIZE && t('(sahifa {page}/{pages})', { page, pages })}
           </p>
-          <label className="flex items-center gap-2 text-sm text-keleshek-muted">
+          <label className="flex w-full min-w-0 items-center justify-between gap-2 text-sm text-keleshek-muted sm:w-auto sm:justify-start">
             {t('Saralash')}
             <select
               value={sort}
               onChange={e => setSort(e.target.value as SortKey)}
-              className="rounded-lg border border-[#ECECF1] bg-white px-3 py-2 text-sm text-[#0B0B12] focus:border-[#7C5CFF] focus:outline-none"
+              className="min-w-0 flex-1 rounded-lg border border-[#ECECF1] bg-white px-3 py-2 text-sm text-[#0B0B12] focus:border-[#7C5CFF] focus:outline-none sm:flex-none"
             >
               {(Object.keys(SORT_LABELS) as SortKey[]).map(k => (
                 <option key={k} value={k}>

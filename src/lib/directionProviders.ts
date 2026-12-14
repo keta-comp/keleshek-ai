@@ -29,7 +29,7 @@ interface ProviderRow {
   universities?: { name?: string | null; slug?: string | null; city?: string | null }[] | null;
 }
 
-export async function loadDirectionProviders(): Promise<DirectionProviderIndex | null> {
+async function fetchProviders(): Promise<DirectionProviderIndex | null> {
   if (!isSupabaseConfigured) return null;
   try {
     const { data, error } = await supabase.rpc('direction_universities', { p_limit: 800 });
@@ -52,4 +52,15 @@ export async function loadDirectionProviders(): Promise<DirectionProviderIndex |
   } catch {
     return null;
   }
+}
+
+/**
+ * Bir sahifadan ikkinchisiga o'tganda ro'yxat qayta tortilmaydi: sanaq ~200 KB,
+ * javob esa sessiya davomida o'zgarmaydi.
+ */
+let pending: Promise<DirectionProviderIndex | null> | null = null;
+
+export function loadDirectionProviders(): Promise<DirectionProviderIndex | null> {
+  pending ??= fetchProviders();
+  return pending;
 }

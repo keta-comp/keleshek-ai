@@ -41,6 +41,7 @@ import { ROUTES } from '../config/routes';
 import { useAuthStore } from '../stores/authStore';
 import { formatNumber } from '../i18n';
 import { useT } from '../i18n/hooks';
+import { DirectionProviders } from '../components/shared/DirectionProviders';
 import { LoadingState } from '../components/shared/StateViews';
 import ResultReveal from '../components/ResultReveal';
 import { loadCourseCatalog, type CatalogCourse } from '../lib/courseCatalog';
@@ -50,6 +51,7 @@ import {
   type RevealSubject,
 } from '../lib/revealData';
 import { useDirectionCatalog } from '../hooks/useDirectionCatalog';
+import { useDirectionProviders } from '../hooks/useDirectionProviders';
 import { directionsForCareer } from '../lib/directionSource';
 import { recommendationLimit } from '../lib/universitySource';
 import { useEntitlement } from '../lib/entitlement';
@@ -154,6 +156,7 @@ export default function Results() {
   const catalog = useUniversityCatalog();
   const uniList = catalog?.list ?? [];
   const directionCatalog = useDirectionCatalog();
+  const directionProviders = useDirectionProviders();
 
   /** Testni yangi topshirish — bosqichli ochilish faqat shunda yoqiladi. */
   const location = useLocation();
@@ -656,6 +659,12 @@ export default function Results() {
                   {dir.note && (
                     <p className="mt-1.5 text-xs leading-relaxed text-keleshek-muted">{t(dir.note)}</p>
                   )}
+                  <DirectionProviders
+                    code={dir.code}
+                    entry={directionProviders?.get(dir.code)}
+                    queryReady={directionProviders !== null}
+                    surface="raised"
+                  />
                 </div>
               ))}
             </div>

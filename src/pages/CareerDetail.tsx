@@ -9,11 +9,13 @@ import { useCareerCatalog } from '../hooks/useCareerCatalog';
 import { findCareer } from '../lib/careerSource';
 import { useUniversityCatalog } from '../hooks/useUniversityCatalog';
 import { useDirectionCatalog } from '../hooks/useDirectionCatalog';
+import { useDirectionProviders } from '../hooks/useDirectionProviders';
 import { directionsForCareer } from '../lib/directionSource';
 import { recommendUniversities } from '../lib/universitySource';
 import { mln, salaryRangeLabel, studyYearsLabel } from '../lib/utils';
 import { useT } from '../i18n/hooks';
 import { formatNumber } from '../i18n';
+import { DirectionProviders } from '../components/shared/DirectionProviders';
 import { LoadingState } from '../components/shared/StateViews';
 import { mentorMatches } from '../lib/teacherDirectory';
 import {
@@ -64,6 +66,7 @@ export default function CareerDetail() {
   const catalog = useUniversityCatalog();
   const catalogUniversities = catalog?.list ?? [];
   const directionCatalog = useDirectionCatalog();
+  const directionProviders = useDirectionProviders();
   const careerDirections =
     career && directionCatalog ? directionsForCareer(directionCatalog.list, career.slug) : [];
 
@@ -487,6 +490,12 @@ export default function CareerDetail() {
                       {dir.note && (
                         <p className="mt-2 text-xs leading-relaxed text-keleshek-muted">{t(dir.note)}</p>
                       )}
+                      <DirectionProviders
+                        code={dir.code}
+                        entry={directionProviders?.get(dir.code)}
+                        queryReady={directionProviders !== null}
+                        surface="raised"
+                      />
                       <a
                         href={dir.sourceUrl}
                         target="_blank"

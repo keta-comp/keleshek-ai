@@ -16,7 +16,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
 const DATASET_ID = '611122b5db32b99538e08274';
 const SOURCE_URL = `https://data.egov.uz/data/${DATASET_ID}`;
-const CACHE = resolve(ROOT, 'local-stack/tmp-egov-dataset.json');
+const CACHE = resolve(ROOT, 'local-stack/.egov-dataset-cache.json');
+const UNI_CACHE = resolve(ROOT, 'local-stack/.egov-universities-cache.json');
 const OUT = resolve(ROOT, 'supabase/migrations/20261215151000_egov_bakalavr_programs.sql');
 const PAGE = 2000;
 
@@ -103,6 +104,47 @@ async function fetchDataset() {
   return all;
 }
 
+/**
+ * OTM katalogi (prod anon REST) — SQL yozuvlari shu nomlar orqali ulanadi.
+ * Skript tashqi dump fayliga muhtoj bo'lmasligi uchun shu yerda tortiladi.
+ */
+async function fetchUniversities() {
+  if (existsSync(UNI_CACHE) && process.argv.includes('--cached')) {
+    return JSON.parse(readFileSync(UNI_CACHE, 'utf8'));
+  }
+  let baseUrl = '';
+  let anonKey = '';
+  for (const file of ['.env.local', '.env.production', '.env']) {
+    const p = resolve(ROOT, file);
+    if (!existsSync(p)) continue;
+    const src = readFileSync(p, 'utf8');
+    baseUrl ||= src.match(/^VITE_SUPABASE_URL=(.+)$/m)?.[1].trim().replace(/^"|"$/g, '') ?? '';
+    anonKey ||=
+      src.match(/^VITE_SUPABASE_ANON_KEY=(.+)$/m)?.[1].trim().replace(/^"|"$/g, '') ??
+      src.match(/^VITE_SUPABASE_PUBLISHABLE_KEY=(.+)$/m)?.[1].trim().replace(/^"|"$/g, '') ??
+      '';
+  }
+  if (!baseUrl || !anonKey) {
+    throw new Error('.env* ichida VITE_SUPABASE_URL / ANON_KEY topilmadi — OTM katalogi o‘qilmadi.');
+  }
+  const all = [];
+  for (let from = 0; ; from += 1000) {
+    const qs = new URLSearchParams({
+      select: 'id,slug,name', order: 'slug.asc', offset: String(from), limit: '1000',
+    });
+    const res = await fetch(`${baseUrl}/rest/v1/universities?${qs}`, {
+      headers: { apikey: anonKey, authorization: `Bearer ${anonKey}` },
+    });
+    if (!res.ok) throw new Error(`universities ${res.status}`);
+    const rows = await res.json();
+    all.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  if (!all.length) throw new Error('OTM katalogi bo‘sh — migratsiya nomlarni bog‘lay olmaydi.');
+  writeFileSync(UNI_CACHE, JSON.stringify(all));
+  return all;
+}
+
 const q = v => (v === null || v === undefined ? 'null' : `'${String(v).replace(/'/g, "''")}'`);
 const qn = v => q(toDbApostrophe(v));
 
@@ -155,8 +197,8 @@ for (const slot of agg.values()) {
   }
 }
 
-// Universitet nomlari bizning katalogimizda borligi tekshiriladi (prod dump).
-const unis = JSON.parse(readFileSync(resolve(ROOT, 'local-stack/tmp-prod-universities.json'), 'utf8'));
+// Universitet nomlari bizning katalogimizda borligi tekshiriladi (prod katalogi).
+const unis = await fetchUniversities();
 const uniByKey = new Map(unis.map(u => [norm(u.name), u]));
 const linked = out.filter(o => uniByKey.has(o.otmKey));
 const orphan = out.filter(o => !uniByKey.has(o.otmKey));

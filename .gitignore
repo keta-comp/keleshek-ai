@@ -45,6 +45,7 @@ supabase/generated/
 
 # Vaqtinchalik ish fayllari
 local-stack/tmp-*
+local-stack/.egov-*.json
 
 # Editor directories and files
 .vscode/*

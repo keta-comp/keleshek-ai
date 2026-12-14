@@ -122,17 +122,17 @@ export const publicPages: Record<string, string> = {
   "Tez-tez so'raladigan savollar": 'Tez-tez soralatǵan sorawlar',
   'Savol-javob': 'Soraw-juwap',
   'Platformadan foydalanish bepulmi?': 'Platformadan paydalanıw tegin be?',
-  'Ro\'yxatdan o\'tish, onboarding, kasb testi, AI tahlil, yo\'l xaritasi va bepul kurslar — hammasi bepul. To\'lov tizimi hali ulanmagan, shuning uchun kartadan pul yechilmaydi; tarif holatini "Narxlar" sahifasidan ko\'rasiz.':
-    'Dizimnen ótiw, onboarding, kásip testi, AI talqılawı, jol kartası hám tegin kurslar — barlıǵı tegin. Tólem sisteması háli ulanbaǵan, sonlıqtan kartadan pul alınbaydı; tarif jaǵdayın "Bahalar" betinen kóresiz.',
+  'Ro\'yxatdan o\'tish, kasblar va universitetlar kataloglari, asosiy kasb testi hamda bepul kurslar — bularning barchasi Bepul tarifda ishlaydi. Kengaytirilgan kasb testi, shaxsiy yo\'l xaritasi va ko\'proq AI so\'rovi Premium tarifga tegishli; Premium uchun to\'lov vaqtincha mavjud emas.':
+    'Dizimnen ótiw, kásip hám universitet katalogları, tiykarǵı kásip testi hám tegin kurslar — barlıǵı Tegin tarifde isleydi. Keńeytilgen kásip testi, jeke jol kartası hám kóbirek AI sorawı Premium tarifine kiredi; Premium ushın tólem háli ámelde emes.',
   'Kasb testi qancha vaqt oladi?': 'Kásip testi qansha waqıt aladı?',
   "Test bo'limma-bo'lim topshiriladi va javoblar avtomatik saqlanadi. Bir bo'limni tugatib, davom ettirishni keyinroq ham boshlashingiz mumkin.":
     'Test bólek-bólek tapsırıladı hám juaplar avtomat saqlanadı. Bir bólektti ayaqlap, dawamın keyinirek te baslaý alıńız.',
   'Natijalar qayerda saqlanadi?': 'Nátiyjeler qayerde saqlanadı?',
-  'Javob va hisoblangan natijalar profilingizga bog\'lanib, ma\'lumotlar bazasida saqlanadi. Kirish qilgan har qanday qurilmadan "Test natijalari" bo\'limida ko\'rasiz.':
-    'Juaplar hám esaplanǵan nátiyjeler profilińizge baylanıstırılıp, maǵlıwmatlar bazasında saqlanadı. Kirgen hár qanday qurılmada "Test nátiyjeleri" bóliminen koresiz.',
+  'Javob va hisoblangan natijalar profilingizga bog\'lanadi. Kirish qilgan har qanday qurilmadan "Test natijalari" bo\'limida ko\'rasiz.':
+    'Juaplar hám esaplanǵan nátiyjeler profilińizge baylanıstırıladı. Kirgen hár qanday qurılmada "Test nátiyjeleri" bóliminen koresiz.',
   "Universitet ma'lumotlari qanchalik ishonchli?": 'Universitet maǵlıwmatları qanshelli isenimli?',
-  'Katalogdagi ma\'lumotlar ochiq manbalardan yig\'ilgan. Qabul narxlari, grant va fan kombinatsiyalari yildan-yilga o\'zgaradi, shuning uchun tanlovdan oldin universitetning rasmiy saytini tekshirishni tavsiya qilamiz.':
-    'Katalogdaǵı maǵlıwmatlar ashıq dereklerden jıynalǵan. Qabıl bahaları, grant hám pánder kombinatsiyası jıldan-jılǵa ózgeredi, sonlıqtan tańlawdan aldın universitettiń rásmiy saytın tekseriwdi tawsıya etemiz.',
+  'Qabul narxlari, grant va fan kombinatsiyalari yildan-yilga o\'zgaradi, shuning uchun tanlovdan oldin universitetning rasmiy saytini tekshirishni tavsiya qilamiz.':
+    'Qabıl bahaları, grant hám pánder kombinatsiyası jıldan-jılǵa ózgeredi, sonlıqtan tańlawdan aldın universitettiń rásmiy saytın tekseriwdi tawsıya etemiz.',
   'Testni qayta topshira olamanmi?': 'Testti qaytadan tapsıra alaman ba?',
   "Ha. Eski natijaringiz profilingizda saqlanib qoladi, yangi urinish esa alohida yoziladi — o'zgarishlarni solishtirishingiz mumkin.":
     'Iya. Eski nátiyjeńiz profilińizde saqlanıp qaladı, jańa urınıs bólek jazıladı — ózgerislerdi salıstırıwıńız múmkin.',
@@ -176,8 +176,8 @@ export const publicPages: Record<string, string> = {
   "Tanlangan kasbgacha bo'lgan bosqichlar: asos, ixtisoslik, amaliyot, imtihonga tayyorgarlik va portfolio.":
     'Tańlanǵan kásipke dein basqıshlar: tiykar, qánigelesiw, amaliyat, imtihonga tayarlanıw hám portfolio.',
     "Katalog, yangilanib boradigan ma'lumot": 'Katalog, jańalanıp barıwshı maǵlıwmat',
-  'Hozirda {n} kasb yo\'nalishi kiritilgan; universitetlar ro\'yxati «Universitetlar» sahifasidagi katalogda. Son ma\'lumot bazasidan o\'qiladi va ma\'muriy panel orqali to\'ldiriladi.':
-    'Házirde {n} kásip baǵdarı kiritilgen; universitetler dizimi «Universitetler» betindegi katalogda. Sanlar maǵlıwmat bazasınan oqıladı hám ádmin paneli arqalı tolıqtırıladı.',
+  'Hozirda {n} kasb yo\'nalishi kiritilgan; universitetlar ro\'yxati «Universitetlar» sahifasidagi katalogda.':
+    'Házirde {n} kásip baǵdarı kiritilgen; universitetler dizimi «Universitetler» betindegi katalogda.',
   'Sizning profilingiz va test natijangizni bilgan holda javob beradigan yordamchi — umumiy maslahat emas, aniq qadam.':
     'Siziń profilińizdi hám test nátiyjeńizdi bile turıp juwap beretuǵın járdemshi — ulıwma máslahat emes, anıq qádem.',
   'Narsalarni qanday qilamiz': 'Islerimizdi qalay atqaramız',
@@ -188,8 +188,8 @@ export const publicPages: Record<string, string> = {
   'Universitet kirish shartlari, narx va grant ma\'lumotlari manba ko\'rsatilgan holda kiritiladi. Aniq bo\'lmagan joyda "tekshirilmoqda" belgisi qoladi.':
     'Universitetke kiriw shártleri, baha hám grant maǵlıwmatları derek kórsetilgen halda kiritiledi. Anıq emes jerde "tekserilip atır" belgisi qaladı.',
   "O'quvchi ma'lumoti himoyasi": 'Oqıwshı maǵlıwmatın qorǵaw',
-  "Onboarding javoblari va test natijalari faqat o'z egasiga ochiq. RLS qoidalari ma'lumotlar bazasi darajasida qo'llanadi.":
-    'Onboarding juapları hám test nátiyjeleri tek óz iyesine ashıq. RLS erejeleri maǵlıwmatlar bazası dárejesinde qollanıladı.',
+  'Onboarding javoblari va test natijalari faqat o\'z egasiga ochiq. Ma\'lumotlaringiz platforma darajasida himoyalanadi.':
+    'Onboarding juapları hám test nátiyjeleri tek óz iyesine ashıq. Maǵlıwmatlarıńız platforma dárejesinde qorǵaladı.',
   'Tavsiya sababi bilan': 'Usınıs sebebi menen',
   'Har bir tavsiya "nega shu kasb?" savoliga javob beradi — qaysi javobingiz qanday hisobga kirganini ko\'rsatamiz.':
     'Hár bir tawsıya "nege osı kásip?" sorawına juap beredi — qaysı juabıńız qalay esapqa kirgenin kórsetemiz.',

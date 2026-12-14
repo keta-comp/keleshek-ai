@@ -123,17 +123,17 @@ export const publicPages: Record<string, string> = {
   "Tez-tez so'raladigan savollar": 'Частые вопросы',
   'Savol-javob': 'Вопросы и ответы',
   'Platformadan foydalanish bepulmi?': 'Пользоваться платформой бесплатно?',
-  'Ro\'yxatdan o\'tish, onboarding, kasb testi, AI tahlil, yo\'l xaritasi va bepul kurslar — hammasi bepul. To\'lov tizimi hali ulanmagan, shuning uchun kartadan pul yechilmaydi; tarif holatini "Narxlar" sahifasidan ko\'rasiz.':
-    'Регистрация, онбординг, тест на профессию, AI-анализ, маршрут и бесплатные курсы — всё бесплатно. Платёжная система ещё не подключена, поэтому деньги с карты не списываются; состояние тарифа вы увидите на странице «Цены».',
+  'Ro\'yxatdan o\'tish, kasblar va universitetlar kataloglari, asosiy kasb testi hamda bepul kurslar — bularning barchasi Bepul tarifda ishlaydi. Kengaytirilgan kasb testi, shaxsiy yo\'l xaritasi va ko\'proq AI so\'rovi Premium tarifga tegishli; Premium uchun to\'lov vaqtincha mavjud emas.':
+    'Регистрация, каталоги профессий и вузов, основной карьерный тест и бесплатные курсы — всё это работает на бесплатном тарифе. Расширенный карьерный тест, личный маршрут и больше AI-запросов входят в Premium; оплата Premium пока недоступна.',
     'Kasb testi qancha vaqt oladi?': 'Сколько времени занимает карьерный тест?',
   "Test bo'limma-bo'lim topshiriladi va javoblar avtomatik saqlanadi. Bir bo'limni tugatib, davom ettirishni keyinroq ham boshlashingiz mumkin.":
     'Тест сдаётся по разделам, ответы сохраняются автоматически. Можно закончить раздел, а продолжение начать позже.',
   'Natijalar qayerda saqlanadi?': 'Где хранятся результаты?',
-  'Javob va hisoblangan natijalar profilingizga bog\'lanib, ma\'lumotlar bazasida saqlanadi. Kirish qilgan har qanday qurilmadan "Test natijalari" bo\'limida ko\'rasiz.':
-    'Ответы и рассчитанные результаты привязаны к вашему профилю и хранятся в базе данных. Вы увидите их в разделе «Результаты теста» с любого устройства, где выполнен вход.',
+  'Javob va hisoblangan natijalar profilingizga bog\'lanadi. Kirish qilgan har qanday qurilmadan "Test natijalari" bo\'limida ko\'rasiz.':
+    'Ответы и рассчитанные результаты привязаны к вашему профилю. Вы увидите их в разделе «Результаты теста» с любого устройства, где выполнен вход.',
   "Universitet ma'lumotlari qanchalik ishonchli?": 'Насколько достоверны данные об университетах?',
-  'Katalogdagi ma\'lumotlar ochiq manbalardan yig\'ilgan. Qabul narxlari, grant va fan kombinatsiyalari yildan-yilga o\'zgaradi, shuning uchun tanlovdan oldin universitetning rasmiy saytini tekshirishni tavsiya qilamiz.':
-    'Данные каталога собраны из открытых источников. Стоимость поступления, гранты и комбинации предметов меняются из года в год, поэтому перед выбором советуем проверять официальный сайт университета.',
+  'Qabul narxlari, grant va fan kombinatsiyalari yildan-yilga o\'zgaradi, shuning uchun tanlovdan oldin universitetning rasmiy saytini tekshirishni tavsiya qilamiz.':
+    'Стоимость поступления, гранты и комбинации предметов меняются из года в год, поэтому перед выбором советуем проверять официальный сайт университета.',
   'Testni qayta topshira olamanmi?': 'Могу ли я сдать тест заново?',
   "Ha. Eski natijaringiz profilingizda saqlanib qoladi, yangi urinish esa alohida yoziladi — o'zgarishlarni solishtirishingiz mumkin.":
     'Да. Прежний результат сохраняется в профиле, новая попытка записывается отдельно — вы сможете сравнить изменения.',
@@ -177,8 +177,8 @@ export const publicPages: Record<string, string> = {
   "Tanlangan kasbgacha bo'lgan bosqichlar: asos, ixtisoslik, amaliyot, imtihonga tayyorgarlik va portfolio.":
     'Этапы до выбранной профессии: база, специализация, практика, подготовка к экзамену и портфолио.',
   "Katalog, yangilanib boradigan ma'lumot": 'Каталог с обновляемыми данными',
-  'Hozirda {n} kasb yo\'nalishi kiritilgan; universitetlar ro\'yxati «Universitetlar» sahifasidagi katalogda. Son ma\'lumot bazasidan o\'qiladi va ma\'muriy panel orqali to\'ldiriladi.':
-    'Сейчас внесено {n} профессиональных направлений; список университетов — в каталоге на странице «Университеты». Числа читаются из базы данных и пополняются через панель администратора.',
+  'Hozirda {n} kasb yo\'nalishi kiritilgan; universitetlar ro\'yxati «Universitetlar» sahifasidagi katalogda.':
+    'Сейчас внесено {n} профессиональных направлений; список университетов — в каталоге на странице «Университеты».',
   'Sizning profilingiz va test natijangizni bilgan holda javob beradigan yordamchi — umumiy maslahat emas, aniq qadam.':
     'Помощник отвечает, зная ваш профиль и результат теста, — не общий совет, а конкретный шаг.',
   'Narsalarni qanday qilamiz': 'Как мы делаем свою работу',
@@ -189,8 +189,8 @@ export const publicPages: Record<string, string> = {
   'Universitet kirish shartlari, narx va grant ma\'lumotlari manba ko\'rsatilgan holda kiritiladi. Aniq bo\'lmagan joyda "tekshirilmoqda" belgisi qoladi.':
     'Условия поступления, цены и данные о грантах вносятся с указанием источника. Где точной информации нет, остаётся отметка «уточняется».',
   "O'quvchi ma'lumoti himoyasi": 'Защита данных ученика',
-  "Onboarding javoblari va test natijalari faqat o'z egasiga ochiq. RLS qoidalari ma'lumotlar bazasi darajasida qo'llanadi.":
-    'Ответы онбординга и результаты теста открыты только владельцу. Правила RLS применяются на уровне базы данных.',
+  'Onboarding javoblari va test natijalari faqat o\'z egasiga ochiq. Ma\'lumotlaringiz platforma darajasida himoyalanadi.':
+    'Ответы онбординга и результаты теста открыты только владельцу. Ваши данные защищены на уровне платформы.',
   'Tavsiya sababi bilan': 'Рекомендация — с причиной',
   'Har bir tavsiya "nega shu kasb?" savoliga javob beradi — qaysi javobingiz qanday hisobga kirganini ko\'rsatamiz.':
     'Каждая рекомендация отвечает на вопрос «почему эта профессия» — мы показываем, какой ваш ответ и как он был учтён.',

@@ -60,7 +60,7 @@ const VERIFY_OPTIONS = [
 ];
 
 /** Lotin harflaridagi slug; oʻzbek apotropbeli tashlanadi, diakritikalar yoʻqoladi. */
-export function slugify(input: string) {
+function slugify(input: string) {
   return (
     input
       .toLocaleLowerCase('uz')

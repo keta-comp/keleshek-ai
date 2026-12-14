@@ -135,7 +135,7 @@ export default function Results() {
         setAiAdvice(res.text);
         setAiSource(res.source === 'openai' ? 'openai' : res.source === 'gemini' ? 'gemini' : 'rules');
       }
-      setAiNote(res.ok ? res.message : res.message ?? t('AI maslahati hozircha mavjud emas.'));
+      setAiNote(res.message ?? null);
     }).finally(() => setAiLoading(false));
   }, [results, answers, scoring, aiAdvice, aiLoading]);
 

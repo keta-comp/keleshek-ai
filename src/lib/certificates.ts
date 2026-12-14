@@ -7,7 +7,13 @@
  * lokal nusxa saqlanmaydi: oʻqib boʻlmaganda sababi ochiq aytiladi.
  */
 import { tr } from '../i18n';
+import { ROUTES } from '../config/routes';
 import { isSupabaseConfigured, supabase } from './supabase';
+
+/** Ochiq tekshirish sahifasi havolasi — `/sertifikat/<raqam>`. */
+export function certificateVerifyUrl(number: string) {
+  return `${window.location.origin}${ROUTES.certificate}/${encodeURIComponent(number)}`;
+}
 
 export interface StudentCertificate {
   id: string;

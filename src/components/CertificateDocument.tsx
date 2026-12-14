@@ -7,7 +7,6 @@
  * (`/sertifikat/<raqam>` ochiq sahifasi).
  */
 import { Printer, ShieldCheck, X } from 'lucide-react';
-import { ROUTES } from '../config/routes';
 import { formatDate } from '../i18n/format';
 import { useT } from '../i18n/hooks';
 
@@ -22,14 +21,10 @@ export interface CertificateDocumentProps {
 }
 
 /** Chop etish: hujjatdan boshqa hamma narsa yashiriladi (App.css @media print). */
-export function printCertificateDocument() {
+function printCertificateDocument() {
   document.body.classList.add('print-certificate');
   window.print();
   window.setTimeout(() => document.body.classList.remove('print-certificate'), 600);
-}
-
-export function certificateVerifyUrl(number: string) {
-  return `${window.location.origin}${ROUTES.certificate}/${encodeURIComponent(number)}`;
 }
 
 export default function CertificateDocument({

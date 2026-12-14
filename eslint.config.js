@@ -26,5 +26,16 @@ export default tseslint.config(
         { allowConstantExport: true },
       ],
     },
+  },
+  {
+    /* UI to'plamlari: shadcn primitivlari va admin `ui.tsx` ataylab
+       komponent + yordamchi eksportlarni bitta faylda ushlaydi (12 joy
+       shu bir fayldan oladi). Bu qoida faylni bo'lishni maslahat beradi,
+       lekin bunday kit fayllarida Fast Refresh baribir butun fayl bilan
+       ishlaydi — ogohlantirish foydasiz shovqin bo'ladi. */
+    files: ['src/components/ui/**/*.tsx', 'src/components/admin/ui.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
   }
 );

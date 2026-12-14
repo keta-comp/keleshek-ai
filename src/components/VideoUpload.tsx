@@ -198,20 +198,20 @@ export default function VideoUpload({ lessonId, onUploadComplete, onUploadError 
     }
   };
 
-  const handleFiles = useCallback((files: FileList | null) => {
+  function handleFiles(files: FileList | null) {
     if (!files) return;
     Array.from(files).forEach(file => {
       if (file.type.startsWith('video/')) {
         uploadFile(file);
       }
     });
-  }, [lessonId]);
+  }
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
+  function handleDrop(e: React.DragEvent) {
     e.preventDefault();
     setIsDragging(false);
     handleFiles(e.dataTransfer.files);
-  }, [handleFiles]);
+  }
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();

@@ -89,6 +89,25 @@ const CALL_RE = /\b(?:t|tr)\(\s*('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`
 const UZ_SIGNAL =
   /(^|\s)(va|bilan|uchun|haqida|emas|emassiz|mavjud|yuz berdi|qayta|davom|savol|natija|natijalar|kurs|kurslar|talaba|o'quvchi|to'lov|xabar|sana|oylik|kunlik|bepul|narx|imkoniyat|tekshir|ishlash|qo'sh|o'rniga)(\s|$|[!?.:])/i;
 const LITERAL_RE = /('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")/g;
+/**
+ * Tarjimasi kalitning o'zi bilan bir xil bo'lgan yozmalar — bu «unutilgan»
+ * emas, shuning uchun qamrovdan tashqarida hisoblanadi:
+ *  - `INVARIANT_ALL`: qisqartma, brend va texnika atamalari;
+ *  - `INVARIANT_LOCALES`: o'sha tilda ham xuddi shunday yoziladigan so'zlar
+ *    (qaraqalpoq lotin yozuvidagi xalqara atamalar);
+ *  - shablonlar: `{…}` bo'laklarini olib tashlaganda harf qolmaydi.
+ */
+const INVARIANT_ALL = ['CSV', 'PDF', '.', 'Keleshek AI', 'video', 'test', '10s'];
+const INVARIANT_LOCALES = {
+  kaa: ['Katalog', 'Kurslar', 'Kurs', 'Jurnal', 'Statistika', 'Kim', 'Sertifikat', 'Pauza', 'Tezlik', 'modul', 'Foto', 'Berildi'],
+  en: ['Mentor', 'video: {filename}'],
+  ru: [],
+};
+const PLACEHOLDER_RE = /\{[^}]*\}/;
+const isInvariant = (locale, canon) =>
+  INVARIANT_ALL.includes(canon) ||
+  (INVARIANT_LOCALES[locale] ?? []).includes(canon) ||
+  (PLACEHOLDER_RE.test(canon) && !/[a-zʻʼ'’]/i.test(canon.replace(/\{[^}]*\}/g, ' ')));
 
 const sources = new Map();
 const unwrapped = new Map();
@@ -109,6 +128,12 @@ for (const file of walk(SRC)) {
     if (value) sources.set(canonical(value), { display: value, files: (sources.get(canonical(value))?.files ?? 0) + 1 });
     return '';
   });
+
+  /* `src/data` — davlat tasnifidagi rasmiy nomlar (yo'nalish kodlari, fanlar,
+     O'TM nomlari): ular tarjima qilinmaydi, shuning uchun «o'rmalanmagan»
+     taxmini bu fayllarga qo'llanilmaydi. `t()`/`tr()` ichidagi qatorlar
+     yuqoridagi siklda allaqachon hisobga olindi. */
+  if (rel.startsWith('src/data/')) continue;
 
   let hits = 0;
   for (const [, literal] of withoutCalls.matchAll(LITERAL_RE)) {
@@ -132,11 +157,15 @@ const missing = {};
 const isTranslated = (locale, canon) => Boolean(catalogs[locale].keys.get(canon)?.translated);
 for (const locale of LOCALES) {
   const keys = catalogs[locale].keys;
-  const lost = [...sources.keys()].filter(canon => !isTranslated(locale, canon));
+  const lost = [...sources.keys()].filter(
+    canon => !isTranslated(locale, canon) && !isInvariant(locale, canon),
+  );
   perLocale[locale] = { total: keys.size, covered: sources.size - lost.length, pct: sources.size ? Math.round(((sources.size - lost.length) / sources.size) * 100) : 0 };
   missing[locale] = lost;
 }
-const commonMissing = [...sources.keys()].filter(c => LOCALES.every(l => !isTranslated(l, c)));
+const commonMissing = [...sources.keys()].filter(c =>
+  LOCALES.every(l => !isTranslated(l, c) && !isInvariant(l, c)),
+);
 
 if (asJson) {
   console.log(JSON.stringify({ sources: sources.size, perLocale, commonMissing: commonMissing.length, missing: Object.fromEntries(LOCALES.map(l => [l, missing[l].slice(0, missingLimit)])) }, null, 2));

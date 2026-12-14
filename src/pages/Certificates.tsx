@@ -15,9 +15,10 @@ import { formatDate } from '../i18n/format';
 import { useT } from '../i18n/hooks';
 import { useAuthStore } from '../stores/authStore';
 import { useCertificates } from '../stores/certificateStore';
+import { certificateVerifyUrl } from '../lib/certificates';
 import type { StudentCertificate } from '../lib/certificates';
 import { EmptyState, LoadingState } from '../components/shared/StateViews';
-import CertificateDocument, { CertificateActions, certificateVerifyUrl } from '../components/CertificateDocument';
+import CertificateDocument, { CertificateActions } from '../components/CertificateDocument';
 
 export default function Certificates() {
   const t = useT();

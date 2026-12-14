@@ -123,17 +123,17 @@ export const publicPages: Record<string, string> = {
   "Tez-tez so'raladigan savollar": 'Frequently asked questions',
   'Savol-javob': 'Q&A',
   'Platformadan foydalanish bepulmi?': 'Is the platform free?',
-  'Ro\'yxatdan o\'tish, onboarding, kasb testi, AI tahlil, yo\'l xaritasi va bepul kurslar — hammasi bepul. To\'lov tizimi hali ulanmagan, shuning uchun kartadan pul yechilmaydi; tarif holatini "Narxlar" sahifasidan ko\'rasiz.':
-    'Signing up, onboarding, the career test, AI analysis, the roadmap and free courses are all free. Payments are not connected yet, so nothing is charged to your card; you can see your plan status on the Pricing page.',
+  'Ro\'yxatdan o\'tish, kasblar va universitetlar kataloglari, asosiy kasb testi hamda bepul kurslar — bularning barchasi Bepul tarifda ishlaydi. Kengaytirilgan kasb testi, shaxsiy yo\'l xaritasi va ko\'proq AI so\'rovi Premium tarifga tegishli; Premium uchun to\'lov vaqtincha mavjud emas.':
+    'Signing up, the career and university catalogs, the core career test and the free courses all work on the Free plan. The extended career test, your personal roadmap and more AI requests belong to Premium; paying for Premium is not available yet.',
   'Kasb testi qancha vaqt oladi?': 'How long does the career test take?',
   "Test bo'limma-bo'lim topshiriladi va javoblar avtomatik saqlanadi. Bir bo'limni tugatib, davom ettirishni keyinroq ham boshlashingiz mumkin.":
     'The test is taken section by section and answers save automatically. You can finish a section and continue later.',
   'Natijalar qayerda saqlanadi?': 'Where are my results stored?',
-  'Javob va hisoblangan natijalar profilingizga bog\'lanib, ma\'lumotlar bazasida saqlanadi. Kirish qilgan har qanday qurilmadan "Test natijalari" bo\'limida ko\'rasiz.':
-    'Your answers and calculated results are linked to your profile and stored in the database. You can see them under Test results from any device you sign in on.',
+  'Javob va hisoblangan natijalar profilingizga bog\'lanadi. Kirish qilgan har qanday qurilmadan "Test natijalari" bo\'limida ko\'rasiz.':
+    'Your answers and calculated results are linked to your profile. You can see them under Test results from any device you sign in on.',
   "Universitet ma'lumotlari qanchalik ishonchli?": 'How reliable is the university data?',
-  'Katalogdagi ma\'lumotlar ochiq manbalardan yig\'ilgan. Qabul narxlari, grant va fan kombinatsiyalari yildan-yilga o\'zgaradi, shuning uchun tanlovdan oldin universitetning rasmiy saytini tekshirishni tavsiya qilamiz.':
-    'The catalog is built from open sources. Admission prices, grants and subject combinations change from year to year, so we recommend checking the university\'s official site before you decide.',
+  'Qabul narxlari, grant va fan kombinatsiyalari yildan-yilga o\'zgaradi, shuning uchun tanlovdan oldin universitetning rasmiy saytini tekshirishni tavsiya qilamiz.':
+    'Admission prices, grants and subject combinations change from year to year, so we recommend checking the university\'s official site before you decide.',
   'Testni qayta topshira olamanmi?': 'Can I retake the test?',
   "Ha. Eski natijaringiz profilingizda saqlanib qoladi, yangi urinish esa alohida yoziladi — o'zgarishlarni solishtirishingiz mumkin.":
     'Yes. Your previous result stays in your profile and a new attempt is recorded separately, so you can compare the changes.',
@@ -177,8 +177,8 @@ export const publicPages: Record<string, string> = {
   "Tanlangan kasbgacha bo'lgan bosqichlar: asos, ixtisoslik, amaliyot, imtihonga tayyorgarlik va portfolio.":
     'The stages to the career you chose: foundation, specialisation, practice, exam preparation and a portfolio.',
   "Katalog, yangilanib boradigan ma'lumot": 'A catalog that keeps updating',
-  'Hozirda {n} kasb yo\'nalishi kiritilgan; universitetlar ro\'yxati «Universitetlar» sahifasidagi katalogda. Son ma\'lumot bazasidan o\'qiladi va ma\'muriy panel orqali to\'ldiriladi.':
-    '{n} career paths are included so far; the university list lives in the catalog on the Universities page. The numbers are read from the database and filled in through the admin panel.',
+  'Hozirda {n} kasb yo\'nalishi kiritilgan; universitetlar ro\'yxati «Universitetlar» sahifasidagi katalogda.':
+    '{n} career paths are included so far; the university list lives in the catalog on the Universities page.',
   'Sizning profilingiz va test natijangizni bilgan holda javob beradigan yordamchi — umumiy maslahat emas, aniq qadam.':
     'An assistant that answers knowing your profile and test result — not general advice, but a concrete step.',
   'Narsalarni qanday qilamiz': 'How we do things',
@@ -189,8 +189,8 @@ export const publicPages: Record<string, string> = {
   'Universitet kirish shartlari, narx va grant ma\'lumotlari manba ko\'rsatilgan holda kiritiladi. Aniq bo\'lmagan joyda "tekshirilmoqda" belgisi qoladi.':
     'Admission requirements, prices and grant data are entered with a source. Where something is not confirmed, it stays marked as checking.',
   "O'quvchi ma'lumoti himoyasi": 'Protecting student data',
-  "Onboarding javoblari va test natijalari faqat o'z egasiga ochiq. RLS qoidalari ma'lumotlar bazasi darajasida qo'llanadi.":
-    'Onboarding answers and test results are open only to their owner. Row-level security is enforced at the database level.',
+  'Onboarding javoblari va test natijalari faqat o\'z egasiga ochiq. Ma\'lumotlaringiz platforma darajasida himoyalanadi.':
+    'Onboarding answers and test results are visible only to their owner. Your data is protected at the platform level.',
   'Tavsiya sababi bilan': 'Recommendations with a reason',
   'Har bir tavsiya "nega shu kasb?" savoliga javob beradi — qaysi javobingiz qanday hisobga kirganini ko\'rsatamiz.':
     'Every recommendation answers "why this career?" — we show which of your answers counted and how.',

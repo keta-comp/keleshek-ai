@@ -4,6 +4,8 @@
  *
  * `npm run verify:i18n`
  */
+import fs from 'node:fs';
+import path from 'node:path';
 import { catalog as enCatalog } from '../src/i18n/strings/en';
 import { catalog as kaaCatalog } from '../src/i18n/strings/kaa';
 import { catalog as ruCatalog } from '../src/i18n/strings/ru';
@@ -97,6 +99,9 @@ check('formatMoney bo‘sh', formatMoney(null, { locale: 'uz' }), '—');
 // --- katalog pariteti --------------------------------------------------------
 const keySets = { en: enCatalog, ru: ruCatalog, kaa: kaaCatalog };
 const norm = (s: string) => s.replace(/[‘’ʻʼ`']/g, "'").replace(/\s+/g, ' ').trim();
+const normIndexed: Record<string, Map<string, string>> = Object.fromEntries(
+  Object.entries(keySets).map(([locale, catalog]) => [locale, new Map(Object.entries(catalog).map(([k, v]) => [norm(k), v]))]),
+);
 for (const [locale, catalog] of Object.entries(keySets)) {
   const other = locale === 'en' ? 'ru' : 'en';
   const a = new Set(Object.keys(catalog).map(norm));
@@ -122,6 +127,27 @@ for (const [locale, catalog] of Object.entries(keySets)) {
   }
   check(`${locale}: takror kalitlar bir xil tarjimasi`, dupes, []);
 }
+
+/* Landing va About prozasi `t(ozgaruvchi)` orqali o'raladi: manba matni
+   tahrirlansa, katalog kaliti yetim qoladi va sahifa boshqa tillarda
+   o'zbekchaga qaytadi. Shu sinfdagi siljishni shu yerda ushlaymiz. */
+const PROSE_FILES = ['src/pages/Home.tsx', 'src/pages/About.tsx'];
+const PROSE_FIELD_RE = /(?:text|title|q|a):\s*('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")/g;
+const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const proseMissed: string[] = [];
+for (const rel of PROSE_FILES) {
+  const raw = fs.readFileSync(path.resolve(here, '..', rel), 'utf8');
+  for (const [, literal] of raw.matchAll(PROSE_FIELD_RE)) {
+    const inner = literal.slice(1, -1).replace(/\\(['"`\\])/g, '$1');
+    if (inner.length < 25) continue;
+    const key = norm(inner);
+    for (const locale of ['kaa', 'ru', 'en']) {
+      const value = normIndexed[locale].get(key);
+      if (!value || norm(value) === key) proseMissed.push(`${rel} [${locale}] ${key.slice(0, 60)}`);
+    }
+  }
+}
+check('Home/About prozasi 3 tilda ham tarjimlangan', proseMissed, []);
 
 console.log(failures ? `\n${failures} TA XATO` : '\nBarcha tekshiruvlar o‘tdi');
 process.exit(failures ? 1 : 0);

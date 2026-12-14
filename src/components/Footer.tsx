@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Instagram, Send, Youtube } from 'lucide-react';
 
-import { FOOTER_LINKS as links } from '../config/routes';
+import { FOOTER_LINKS as links, LEGAL_LINKS as legalLinks } from '../config/routes';
 import { useT } from '../i18n/hooks';
 import LanguageSwitcher from './LanguageSwitcher';
 
@@ -62,7 +62,19 @@ export default function Footer() {
         )}
       </div>
 
-      <p className="mt-5 text-center text-[13px] text-keleshek-muted">
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+        {legalLinks.map((link) => (
+          <Link
+            key={link.href}
+            to={link.href}
+            className="text-[12.5px] font-medium text-keleshek-muted transition-colors hover:text-keleshek-purple-dark"
+          >
+            {t(link.label)}
+          </Link>
+        ))}
+      </div>
+
+      <p className="mt-4 text-center text-[13px] text-keleshek-muted">
         {t('© 2026 Keleshek AI. Barcha huquqlar himoyalangan.')}
       </p>
     </footer>

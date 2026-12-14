@@ -30,6 +30,7 @@ import { landingLive as part_landing_live } from './landing-live';
 import { learnText as part_learn_text } from './learn-text';
 import { learn as part_learn } from './learn';
 import { leftovers as part_leftovers } from './leftovers';
+import { legal as part_legal } from './legal';
 import { marketText as part_market_text } from './market-text';
 import { market as part_market } from './market';
 import { marketplace as part_marketplace } from './marketplace';
@@ -70,6 +71,7 @@ export const catalog: Record<string, string> = {
   ...part_learn_text,
   ...part_learn,
   ...part_leftovers,
+  ...part_legal,
   ...part_market_text,
   ...part_market,
   ...part_marketplace,

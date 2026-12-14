@@ -43,6 +43,7 @@ const CourseDetail = lazy(() => import('./pages/CourseDetail'));
 const MyLearning = lazy(() => import('./pages/MyLearning'));
 const Certificates = lazy(() => import('./pages/Certificates'));
 const Feedback = lazy(() => import('./pages/Feedback'));
+const Legal = lazy(() => import('./pages/Legal'));
 const CertificateVerify = lazy(() => import('./pages/CertificateVerify'));
 const Roadmap = lazy(() => import('./pages/Roadmap'));
 const AIAnalysis = lazy(() => import('./pages/AIAnalysis'));
@@ -278,6 +279,9 @@ function AppContent() {
           <Route path={ROUTES.settings} element={<Settings />} />
           <Route path={ROUTES.courses} element={<Courses />} />
           <Route path={`${ROUTES.courses}/:id`} element={<CourseDetail />} />
+          {/* Huquqiy sahifalar — ochiq: ro'yxatdan o'tishdagi rozilik havolasi shu yerga boradi. */}
+          <Route path={ROUTES.terms} element={<Legal kind="terms" />} />
+          <Route path={ROUTES.privacy} element={<Legal kind="privacy" />} />
           {/* Sertifikat raqami — ochiq tekshirish sahifasi (sessiya talab qilinmaydi). */}
           <Route path={`${ROUTES.certificate}/:number`} element={<CertificateVerify />} />
           <Route path="*" element={<NotFound />} />

@@ -30,6 +30,10 @@ const STATIC_PATHS = [
   { path: '/test', priority: '0.8', freq: 'monthly' },
   { path: '/fikr', priority: '0.5', freq: 'monthly' },
   { path: '/kirish', priority: '0.4', freq: 'monthly' },
+  // Huquqiy betlar: qidiruv tizimi uchun qiymati past, lekin indekslanadi —
+  // ro'yxatdan o'tishda shu sahifalardan rozilik olinadi.
+  { path: '/shartlar', priority: '0.3', freq: 'yearly' },
+  { path: '/maxfiylik', priority: '0.3', freq: 'yearly' },
 ];
 
 function envValue(name) {

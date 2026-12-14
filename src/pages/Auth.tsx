@@ -732,20 +732,33 @@ export default function Auth() {
                   )}
 
                   {isSignup && (
-                    <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-keleshek-muted">
+                    <div className="flex items-start gap-3 text-xs leading-relaxed text-keleshek-muted">
                       <input
+                        id="terms-accept"
                         type="checkbox"
                         checked={accepted}
                         onChange={e => setAccepted(e.target.checked)}
                         className="mt-0.5 h-4 w-4 shrink-0 rounded border-keleshek-border accent-keleshek-purple"
                       />
-                      <span>
-                        <span className="font-semibold text-keleshek-ink">{t('Foydalanish shartlari')}</span>{' '}
+                      {/* Havolalar «interactive content» — ularni bosish belgini
+                          belgilamaydi, matn blokini bosish esa belgilaydi. */}
+                      <label htmlFor="terms-accept" className="cursor-pointer">
+                        <Link
+                          to={ROUTES.terms}
+                          className="font-semibold text-keleshek-ink underline decoration-keleshek-border underline-offset-2 hover:text-keleshek-purple-dark"
+                        >
+                          {t('Foydalanish shartlari')}
+                        </Link>{' '}
                         {t('va')}{' '}
-                        <span className="font-semibold text-keleshek-ink">{t('Maxfiylik siyosati')}</span>
+                        <Link
+                          to={ROUTES.privacy}
+                          className="font-semibold text-keleshek-ink underline decoration-keleshek-border underline-offset-2 hover:text-keleshek-purple-dark"
+                        >
+                          {t('Maxfiylik siyosati')}
+                        </Link>
                         {t('ga roziman.')}
-                      </span>
-                    </label>
+                      </label>
+                    </div>
                   )}
 
                   {error && (

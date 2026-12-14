@@ -66,6 +66,16 @@ const INDEXABLE: Record<string, { title: string; description: string }> = {
     description:
       "Platforma haqidagi fikringizni yuboring: xato, taklif yoki shikoyat — har bir murojaat ko'rib chiqiladi.",
   },
+  [ROUTES.terms]: {
+    title: 'Foydalanish shartlari: platforma qoidalari',
+    description:
+      "Keleshek AI'dan foydalanish qoidalari: akkaunt, AI maslahati cheklovlari, katalog ma'lumoti, kurslar, sertifikat va to'lov holati.",
+  },
+  [ROUTES.privacy]: {
+    title: "Maxfiylik siyosati: qaysi ma'lumot yig'iladi",
+    description:
+      "Yig'iladigan ma'lumot, brauzerda saqlanadigan qatorlar, Google va Telegram orqali kirish, AI'ga uzatiladigan matn va o'chirish tartibi.",
+  },
 };
 
 /** Shaxsiy ma'lumot yoki faqat kirishdan keyin ochiladigan yo'llar. */

@@ -25,6 +25,8 @@ export const ROUTES = {
   pricing: '/narxlar',
   settings: '/sozlamalar',
   feedback: '/fikr',
+  terms: '/shartlar',
+  privacy: '/maxfiylik',
   teacherDashboard: '/teacher/dashboard',
   mentorDashboard: '/mentor/dashboard',
   adminDashboard: '/admin/dashboard',
@@ -111,6 +113,13 @@ export const FOOTER_LINKS: NavLink[] = [
   { href: ROUTES.directions, label: "Yo'nalishlar" },
   { href: ROUTES.courses, label: 'Kurslar' },
   { href: ROUTES.pricing, label: 'Narxlar' },
+];
+
+/* Huquqiy sahifalar footer pastidagi alohida qatorda turadi: ular bo'lim
+   menyusi emas, lekin ro'yxatdan o'tishda shu sahifalardan rozilik olinadi. */
+export const LEGAL_LINKS: NavLink[] = [
+  { href: ROUTES.terms, label: 'Foydalanish shartlari' },
+  { href: ROUTES.privacy, label: 'Maxfiylik siyosati' },
 ];
 
 export const ROLE_DASHBOARD: Record<string, string> = {

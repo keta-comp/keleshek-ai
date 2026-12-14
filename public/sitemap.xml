@@ -56,6 +56,16 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://keleshek-ai.uz/shartlar</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://keleshek-ai.uz/maxfiylik</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://keleshek-ai.uz/kasblar/shifokor</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>

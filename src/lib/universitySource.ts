@@ -314,13 +314,16 @@ function mapRow(
 function fromStatic(): CatalogUniversity[] {
   // Statik katalogdagi `rating`, `reviewCount`, `ranking` — namuna sonlari, haqiqiy
   // sharh yoki ro'yxatdan olmagan. Ular interfeysga chiqmasligi shu yerda nolga
-  // aylantiriladi: «baholanmagan» va «—» ko'rsatiladi.
+  // aylantiriladi: «baholanmagan» va «—» ko'rsatiladi. Talab summasi ham shu
+  // qatordan: narx — pul, uni manbasiz ko'rsatishning imkoni yo'q.
   return staticUniversities.map(u => ({
     ...u,
     image: realPhoto(u.image),
     logo: realPhoto(u.logo),
     rating: 0,
     reviewCount: 0,
+    tuitionMin: 0,
+    tuitionMax: 0,
     ranking: undefined,
     verification: 'unverified' as const,
     sourceUrl: u.website || null,

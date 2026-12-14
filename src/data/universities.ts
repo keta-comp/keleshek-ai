@@ -1,10 +1,11 @@
 /**
  * Statik universitet katalogi — backend sozlanmagan holatda zaxira nusxa.
  *
- * Reyting, sharh soni va talab summalari namuna uchun kiritilgan, rasmiy
- * manba bilan solishtirilmagan: bunday yozuvlar interfeysda har doim
- * «Tekshirilmagan» holati bilan ko'rsatiladi. Haqiqiy (tasdiqlangan)
- * qiymatlar `universities` jadvalida administrator tomonidan yangilanadi.
+ * Reyting, sharh soni, rang va talab summasi bu ro'yxatda qasddan
+ * ishlolatilmaydi: `fromStatic()` (src/lib/universitySource.ts) ularni nolga
+ * aylantiradi, stock rasmlarni esa chiqarmaydi. Interfeysda bunday maydonlar
+ * «ma'lumot yo'q» ko'rinishida qoladi. Haqiqiy (tasdiqlangan) qiymatlar
+ * `universities` jadvalida administrator tomonidan yangilanadi.
  */
 import type { University } from '../types';
 

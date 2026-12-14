@@ -139,7 +139,7 @@ export const roleDashboards: Record<string, string> = {
     "Profil kartamni nusxalash": 'Profil kartamdı kóshiriw',
     'Ro\'yxat tekshirilmoqda...': 'Dizim tekserilmaqta...',
   'Sizni mentorlar ro\'yxatidan topa olmadik': "Sizdi mentorlar diziminen taba almadıq",
-    'Ro\'yxatga faqat roli ustoz/mentor bo\'lgan faol hisoblar kiradi. Hisobingiz bloklangan bo\'lsa yoki roli boshqacha bo\'lsa, yozuv ro\'yxatda paydo bo\'lmaydi — Sozlamalardan ma\'lumotlaringizni tekshiring.': 'Dizimge tek roli ustoz/mentor bolǵan aktiv akkauntlar kiredi. Akkauntińız bloklanǵan yaki roli basqasha bolsa, jazba dizimde payda bolmaydı — Sazlawlardan maǵlıwmatlarıńızdı tekseriń.',
+    'Ro\'yxatga faqat roli ustoz/mentor bo\'lgan faol hisoblar kiradi. Hisobingiz bloklangan bo\'lsa yoki roli boshqacha bo\'lsa, yozuv ro\'yxatda paydo bo\'lmaydi — Sozlamalardan ma\'lumotlaringizni tekshiring.': 'Dizimge tek roli ustaz/mentor bolǵan aktiv akkauntlar kiredi. Akkauntińız bloklanǵan yaki roli basqasha bolsa, jazba dizimde payda bolmaydı — Sazlawlardan maǵlıwmatlarıńızdı tekseriń.',
     'Bu panelda ataylab ko\'rsatilmaganlar': 'Bul pannelde arnawlı kórsetilmegenler',
     'Sessiya bron qilish, to\'lov va mentor-o\'quvchi chati platformada hali yaratilmagan.': 'Sessiya band qılıw, tólem hám mentor-oqıwshı chati platformada házirshe jaratılǵan joq.',
     'Shuning uchun bu yerda «kelgusi uchrashuvlar», «mijozlar soni» yoki daromad grafigi chizilmaydi — bunday raqamlarning ortida haqiqiy yozuv bo\'lmagan bo\'lardi.': 'Sonıń ushın bul jerde «kelesi ushısıwlar», «kliyentler sanı» yaki tabıs grafigi sızılmaydı — bunday sanlardıń artında haqıyqıy jazba bolmaǵan boları edi.',

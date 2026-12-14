@@ -40,6 +40,7 @@
     "i18n:todo": "node scripts/i18n-todo.cjs",
     "i18n:placeholders": "node scripts/i18n-placeholders.mjs",
     "i18n:maps": "node scripts/i18n-maps.mjs",
+    "i18n:kaa": "node scripts/kaa-forms.mjs",
     "db:selftest:stack": "node local-stack/selftest-run.mjs",
     "db:money:test": "node local-stack/monetization-test.mjs",
     "db:payments:test": "node local-stack/payment-functions-test.mjs",

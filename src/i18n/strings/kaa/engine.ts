@@ -23,7 +23,7 @@ export const engine: Record<string, string> = {
   "{uni} dasturlari va grantlarini tekshirish": "{uni} baǵdarlamaların hám grantların tekseriw",
   "{years} yil": "{years} jıl",
   "{years} yil tajriba": "{years} jıl tájiriybe",
-  "AI bilan suhbatlashish uchun tizimga kiring.": "AI menen suwbatlasiw ushın tizimge kiriń.",
+  "AI bilan suhbatlashish uchun tizimga kiring.": "AI menen sáwbetlesiw ushın tizimge kiriń.",
   "AI hisobot qaytarmadi — qayta urinib ko'ring.": "AI esabat qaytarmadı — qaytadan urınıp kóriń.",
   "AI javob bera olmadi.": "AI juwap bere almadı.",
   "AI kaliti sozlanmagan — javob test natijangizdan hisoblandi.": "AI kaliti sozlanbaǵan — juwap test nátiyjeńizden esaplandı.",

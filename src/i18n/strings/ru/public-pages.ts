@@ -360,4 +360,6 @@ export const publicPages: Record<string, string> = {
     'Лицензия «{school}» уже открыла эти возможности — дополнительная оплата не требуется.',
   "Faol maktab litsenziyasi Premium imkoniyatlarini qamraydi — qo'shimcha to'lov talab qilinmaydi.":
     'Активная школьная лицензия покрывает возможности Premium — дополнительная оплата не требуется.',
+  'Internet aloqasi uzildi': 'Нет подключения к интернету',
+  'Test javoblaringiz qurilmangizda saqlanadi.': 'Ответы на тест сохраняются на вашем устройстве.',
 };

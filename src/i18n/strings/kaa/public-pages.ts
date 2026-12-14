@@ -405,4 +405,6 @@ export const publicPages: Record<string, string> = {
     '«{school}» litsenziyası imkaniyatlardı aldın ashqan — qosımsha tólem talap etilmeydi.',
   "Faol maktab litsenziyasi Premium imkoniyatlarini qamraydi — qo'shimcha to'lov talab qilinmaydi.":
     'Belgilangan mektep litsenziyası Premium imkaniyatların qamtiydi — qosımsha tólem talap etilmeydi.',
+  'Internet aloqasi uzildi': 'Internet baylanısı úzildi',
+  'Test javoblaringiz qurilmangizda saqlanadi.': 'Test juwaplarıńız qurılmada saqlanadı.',
 };

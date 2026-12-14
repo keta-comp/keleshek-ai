@@ -12,6 +12,7 @@ import AppShell from './components/AppShell';
 import Footer from './components/Footer';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import ConfigBanner from './components/shared/ConfigBanner';
+import OfflineBanner from './components/shared/OfflineBanner';
 import AiAssistantWidget from './components/shared/AiAssistantWidget';
 import { ErrorState, LoadingState } from './components/shared/StateViews';
 import { useAuthStore } from './stores/authStore';
@@ -281,6 +282,7 @@ function AppContent() {
       </Routes>
       {/* Suzuvchi AI yordamchi — barcha sahifalarda, kasb testidan tashqari. */}
       {!onTestPath && <AiAssistantWidget />}
+      <OfflineBanner />
       <ConfigBanner />
     </div>
   );

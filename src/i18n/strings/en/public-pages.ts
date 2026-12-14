@@ -358,4 +358,6 @@ export const publicPages: Record<string, string> = {
     'The license of “{school}” has already unlocked these features — no extra payment is needed.',
   "Faol maktab litsenziyasi Premium imkoniyatlarini qamraydi — qo'shimcha to'lov talab qilinmaydi.":
     'Your active school license covers the Premium features — no extra payment is needed.',
+  'Internet aloqasi uzildi': 'You’re offline',
+  'Test javoblaringiz qurilmangizda saqlanadi.': 'Your test answers are saved on this device.',
 };

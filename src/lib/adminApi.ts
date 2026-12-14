@@ -26,6 +26,8 @@ export type AdminAction =
   | 'payment_verify'
   | 'ai_settings'
   | 'settings_write'
+  /** Fikr va tavsiyalar: o'qish, holat, javob. */
+  | 'feedback_manage'
   /** Platforma egasi konsoli — super_admin'dan ham toraytirilgan daraja. */
   | 'owner_console';
 
@@ -44,6 +46,7 @@ const PROBED_ACTIONS: AdminAction[] = [
   'payment_verify',
   'ai_settings',
   'settings_write',
+  'feedback_manage',
   'owner_console',
 ];
 

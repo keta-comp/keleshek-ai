@@ -40,6 +40,7 @@ const Courses = lazy(() => import('./pages/Courses'));
 const CourseDetail = lazy(() => import('./pages/CourseDetail'));
 const MyLearning = lazy(() => import('./pages/MyLearning'));
 const Certificates = lazy(() => import('./pages/Certificates'));
+const Feedback = lazy(() => import('./pages/Feedback'));
 const CertificateVerify = lazy(() => import('./pages/CertificateVerify'));
 const Roadmap = lazy(() => import('./pages/Roadmap'));
 const AIAnalysis = lazy(() => import('./pages/AIAnalysis'));
@@ -231,6 +232,7 @@ function AppContent() {
           <Route path={`${ROUTES.careers}/:slug`} element={<CareerDetail />} />
           <Route path={ROUTES.myLearning} element={<MyLearning />} />
           <Route path={ROUTES.certificates} element={<Certificates />} />
+          <Route path={ROUTES.feedback} element={<Feedback />} />
         </Route>
 
         {/* Rol panellari — navbar bor, footer yo'q */}

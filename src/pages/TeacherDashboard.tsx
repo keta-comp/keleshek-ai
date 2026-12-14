@@ -28,6 +28,7 @@ import {
   Layers,
   LayoutGrid,
   ListChecks,
+  MessageSquareText,
   PenLine,
   Plus,
   Rocket,
@@ -48,10 +49,11 @@ import { COURSE_CATEGORIES, type CourseFilters } from '../lib/courseCatalog';
 import { useTeacherCourses, type CourseStatus, type DraftLesson, type LessonVideoSource, type LessonContentType, type TeacherCourse } from '../stores/teacherCourseStore';
 import { useAuthStore } from '../stores/authStore';
 import { EmptyState, LoadingState } from '../components/shared/StateViews';
+import FeedbackPanel from '../components/FeedbackPanel';
 import TeacherProfilePanel from '../components/TeacherProfilePanel';
 import { cn } from '../lib/utils';
 
-type Tab = 'dashboard' | 'courses' | 'students' | 'earnings' | 'profil';
+type Tab = 'dashboard' | 'courses' | 'students' | 'earnings' | 'profil' | 'fikr';
 
 const TABS: { key: Tab; label: string; icon: typeof LayoutGrid }[] = [
   { key: 'dashboard', label: 'Umumiy', icon: LayoutGrid },
@@ -59,6 +61,7 @@ const TABS: { key: Tab; label: string; icon: typeof LayoutGrid }[] = [
   { key: 'students', label: "O'quvchilar", icon: Users },
   { key: 'earnings', label: 'Daromad', icon: Wallet },
   { key: 'profil', label: 'Kasbiy profil', icon: BadgeCheck },
+  { key: 'fikr', label: 'Fikr va tavsiyalar', icon: MessageSquareText },
 ];
 
 /* Bitta joydan boshqariladigan forma uslublari — maydonlar turmarche
@@ -920,6 +923,8 @@ export default function TeacherDashboard() {
       )}
 
       {activeTab === 'profil' && <TeacherProfilePanel />}
+
+      {activeTab === 'fikr' && <FeedbackPanel />}
       </div>
     </MotionConfig>
   );

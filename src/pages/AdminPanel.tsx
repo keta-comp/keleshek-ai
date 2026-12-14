@@ -13,6 +13,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   ListChecks,
+  MessageSquareText,
   RefreshCw,
   Settings as SettingsIcon,
   ShieldAlert,
@@ -50,6 +51,7 @@ import {
 } from '../components/admin/PlatformSections';
 import SuperSection from '../components/admin/SuperSection';
 import OwnerSection from '../components/admin/OwnerSection';
+import FeedbackSection from '../components/admin/FeedbackSection';
 
 interface Tab {
   key: string;
@@ -65,6 +67,7 @@ const TABS: Tab[] = [
   { key: 'students', label: "O'quvchilar", icon: GraduationCap, group: 'Foydalanuvchilar' },
   { key: 'teachers', label: 'O‘qituvchilar', icon: Users, group: 'Foydalanuvchilar' },
   { key: 'users', label: 'Barcha hisoblar', icon: UsersRound, group: 'Foydalanuvchilar' },
+  { key: 'feedback', label: 'Fikr va tavsiyalar', icon: MessageSquareText, group: 'Foydalanuvchilar' },
   { key: 'universities', label: 'Universitetlar', icon: Building2, group: 'Katalog' },
   { key: 'careers', label: 'Kasblar', icon: Boxes, group: 'Katalog' },
   { key: 'questions', label: 'Test savollari', icon: ListChecks, group: 'Katalog' },
@@ -253,6 +256,7 @@ export default function AdminPanel() {
             {tabKey === 'students' && <UsersSection access={access} mode="students" />}
             {tabKey === 'teachers' && <TeachersSection access={access} />}
             {tabKey === 'users' && <UsersSection access={access} mode="all" />}
+            {tabKey === 'feedback' && <FeedbackSection access={access} />}
             {tabKey === 'universities' && <UniversitiesSection access={access} />}
             {tabKey === 'careers' && <CareersSection access={access} />}
             {tabKey === 'questions' && <QuestionsSection access={access} />}

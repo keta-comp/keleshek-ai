@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   MessageSquare,
+  MessageSquareText,
   Rocket,
   Settings,
   Sparkles,
@@ -48,6 +49,11 @@ const shellLinks: ShellLink[] = [
   { href: '/ai-mentor', label: 'AI Mentor', icon: MessageSquare },
   { href: '/ai-tahlil', label: 'AI tahlil', icon: Sparkles },
   { href: '/sozlamalar', label: 'Sozlamalar', icon: Settings },
+];
+
+/** Menyuning pastki qismi — bo'limlar ro'yxatidan chiziq bilan ajraladi. */
+const shellBottomLinks: ShellLink[] = [
+  { href: '/fikr', label: 'Fikr va tavsiyalar', icon: MessageSquareText },
 ];
 
 const roleLabel: Record<string, string> = {
@@ -124,6 +130,36 @@ export default function AppShell({ children }: { children: ReactNode }) {
           );
         })}
       </nav>
+
+      {/* Murojaat — ro'yxatning PASTIDA: qidirib topish shart bo'lmagan
+          joyda tursin. Chiziqdan yuqoridagilar bo'lim, pastdagilari yordam. */}
+      <div className="mt-1 border-t border-keleshek-border pt-2">
+        {shellBottomLinks.map(link => {
+          const active = isActive(link.href);
+          return (
+            <Link
+              key={link.href}
+              to={link.href}
+              aria-current={active ? 'page' : undefined}
+              className={`group flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                active
+                  ? 'border-keleshek-border bg-white font-semibold text-keleshek-purple-dark'
+                  : 'border-transparent text-keleshek-muted hover:bg-white hover:text-keleshek-ink'
+              }`}
+            >
+              <span
+                className={`flex h-8 w-8 items-center justify-center rounded-xl transition-colors ${
+                  active ? 'bg-keleshek-purple-dark text-white' : 'bg-white text-keleshek-muted group-hover:text-keleshek-ink'
+                }`}
+              >
+                <link.icon size={16} />
+              </span>
+              {t(link.label)}
+              {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-keleshek-purple" />}
+            </Link>
+          );
+        })}
+      </div>
 
       <div className="flex items-center justify-center">
         <LanguageSwitcher />

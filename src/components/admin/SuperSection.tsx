@@ -59,6 +59,7 @@ const SCOPES: { action: string; label: string; adminHas: boolean }[] = [
   { action: 'payment_verify', label: 'Toʻlovni tasdiqlash', adminHas: false },
   { action: 'ai_settings', label: 'AI sozlamalari', adminHas: false },
   { action: 'settings_write', label: 'Platforma sozlamalari', adminHas: false },
+  { action: 'feedback_manage', label: 'Fikr va tavsiyalar (oʻqish/javob)', adminHas: true },
   { action: 'owner_console', label: 'Owner konsoli (platforma egasi)', adminHas: false },
 ];
 

@@ -24,6 +24,7 @@ export const ROUTES = {
   certificate: '/sertifikat',
   pricing: '/narxlar',
   settings: '/sozlamalar',
+  feedback: '/fikr',
   teacherDashboard: '/teacher/dashboard',
   mentorDashboard: '/mentor/dashboard',
   adminDashboard: '/admin/dashboard',
@@ -74,6 +75,7 @@ export const STUDENT_NAV_MORE: NavLink[] = [
   { href: ROUTES.directions, label: "Yo'nalishlar" },
   { href: ROUTES.myLearning, label: 'Mening kurslarim' },
   { href: ROUTES.pricing, label: 'Narxlar' },
+  { href: ROUTES.feedback, label: 'Fikr va tavsiyalar' },
 ];
 
 export const TEACHER_NAV_LINKS: NavLink[] = [
@@ -82,6 +84,7 @@ export const TEACHER_NAV_LINKS: NavLink[] = [
   { href: `${ROUTES.teacherDashboard}?tab=students`, label: "O'quvchilar" },
   { href: `${ROUTES.teacherDashboard}?tab=earnings`, label: 'Daromad' },
   { href: `${ROUTES.teacherDashboard}?tab=profil`, label: 'Kasbiy profil' },
+  { href: `${ROUTES.teacherDashboard}?tab=fikr`, label: 'Fikr va tavsiyalar' },
 ];
 
 export const MENTOR_NAV_LINKS: NavLink[] = [

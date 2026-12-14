@@ -7,16 +7,20 @@ const UNCONFIGURED_URL = 'http://127.0.0.1:54321';
 const UNCONFIGURED_KEY =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiJ9.unconfigured-client';
 
-export const supabase = createClient(
-  isSupabaseConfigured ? env.supabaseUrl : UNCONFIGURED_URL,
-  isSupabaseConfigured ? env.supabaseAnonKey : UNCONFIGURED_KEY,
-  {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
-    },
-  }
-);
+/**
+ * Ilova HAQIQATAN qaysi manzil/kalit bilan ishlaydi. Provayder tekshiruvi
+ * (`authProviders.ts`) shu qiymatdan foydalanadi: agar alohida hisoblab,
+ * boshqa manzilga so'rov yuborsak — «sozlangan» deb noto'g'ri xulosa chiqadi.
+ */
+export const backendUrl = isSupabaseConfigured ? env.supabaseUrl : UNCONFIGURED_URL;
+export const backendKey = isSupabaseConfigured ? env.supabaseAnonKey : UNCONFIGURED_KEY;
+
+export const supabase = createClient(backendUrl, backendKey, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+  },
+});
 
 export { isSupabaseConfigured };

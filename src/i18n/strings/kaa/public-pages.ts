@@ -245,7 +245,6 @@ export const publicPages: Record<string, string> = {
   'Tayyor': 'Tayar',
   'Google orqali': 'Google arqalı',
   'Telegram orqali': 'Telegram arqalı',
-  'tez orada': 'tez arada',
   'yoki': 'yamasa',
     'va': 'há',
   'Foydalanish shartlari': 'Paydalanıw shártleri',
@@ -265,10 +264,7 @@ export const publicPages: Record<string, string> = {
   'Ism va familiyangizni kiriting': 'Atıńız hám familiyańızdı kiritiń',
   'Telefon raqamini 9 ta raqam bilan kiriting': 'Telefon nomerin 9 raqam menen kiritiń',
   'Foydalanish shartlariga rozilik bildiring': 'Paydalanıw shártlerine razılıq bildiriń',
-  'Google orqali kirish tez orada ishga tushadi. Hozir emaildan foydalaning.':
-    'Google arqalı kiriw tez arada iske túsedi. Házirshe emaildan paydalanıń.',
-  'Telegram orqali kirish tez orada ishga tushadi. Hozir emaildan foydalaning.':
-    'Telegram arqalı kiriw tez arada iske túsedi. Házirshe emaildan paydalanıń.',
+
   'Juda zaif': 'Óte álsiz',
   'Zaif': 'Álsiz',
   'Yaxshi': 'Jaqsı',

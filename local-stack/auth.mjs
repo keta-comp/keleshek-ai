@@ -156,12 +156,78 @@ export function createAuth(stack, secret) {
 
       // GoTrue admin API — faqat service_role kaliti bilan. Brauzer bu
       // yo'nalishga echa kira olmaydi (JWT `role` tekshiriladi).
-      if (path.startsWith('/admin/users')) {
+      if (path.startsWith('/admin/')) {
         if (identity.role !== 'service_role') {
           return json({ error_code: 'bad_admin_token', msg: 'Admin amaliyoti uchun service_role kaliti kerak' }, 401);
         }
-        const target = path.split('/').filter(Boolean).pop();
-        if (method === 'DELETE' && target !== 'users') {
+        const segments = path.split('/').filter(Boolean);
+        // /admin/users/9b1... → '9b1...'; /admin/users → 'users'
+        const target = segments.length > 2 ? segments[2] : null;
+
+        if (segments[1] === 'users' && method === 'POST' && !target) {
+          const body = await readBody(req);
+          const email = String(body.email ?? '').trim().toLowerCase();
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+            return json({ code: 422, error_code: 'validation_failed', msg: "Elektron pochta manzili noto'g'ri" }, 422);
+          }
+          if (await findUser(email)) {
+            return json({ code: 422, error_code: 'user_already_exists', msg: 'Bu elektron pochta allaqachon roʻyxatdan oʻtgan' }, 422);
+          }
+          const meta = body.user_metadata && typeof body.user_metadata === 'object' ? body.user_metadata : {};
+          const appMeta = body.app_metadata && typeof body.app_metadata === 'object'
+            ? body.app_metadata
+            : { provider: 'email', providers: ['email'] };
+          const password = String(body.password ?? '');
+          // Admin yaratadi: `email_confirm` true bo'lsa tasdiqlangan sanaladi
+          // (tashqi provayder emailsi tasdiqlangan — uni tekshirishning iloji yo'q).
+          const confirmed = body.email_confirm === false ? null : new Date().toISOString();
+          const { rows } = await stack.query(
+            `insert into auth.users (email, encrypted_password, raw_user_meta_data, raw_app_meta_data, email_confirmed_at, last_sign_in_at)
+             values ($1, $2, $3::jsonb, $4::jsonb, $5, now())
+             returning ${USER_COLUMNS}`,
+            [email, password ? hashPassword(password) : '', JSON.stringify({ ...meta, email }), JSON.stringify(appMeta), confirmed]
+          );
+          return json(publicUser(rows[0]), 200);
+        }
+
+        if (segments[1] === 'users' && target && target !== 'users' && method === 'GET') {
+          const { rows } = await stack.query(`select ${USER_COLUMNS} from auth.users where id = $1`, [target]);
+          if (!rows.length) return json({ code: 404, error_code: 'user_not_found', msg: 'Foydalanuvchi topilmadi' }, 404);
+          return json({ user: publicUser(rows[0]) });
+        }
+
+        if (segments[1] === 'users' && target && target !== 'users' && method === 'PUT') {
+          const body = await readBody(req);
+          const { rows } = await stack.query(`select ${USER_COLUMNS} from auth.users where id = $1`, [target]);
+          if (!rows.length) return json({ code: 404, error_code: 'user_not_found', msg: 'Foydalanuvchi topilmadi' }, 404);
+          const current = rows[0];
+          const params = [current.id];
+          const sets = [];
+          if (body.password) {
+            params.push(hashPassword(String(body.password)));
+            sets.push(`encrypted_password = $${params.length}`);
+          }
+          if (body.email) {
+            params.push(String(body.email).trim().toLowerCase());
+            sets.push(`email = $${params.length}`);
+          }
+          if (body.user_metadata && typeof body.user_metadata === 'object') {
+            params.push(JSON.stringify({ ...(current.raw_user_meta_data ?? {}), ...body.user_metadata }));
+            sets.push(`raw_user_meta_data = $${params.length}::jsonb`);
+          }
+          if (body.app_metadata && typeof body.app_metadata === 'object') {
+            params.push(JSON.stringify({ ...(current.raw_app_meta_data ?? {}), ...body.app_metadata }));
+            sets.push(`raw_app_meta_data = $${params.length}::jsonb`);
+          }
+          if (!sets.length) return json({ user: publicUser(current) });
+          const { rows: updated } = await stack.query(
+            `update auth.users set ${sets.join(', ')} where id = $1 returning ${USER_COLUMNS}`,
+            params
+          );
+          return json({ user: publicUser(updated[0]) });
+        }
+
+        if (method === 'DELETE' && target && target !== 'users') {
           const { rows } = await stack.query('delete from auth.users where id = $1 returning id', [target]);
           if (!rows.length) return json({ error_code: 'not_found', msg: 'Foydalanuvchi topilmadi' }, 404);
           return json({ id: rows[0].id });
@@ -179,11 +245,19 @@ export function createAuth(stack, secret) {
 
       if (path === '/settings') {
         return json({
+          // `google` lokal muhitda yoqilmagan: GoTrue'nin o'zi ham bunday
+          // holatda false qaytaradi, shuning uchun sayt tugmani ko'rsatmaydi.
           external: { email: true, github: false, google: false },
           disable_signup: false,
           mailer_autoconfirm: true,
           autoconfirm: true,
         });
+      }
+
+      // Mijoz `signInWithOAuth` orqali shu yo'nalishga keladi. Lokal shimda
+      // tashqi provayder yo'q — javob ochiq: «sozlanmagan», 404 emas.
+      if (path === '/authorize') {
+        return json({ code: 400, error_code: 'provider_not_configured', msg: 'Lokal muhitda tashqi kirish provayderi sozlanmagan' }, 400);
       }
 
       if (path === '/signup' && method === 'POST') {

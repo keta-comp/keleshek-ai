@@ -31,7 +31,6 @@ export const authFlow: Record<string, string> = {
   'Tiklash havolasini yuborish': 'Tiklew siltemesin jiberiw',
   'yoki': 'yamasa',
   'Google orqali': 'Google arqalı',
-  'tez orada': 'tez arada',
   'Telegram orqali': 'Telegram arqalı',
   'Hisobingiz bormi?': 'Esabıńız bar ma?',
   'Hisobingiz yo\'qmi?': 'Esabıńız joq pa?',
@@ -76,4 +75,26 @@ export const authFlow: Record<string, string> = {
   'Hisobingiz tayyor, panele o‘tkazilmoqda…': 'Hisapıń tayar, panelge ótkazılmaqda…',
   'Kamida 8 ta belgi': 'Keminde 8 belgi',
   'Yangi parol kamida 8 ta belgidan iborat bo‘lishi kerak': 'Jańa parol keminde 8 belgiden turıwı kerek',
+
+  // ——— Google va Telegram orqali kirish
+  'Google bilan kirishni boshlab bo‘lmadi. Qayta urinib ko‘ring.':
+    'Google arqalı kiriw baslanbadı. Qaytadan urınıp kóriń.',
+  'Bu kirish usuli hozir yoqilmagan — email bilan kiring.':
+    'Bul kiriw usılı házir joq — email arqalı kiriń.',
+  'Telegram orqali kirish hozir yoqilmagan — email bilan kiring.':
+    'Telegram arqalı kiriw házir joq — email arqalı kiriń.',
+  "Telegram ma'lumotlari tasdiqlanmadi. Qayta urinib ko‘ring.":
+    'Telegram maǵlıwmatları tastıyqlanbadı. Qaytadan urınıp kóriń.',
+  'Telegram oynasi eskirgan. Qayta urinib ko‘ring.':
+    'Telegram terezesi eskirgen. Qaytadan urınıp kóriń.',
+  "Telegram ma'lumotlari to'liq kelmadi. Qayta urinib ko‘ring.":
+    'Telegram maǵlıwmatları tolıq kelmedi. Qaytadan urınıp kóriń.',
+  "Telegram hisobi uchun sessiya ochildi, lekin kirish tugamadi. Qayta urinib ko'ring.":
+    'Telegram esabı ushın sessiya ashıldı, biraq kiriw ayaqlanbadı. Qaytadan urınıp kóriń.',
+  'Telegram hisobi profilingiz bilan bog‘lanmadi. Qayta urinib ko‘ring.':
+    'Telegram esabı profilińız menen baylanıspaǵan. Qaytadan urınıp kóriń.',
+  'Telegram orqali kirish amalga oshmadi. Qayta urinib ko‘ring.':
+    'Telegram arqalı kiriw ámelge aspadı. Qaytadan urınıp kóriń.',
+  'Telegram oynasi ochilmadi. Brauzerda yangi oynalarni bloklashni o‘chirib, qayta urinib ko‘ring.':
+    'Telegram terezesi ashılmadı. Brauzerde jańa terezelerdi bloklawdı óshirip, qaytadan urınıp kóriń.',
 };

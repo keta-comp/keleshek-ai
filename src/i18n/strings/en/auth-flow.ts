@@ -31,7 +31,6 @@ export const authFlow: Record<string, string> = {
   'Tiklash havolasini yuborish': 'Send reset link',
   'yoki': 'or',
   'Google orqali': 'Via Google',
-  'tez orada': 'soon',
   'Telegram orqali': 'Via Telegram',
   'Hisobingiz bormi?': 'Already have an account?',
   'Hisobingiz yo\'qmi?': 'Don\'t have an account?',
@@ -77,4 +76,26 @@ export const authFlow: Record<string, string> = {
   'Kamida 8 ta belgi': 'At least 8 characters',
   'Yangi parol kamida 8 ta belgidan iborat bo‘lishi kerak': 'The new password must be at least 8 characters long',
   'Bu amal uchun tizimga kirish kerak.': 'Sign in to perform this action.',
+
+  // ——— Google va Telegram orqali kirish
+  'Google bilan kirishni boshlab bo‘lmadi. Qayta urinib ko‘ring.':
+    'Could not start Google sign-in. Please try again.',
+  'Bu kirish usuli hozir yoqilmagan — email bilan kiring.':
+    'This sign-in method is not available yet — please use email.',
+  'Telegram orqali kirish hozir yoqilmagan — email bilan kiring.':
+    'Telegram sign-in is not available yet — please use email.',
+  "Telegram ma'lumotlari tasdiqlanmadi. Qayta urinib ko‘ring.":
+    'Telegram data could not be verified. Please try again.',
+  'Telegram oynasi eskirgan. Qayta urinib ko‘ring.':
+    'The Telegram window has expired. Please try again.',
+  "Telegram ma'lumotlari to'liq kelmadi. Qayta urinib ko‘ring.":
+    'Telegram data arrived incomplete. Please try again.',
+  "Telegram hisobi uchun sessiya ochildi, lekin kirish tugamadi. Qayta urinib ko'ring.":
+    'A session was created for the Telegram account, but sign-in did not finish. Please try again.',
+  'Telegram hisobi profilingiz bilan bog‘lanmadi. Qayta urinib ko‘ring.':
+    'The Telegram account could not be linked to your profile. Please try again.',
+  'Telegram orqali kirish amalga oshmadi. Qayta urinib ko‘ring.':
+    'Telegram sign-in failed. Please try again.',
+  'Telegram oynasi ochilmadi. Brauzerda yangi oynalarni bloklashni o‘chirib, qayta urinib ko‘ring.':
+    'The Telegram window did not open. Turn off pop-up blocking in your browser and try again.',
 };

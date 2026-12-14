@@ -31,7 +31,6 @@ export const authFlow: Record<string, string> = {
   'Tiklash havolasini yuborish': 'Отправить ссылку для сброса',
   'yoki': 'или',
   'Google orqali': 'Через Google',
-  'tez orada': 'скоро',
   'Telegram orqali': 'Через Telegram',
   'Hisobingiz bormi?': 'Уже есть аккаунт?',
   'Hisobingiz yo\'qmi?': 'Нет аккаунта?',
@@ -76,4 +75,26 @@ export const authFlow: Record<string, string> = {
   'Hisobingiz tayyor, panele o‘tkazilmoqda…': 'Аккаунт готов, перенаправляем в панель…',
   'Kamida 8 ta belgi': 'Минимум 8 символов',
   'Yangi parol kamida 8 ta belgidan iborat bo‘lishi kerak': 'Новый пароль должен содержать не менее 8 символов',
+
+  // ——— Google va Telegram orqali kirish
+  'Google bilan kirishni boshlab bo‘lmadi. Qayta urinib ko‘ring.':
+    'Не удалось начать вход через Google. Попробуйте ещё раз.',
+  'Bu kirish usuli hozir yoqilmagan — email bilan kiring.':
+    'Этот способ входа пока недоступен — войдите по эл. почте.',
+  'Telegram orqali kirish hozir yoqilmagan — email bilan kiring.':
+    'Вход через Telegram пока недоступен — войдите по эл. почте.',
+  "Telegram ma'lumotlari tasdiqlanmadi. Qayta urinib ko‘ring.":
+    'Данные Telegram не подтверждены. Попробуйте ещё раз.',
+  'Telegram oynasi eskirgan. Qayta urinib ko‘ring.':
+    'Окно Telegram устарело. Попробуйте ещё раз.',
+  "Telegram ma'lumotlari to'liq kelmadi. Qayta urinib ko‘ring.":
+    'Данные Telegram пришли не полностью. Попробуйте ещё раз.',
+  "Telegram hisobi uchun sessiya ochildi, lekin kirish tugamadi. Qayta urinib ko'ring.":
+    'Сессия для аккаунта Telegram создана, но вход не завершён. Попробуйте ещё раз.',
+  'Telegram hisobi profilingiz bilan bog‘lanmadi. Qayta urinib ko‘ring.':
+    'Аккаунт Telegram не связался с вашим профилем. Попробуйте ещё раз.',
+  'Telegram orqali kirish amalga oshmadi. Qayta urinib ko‘ring.':
+    'Не удалось войти через Telegram. Попробуйте ещё раз.',
+  'Telegram oynasi ochilmadi. Brauzerda yangi oynalarni bloklashni o‘chirib, qayta urinib ko‘ring.':
+    'Окно Telegram не открылось. Отключите блокировку всплывающих окон в браузере и попробуйте ещё раз.',
 };

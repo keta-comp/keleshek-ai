@@ -246,7 +246,6 @@ export const publicPages: Record<string, string> = {
   'Tayyor': 'Готово',
   'Google orqali': 'Через Google',
   'Telegram orqali': 'Через Telegram',
-  'tez orada': 'скоро',
   'yoki': 'или',
   'va': 'и',
   'Foydalanish shartlari': 'Условия использования',
@@ -266,10 +265,7 @@ export const publicPages: Record<string, string> = {
   'Ism va familiyangizni kiriting': 'Введите имя и фамилию',
   'Telefon raqamini 9 ta raqam bilan kiriting': 'Введите номер телефона из 9 цифр',
   'Foydalanish shartlariga rozilik bildiring': 'Подтвердите согласие с условиями использования',
-  'Google orqali kirish tez orada ishga tushadi. Hozir emaildan foydalaning.':
-    'Вход через Google заработает скоро. Пока используйте эл. почту.',
-  'Telegram orqali kirish tez orada ishga tushadi. Hozir emaildan foydalaning.':
-    'Вход через Telegram заработает скоро. Пока используйте эл. почту.',
+
   'Juda zaif': 'Очень слабый',
   'Zaif': 'Слабый',
   'Yaxshi': 'Хороший',

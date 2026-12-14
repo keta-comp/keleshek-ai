@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import type { User, Session } from '@supabase/supabase-js';
 import { tr } from '../i18n';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { backendKey, backendUrl, supabase, isSupabaseConfigured } from '../lib/supabase';
+import { clearAuthIntent, readAuthIntent, type TelegramAuthPayload } from '../lib/authProviders';
 import { setCurrentUser } from '../lib/userStorage';
 import { ROUTES } from '../config/routes';
 import { normalizeGrade } from '../config/locality';
@@ -32,6 +33,16 @@ interface AuthState {
   initialized: boolean;
   signUp: (input: SignUpInput) => Promise<AuthResult>;
   signIn: (email: string, password: string) => Promise<AuthResult>;
+  /** Google OAuth — muvaffaqiyatda brauzer Google'ga ketadi (sahifa yangilanadi). */
+  signInWithGoogle: () => Promise<AuthResult>;
+  /** Telegram Login Widget payload'ini serverda tekshirib sessiya oladi. */
+  signInWithTelegram: (payload: TelegramAuthPayload) => Promise<AuthResult>;
+  /**
+   * OAuth orqali kelgan yangi hisob uchun rol tanlash (Google metadata
+   * yubora olmaydi). Xato bo'lsa foydalanuvchi o'quvchi bo'lib qoladi —
+   * kirishni buzmaydi.
+   */
+  confirmSignupRole: (role: string) => Promise<void>;
   signOut: () => Promise<void>;
   requestPasswordReset: (email: string) => Promise<AuthResult>;
   completePasswordReset: (password: string) => Promise<AuthResult>;
@@ -46,6 +57,19 @@ interface AuthState {
 
 const OFFLINE_MESSAGE =
   'Server bilan bog‘lab bo‘lmadi. Internet aloqangizni tekshirib, qayta urinib ko‘ring.';
+
+/**
+ * Xato KODLARI shu yerda qaytadi, matn esa sahifada tarjima qilinadi
+ * (`Auth.tsx` → `errorMessages`), ya'ni tashqi provayder xabarlari
+ * foydalanuvchiga texnik ko'rinishda chiqmaydi.
+ */
+function telegramErrorCode(status: number, code: string | undefined): string {
+  if (status === 401 && code === 'invalid_hash') return 'telegram_invalid_hash';
+  if (code && ['not_configured', 'missing_fields', 'stale_auth_date', 'link_failed', 'session_failed'].includes(code)) {
+    return `telegram_${code}`;
+  }
+  return 'telegram_failed';
+}
 
 function toMessage(err: unknown): string {
   if (!err) return '';
@@ -134,6 +158,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) return { error: toMessage(error) };
       if (data.session?.user) {
+        clearAuthIntent();
         set({ session: data.session, user: data.session.user });
         const { profile } = await loadProfile(data.session.user.id, 2);
         if (profile) set({ profile });
@@ -143,6 +168,83 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return { error: toMessage(err) };
     } finally {
       set({ loading: false });
+    }
+  },
+
+  signInWithGoogle: async () => {
+    if (!isSupabaseConfigured) return { error: 'network_offline' };
+    set({ loading: true });
+    try {
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}${ROUTES.auth}`,
+          // Brauzerda bir nechta Google hisobi bo'lsa — tanlash oynasi chiqadi.
+          queryParams: { prompt: 'select_account' },
+        },
+      });
+      if (error) return { error: toMessage(error) };
+      if (!data?.url) return { error: 'oauth_url_missing' };
+      window.location.assign(data.url);
+      return { error: null };
+    } catch {
+      return { error: 'network_offline' };
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  signInWithTelegram: async payload => {
+    if (!isSupabaseConfigured) return { error: 'network_offline' };
+    set({ loading: true });
+    try {
+      const intent = readAuthIntent();
+      const response = await fetch(`${backendUrl}/functions/v1/telegram-auth`, {
+        method: 'POST',
+        headers: {
+          apikey: backendKey,
+          authorization: `Bearer ${backendKey}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ action: 'login', role: intent?.role ?? 'student', payload }),
+      });
+      const result = (await response.json().catch(() => null)) as
+        | { ok?: boolean; error?: string; session?: { access_token?: string; refresh_token?: string } }
+        | null;
+      const accessToken = result?.session?.access_token;
+      const refreshToken = result?.session?.refresh_token;
+      if (!response.ok || !result?.ok || !accessToken || !refreshToken) {
+        return { error: telegramErrorCode(response.status, result?.error) };
+      }
+      const { error } = await supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken,
+      });
+      if (error) return { error: toMessage(error) };
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.user) {
+        set({ session: data.session, user: data.session.user });
+        // Profil trigger tomonidan hisob yaratilgan paytda ochilgan — bir
+        // marta o'qish yetadi, lekin replika kechikishi mumkin.
+        const { profile } = await loadProfile(data.session.user.id, 3);
+        if (profile) set({ profile });
+      }
+      return { error: null };
+    } catch {
+      return { error: 'network_offline' };
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  confirmSignupRole: async role => {
+    const { user } = get();
+    if (!user || role === 'student') return;
+    try {
+      await supabase.rpc('confirm_signup_role', { requested_role: role });
+      await get().fetchProfile();
+    } catch {
+      /* Rol tanlanmasa hisob o'quvchi bo'lib qoladi: kirishni buzmaymiz. */
     }
   },
 

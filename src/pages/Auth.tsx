@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -27,8 +27,17 @@ import { CORE_QUESTIONS, TOTAL_QUESTIONS } from '../data/assessmentBank';
 import { ROUTES } from '../config/routes';
 import { GRADE_OPTIONS, REGIONS } from '../config/locality';
 import { isHostedSupabase, MIN_PASSWORD_LENGTH } from '../config/env';
+import {
+  clearAuthIntent,
+  normalizeTelegramPayload,
+  openTelegramLogin,
+  prepareTelegramWidget,
+  readAuthIntent,
+  saveAuthIntent,
+  useAuthProviders,
+} from '../lib/authProviders';
 import { formatNumber } from '../i18n';
-import { useT } from '../i18n/hooks';
+import { useLocale, useT } from '../i18n/hooks';
 
 type Mode = 'signin' | 'signup' | 'recover';
 
@@ -44,6 +53,19 @@ const errorMessages: Record<string, string> = {
   'signup is disabled': "Ro'yxatdan o'tish vaqtincha o‘chirilgan",
   'For more information': '',
   'rate limit': "Juda ko'p urinish — bir necha daqiqadan so'ng qayta urinib ko'ring",
+  /* Tashqi provayder xato kodlari — server ularni texnik yiberadi,
+     foydalanuvchi esa quyidagi matnni ko'radi. */
+  network_offline: 'Server bilan bog‘lab bo‘lmadi. Internet aloqangizni tekshirib, qayta urinib ko‘ring.',
+  oauth_url_missing: 'Google bilan kirishni boshlab bo‘lmadi. Qayta urinib ko‘ring.',
+  'Unsupported provider': 'Bu kirish usuli hozir yoqilmagan — email bilan kiring.',
+  provider_not_configured: 'Bu kirish usuli hozir yoqilmagan — email bilan kiring.',
+  telegram_not_configured: 'Telegram orqali kirish hozir yoqilmagan — email bilan kiring.',
+  telegram_invalid_hash: "Telegram ma'lumotlari tasdiqlanmadi. Qayta urinib ko‘ring.",
+  telegram_stale_auth_date: 'Telegram oynasi eskirgan. Qayta urinib ko‘ring.',
+  telegram_missing_fields: "Telegram ma'lumotlari to'liq kelmadi. Qayta urinib ko‘ring.",
+  telegram_session_failed: "Telegram hisobi uchun sessiya ochildi, lekin kirish tugamadi. Qayta urinib ko'ring.",
+  telegram_link_failed: 'Telegram hisobi profilingiz bilan bog‘lanmadi. Qayta urinib ko‘ring.',
+  telegram_failed: 'Telegram orqali kirish amalga oshmadi. Qayta urinib ko‘ring.',
 };
 
 function translateError(msg: string): string {
@@ -66,6 +88,35 @@ const signupRoles = [
   { value: 'teacher', label: "O'qituvchi", hint: 'Kurs yaratish va o‘quvchilarni kuzatish' },
   { value: 'parent', label: 'Ota-ona', hint: 'Farzand jarayonini kuzatish' },
 ] as const;
+
+/* Provayder logotiplari — tashqi rasm yuklamaymiz: ikonka SVG ko'rinishida,
+   shuning uchun internet sekin bo'lsa ham tugma bo'sh qolmaydi. */
+function GoogleMark() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden>
+      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.5-6.5C34.5 2.5 29.6.5 24 .5 14.6.5 6.5 6 2.7 14l7.5 5.8C12 13.5 17.5 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.5 24.5c0-1.6-.2-3.2-.5-4.7H24v9h12.7c-.6 3.2-2.3 5.9-4.9 7.7l7.4 5.7c4.3-4 6.8-9.9 6.8-17.7z" />
+      <path fill="#FBBC05" d="M10.2 28.2c-.5-1.4-.7-2.8-.7-4.2s.3-2.8.7-4.2l-7.5-5.8C.9 17.4 0 20.6 0 24s.9 6.6 2.7 9.5l7.5-5.3z" />
+      <path fill="#34A853" d="M24 47.5c6.4 0 11.8-2.1 15.7-5.7l-7.4-5.7c-2 1.4-4.7 2.2-8.3 2.2-6.5 0-12-4-13.8-9.6l-7.5 5.3C6.5 42 14.6 47.5 24 47.5z" />
+    </svg>
+  );
+}
+
+function TelegramMark() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="#29A9E1" aria-hidden>
+      <path d="M21.9 4.3 18.7 19c-.2 1.1-.9 1.3-1.8.8l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.2 8.6-7.8c.4-.3-.1-.5-.6-.2L5.7 13.6.8 12.1c-1.1-.4-1.2-1.1.3-1.7l19.2-7.4c.9-.3 1.6.3 1.6 1.3z" />
+    </svg>
+  );
+}
+
+/** Telegram oyna tilini so'raydi; qo'llab-quvvatlanmagan tilda — o'zi tanlaydi. */
+function telegramLang(locale: string): string | undefined {
+  if (locale === 'uz') return 'uz';
+  if (locale === 'ru') return 'ru';
+  if (locale === 'en') return 'en';
+  return undefined;
+}
 
 interface FeatureCard {
   icon: typeof Target;
@@ -95,7 +146,10 @@ export default function Auth() {
   const t = useT();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { signIn, signUp, requestPasswordReset, loading } = useAuthStore();
+  const { signIn, signUp, requestPasswordReset, signInWithGoogle, signInWithTelegram, confirmSignupRole, loading, user } =
+    useAuthStore();
+  const providers = useAuthProviders();
+  const locale = useLocale();
   const catalog = useUniversityCatalog();
   const careerCatalog = useCareerCatalog();
 
@@ -134,6 +188,73 @@ export default function Auth() {
     setInfo(null);
     setSuccess(false);
     setAwaitingEmail(false);
+  };
+
+  const [busy, setBusy] = useState<null | 'google' | 'telegram'>(null);
+  const hasProviders = providers.google || providers.telegramBotId !== null;
+  const returnedRef = useRef(false);
+
+  /* Provayderdan qaytish: Google sessiyani URL orqali olib keladi va
+     supabase-js uni o'zi o'qiydi. Qolgan ish — tanlangan roltni yozib,
+     foydalanuvchini bormoqchi bo'lgan sahifasiga qaytarish. */
+  useEffect(() => {
+    const intent = readAuthIntent();
+    if (!intent || !user || returnedRef.current) return;
+    returnedRef.current = true;
+    (async () => {
+      await confirmSignupRole(intent.role);
+      clearAuthIntent();
+      navigate(intent.redirect, { replace: true });
+    })();
+  }, [user, confirmSignupRole, navigate]);
+
+  /* Skript oldindan yuklanadi: `window.open` faqat bosilgan paytda ruxsat
+     oladi, shu bosish ichida skriptni kutib qolsak — oyna bloklanadi. */
+  useEffect(() => {
+    if (providers.telegramBotId !== null) prepareTelegramWidget();
+  }, [providers.telegramBotId]);
+
+  const startGoogle = async () => {
+    if (isSignup && !accepted) return setError(t('Foydalanish shartlariga rozilik bildiring'));
+    setError(null);
+    setBusy('google');
+    saveAuthIntent(redirectAfter, role);
+    const { error: err } = await signInWithGoogle();
+    if (err) {
+      setBusy(null);
+      clearAuthIntent();
+      return setError(translateError(err));
+    }
+    /* Xato bo'lmasa — brauzer Google sahifasiga ketmoqda. */
+  };
+
+  const completeTelegram = async (raw: unknown) => {
+    const payload = normalizeTelegramPayload(raw);
+    if (!payload) return; // oyna yopildi yoki foydalanuvchi rad etdi
+    const { error: err } = await signInWithTelegram(payload);
+    if (err) {
+      clearAuthIntent();
+      setError(translateError(err));
+    }
+    /* Muvaffaqiyatda sessiya o'rnatiladi — yuqoridagi effekt qaytaradi. */
+  };
+
+  const startTelegram = () => {
+    if (isSignup && !accepted) return setError(t('Foydalanish shartlariga rozilik bildiring'));
+    setError(null);
+    saveAuthIntent(redirectAfter, role);
+    setBusy('telegram');
+    const status = openTelegramLogin(providers.telegramBotId ?? 0, telegramLang(locale), raw => {
+      setBusy(null);
+      void completeTelegram(raw);
+    });
+    if (status !== 'opened') {
+      setBusy(null);
+      clearAuthIntent();
+      setError(
+        t("Telegram oynasi ochilmadi. Brauzerda yangi oynalarni bloklashni o‘chirib, qayta urinib ko‘ring."),
+      );
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -623,39 +744,44 @@ export default function Auth() {
 
                   {!isRecover && (
                   <>
-                  <div className="flex items-center gap-3 py-1">
-                    <span className="h-px flex-1 bg-keleshek-border" />
-                    <span className="text-xs text-keleshek-muted">{t('yoki')}</span>
-                    <span className="h-px flex-1 bg-keleshek-border" />
-                  </div>
+                  {hasProviders && (
+                    <>
+                      <div className="flex items-center gap-3 py-1">
+                        <span className="h-px flex-1 bg-keleshek-border" />
+                        <span className="text-xs text-keleshek-muted">{t('yoki')}</span>
+                        <span className="h-px flex-1 bg-keleshek-border" />
+                      </div>
 
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <button
-                      type="button"
-                      onClick={() => setInfo('Google orqali kirish tez orada ishga tushadi. Hozir emaildan foydalaning.')}
-                      className="btn-k flex items-center justify-center gap-2 rounded-2xl border border-keleshek-border bg-white py-3 text-sm font-semibold text-keleshek-ink transition-colors hover:bg-keleshek-purple-glow"
-                    >
-                      <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden>
-                        <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.5-6.5C34.5 2.5 29.6.5 24 .5 14.6.5 6.5 6 2.7 14l7.5 5.8C12 13.5 17.5 9.5 24 9.5z" />
-                        <path fill="#4285F4" d="M46.5 24.5c0-1.6-.2-3.2-.5-4.7H24v9h12.7c-.6 3.2-2.3 5.9-4.9 7.7l7.4 5.7c4.3-4 6.8-9.9 6.8-17.7z" />
-                        <path fill="#FBBC05" d="M10.2 28.2c-.5-1.4-.7-2.8-.7-4.2s.3-2.8.7-4.2l-7.5-5.8C.9 17.4 0 20.6 0 24s.9 6.6 2.7 9.5l7.5-5.3z" />
-                        <path fill="#34A853" d="M24 47.5c6.4 0 11.8-2.1 15.7-5.7l-7.4-5.7c-2 1.4-4.7 2.2-8.3 2.2-6.5 0-12-4-13.8-9.6l-7.5 5.3C6.5 42 14.6 47.5 24 47.5z" />
-                      </svg>
-                      {t('Google orqali')}
-                      <span className="rounded-full bg-keleshek-purple-glow px-2 py-0.5 text-[12.5px] font-semibold text-keleshek-purple-dark">{t('tez orada')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setInfo('Telegram orqali kirish tez orada ishga tushadi. Hozir emaildan foydalaning.')}
-                      className="btn-k flex items-center justify-center gap-2 rounded-2xl border border-keleshek-border bg-white py-3 text-sm font-semibold text-keleshek-ink transition-colors hover:bg-keleshek-purple-glow"
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="#29A9E1" aria-hidden>
-                        <path d="M21.9 4.3 18.7 19c-.2 1.1-.9 1.3-1.8.8l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.2 8.6-7.8c.4-.3-.1-.5-.6-.2L5.7 13.6.8 12.1c-1.1-.4-1.2-1.1.3-1.7l19.2-7.4c.9-.3 1.6.3 1.6 1.3z" />
-                      </svg>
-                      {t('Telegram orqali')}
-                      <span className="rounded-full bg-keleshek-purple-glow px-2 py-0.5 text-[12.5px] font-semibold text-keleshek-purple-dark">{t('tez orada')}</span>
-                    </button>
-                  </div>
+                      <div
+                        className={`grid gap-3 ${
+                          providers.google && providers.telegramBotId !== null ? 'sm:grid-cols-2' : ''
+                        }`}
+                      >
+                        {providers.google && (
+                          <button
+                            type="button"
+                            onClick={startGoogle}
+                            disabled={busy !== null}
+                            className="btn-k flex items-center justify-center gap-2 rounded-2xl border border-keleshek-border bg-white py-3 text-sm font-semibold text-keleshek-ink transition-colors hover:bg-keleshek-purple-glow disabled:opacity-60"
+                          >
+                            {busy === 'google' ? <Loader2 size={16} className="animate-spin" /> : <GoogleMark />}
+                            {t('Google orqali')}
+                          </button>
+                        )}
+                        {providers.telegramBotId !== null && (
+                          <button
+                            type="button"
+                            onClick={startTelegram}
+                            disabled={busy !== null}
+                            className="btn-k flex items-center justify-center gap-2 rounded-2xl border border-keleshek-border bg-white py-3 text-sm font-semibold text-keleshek-ink transition-colors hover:bg-keleshek-purple-glow disabled:opacity-60"
+                          >
+                            {busy === 'telegram' ? <Loader2 size={16} className="animate-spin" /> : <TelegramMark />}
+                            {t('Telegram orqali')}
+                          </button>
+                        )}
+                      </div>
+                    </>
+                  )}
 
                   {info && (
                     <p className="rounded-2xl bg-keleshek-purple-glow px-4 py-2.5 text-center text-xs font-medium text-keleshek-purple-dark">

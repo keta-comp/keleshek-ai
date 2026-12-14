@@ -97,6 +97,54 @@ kunlik 20 so'rov (izolyat xotira — qulaylik uchun, almashtirilsa aylanib o'til
 `ai_usage`'dagi `user_id`-siz yozuvlardan sanaladigan umumiy kunlik kvota (200 so'rov/kun —
 buni mijoz sho'rlay olmaydi). Ikkalasi ham to'lganda `429 { code: "rate_limited" }`.
 
+## Tashqi kirish provayderlari (Google va Telegram)
+
+Tugmalar **imkoniyat aniqlanib** ko'rsatiladi — sozlanmagan provayder uchun
+tugma umuman chiqmaydi, «tez orada» va'dasi ham yo'q:
+
+| Provayder | Nima tekshiriladi | Manba |
+| --- | --- | --- |
+| Google | `GET /auth/v1/settings` → `external.google === true` | Supabase GoTrue |
+| Telegram | `GET /functions/v1/telegram-auth` → `enabled: true` va `bot_id` | `telegram-auth` Edge Function |
+
+Aniqlash natijasi `src/lib/authProviders.ts`da bir marta saqlanadi; brauzer
+sozlamalarini o'zgartirish tugmani darhol ko'rsatmaydi yoki yashirmaydi —
+sahifa qayta yuklanadi.
+
+**Google yoqish:** Google Cloud → Credentials → OAuth client (Web), authorized
+origin = sayt manzili, redirect URI = sayt + kirish yo'nalishi. So'ng Supabase →
+Authentication → Providers → Google → Enable va client ID/secret. Shundan keyin
+`external.google` `true` bo'ladi — kod o'zgarmaydi.
+
+**Telegram yoqish:** @BotFather'dan bot (`/newbot`), `/setdomain` yoki
+`/widget:domains` orqali sayt manzilini tasdiqlash, keyin:
+
+```bash
+supabase secrets set TELEGRAM_BOT_TOKEN=... TELEGRAM_BOT_USERNAME=... SITE_ORIGIN=https://keleshek-ai.uz
+supabase functions deploy telegram-auth --no-verify-jwt
+```
+
+«Verify JWT» o'chiriq bo'lishi shart: kirish paytida foydalanuvchida hali JWT
+bo'lmaydi. Xavfsizlik JWT'da emas — Telegram payload'i serverda bot token bilan
+tekshiriladi (`SHA256(bot_token)` kalitli HMAC-SHA256), `auth_date` 5 daqiqadan
+eskirgan bo'lsa rad etiladi. Token brauzerga hech qachon chiqmaydi.
+
+Telegram hisobiga elektron pochta so'ralmaydi: hisob
+`tg_<id>@telegram.invalid` (RFC 6761 — yetkazib bo'lmaydigan domeyn) va bot
+token'dan keltirib chiqarilgan parol bilan ochiladi. Parol saqlanmaydi, javobga
+chiqmaydi, aylantirib yangilanmaydi (GoTrue parol o'zgarganda barcha eski
+sessiyalarni bekor qiladi).
+
+Rol tanlovi: OAuth hisobi ochilganda foydalanuvchi student/teacher/parent
+tanlaydi (`confirm_signup_role`), admin/mentor/super_admin bu yo'l bilan
+**berilmaydi**. Funksiya faqat o'z hisobiga, faqat hisob ochilganidan keyingi
+24 soat ichida va faqat `student` bilan boshlangan hisobda ishlaydi;
+`telegram_accounts` jadvali brauzerdan to'liq yashirin (RLS + grantlar
+`service_role`da).
+
+Tekshirish: `npm run db:telegram:test` (bazaning alohida nusxasida, jonli
+ma'lumotlarga tegmaydi).
+
 ## Ma'lumot bazasi
 
 ```bash
@@ -597,6 +645,8 @@ Serverni qattiq o'ldirish (masalan `taskkill /F`) PGlite WAL'ini buzadi: keyingi
 | --- | --- | --- |
 | Auth, DB, Storage | `VITE_SUPABASE_*` | Lokal rejim: natija brauzerda saqlanadi, UI buni yozib turadi |
 | AI maslahat/hisobot | `GEMINI_API_KEY` yoki `OPENAI_API_KEY` | Test javoblaridan hisoblangan qoidali javob + «AI sozlanmagan» e'loni |
+| Google bilan kirish | Supabase → Auth → Providers → Google (client ID/secret) | Kirish sahifasida Google tugmasi umuman chiqmaydi |
+| Telegram bilan kirish | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` + BotFather'da sayt domeni | Kirish sahifasida Telegram tugmasi umuman chiqmaydi |
 | To'lov | `VITE_PAYMENT_PROVIDER` + server kalitlari (hali ulanmagan) | Kurs uchun `pending` niyat yaratiladi (pul yechilmaydi, kurs ochilmaydi), tasdiq adminda; narxlar bo'limida «provayder sozlanmagan» deyiladi |
 
 ## Cloudflare Workers orqali deploy

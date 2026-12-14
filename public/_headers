@@ -8,8 +8,11 @@
 # script-src 'self' blob: — Vite bundle'lari o'z domenimizda, pdfmake esa
 # worker'ni blob:// orqali ochadi. style-src'da 'unsafe-inline' shart:
 # framer-motion va inline uslublar shu yo'l bilan yozadi.
+# https://telegram.org — Telegram rasmiy «Login Widget» skripti
+# (telegram.org/js/telegram-widget.js). U faqat yuklanadi: kirish oynasi
+# window.open bilan ochiladi, shu sabab frame-src o'zgarmaydi.
 /*
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: blob:; worker-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://*.supabase.co; media-src 'self' blob: https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' blob: https://telegram.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: blob:; worker-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://*.supabase.co; media-src 'self' blob: https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN

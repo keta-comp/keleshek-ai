@@ -23,7 +23,9 @@ const SECURITY_HEADERS = {
   // Report-Only. Tekshirilgach "Report-Only" qismi olib tashlanadi.
   'Content-Security-Policy-Report-Only': [
     "default-src 'self'",
-    "script-src 'self' blob:",
+    // https://telegram.org — Telegram rasmiy Login Widget skripti. Kirish
+    // oynasi window.open bilan ochiladi, shu sabab frame-src kengaytirilmaydi.
+    "script-src 'self' blob: https://telegram.org",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
     'img-src \'self\' data: blob: https:',

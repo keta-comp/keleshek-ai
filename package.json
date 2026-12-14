@@ -43,7 +43,8 @@
     "db:selftest:stack": "node local-stack/selftest-run.mjs",
     "db:money:test": "node local-stack/monetization-test.mjs",
     "db:payments:test": "node local-stack/payment-functions-test.mjs",
-    "db:counters:test": "node local-stack/counters-test.mjs"
+    "db:counters:test": "node local-stack/counters-test.mjs",
+    "db:telegram:test": "node local-stack/telegram-auth-test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

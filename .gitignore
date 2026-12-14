@@ -49,6 +49,7 @@ supabase/backups/
 # Vaqtinchalik ish fayllari
 local-stack/tmp-*
 local-stack/.egov-*.json
+local-stack/.studyin-*.json
 
 # Editor directories and files
 .vscode/*

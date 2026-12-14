@@ -56,3 +56,4 @@ local-stack/tmp-*
 *.njsproj
 *.sln
 *.sw?
+local-stack/supabase-token.txt

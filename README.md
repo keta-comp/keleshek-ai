@@ -124,6 +124,15 @@ supabase secrets set TELEGRAM_BOT_TOKEN=... TELEGRAM_BOT_USERNAME=... SITE_ORIGI
 supabase functions deploy telegram-auth --no-verify-jwt
 ```
 
+Bu mashinada `supabase` CLI ishlamaydi, shuning uchun muqobil yo'l —
+Management API skripti: dashboard → Account settings → Access tokens →
+«New token» qiymatini `local-stack/supabase-token.txt` fayliga yozing
+(fayl `.gitignore`da, hech qachon repo'ga yoki chatga tushmaydi), so'ng:
+
+```bash
+npm run edge:deploy telegram-auth -- --no-verify-jwt
+```
+
 «Verify JWT» o'chiriq bo'lishi shart: kirish paytida foydalanuvchida hali JWT
 bo'lmaydi. Xavfsizlik JWT'da emas — Telegram payload'i serverda bot token bilan
 tekshiriladi (`SHA256(bot_token)` kalitli HMAC-SHA256), `auth_date` 5 daqiqadan

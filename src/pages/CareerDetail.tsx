@@ -13,6 +13,8 @@ import { useDirectionProviders } from '../hooks/useDirectionProviders';
 import { directionsForCareer } from '../lib/directionSource';
 import { recommendUniversities } from '../lib/universitySource';
 import { mln, salaryRangeLabel, studyYearsLabel } from '../lib/utils';
+import { breadcrumbNode, brandTitle, NO_INDEX, useSeo } from '../lib/seo';
+import { ROUTES } from '../config/routes';
 import { useT } from '../i18n/hooks';
 import { formatNumber } from '../i18n';
 import { DirectionProviders } from '../components/shared/DirectionProviders';
@@ -69,6 +71,36 @@ export default function CareerDetail() {
   const directionProviders = useDirectionProviders();
   const careerDirections =
     career && directionCatalog ? directionsForCareer(directionCatalog.list, career.slug) : [];
+
+  // Qidiruv tizimi uchun sahifa matni — hammasi shu kartadagi haqiqiy
+  // maydonlardan: maosh oralig'i, o'qish muddati va talab. Bazada raqam
+  // bo'lmasa ularni yozmaymiz (description uzun bo'lsa kesiladi).
+  useSeo(
+    career
+      ? {
+          title: brandTitle(`${career.title}${t(' — kasb: maosh, fanlar va oʻqish yoʻnalishlari')}`),
+          description: [
+            career.description,
+            career.salary.min !== null && career.salary.max !== null ? salaryRangeLabel(career.salary) : null,
+            career.studyYears ? studyYearsLabel(career.studyYears) : null,
+            t(demandLabel[career.demand]),
+          ]
+            .filter(Boolean)
+            .join(' · '),
+          path: `${ROUTES.careers}/${career.slug}`,
+          jsonLd: breadcrumbNode([
+            { name: t('Bosh sahifa'), path: '/' },
+            { name: t('Kasblar'), path: ROUTES.careers },
+            { name: career.title, path: `${ROUTES.careers}/${career.slug}` },
+          ]),
+        }
+      : {
+          title: brandTitle('Kasb topilmadi'),
+          description: t("Bu so'rov bo'yicha ma'lumot topilmadi."),
+          path: `${ROUTES.careers}/${slug}`,
+          robots: NO_INDEX,
+        }
+  );
 
   useEffect(() => {
     void loadMentors();

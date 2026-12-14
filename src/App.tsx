@@ -19,6 +19,7 @@ import { useAuthStore } from './stores/authStore';
 import { useT } from './i18n/hooks';
 import useHashScroll from './hooks/useHashScroll';
 import { ROUTES, ROLE_DASHBOARD } from './config/routes';
+import { useRouteMeta } from './lib/pageSeo';
 import './App.css';
 
 const Home = lazy(() => import('./pages/Home'));
@@ -204,6 +205,8 @@ function AppContent() {
   // chiqmaydi (natijalar sahifasida yana kerak).
   const { pathname } = useLocation();
   const onTestPath = pathname === ROUTES.test || pathname.startsWith(`${ROUTES.test}/`);
+
+  useRouteMeta();
 
   useEffect(() => {
     void initialize();

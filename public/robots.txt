@@ -1,0 +1,23 @@
+# KELESHEK AI — robotlar uchun yo'l ko'rsatmasi.
+#
+# Hujjatli bo'limlar ochiq: ular bazadagi haqiqiy ma'lumotni ko'rsatadi.
+# Yopiq yo'llar shaxsiy ma'lumot (panel, yo'l xarita, sertifikat holati,
+# sozlamalar) — ular indekslanmaydi. Sertifikat tekshirish sahifasi ham
+# yopilgan: u odam ismini chiqaradi, qidiruv tizimida qolishi shart emas.
+
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /rejaim
+Disallow: /ai-tahlil
+Disallow: /ai-mentor
+Disallow: /mening-kurslarim
+Disallow: /sertifikatlar
+Disallow: /sertifikat
+Disallow: /sozlamalar
+Disallow: /parolni-yangilash
+Disallow: /teacher/
+Disallow: /mentor/
+Disallow: /admin/
+
+Sitemap: https://keleshek-ai.uz/sitemap.xml

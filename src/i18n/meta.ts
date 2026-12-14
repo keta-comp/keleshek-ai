@@ -17,6 +17,12 @@ const OGDESCRIPTION = 'Kelajagingizni AI yordamida rejalashtiring';
 export function applyDocumentMeta(locale: Locale) {
   if (typeof document === 'undefined') return;
   document.documentElement.lang = LOCALE_META[locale].htmlLang;
+
+  // Sahifa o'z sarlavhasini e'lon qilgan bo'lsa (useSeo), uni global
+  // brend sarlavhasi bilan bosib qo'ymaymiz — til almashganda sahifa
+  // efekti qayta ishlaydi va matnni yangi tilga o'zi yangilaydi.
+  if (document.documentElement.getAttribute('data-page-seo') === 'page-seo') return;
+
   document.title = translate(locale, TITLE);
 
   const set = (selector: string, value: string) => {

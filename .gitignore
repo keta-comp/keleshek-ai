@@ -58,3 +58,6 @@ local-stack/.egov-*.json
 *.sln
 *.sw?
 local-stack/supabase-token.txt
+
+# ImageGen chiqimlari (asbob nusxalari `public/images/`ga kochiriladi)
+vibe_images/

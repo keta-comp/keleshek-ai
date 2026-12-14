@@ -36,6 +36,7 @@ import { useT } from '../i18n/hooks';
 import { activePaymentProvider, isPaymentProviderConfigured } from '../lib/checkout';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { allLessons, courseAuthor, courseStats, loadCourseById, type CatalogCourse } from '../lib/courseCatalog';
+import { breadcrumbNode, brandTitle, NO_INDEX, SITE_NAME, SITE_ORIGIN, useSeo } from '../lib/seo';
 import type { DraftLesson } from '../stores/teacherCourseStore';
 import { progressPercent, useLearningStore } from '../stores/learningStore';
 import { useAuthStore } from '../stores/authStore';
@@ -422,6 +423,58 @@ export default function CourseDetail() {
     setCourse(result.course);
   }, [id]);
   const stats = useMemo(() => (course ? courseStats(course) : { modules: 0, lessons: 0, minutes: 0, previews: 0 }), [course]);
+
+  // Sahifa tavsifi va JSON-LD faqat bazadagi haqiqiy maydonlardan yig'iladi:
+  // darslar soni, narx, sertifikat. Kurs topilmasa — `noindex`.
+  useSeo(
+    course
+      ? {
+          title: brandTitle(`${course.title}${t(' — kurs: darslar va narxi')}`),
+          description: [
+            course.description,
+            stats.lessons ? t('{n} dars', { n: stats.lessons }) : null,
+            course.isFree ? t('Bepul') : formatMoney(course.price),
+            course.hasCertificate ? t('Sertifikat beradi') : null,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+          path: `${ROUTES.courses}/${course.id}`,
+          jsonLd: [
+            {
+              '@type': 'Course',
+              '@id': `${SITE_ORIGIN}${ROUTES.courses}/${course.id}#course`,
+              name: course.title,
+              description: course.description,
+              ...(course.teacherName || course.isPlatform
+                ? {
+                    provider: {
+                      '@type': 'Organization',
+                      name: course.isPlatform ? SITE_NAME : (course.teacherName as string),
+                    },
+                  }
+                : {}),
+              offers: {
+                '@type': 'Offer',
+                category: course.isFree ? 'Free' : 'Paid',
+                price: course.isFree ? 0 : course.price,
+                priceCurrency: 'UZS',
+                url: `${SITE_ORIGIN}${ROUTES.courses}/${course.id}`,
+              },
+            },
+            breadcrumbNode([
+              { name: t('Bosh sahifa'), path: '/' },
+              { name: t('Kurslar'), path: ROUTES.courses },
+              { name: course.title, path: `${ROUTES.courses}/${course.id}` },
+            ]),
+          ],
+        }
+      : {
+          title: brandTitle('Kurs topilmadi'),
+          description: t("Bu kurs ochiq emas yoki o'chirilgan."),
+          path: `${ROUTES.courses}/${id}`,
+          robots: NO_INDEX,
+        }
+  );
   const enrollment = useMemo(() => enrollments.find(e => e.courseId === id), [enrollments, id]);
   const isOwner = Boolean(course && user && course.teacherId === user.id);
   const enrolled = Boolean(enrollment);

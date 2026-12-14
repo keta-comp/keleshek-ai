@@ -589,8 +589,18 @@ yoki boʻsh joy chiqmaydi, qamrov esa oʻlchanadigan son boʻlib qoladi.
 | React | `src/i18n/hooks.ts` | `useT()` — komponentlar, til almashganda qayta render |
 | React boʻlmagan joy | `src/i18n/index.ts` | `tr()` — store va liblar; chaqiruv paytida hisoblanadi (modul darajasida emas) |
 | Son va sana | `src/i18n/format.ts` | oy nomlari qoʻlda yozilgan (browser ICU oʻzbekcha oylarni «M12» deb chiqaradi); uz/kaa/ru — no-break probel, en — vergul bilan guruhlaydi |
-| Sahifa meta | `src/i18n/meta.ts` | `<html lang>`, title va description tarjimasi |
+| Sahifa meta | `src/i18n/meta.ts` | `<html lang>`, title va description tarjimasi (brend sarlavhasi — sahifa o'znikini e'lon qilmaganida) |
+| Sahifa SEO | `src/lib/seo.ts`, `src/lib/pageSeo.ts` | har yo'l uchun title/description/canonical/OG/JSON-LD; yopiq yo'llar `noindex` |
 | Qismlar birlashishi | `scripts/i18n-merge.mjs` | har til uchun `strings/<til>/index.ts` qayta yoziladi |
+
+**Indekslash.** `public/robots.txt` ochiq, `public/sitemap.xml` esa haqiqiy URL'lar
+ro'yxati — ular `npm run sitemap` (`scripts/generate-sitemap.mjs`) bilan prod
+bazasidagi faol kasblar va e'lon qilingan kurslardan yasaladi; baza o'qilmasa
+skript faqat statik yo'llar bilan fayl yozadi va ogohlantiradi. Shu sabab
+sitemap'ni deploy oldidan yangilash kerak. Server tomonida qo'shimcha
+`X-Robots-Tag: noindex, nofollow` `public/_headers`da (panel, yo'l xaritasi,
+sertifikat holati, sozlamalar) — brauzer JavaScript'ni bajarmagan krawler ham
+shu belgini oladi.
 
 **Katalog yuklanishi.** `translate.ts` kataloglarni statik import qilmaydi — har til
 `strings/<til>` boʻlagiga alohida ajraladi va `loadCatalog()` orqali faqat tanlangan

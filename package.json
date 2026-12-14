@@ -42,6 +42,7 @@
     "i18n:maps": "node scripts/i18n-maps.mjs",
     "i18n:kaa": "node scripts/kaa-forms.mjs",
     "check:images": "node scripts/check-university-images.mjs",
+    "sitemap": "node scripts/generate-sitemap.mjs",
     "db:selftest:stack": "node local-stack/selftest-run.mjs",
     "db:money:test": "node local-stack/monetization-test.mjs",
     "db:payments:test": "node local-stack/payment-functions-test.mjs",

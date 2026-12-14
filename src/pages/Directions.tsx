@@ -132,10 +132,6 @@ export default function Directions() {
   const [moreCareers, setMoreCareers] = useState(false);
   const [moreSubjects, setMoreSubjects] = useState(false);
 
-  useEffect(() => {
-    document.title = t("Rasmiy o'qish yo'nalishlari") + ' — Keleshek AI';
-  }, [t]);
-
   const list = useMemo(() => catalog?.list ?? [], [catalog]);
 
   const careerCounts = useMemo(() => {

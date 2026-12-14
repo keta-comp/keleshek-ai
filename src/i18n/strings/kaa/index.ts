@@ -37,6 +37,7 @@ import { publicPages as part_public_pages } from './public-pages';
 import { publicText as part_public_text } from './public-text';
 import { roleDash as part_role_dash } from './role-dash';
 import { roleDashboards as part_role_dashboards } from './role-dashboards';
+import { seo as part_seo } from './seo';
 import { sharedUi as part_shared_ui } from './shared-ui';
 import { testRoadmap as part_test_roadmap } from './test-roadmap';
 
@@ -76,6 +77,7 @@ export const catalog: Record<string, string> = {
   ...part_public_text,
   ...part_role_dash,
   ...part_role_dashboards,
+  ...part_seo,
   ...part_shared_ui,
   ...part_test_roadmap,
 };

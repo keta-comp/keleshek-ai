@@ -3,13 +3,57 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/images/logo.png" />
+    <link rel="apple-touch-icon" href="/images/logo.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Keleshek AI — Kelajagingizni AI bilan rejalashtiring</title>
     <meta name="description" content="Keleshek AI — sun'iy intellekt asosida ishlovchi ta'lim va karyera platformasi. Kasb tanlash, universitet topish, shaxsiy roadmap." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#7C5CFF" />
+
+    <!-- Sotsial tarmoq preview'lari: mutlaq manzil va rasm shart
+         (nisbiy yo'llarni Facebook/Telegram o'qimaydi). Sahifa ochilganda
+         `src/lib/seo.ts` bularni til va yo'lga moslab yangilaydi. -->
+    <link rel="canonical" href="https://keleshek-ai.uz/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Keleshek AI" />
+    <meta property="og:url" content="https://keleshek-ai.uz/" />
+    <meta property="og:locale" content="uz_UZ" />
     <meta property="og:title" content="Keleshek AI" />
     <meta property="og:description" content="Kelajagingizni AI yordamida rejalashtiring" />
-    <meta property="og:image" content="/images/logo.png" />
+    <meta property="og:image" content="https://keleshek-ai.uz/images/og.png" />
+    <meta property="og:image:width" content="1792" />
+    <meta property="og:image:height" content="1024" />
+    <meta property="og:image:alt" content="Keleshek AI — kelajagingizni AI bilan rejalashtiring" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Keleshek AI" />
+    <meta name="twitter:description" content="Kelajagingizni AI yordamida rejalashtiring" />
+    <meta name="twitter:image" content="https://keleshek-ai.uz/images/og.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://keleshek-ai.uz/#website",
+            "name": "Keleshek AI",
+            "url": "https://keleshek-ai.uz/",
+            "inLanguage": ["uz", "kaa", "ru", "en"],
+            "publisher": { "@id": "https://keleshek-ai.uz/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://keleshek-ai.uz/#organization",
+            "name": "Keleshek AI",
+            "url": "https://keleshek-ai.uz/",
+            "logo": "https://keleshek-ai.uz/images/logo.png",
+            "description": "Ta'lim va karyera platformasi: kasb testi, universitet va yo'nalishlar katalogi, shaxsiy yo'l xaritasi."
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet" />

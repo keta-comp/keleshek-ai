@@ -26,8 +26,12 @@ export const sharedUi: Record<string, string> = {
   // Jaǵday blokları (StateViews, ErrorBoundary)
   "Ma'lumotni yuklab bo'lmadi": 'Maǵlıwmattı júklep bolmadı',
   'Sahifani ochib bo\'lmadi': 'Betti ashıp bolmadı',
-  'Ilova bu joyda xatoga uchradi. Qayta urining; xato takrorlansa, brauzer konsolidagi yozuvni admin panel xodimiga ko\'rsating — ma\'lumotlaringiz o\'chmaydi.':
-    'Bul jerde ilova qátelikke jollandı. Qaytadan urınıń; qátelik qaytalanǵanda, brauzer konsolındaǵı jazbanı ádmin panel xızmetkerine kórsetiń — maǵlıwmatlarıńız óshpeydi.',
+  'Ilova bu joyda xatoga uchradi. Qayta urinib ko\'ring — ma\'lumotlaringiz o\'chmaydi.':
+    'Bul jerde ilova qátelikke jollandı. Qaytadan urınıp kóriń — maǵlıwmatlarıńız óshpeydi.',
+  'Xato haqida texnik maʼlumot': 'Qátelik haqqında texnik maǵlıwmat',
+  'Muammani yuborish': 'Qátelik xabarın iberiw',
+  'Xabar yuborildi. Rahmat!': 'Xabar iberildi. Rahmet!',
+  'Yuborib bo‘lmadi': 'Iberiw bolmadı',
 
   // Backend banneri (ConfigBanner)
   'Backend ulanmagan': 'Backend ulanbaǵan',

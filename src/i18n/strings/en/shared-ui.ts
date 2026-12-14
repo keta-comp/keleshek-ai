@@ -26,8 +26,12 @@ export const sharedUi: Record<string, string> = {
   // State blocks (StateViews, ErrorBoundary)
   "Ma'lumotni yuklab bo'lmadi": "Couldn't load the data",
   'Sahifani ochib bo\'lmadi': "Couldn't open this page",
-  'Ilova bu joyda xatoga uchradi. Qayta urining; xato takrorlansa, brauzer konsolidagi yozuvni admin panel xodimiga ko\'rsating — ma\'lumotlaringiz o\'chmaydi.':
-    "The app hit an error here. Try again; if it happens again, show the browser console entry to admin-panel staff — your data won't be deleted.",
+  'Ilova bu joyda xatoga uchradi. Qayta urinib ko\'ring — ma\'lumotlaringiz o\'chmaydi.':
+    "The app hit an error here. Try again — your data won't be deleted.",
+  'Xato haqida texnik maʼlumot': 'Technical details about the error',
+  'Muammani yuborish': 'Send the error report',
+  'Xabar yuborildi. Rahmat!': 'Report sent. Thank you!',
+  'Yuborib bo‘lmadi': 'Could not be sent',
 
   // Backend banner (ConfigBanner)
   'Backend ulanmagan': 'Backend not connected',

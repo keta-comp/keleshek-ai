@@ -26,8 +26,12 @@ export const sharedUi: Record<string, string> = {
   // Holat bloklari (StateViews, ErrorBoundary)
   "Ma'lumotni yuklab bo'lmadi": 'Не удалось загрузить данные',
   'Sahifani ochib bo\'lmadi': 'Не удалось открыть страницу',
-  'Ilova bu joyda xatoga uchradi. Qayta urining; xato takrorlansa, brauzer konsolidagi yozuvni admin panel xodimiga ko\'rsating — ma\'lumotlaringiz o\'chmaydi.':
-    'На этом месте в приложении произошла ошибка. Попробуйте ещё раз; если ошибка повторится, покажите запись из консоли браузера сотруднику админ-панели — ваши данные не удалятся.',
+  'Ilova bu joyda xatoga uchradi. Qayta urinib ko\'ring — ma\'lumotlaringiz o\'chmaydi.':
+    'На этом месте приложение столкнулось с ошибкой. Попробуйте ещё раз — ваши данные не удалятся.',
+  'Xato haqida texnik maʼlumot': 'Технические сведения об ошибке',
+  'Muammani yuborish': 'Отправить сообщение об ошибке',
+  'Xabar yuborildi. Rahmat!': 'Сообщение отправлено. Спасибо!',
+  'Yuborib bo‘lmadi': 'Не удалось отправить',
 
   // Backend banneri (ConfigBanner)
   'Backend ulanmagan': 'Бэкенд не подключён',

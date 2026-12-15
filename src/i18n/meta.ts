@@ -32,6 +32,7 @@ export function applyDocumentMeta(locale: Locale) {
   set('meta[name="description"]', translate(locale, DESCRIPTION));
   set('meta[property="og:title"]', translate(locale, OGTITLE));
   set('meta[property="og:description"]', translate(locale, OGDESCRIPTION));
+  set('meta[property="og:locale"]', LOCALE_META[locale].ogLocale);
 }
 
 export const META_SOURCES = [TITLE, DESCRIPTION, OGDESCRIPTION];

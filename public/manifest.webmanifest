@@ -1,7 +1,7 @@
 {
   "name": "Keleshek AI",
   "short_name": "Keleshek AI",
-  "description": "Kelajagingizni AI bilan rejalashtiring: kasb testi, universitetlar va yo'nalishlar katalogi, shaxsiy yo'l xaritasi.",
+  "description": "Keleshegińizdi AI menen islep shıǵıń: kásiyp testi, universitetler hám baǵdarlar katalogı, jeke jol kartası.",
   "id": "https://keleshek-ai.uz/",
   "start_url": "/",
   "scope": "/",
@@ -9,7 +9,7 @@
   "orientation": "portrait-primary",
   "background_color": "#ffffff",
   "theme_color": "#7C5CFF",
-  "lang": "uz",
+  "lang": "kaa",
   "dir": "auto",
   "icons": [
     {
@@ -23,6 +23,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/images/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

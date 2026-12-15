@@ -17,7 +17,8 @@ import { fileURLToPath } from 'node:url';
 import { catalog as enCatalog } from '../src/i18n/strings/en';
 import { catalog as kaaCatalog } from '../src/i18n/strings/kaa';
 import { catalog as ruCatalog } from '../src/i18n/strings/ru';
-import { lookup } from '../src/i18n/translate';
+import { DEFAULT_LOCALE, LOCALE_META } from '../src/i18n/locale';
+import { META_SOURCES } from '../src/i18n/meta';
 import { SITE_ORIGIN } from '../src/lib/seo';
 import { SEO_INDEXABLE, SEO_PRIVATE } from '../src/lib/pageSeo';
 
@@ -79,21 +80,35 @@ for (const path of Object.keys(SEO_PRIVATE)) {
 }
 
 /* --- 4. tarjimalar ---------------------------------------------------------- */
-const catalogs: Record<string, Record<string, string>> = { ru: ruCatalog, en: enCatalog, kaa: kaaCatalog };
+/* `lookup()` birinchi argument sifatida TIL KODINI oladi va yuklanmagan
+   katalogda asl matnni qaytaradi. Avval bu yerga katalog OBYEKTIBERILIB
+   KELGAN — tekshiruv har doim o'zbekcha qatorni olib, «tarjima bor» deb
+   o'tkazib yuborardi. Darvoza endi kalitni katalogdan bevosita qidiradi. */
+const canon = (t: string) => t.replace(/[\u02BB\u02BC\u2018\u2019`']/g, "'").replace(/\s+/g, ' ').trim();
+const catalogs: Record<string, Map<string, string>> = {
+  ru: new Map(Object.entries(ruCatalog).map(([k, v]) => [canon(k), v])),
+  en: new Map(Object.entries(enCatalog).map(([k, v]) => [canon(k), v])),
+  kaa: new Map(Object.entries(kaaCatalog).map(([k, v]) => [canon(k), v])),
+};
+const tr = (locale: string, key: string) => catalogs[locale]?.get(canon(key)) ?? '';
 const tooLong: string[] = [];
+const untranslated: string[] = [];
 for (const [path, entry] of Object.entries(SEO_INDEXABLE)) {
-  for (const [locale, catalog] of Object.entries(catalogs)) {
-    const title = String(lookup(catalog, entry.title) ?? '');
-    const description = String(lookup(catalog, entry.description) ?? '');
-    check(`${locale}: ${path} sarlavha`, Boolean(title));
-    check(`${locale}: ${path} tavsif`, Boolean(description));
+  for (const locale of Object.keys(catalogs)) {
+    const title = tr(locale, entry.title);
+    const description = tr(locale, entry.description);
+    check(`${locale}: ${path} sarlavha tarjimasi`, Boolean(title), entry.title);
+    check(`${locale}: ${path} tavsif tarjimasi`, Boolean(description), entry.description);
+    if (!title) untranslated.push(`${locale} ${path} sarlavha`);
+    if (!description) untranslated.push(`${locale} ${path} tavsif`);
     if (description && description.length > 220) tooLong.push(`${locale} ${path} (${description.length})`);
     if (title && title.length > 90) tooLong.push(`${locale} ${path} sarlavha (${title.length})`);
   }
 }
 check('SEO matnlari uzunligi (tavsif ≤220, sarlavha ≤90)', tooLong.length === 0, tooLong.join(', '));
+check('SEO matnlari 3 tilda ham tarjimlangan', untranslated.length === 0, untranslated.join(', '));
 for (const key of ['Bu sahifa topilmadi', "Yo'l xaritam", 'Sertifikat holati']) {
-  check(`kalit ${key} 4 tilda`, Object.values(catalogs).every(c => Boolean(lookup(c, key))));
+  check(`kalit ${key} 3 tilda`, Object.keys(catalogs).every(l => Boolean(tr(l, key))));
 }
 
 /* --- 5. index.html va statik fayllar --------------------------------------- */
@@ -105,6 +120,19 @@ check('index.html: absolyut og:image', Boolean(ogImage) && String(ogImage).start
 const ogRel = ogImage ? ogImage.slice(SITE_ORIGIN.length) : '';
 check('og:image fayli mavjud', Boolean(ogRel) && existsSync(join(ROOT, 'public', ogRel)), ogRel);
 check('index.html: twitter:card', /<meta name="twitter:card"/.test(html));
+/* Head tili — qidiruv natijasi shu tilcha chiqadi. Brauzer tili inglizcha
+   bo'lgan qidiruv roboti sahifani inglizchaga o'tkazmasin uchun
+   `detectLocale` `en`ni avtomatik olmaydi, `DEFAULT_LOCALE` esa `kaa`. */
+const htmlLang = html.match(/<html lang="([^"]+)"/)?.[1] ?? null;
+check('index.html: <html lang> birinchi kirish tili bilan bir xil', htmlLang === DEFAULT_LOCALE, `${htmlLang} ≠ ${DEFAULT_LOCALE}`);
+const headTitle = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
+const headDesc = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
+const headOgDesc = html.match(/<meta property="og:description" content="([^"]*)"/)?.[1] ?? '';
+const headOgLocale = html.match(/<meta property="og:locale" content="([^"]*)"/)?.[1] ?? '';
+check('index.html: <title> kaa katalogidagi bilan bir xil', headTitle === tr('kaa', META_SOURCES[0]), `${headTitle} ≠ ${tr('kaa', META_SOURCES[0])}`);
+check('index.html: description kaa katalogidagi bilan bir xil', headDesc === tr('kaa', META_SOURCES[1]), `${headDesc} ≠ ${tr('kaa', META_SOURCES[1])}`);
+check('index.html: og:description kaa katalogidagi bilan bir xil', headOgDesc === tr('kaa', META_SOURCES[2]), `${headOgDesc} ≠ ${tr('kaa', META_SOURCES[2])}`);
+check('index.html: og:locale qaraqalpoqcha', headOgLocale === LOCALE_META[DEFAULT_LOCALE].ogLocale, headOgLocale);
 const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]);
 let ldTypes: string[] = [];
 let ldBroken = false;
@@ -121,9 +149,11 @@ check('index.html: WebSite + Organization', ldTypes.includes('WebSite') && ldTyp
 const manifest = JSON.parse(read('public/manifest.webmanifest')) as {
   name?: string;
   start_url?: string;
+  lang?: string;
   icons?: { src?: string }[];
 };
 check('manifest: name/start_url/icons', Boolean(manifest.name) && manifest.start_url === '/' && (manifest.icons?.length ?? 0) > 0);
+check('manifest: lang birinchi kirish tili', manifest.lang === DEFAULT_LOCALE, String(manifest.lang));
 check(
   'manifest: ikon fayllari mavjud',
   (manifest.icons ?? []).every(i => i.src && existsSync(join(ROOT, 'public', i.src.replace(/^\//, '')))),

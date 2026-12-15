@@ -9,16 +9,23 @@ export interface LocaleMeta {
   htmlLang: string;
   /** Segmentli tugmadagi qisqa belgi (ISO kodi qisqa emas: kaa → QA). */
   badge: string;
+  /** `og:locale` — sotsial tarmoq preview tili. */
+  ogLocale: string;
 }
 
 export const LOCALE_META: Record<Locale, LocaleMeta> = {
-  uz: { endonym: "O'zbekcha", htmlLang: 'uz', badge: 'UZ' },
-  kaa: { endonym: 'Qaraqalpaqsha', htmlLang: 'kaa', badge: 'QA' },
-  ru: { endonym: 'Русский', htmlLang: 'ru', badge: 'RU' },
-  en: { endonym: 'English', htmlLang: 'en', badge: 'EN' },
+  uz: { endonym: "O'zbekcha", htmlLang: 'uz', badge: 'UZ', ogLocale: 'uz_UZ' },
+  kaa: { endonym: 'Qaraqalpaqsha', htmlLang: 'kaa', badge: 'QA', ogLocale: 'kaa_UZ' },
+  ru: { endonym: 'Русский', htmlLang: 'ru', badge: 'RU', ogLocale: 'ru_RU' },
+  en: { endonym: 'English', htmlLang: 'en', badge: 'EN', ogLocale: 'en_US' },
 };
 
-export const DEFAULT_LOCALE: Locale = 'uz';
+/**
+ * Birinchi kirishdagi til. Qoraqalpog'iston o'quvchilari uchun yasalganidan
+ * keyingi til tanlagich ochiq qolsa ham, platforma qaraqalpoqcha ochiladi —
+ * qidiruv tizimi sahifani shu tilda indekslaydi.
+ */
+export const DEFAULT_LOCALE: Locale = 'kaa';
 
 /** `?lang=`, `navigator.language` va saqlangan qiymatni bitta kodga keltiradi. */
 export function normalizeLocale(raw: string | null | undefined): Locale | null {
@@ -32,13 +39,20 @@ export function normalizeLocale(raw: string | null | undefined): Locale | null {
   return (LOCALES as readonly string[]).find(code => value.startsWith(code + '-')) as Locale | undefined ?? null;
 }
 
-/** Birinchi mos til: so'rov parametri → saqlangan → brauzer ro'yxati → standart. */
+/**
+ * Birinchi mos til: so'rov parametri → saqlangan → brauzer ro'yxati → standart.
+ * Brauzer ro'yxatidagi `en` ATAYLAB olingan til hisoblanmaydi: qidiruv
+ * tizimlarining boshli brauzeri `en-US` bildiradi, shuning uchun avtomatik
+ * inglizchaga o'tish sahifani qidiruv natijasida inglizcha qilib qo'yadi.
+ * Inglizcha — `?lang=en` yoki tanlagich orqali aniq tanlanganda beriladi.
+ */
 export function detectLocale(input: {
   stored?: string | null;
   query?: string | null;
   navigatorLanguages?: readonly string[];
 }): Locale {
-  const candidates = [input.query, input.stored, ...(input.navigatorLanguages ?? [])];
+  const browser = (input.navigatorLanguages ?? []).filter(l => normalizeLocale(l) !== 'en');
+  const candidates = [input.query, input.stored, ...browser];
   for (const candidate of candidates) {
     const found = normalizeLocale(candidate);
     if (found) return found;

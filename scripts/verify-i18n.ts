@@ -9,7 +9,7 @@ import path from 'node:path';
 import { catalog as enCatalog } from '../src/i18n/strings/en';
 import { catalog as kaaCatalog } from '../src/i18n/strings/kaa';
 import { catalog as ruCatalog } from '../src/i18n/strings/ru';
-import { detectLocale, normalizeLocale } from '../src/i18n/locale';
+import { DEFAULT_LOCALE, detectLocale, normalizeLocale } from '../src/i18n/locale';
 import { formatDate, formatMoney, formatNumber } from '../src/i18n/format';
 import { interpolate, lookup, registerCatalog, translate } from '../src/i18n/translate';
 
@@ -37,7 +37,12 @@ check('normalizeLocale bo‘sh qator', normalizeLocale(''), null);
 check('detectLocale: ?lang ustun', detectLocale({ stored: 'ru', query: 'en', navigatorLanguages: ['uz'] }), 'en');
 check('detectLocale: saqlangan keyingi', detectLocale({ stored: 'ru', navigatorLanguages: ['en'] }), 'ru');
 check('detectLocale: brauzer', detectLocale({ navigatorLanguages: ['de', 'ru'] }), 'ru');
-check('detectLocale: standart', detectLocale({ navigatorLanguages: ['de'] }), 'uz');
+check('detectLocale: standart', detectLocale({ navigatorLanguages: ['de'] }), DEFAULT_LOCALE);
+// Qidiruv robotlarining boshli brauzeri `en-US` bildiradi — sahifa
+// inglizchaga o'tmasligi kerak, aks holda qidiruv natijasi inglizcha chiqadi.
+check('detectLocale: brauzer en — avtomatik olinmaydi', detectLocale({ navigatorLanguages: ['en-US', 'en'] }), DEFAULT_LOCALE);
+check('detectLocale: aniq tanlangan en saqlanadi', detectLocale({ stored: 'en', navigatorLanguages: ['uz'] }), 'en');
+check('detectLocale: ?lang=en ishlaydi', detectLocale({ query: 'en', navigatorLanguages: ['ru'] }), 'en');
 
 // --- katalog va fallback -----------------------------------------------------
 check('tarjima bor', lookup('en', 'Narxlar'), 'Pricing');

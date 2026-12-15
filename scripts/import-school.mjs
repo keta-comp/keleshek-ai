@@ -1,9 +1,11 @@
 /**
- * Maktab ro'yxatini (9-maktab, Kegeyli) platformaga talaba sifatida kiritadi.
+ * Maktab ro'yxatini (9-maktab, 55-maktab — Kegeyli) platformaga talaba sifatida kiritadi.
  *
  *   node scripts/import-school.mjs                     # faqat reja, bazaga tegmaydi
  *   node scripts/import-school.mjs --limit 2 --apply   # sinov: 2 ta akkaunt
  *   node scripts/import-school.mjs --apply             # to'liq ro'yxat
+ *   node scripts/import-school.mjs --in local-stack/tmp-55maktab.json \
+ *        --batch maktab55-2026-12 --school 55-maktab --apply
  *
  * Kirish fayli: `scripts/extract-school.py` chiqargan JSON — unda FAQAT sinf,
  * familiya va ism bor. MILLATI, tug'ilgan sana, JSHSHR va passport ma'lumoti
@@ -12,8 +14,10 @@
  * Qoidalar (ega so'rovi bo'yicha):
  *   • 5-sinfdan yuqorisi olinadi (`--min-grade`);
  *   • ro'yxatda familiya+ism, ota nomi olinmaydi;
- *   • platformada avval shu odam bor bo'lsa — IKKINCHI akkaunt OCHILMAYDI
+ *   • platformaga o'zi ro'yxatdan o'tgan bo'lsa — IKKINCHI akkaunt OCHILMAYDI
  *     (ism-familiya tokenlari kirill→lotin + noaniq moslik orqali solishtiriladi);
+ *     boshqa maktab/guruh IMPORTIDagi bir xil nom esa boshqa bola — hisobotga
+ *     yoziladi, akkaunt ochiladi;
  *   • loginlar bir xil shablon emas: 8 xil kombinatsiya (ismfamiliya12,
  *     familiya.ism, familiya.ism123, ism_familiya, …) — urug' nomdan
  *     deterministik tanlanadi, shuning uchun qayta ish bir xil pochtalarni beradi;
@@ -189,21 +193,24 @@ try {
   // O'qish so'rovi — dry-run'da ham bajariladi, aks holda «avval bor» ro'yxati
   // bo'sh chiqib, reja noto'g'ri ko'rsatiladi.
   const acc = prodSql(`select lower(u.email) as e, (p.import_batch = ${q(BATCH)}) as shu,
+     coalesce(p.import_batch,'') as partiya,
      coalesce(nullif(p.full_name,''), u.raw_user_meta_data->>'full_name','') as f
   from auth.users u left join public.profiles p on p.id = u.id where u.email is not null`);
   for (const row of acc) {
     const e = String(row.e || '');
     const local = e.split('@')[0];
     if (row.shu) { ours.add(e); continue; }  // partiyamizniki: login «band» emas, qayta ishlatiladi
-    if (!e.endsWith(`@${DOMAIN.toLowerCase()}`)) continue;
-    used.add(local);
+    if (e.endsWith(`@${DOMAIN.toLowerCase()}`)) used.add(local);
     const toks = String(row.f || '').split(/[\s'’\-]+/u).map(norm).filter(t => t.length > 2);
-    if (toks.length >= 2) existing.push({ email: e, f: row.f, toks, shu: !!row.shu });
+    // Nom solishtiruvi domenidan qat'i nazar barcha akkauntlar bilan bo'ladi —
+    // o'quvchi boshqa pochta bilan ham ro'yxatdan o'tgan bo'lishi mumkin.
+    if (toks.length >= 2) existing.push({ email: e, f: row.f, toks, partiya: String(row.partiya || '') });
   }
   console.log(`\nPROD: ${acc.length} akkaunt, shundan ${ours.size} tasi "${BATCH}" partiyasi, ${used.size} ta "${DOMAIN}" login.`);
 
   const people = [];
   const bor = [];
+  const kesha = [];
   const taxmin = [];
   const seenLocal = new Map();
   for (const r of source) {
@@ -221,9 +228,11 @@ try {
       const gNear = near(gt, t0) || near(gt, t1);
       if ((sOk && gNear) || (gOk && sNear)) shubha = a;
     }
-    // Boshqa partiyaga tegishli akkaunt — takror, yangi ochilmaydi. Bizning
-    // partiyaning o'zi (sinov ishi) — qayta ishlatiladi, paroli yangilanadi.
-    if (aniq && !aniq.shu) { bor.push({ raw: r, email: aniq.email, nom: aniq.f }); continue; }
+    // Platformaga O'ZI ro'yxatdan o'tgan (partiya belgisi yo'q) — takror,
+    // yangi akkaunt ochilmaydi. Boshqa maktab/guruh partiyasidagi bir xil nom
+    // esa BOSHQA bola: akkaunt ochiladi, holat hisobotga chiqadi.
+    if (aniq && !aniq.partiya) { bor.push({ raw: r, email: aniq.email, nom: aniq.f }); continue; }
+    if (aniq) kesha.push({ raw: r, email: aniq.email, nom: aniq.f, partiya: aniq.partiya });
     const name = `${title(r.surname)} ${title(r.given)}`.trim();
     const seed = fnv(`${r.grade}|${latin(r.surname)}|${latin(r.given)}`);
     let local = makeLogin(r.given, r.surname, used, seed);
@@ -247,7 +256,7 @@ try {
     '',
     `Fayl: ${path.basename(INPUT)} · 5-sinfdan yuqori: ${source.length} ·` +
       ` yangi akkaunt: ${people.length - qaytaIshlatish} · shu partiyada qayta ishlatiladi: ${qaytaIshlatish} ·` +
-      ` avval bor (o'tkazib yuborildi): ${bor.length} · 5-sinfdan past: ${skippedLow}`,
+      ` avval bor (o'tkazib yuborildi): ${bor.length} · boshqa partiya bilan nom to\'qnashuvi: ${kesha.length} · 5-sinfdan past: ${skippedLow}`,
     `Sinflar: ${Object.entries(byGrade).sort((a, b) => a[0] - b[0]).map(([g, n]) => `${g}-sinf=${n}`).join(' ')}`,
     `Maktab: ${SCHOOL} · Hudud: ${REGION} · Rol: student · Onboarding: tugatilgan deb belgilanadi`,
     '',
@@ -262,6 +271,15 @@ try {
     '| Sinf | Ro\'yxat | Platformadagi akkaunt | Ism (akkauntda) |',
     '|---|---|---|---|',
     ...(bor.length ? bor.map(b => `| ${b.raw.grade} | ${b.raw.raw} | ${b.email} | ${b.nom} |`) : ['| — | bunday o\'quvchi topilmadi | — | — |']),
+    '',
+    '## Boshqa partiya bilan bir xil nom (akkaunt OCHILADI)',
+    '',
+    'Bu akkauntlar boshqa maktab/guruh importidan — nom bir xil, lekin boshqa bola.',
+    '',
+    '| Sinf | Ro\'yxat | Platformadagi nom | To\'qnashgan akkaunt | Partiya |',
+    '|---|---|---|---|---|',
+    ...(kesha.length ? kesha.map(k => `| ${k.raw.grade} | ${k.raw.raw} | ${k.nom} | ${k.email} | ${k.partiya} |`)
+      : ['| — | bunday holat yo\'q | — | — | — |']),
     '',
     '## Taxminiy moslik (akkaunt OCHILADI, lekin tekshirish kerak)',
     '',
@@ -280,7 +298,7 @@ try {
   ];
   writeFileSync(REPORT, lines.join('\n'));
 
-  console.log(`\nRo'yxat: ${source.length} o'quvchi (5+ sinf) → ${people.length} ta akkaunt, ${bor.length} tasi avval bor, ${taxmin.length} tasi shubhali.`);
+  console.log(`\nRo'yxat: ${source.length} o'quvchi (5+ sinf) → ${people.length} ta akkaunt, ${bor.length} tasi avval bor, ${kesha.length} tasi boshqa partiya bilan bir xil nom, ${taxmin.length} tasi shubhali.`);
   console.log(`Sinflar: ${Object.entries(byGrade).sort((a, b) => a[0] - b[0]).map(([g, n]) => `${g}=${n}`).join(' ')}`);
   console.log(`Maktab: ${SCHOOL} · Hudud: ${REGION} · Domen: ${DOMAIN} · Partiya: ${BATCH}`);
   console.log('Namuna:');

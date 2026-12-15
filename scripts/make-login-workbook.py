@@ -5,6 +5,7 @@ Guruh/maktab importi loginlarini Excel daftariga aylantiradi.
 
     python scripts/make-login-workbook.py [loginler.csv] [chiqish.xlsx]
     python scripts/make-login-workbook.py --school        # 9-maktab daftaridan
+    python scripts/make-login-workbook.py --school --maktab 55-maktab
 
 Varqa 1 «Loginlar» — import qilingan o'quvchilar: Ism, Familiya, Ota nomi,
 To'liq F.I.Sh., Guruh, Email, Parol. Varqa 2 «Avval ro'yxatdan o'tganlar» —
@@ -21,13 +22,18 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 from openpyxl.utils import get_column_letter
 
-_pos = [a for a in sys.argv[1:] if not a.startswith("--")]
 SCHOOL = "--school" in sys.argv
+A = sys.argv[1:]
+MAKTAB = A[A.index("--maktab") + 1] if "--maktab" in A else "9-maktab"
+_pos = [a for i, a in enumerate(A) if not a.startswith("--") and A[i - 1] != "--maktab"]
+# CSV nomi maktab nomini saqlaydi (`55-maktab-loginler.csv`), xlsx nomi qisqa.
+CSVSLUG = re.sub(r"\s+", "-", MAKTAB.strip().lower())
+SLUG = re.sub(r"[^0-9a-z]+", "", MAKTAB.lower()) or "maktab"
 CSV = (_pos[0] if _pos else
-       r"C:/Users/KETA-COMP/Desktop/Dizim/9-maktab-loginler.csv" if SCHOOL else
+       f"C:/Users/KETA-COMP/Desktop/Dizim/{CSVSLUG}-loginler.csv" if SCHOOL else
        r"C:/Users/KETA-COMP/Desktop/Dizim/loginler.csv")
 OUT = (_pos[1] if len(_pos) > 1 else
-       r"C:/Users/KETA-COMP/Desktop/KELESHEK_9maktab_loginlar.xlsx" if SCHOOL else
+       f"C:/Users/KETA-COMP/Desktop/KELESHEK_{SLUG}_loginlar.xlsx" if SCHOOL else
        r"C:/Users/KETA-COMP/Desktop/KELESHEK_oquvchilar_loginlar.xlsx")
 SHEET2 = "--no-sheet2" not in sys.argv and not SCHOOL
 
@@ -98,7 +104,7 @@ for row in data:
     if SCHOOL:
         klass = row["guruh nomi"].split(",")[-1].strip()
         ws.append([n, ism, familiya, row["F.I.Sh."].strip(), f'{row["guruh"]}-sinf', klass,
-                   "9-maktab", row["pochta"], row["parol"]])
+                   MAKTAB, row["pochta"], row["parol"]])
     else:
         ws.append([n, ism, familiya, ota, row["F.I.Sh."].strip(), row["guruh"],
                    row["guruh nomi"], row["pochta"], row["parol"]])
@@ -113,8 +119,9 @@ for r in range(2, n + 2):
 # guruhlar bo'yicha yakuniy qator
 if SCHOOL:
     sinflar = ", ".join(f'{s}-sinf' for s in sorted({int(r["guruh"]) for r in data}))
+    PARTIYA = "maktab%s-2026-12" % re.sub(r"\D", "", MAKTAB)
     last = ws.cell(row=n + 3, column=1, value=f"Jami: {n} o'quvchi, sinflar: {sinflar}. "
-                "Maktab: 9-maktab (Kegeyli) · Partiya: maktab9-2026-12 · Admin panelida import belgisi bilan ko'rinadi. "
+                f"Maktab: {MAKTAB} (Kegeyli) · Partiya: {PARTIYA} · Admin panelida import belgisi bilan ko'rinadi. "
                 "Kasbiy test natijalari yozilmagan — o'quvchi sinfda o'zi topshiradi.")
 else:
     last = ws.cell(row=n + 3, column=1, value=f"Jami: {n} o'quvchi, {len({r['guruh'] for r in data})} guruh. "

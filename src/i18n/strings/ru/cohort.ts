@@ -6,6 +6,7 @@
 export const cohort: Record<string, string> = {
   "Faqat guruh importi": "Только групповой импорт",
   "guruh importi": "групповой импорт",
+  "maktab importi": "школьный импорт",
   "Email manzil formati noto'g'ri": "Неверный формат адреса электронной почты",
   "Email manzilingiz yangilandi.": "Адрес электронной почты обновлён.",
   "Yangi manzilga tasdiq xati yuborildi — havolani bosing.": "На новый адрес отправлено письмо с подтверждением — перейдите по ссылке.",

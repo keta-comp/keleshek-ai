@@ -1,13 +1,17 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-9-maktab (Kegeyli) ro'yxatidan FAQAT sinf, familiya va ismni oladi.
+Maktab ro'yxatidan (9-maktab, 55-maktab — Kegeyli) FAQAT sinf, familiya va
+ismni oladi.
 
     python scripts/extract-school.py [fayl.xlsx] [chiqish.json]
 
 MILLATI, ТЎҒИЛГАН ЙИЛИ/ОЙИ/КУНИ, ЖШШИР ва паспорт серияси/рақами —
 o'qilmaydi, hech qaysi faylga yozilmaydi (platforma uchun kerak emas va
 bolalarning shaxsiy ma'lumoti). Отасининг исми (shart emas) ham olinmaydi.
+
+Ma'lumot boshlanadigan qator fayldan faylga farq qiladi, shuning uchun
+«сифллар» ustunida raqam ko'ringan birinchi qatordan boshlab o'qiladi.
 """
 import glob
 import json
@@ -29,7 +33,7 @@ KEEP = (2, 3, 4)
 seen = set()
 data = []
 bad = []
-for r in rows[5:]:
+for r in rows:
     cells = [r[i] if i < len(r) else None for i in KEEP]
     klass = str(cells[1] or "").strip()
     fish = " ".join(str(cells[2] or "").split())
@@ -37,8 +41,11 @@ for r in rows[5:]:
         continue
     m = re.match(r"(\d+)", klass)
     if not m:
-        bad.append(("sinf", klass, fish))
-        continue
+        # Maktab ustuni to'ldirilgan, lekin sinf raqami yo'q — bu ma'lumot
+        # qatori, uni yashirmaymiz.
+        if re.search(r"\d+\s*[-\s]?(макт|мактаб|maktab)", str(cells[0] or ""), re.I):
+            bad.append(("sinf o'qilmadi", klass, fish))
+        continue  # sarlavha/qo'shimcha qator
     grade = int(m.group(1))
     if not 1 <= grade <= 11:
         bad.append(("sinf raqami", klass, fish))

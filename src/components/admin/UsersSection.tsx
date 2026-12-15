@@ -174,6 +174,7 @@ export function UsersSection({ access, mode }: { access: AdminAccess; mode: 'stu
                     holat: r.is_active ? 'faol' : 'bloklangan',
                     import: r.import_batch ?? '',
                     guruh: r.cohort_group ?? '',
+                    maktab: r.school ?? '',
                     qoshilgan: r.created_at,
                   }))
                 )
@@ -224,9 +225,14 @@ export function UsersSection({ access, mode }: { access: AdminAccess; mode: 'stu
                         <span>{r.email ?? t('email yashirin')}</span>
                         {r.import_batch && (
                           <Badge tone="info">
-                            {r.import_batch.startsWith('birlashtirilgan') ? t('roʻyxat bilan birlashtirilgan') : t('guruh importi')}
+                            {r.import_batch.startsWith('birlashtirilgan')
+                              ? t('roʻyxat bilan birlashtirilgan')
+                              : r.import_batch.startsWith('maktab')
+                                ? t('maktab importi')
+                                : t('guruh importi')}
                           </Badge>
                         )}
+                        {r.school && <Badge tone="neutral">{r.school}</Badge>}
                         {r.cohort_group && <Badge tone="neutral">{t('guruh')} {r.cohort_group}</Badge>}
                       </div>
                     </div>

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Search, TrendingUp, Wallet } from 'lucide-react';
 import { useCareerCatalog } from '../hooks/useCareerCatalog';
-import { salaryRangeLabel } from '../lib/utils';
+import { demandText, salaryRangeLabel } from '../lib/utils';
 import { useT } from '../i18n/hooks';
 import { LoadingState } from '../components/shared/StateViews';
 
@@ -84,12 +84,21 @@ export default function Careers() {
             className="clay group flex flex-col overflow-hidden rounded-4xl border border-keleshek-border bg-white"
           >
             <div className="relative h-36 overflow-hidden">
-              <img
-                src={career.image}
-                alt={t(career.title)}
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              {career.image ? (
+                <img
+                  src={career.image}
+                  alt={t(career.title)}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              ) : (
+                <span
+                  aria-hidden
+                  className="flex h-full w-full items-center justify-center bg-gradient-to-br from-keleshek-purple-glow to-white text-5xl"
+                >
+                  {career.icon}
+                </span>
+              )}
               <span className="absolute left-3 top-3 rounded-full border border-keleshek-border bg-white px-2.5 py-1 text-xs font-semibold text-keleshek-purple-dark">
                 {t(career.category)}
               </span>
@@ -112,7 +121,7 @@ export default function Careers() {
                 </span>
                 <span className="flex items-center gap-1.5 capitalize">
                   <TrendingUp size={13} className="text-emerald-600" />
-                  {t('Talab: {demand}', { demand: t(career.demand) })}
+                  {t('Talab: {demand}', { demand: demandText(career.demand) })}
                 </span>
               </div>
             </div>

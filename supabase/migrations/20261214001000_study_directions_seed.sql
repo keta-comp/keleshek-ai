@@ -14,11 +14,11 @@ BEGIN;
 INSERT INTO public.study_directions
   (code, name, group_name, degree_level, fan1, fan2, fan_note, source_row, source_url, source_year, verification_status) VALUES
   ('60610400', 'Dasturiy injiniring', null, 'bakalavr', 'Matematika', 'Fizika', null, 105, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
-  ('60610500', 'Sun''iy intellekt', null, 'bakalavr', 'Matematika', 'Fizika', 'PDF matnida apostrofsiz «Suniy intellekt».', 106, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
+  ('60610500', 'Sun''iy intellekt', null, 'bakalavr', 'Matematika', 'Fizika', null, 106, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
   ('60610200', 'Axborot xavfsizligi', null, 'bakalavr', 'Matematika', 'Fizika', null, 103, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
   ('60611200', 'Kiberxavfsizlik injiniringi', null, 'bakalavr', 'Matematika', 'Fizika', null, 113, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
   ('60610300', 'Kompyuter injiniringi', null, 'bakalavr', 'Matematika', 'Fizika', null, 104, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
-  ('60610100', 'Axborot tizimlari va texnologiyalari', null, 'bakalavr', 'Matematika', 'Fizika', 'PDF matnida «texnologiyari» — chop etish xatosi.', 102, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
+  ('60610100', 'Axborot tizimlari va texnologiyalari', null, 'bakalavr', 'Matematika', 'Fizika', null, 102, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
   ('60611100', 'Infokommunikatsiya injiniringi', null, 'bakalavr', 'Matematika', 'Fizika', null, 112, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
   ('60540200', 'Amaliy matematika', null, 'bakalavr', 'Matematika', 'Fizika', null, 101, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
   ('60530600', 'Mexanika va matematik modellashtirish', null, 'bakalavr', 'Matematika', 'Fizika', null, 97, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
@@ -87,7 +87,7 @@ INSERT INTO public.study_directions
   ('60210500', 'Rangtasvir', null, 'bakalavr', 'Kasbiy (ijodiy imtihon)', 'Kasbiy (ijodiy imtihon)', null, 203, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
   ('60210700', 'Haykaltaroshlik', null, 'bakalavr', 'Kasbiy (ijodiy imtihon)', 'Kasbiy (ijodiy imtihon)', null, 205, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
   ('60211000', 'San''atshunoslik', null, 'bakalavr', 'Kasbiy (ijodiy imtihon)', 'Kasbiy (ijodiy imtihon)', null, 208, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
-  ('60320100', 'Jurnalistika', null, 'bakalavr', 'Kasbiy (ijodiy imtihon)', 'Chet tili', 'Katalogdagi 11 kasb ichida jurnalistika alohida kasb sifatida yo''q — media sohasi uchun qator.', 69, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
+  ('60320100', 'Jurnalistika', null, 'bakalavr', 'Kasbiy (ijodiy imtihon)', 'Chet tili', 'Katalogda «Jurnalist» kasbi bor — bu yo''nalish uni ham qamrab oladi.', 69, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
   ('60320200', 'Axborot xizmati va jamoatchilik bilan aloqalar', null, 'bakalavr', 'Kasbiy (ijodiy imtihon)', 'Chet tili', null, 70, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
   ('60910200', 'Davolash ishi', null, 'bakalavr', 'Biologiya', 'Kimyo', null, 182, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
   ('60910300', 'Pediatriya ishi', null, 'bakalavr', 'Biologiya', 'Kimyo', null, 183, 'https://api-portal.gov.uz/uploads/e0bc5dc4-acc1-10c8-761c-7d2958bd8fba_media_.pdf', '2025', 'verified'),
@@ -193,12 +193,12 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 16, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60610200'
- WHERE c.slug = ANY(ARRAY['dasturchi']::text[])
+ WHERE c.slug = ANY(ARRAY['dasturchi', 'kiberxavfsizlik']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 16, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60611200'
- WHERE c.slug = ANY(ARRAY['dasturchi']::text[])
+ WHERE c.slug = ANY(ARRAY['dasturchi', 'kiberxavfsizlik']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 14, '2025 fanlar majmuasi'
@@ -238,12 +238,12 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 18, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60710400'
- WHERE c.slug = ANY(ARRAY['muhandis']::text[])
+ WHERE c.slug = ANY(ARRAY['muhandis', 'energetik']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 18, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60710500'
- WHERE c.slug = ANY(ARRAY['muhandis']::text[])
+ WHERE c.slug = ANY(ARRAY['muhandis', 'energetik']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 16, '2025 fanlar majmuasi'
@@ -298,7 +298,7 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 8, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60710600'
- WHERE c.slug = ANY(ARRAY['muhandis']::text[])
+ WHERE c.slug = ANY(ARRAY['muhandis', 'energetik']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 6, '2025 fanlar majmuasi'
@@ -343,17 +343,17 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 8, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60720800'
- WHERE c.slug = ANY(ARRAY['muhandis']::text[])
+ WHERE c.slug = ANY(ARRAY['muhandis', 'konchi']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 8, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60721100'
- WHERE c.slug = ANY(ARRAY['muhandis']::text[])
+ WHERE c.slug = ANY(ARRAY['muhandis', 'konchi']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 6, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60720600'
- WHERE c.slug = ANY(ARRAY['muhandis']::text[])
+ WHERE c.slug = ANY(ARRAY['muhandis', 'konchi']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 5, '2025 fanlar majmuasi'
@@ -478,7 +478,7 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 5, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '61040200'
- WHERE c.slug = ANY(ARRAY['muhandis', 'tadbirkor']::text[])
+ WHERE c.slug = ANY(ARRAY['muhandis', 'tadbirkor', 'logist']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 4, '2025 fanlar majmuasi'
@@ -553,12 +553,12 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 5, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60320100'
- WHERE c.slug = ANY(ARRAY['dizayner', 'tadbirkor']::text[])
+ WHERE c.slug = ANY(ARRAY['dizayner', 'tadbirkor', 'jurnalist']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 6, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60320200'
- WHERE c.slug = ANY(ARRAY['tadbirkor', 'dizayner']::text[])
+ WHERE c.slug = ANY(ARRAY['tadbirkor', 'dizayner', 'jurnalist']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 20, '2025 fanlar majmuasi'
@@ -573,12 +573,12 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 16, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60910100'
- WHERE c.slug = ANY(ARRAY['shifokor']::text[])
+ WHERE c.slug = ANY(ARRAY['shifokor', 'stomatolog']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 14, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60910600'
- WHERE c.slug = ANY(ARRAY['shifokor']::text[])
+ WHERE c.slug = ANY(ARRAY['shifokor', 'hamshira']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 12, '2025 fanlar majmuasi'
@@ -588,12 +588,12 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 10, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60910800'
- WHERE c.slug = ANY(ARRAY['shifokor']::text[])
+ WHERE c.slug = ANY(ARRAY['shifokor', 'farmatsevt']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 8, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60910900'
- WHERE c.slug = ANY(ARRAY['shifokor']::text[])
+ WHERE c.slug = ANY(ARRAY['shifokor', 'farmatsevt']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 8, '2025 fanlar majmuasi'
@@ -678,7 +678,7 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 8, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60811200'
- WHERE c.slug = ANY(ARRAY['agronoom', 'muhandis']::text[])
+ WHERE c.slug = ANY(ARRAY['agronoom', 'muhandis', 'meliorator']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 6, '2025 fanlar majmuasi'
@@ -693,7 +693,7 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 5, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60811500'
- WHERE c.slug = ANY(ARRAY['agronoom', 'muhandis']::text[])
+ WHERE c.slug = ANY(ARRAY['agronoom', 'muhandis', 'meliorator']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 6, '2025 fanlar majmuasi'
@@ -703,22 +703,22 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 10, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60840100'
- WHERE c.slug = ANY(ARRAY['agronoom']::text[])
+ WHERE c.slug = ANY(ARRAY['agronoom', 'veterinar']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 6, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60840200'
- WHERE c.slug = ANY(ARRAY['agronoom']::text[])
+ WHERE c.slug = ANY(ARRAY['agronoom', 'veterinar']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 6, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60840300'
- WHERE c.slug = ANY(ARRAY['agronoom']::text[])
+ WHERE c.slug = ANY(ARRAY['agronoom', 'veterinar']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 6, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60520200'
- WHERE c.slug = ANY(ARRAY['agronoom', 'muhandis']::text[])
+ WHERE c.slug = ANY(ARRAY['agronoom', 'muhandis', 'ekolog']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 6, '2025 fanlar majmuasi'
@@ -753,7 +753,7 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 14, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60110200'
- WHERE c.slug = ANY(ARRAY['o-qituvchi']::text[])
+ WHERE c.slug = ANY(ARRAY['o-qituvchi', 'maktabgacha-tarbiyachi']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 14, '2025 fanlar majmuasi'
@@ -783,7 +783,7 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 10, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60230200'
- WHERE c.slug = ANY(ARRAY['o-qituvchi']::text[])
+ WHERE c.slug = ANY(ARRAY['o-qituvchi', 'tarjimon']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 8, '2025 fanlar majmuasi'
@@ -793,7 +793,7 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 6, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60111200'
- WHERE c.slug = ANY(ARRAY['o-qituvchi']::text[])
+ WHERE c.slug = ANY(ARRAY['o-qituvchi', 'murabbiy']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 6, '2025 fanlar majmuasi'
@@ -813,7 +813,7 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 10, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60110300'
- WHERE c.slug = ANY(ARRAY['psixolog', 'o-qituvchi']::text[])
+ WHERE c.slug = ANY(ARRAY['psixolog', 'o-qituvchi', 'logoped']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 6, '2025 fanlar majmuasi'
@@ -833,22 +833,22 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 16, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60410500'
- WHERE c.slug = ANY(ARRAY['iqtisodchi']::text[])
+ WHERE c.slug = ANY(ARRAY['iqtisodchi', 'moliyachi']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 14, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60410200'
- WHERE c.slug = ANY(ARRAY['iqtisodchi']::text[])
+ WHERE c.slug = ANY(ARRAY['iqtisodchi', 'buxgalter']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 12, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60410600'
- WHERE c.slug = ANY(ARRAY['iqtisodchi']::text[])
+ WHERE c.slug = ANY(ARRAY['iqtisodchi', 'moliyachi']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 10, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60410300'
- WHERE c.slug = ANY(ARRAY['iqtisodchi']::text[])
+ WHERE c.slug = ANY(ARRAY['iqtisodchi', 'buxgalter', 'moliyachi']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 10, '2025 fanlar majmuasi'
@@ -883,7 +883,7 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 14, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60411200'
- WHERE c.slug = ANY(ARRAY['tadbirkor']::text[])
+ WHERE c.slug = ANY(ARRAY['tadbirkor', 'marketolog']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 10, '2025 fanlar majmuasi'
@@ -893,17 +893,17 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 12, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '61010400'
- WHERE c.slug = ANY(ARRAY['tadbirkor', 'muhandis']::text[])
+ WHERE c.slug = ANY(ARRAY['tadbirkor', 'muhandis', 'logist']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 10, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '61010100'
- WHERE c.slug = ANY(ARRAY['tadbirkor']::text[])
+ WHERE c.slug = ANY(ARRAY['tadbirkor', 'sayyohlik-mutaxassisi']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 8, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '60411300'
- WHERE c.slug = ANY(ARRAY['tadbirkor']::text[])
+ WHERE c.slug = ANY(ARRAY['tadbirkor', 'marketolog']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 10, '2025 fanlar majmuasi'
@@ -918,7 +918,7 @@ ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 3, '2025 fanlar majmuasi'
   FROM public.careers c JOIN public.study_directions sd ON sd.code = '61010200'
- WHERE c.slug = ANY(ARRAY['tadbirkor']::text[])
+ WHERE c.slug = ANY(ARRAY['tadbirkor', 'murabbiy']::text[])
 ON CONFLICT (career_id, direction_id) DO UPDATE SET priority = EXCLUDED.priority;
 INSERT INTO public.career_directions (career_id, direction_id, priority, note)
 SELECT c.id, sd.id, 20, '2025 fanlar majmuasi'

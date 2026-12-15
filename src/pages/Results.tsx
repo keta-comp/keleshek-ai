@@ -35,7 +35,7 @@ import {
   useMentorDirectory,
 } from '../stores/mentorDirectoryStore';
 import { requestAi } from '../lib/ai';
-import { studyYearsLabel } from '../lib/utils';
+import { demandText, studyYearsLabel } from '../lib/utils';
 import { buildContext } from '../lib/aiPayload';
 import { ROUTES } from '../config/routes';
 import { useAuthStore } from '../stores/authStore';
@@ -357,7 +357,7 @@ export default function Results() {
                   {t("{years} o'qish", { years: studyYearsLabel(topCareer.career.studyYears) })}
                 </span>
                 <span className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">
-                  {t('Talab: {demand}', { demand: t(topCareer.career.demand) })}
+                  {t('Talab: {demand}', { demand: demandText(topCareer.career.demand) })}
                 </span>
                 {scoring && (
                   <span className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5">{scoring.riasecCode.join('')}</span>

@@ -6,7 +6,7 @@
  *   domains — 6 ta shaxs omiliga ball qo'shadi (yoki ayiradi);
  *   careers — konkret kasblarga qo'shimcha ball.
  * Kasblarning RIASEC affiniteti CAREER_DOMAIN_AFFINITY orqali hisoblanadi,
- * shuning uchun har savolga 11 ta kasb uchun alohida ball yozish shart emas.
+ * shuning uchun har savolga har bir kasb uchun alohida ball yozish shart emas.
  *
  * Bu fayl yagona manba: supabase/seed.sql generatori shu bankni o'qiydi.
  */
@@ -24,7 +24,26 @@ export type CareerSlug =
   | 'dizayner'
   | 'psixolog'
   | 'tadbirkor'
-  | 'agronoom';
+  | 'agronoom'
+  | 'hamshira'
+  | 'stomatolog'
+  | 'farmatsevt'
+  | 'maktabgacha-tarbiyachi'
+  | 'logoped'
+  | 'murabbiy'
+  | 'jurnalist'
+  | 'tarjimon'
+  | 'buxgalter'
+  | 'moliyachi'
+  | 'marketolog'
+  | 'logist'
+  | 'sayyohlik-mutaxassisi'
+  | 'energetik'
+  | 'konchi'
+  | 'veterinar'
+  | 'meliorator'
+  | 'ekolog'
+  | 'kiberxavfsizlik';
 
 export const ENGINE_VERSION = '2026.2';
 
@@ -100,6 +119,25 @@ export const CAREER_DOMAIN_AFFINITY: Record<CareerSlug, Partial<Record<DomainCod
   psixolog: { S: 1.0, I: 0.6, A: 0.25 },
   tadbirkor: { E: 1.0, A: 0.6, R: 0.25 },
   agronoom: { R: 1.0, S: 0.6, I: 0.25 },
+  hamshira: { S: 1.0, R: 0.6, I: 0.25 },
+  stomatolog: { R: 1.0, I: 0.6, S: 0.25 },
+  farmatsevt: { I: 1.0, C: 0.6, S: 0.25 },
+  'maktabgacha-tarbiyachi': { S: 1.0, A: 0.6, E: 0.25 },
+  logoped: { S: 1.0, I: 0.6, A: 0.25 },
+  murabbiy: { R: 1.0, S: 0.6, E: 0.25 },
+  jurnalist: { A: 1.0, E: 0.6, I: 0.25 },
+  tarjimon: { A: 1.0, I: 0.6, S: 0.25 },
+  buxgalter: { C: 1.0, I: 0.6, E: 0.25 },
+  moliyachi: { C: 1.0, E: 0.6, I: 0.25 },
+  marketolog: { E: 1.0, A: 0.6, S: 0.25 },
+  logist: { C: 1.0, E: 0.6, R: 0.25 },
+  'sayyohlik-mutaxassisi': { E: 1.0, S: 0.6, C: 0.25 },
+  energetik: { R: 1.0, I: 0.6, C: 0.25 },
+  konchi: { R: 1.0, C: 0.6, I: 0.25 },
+  veterinar: { R: 1.0, I: 0.6, S: 0.25 },
+  meliorator: { I: 1.0, R: 0.6, C: 0.25 },
+  ekolog: { I: 1.0, S: 0.6, R: 0.25 },
+  kiberxavfsizlik: { I: 1.0, C: 0.6, R: 0.25 },
 };
 
 export const CAREER_NAMES: Record<CareerSlug, string> = {
@@ -114,6 +152,25 @@ export const CAREER_NAMES: Record<CareerSlug, string> = {
   psixolog: 'Psixolog',
   tadbirkor: 'Tadbirkor',
   agronoom: 'Agronoom',
+  hamshira: 'Oliy hamshira',
+  stomatolog: 'Stomatolog',
+  farmatsevt: 'Farmatsevt',
+  'maktabgacha-tarbiyachi': "Maktabgacha ta'lim tarbiyachi",
+  logoped: 'Logoped',
+  murabbiy: 'Jismoniy tarbiya murabbiyi',
+  jurnalist: 'Jurnalist',
+  tarjimon: 'Tarjimon',
+  buxgalter: 'Buxgalter',
+  moliyachi: 'Moliyachi',
+  marketolog: 'Marketolog',
+  logist: 'Logistika mutaxassisi',
+  'sayyohlik-mutaxassisi': "Turizm va mehmondo'stlik mutaxassisi",
+  energetik: 'Energetika muhandisi',
+  konchi: 'Konchilik muhandisi',
+  veterinar: 'Veterinar shifokori',
+  meliorator: 'Melioratsiya muhandisi',
+  ekolog: 'Ekolog',
+  kiberxavfsizlik: 'Kiberxavfsizlik mutaxassisi',
 };
 
 export type QuestionCategory =

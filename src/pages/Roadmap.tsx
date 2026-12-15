@@ -27,7 +27,7 @@ import { isSupabaseConfigured } from '../lib/supabase';
 import { progressOf, useRoadmapStore, type RoadmapStage } from '../stores/roadmapStore';
 import { useAuthStore } from '../stores/authStore';
 import { useTestStore } from '../stores/testStore';
-import { salaryRangeLabel, studyYearsLabel } from '../lib/utils';
+import { demandText, salaryRangeLabel, studyYearsLabel } from '../lib/utils';
 import { formatDayMonth, formatDate, formatNumber, tr } from '../i18n';
 import { dayNumber, dayPhase, stagePhase, stageWindow, todayNumber } from '../lib/roadmapView';
 import { useRoadmapView } from '../hooks/useRoadmapView';
@@ -587,7 +587,7 @@ export default function Roadmap() {
                       </div>
                       <div className="rounded-2xl border border-keleshek-border bg-keleshek-surface py-3">
                         <p className="font-display text-lg font-bold text-keleshek-purple-dark">
-                          {t(goalCareer.demand)}
+                          {demandText(goalCareer.demand)}
                         </p>
                         <p className="text-xs text-keleshek-muted">{t('bozor talabi')}</p>
                       </div>

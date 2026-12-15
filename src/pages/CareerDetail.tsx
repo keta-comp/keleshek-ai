@@ -12,7 +12,7 @@ import { useDirectionCatalog } from '../hooks/useDirectionCatalog';
 import { useDirectionProviders } from '../hooks/useDirectionProviders';
 import { directionsForCareer } from '../lib/directionSource';
 import { recommendUniversities } from '../lib/universitySource';
-import { mln, salaryRangeLabel, studyYearsLabel } from '../lib/utils';
+import { demandText, mln, salaryRangeLabel, studyYearsLabel } from '../lib/utils';
 import { breadcrumbNode, brandTitle, NO_INDEX, useSeo } from '../lib/seo';
 import { ROUTES } from '../config/routes';
 import { useT } from '../i18n/hooks';
@@ -83,7 +83,7 @@ export default function CareerDetail() {
             career.description,
             career.salary.min !== null && career.salary.max !== null ? salaryRangeLabel(career.salary) : null,
             career.studyYears ? studyYearsLabel(career.studyYears) : null,
-            t(demandLabel[career.demand]),
+            career.demand ? t(demandLabel[career.demand]) : null,
           ]
             .filter(Boolean)
             .join(' · '),
@@ -171,7 +171,13 @@ export default function CareerDetail() {
     <div className="space-y-6">
       {/* Hero */}
       <div className="relative overflow-hidden rounded-4xl border border-keleshek-border bg-keleshek-ink">
-        <img src={career.image} alt={t(career.title)} className="absolute inset-0 h-full w-full object-cover" />
+        {career.image ? (
+          <img src={career.image} alt={t(career.title)} className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <span aria-hidden className="pointer-events-none absolute -bottom-5 right-4 select-none text-[110px] leading-none opacity-25">
+            {career.icon}
+          </span>
+        )}
         <div className="absolute inset-0 bg-gradient-to-r from-keleshek-ink/90 via-keleshek-ink/70 to-keleshek-purple-deep/40" />
         <div className="grain pointer-events-none absolute inset-0" />
         <div className="relative flex flex-col gap-6 p-6 sm:p-10 lg:flex-row lg:items-end lg:justify-between">
@@ -223,7 +229,7 @@ export default function CareerDetail() {
 
           <div className="flex shrink-0 items-center gap-5 rounded-3xl border border-white/20 bg-keleshek-ink/45 px-5 py-4">
             <div>
-              <p className="font-display text-3xl font-extrabold capitalize tracking-tight text-white">{t(career.demand)}</p>
+              <p className="font-display text-3xl font-extrabold capitalize tracking-tight text-white">{demandText(career.demand)}</p>
               <p className="text-xs font-semibold uppercase tracking-wider text-white">{t('bozor talabi')}</p>
             </div>
             <div className="h-10 w-px bg-white/30" />
@@ -286,7 +292,7 @@ export default function CareerDetail() {
                     { icon: Briefcase, label: 'Kasb turi', value: t(career.type || 'Ko‘rsatilmagan') },
                     { icon: GraduationCap, label: "Ta'lim darajasi", value: t(career.educationLevel || 'Ko‘rsatilmagan') },
                     { icon: Clock, label: "O'qish muddati", value: t(studyYearsLabel(career.studyYears)) },
-                    { icon: TrendingUp, label: 'Bozor talabi', value: t(demandLabel[career.demand] || career.demand) },
+                    { icon: TrendingUp, label: 'Bozor talabi', value: demandText(career.demand, demandLabel) },
                   ].map(item => (
                     <div key={item.label} className="flex items-start gap-3 rounded-3xl border border-keleshek-border bg-keleshek-surface p-4">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-keleshek-purple/20 bg-keleshek-purple-glow text-keleshek-purple-dark">
@@ -637,11 +643,19 @@ export default function CareerDetail() {
                   <div className="flex-1">
                     <p className="font-display text-sm font-bold text-keleshek-ink">{t('Bozor talabi')}</p>
                     <p className="text-xs leading-relaxed text-keleshek-ink">
-                      {t("Kasblar ro‘yxatida bugungi talab darajasi")}{' '}
-                      <span className="font-semibold">
-                        {t(demandLabel[career.demand] ?? career.demand)}
-                      </span>{' '}
-                      {t('deb belgilangan.')}
+                      {career.demand ? (
+                        <>
+                          {t('Kasblar ro‘yxatida bugungi talab darajasi')}{' '}
+                          <span className="font-semibold">
+                            {t(demandLabel[career.demand] ?? career.demand)}
+                          </span>{' '}
+                          {t('deb belgilangan.')}
+                        </>
+                      ) : (
+                        <span className="font-semibold">
+                          {t("Bu kasb bo'yicha bozor talabi rasmiy manbada ko'rsatilmagan.")}
+                        </span>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -736,7 +750,7 @@ export default function CareerDetail() {
             <div className="space-y-3 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-keleshek-muted">{t('Talab darajasi')}</span>
-                <span className="font-semibold capitalize text-keleshek-ink">{t(career.demand)}</span>
+                <span className="font-semibold capitalize text-keleshek-ink">{demandText(career.demand)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-keleshek-muted">{t("Ta'lim muddati")}</span>

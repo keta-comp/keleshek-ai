@@ -1,5 +1,5 @@
 /**
- * Kasblar katalogi matnlari — en, qism 1/2.
+ * Kasblar katalogi matnlari — en, qism 1/5.
  * Kalit = asl o'zbekcha qator (scripts/i18n-content.mjs yig'adi).
  * Bo'sh qiymat avtomatik o'zbekchaga qaytadi.
  */

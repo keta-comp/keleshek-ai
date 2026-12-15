@@ -537,7 +537,9 @@ joriy katalogga bog'laydi — administrator maoshni o'zgartirgach, eski sessiyad
 natijada ham yangi son ko'rinadi.
 
 Bo'sh qiymatlar son bo'lib chiqmaydi: maosh chegarasi `NULL` bo'lsa «Faoliyatga bogʻliq»,
-o'qish muddati bo'lmasa «Aniqlanmagan», kasb turi bo'lmasa «Ko‘rsatilmagan». `career_skills`
+o'qish muddati bo'lmasa «Aniqlanmagan», bozor talabi `NULL` bo'lsa «Aniqlanmagan» va izohda
+«rasmiy manbada ko'rsatilmagan» deyiladi, kasb turi bo'lmasa «Ko‘rsatilmagan».
+`career_skills`
 bo'lmasa ko'nikmalar bo'limi bo'sh qolmaydi — «bazada hali kiritilmagan» deyiladi; ko'nikma
 foizlari esa «katalogga kiritilgan taxminiy miqyos, o'lchangan imtihon natijasi emas» deb
 belgilanadi. `career_roadmap` jadvali yo'q (yo'l xaritasi — tahririyat matni), shuning
@@ -547,9 +549,18 @@ uchun bazadagi yangi kasbda «Karyera yo'li» bo'limi va hero'dagi bosqich soni 
 Bosh sahifadagi «Mos kasblar ekrani» — ilustratsiya: u «Namuna» belgisi bilan chiqadi va
 «foizlar haqiqiy natija emas» deb yozadi; haqiqiy foizlar faqat test dvigatelidan keladi.
 
-`db:selftest`dagi «kasblar katalogi» tekshiruvi shu so'rovni qoplaydi: 11 ta faol karta
+`db:selftest`dagi «kasblar katalogi» tekshiruvi shu so'rovni qoplaydi: 30 ta faol karta
 embedlar bilan anon uchun ochiq, `is_active=false` qoralama ne anon ne oddiy o'quvchiga
 ko'rinmaydi, o'quvchining INSERT/UPDATE/DELETE amali esa ma'lumotni o'zgartirmaydi.
+
+Katalog 2026-12-15 kuni 11 tadan 30 taga ko'baytirildi (`src/data/careers.ts` 12–30-kartalar,
+`scripts/generate-careers-expansion-sql.mjs` → `20261215235000_careers_expansion.sql`).
+Yangi kartalarda `salary` va `demand` ataylab `NULL`: daromad va bozor talabi bo'yicha
+ishonchli manba topilmagani uchun son yoki «o'rta» degani uydirilmaydi (`careers.demand`
+ustuni shu sabab `NULL` bo'ladigan qilib o'zgartirildi — `20261215234000`). Fanlar va
+kirish imtihonlari 2025/2026 qabul uchun rasmiy fanlar majmuasidan (`studyDirections.ts`),
+OTM bog'lanishlari esa PROD bazadagi `university_programs` qatorlaridan olingan — nom
+bo'yicha emas, `direction_code` orqali.
 
 ## Dizayn va o‘qilish chegaralari
 

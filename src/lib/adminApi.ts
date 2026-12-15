@@ -270,6 +270,8 @@ export interface UserRow {
   import_batch: string | null;
   /** Ro'yxatdagi guruh kodi (`1-25`); NULL — ro'yxatga bog'lanmagan. */
   cohort_group: string | null;
+  /** Import qilingan maktab nomi (`55-maktab`); o'zi kirganlarda bo'sh. */
+  school: string | null;
 }
 
 export const listUsers = (
@@ -278,7 +280,7 @@ export const listUsers = (
   const limit = opts.limit ?? 25;
   let query = supabase
     .from('profiles')
-    .select('id, full_name, role, city, grade, region, onboarding_completed, is_active, created_at, deactivated_at, deactivation_reason, import_batch, cohort_group')
+    .select('id, full_name, role, city, grade, region, onboarding_completed, is_active, created_at, deactivated_at, deactivation_reason, import_batch, cohort_group, school')
     .order('created_at', { ascending: false })
     .range(opts.from ?? 0, (opts.from ?? 0) + limit - 1);
   if (opts.role) query = query.eq('role', opts.role);
@@ -533,7 +535,8 @@ export interface CareerRow {
   icon: string | null;
   salary_min: number | null;
   salary_max: number | null;
-  demand: string;
+  /** `null` — manbada talab ko'rsatkichi yo'q (kartada «Aniqlanmagan»). */
+  demand: string | null;
   education_level: string | null;
   work_type: string | null;
   tags: string[];

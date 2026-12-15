@@ -69,8 +69,12 @@ const CAREER_SELECT =
 
 const DEMANDS = ['yuqori', "o'rta", 'past'] as const;
 
+/**
+ * Bazada `demand` bo'sh bo'lsa `null` qoladi: «o'rta» deb to'ldirish ma'lumot
+ * yo'qligini bordek ko'rsatish edi. Interfeys `null`ni «Aniqlanmagan» qiladi.
+ */
 function asDemand(value: string | null | undefined): Career['demand'] {
-  return (DEMANDS as readonly string[]).includes(String(value)) ? (value as Career['demand']) : "o'rta";
+  return (DEMANDS as readonly string[]).includes(String(value)) ? (value as Career['demand']) : null;
 }
 
 function asImportance(value: string | null | undefined): 'yuqori' | "o'rta" | 'asosiy' {

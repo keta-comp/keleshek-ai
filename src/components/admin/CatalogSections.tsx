@@ -620,7 +620,7 @@ function CareerEditor({
 }) {
   const t = useT();
   const [draft, setDraft] = useState<CareerDraft>(
-    initial ?? { demand: "o'rta", verification_status: 'needs_review', education_level: "Oliy ma'lumot" }
+    initial ?? { demand: null, verification_status: 'needs_review', education_level: "Oliy ma'lumot" }
   );
   const [tagsText, setTagsText] = useState((initial?.tags ?? []).join(', '));
   const [manualSlug, setManualSlug] = useState(false);
@@ -696,9 +696,10 @@ function CareerEditor({
         </Field>
         <Field label={t('Talab (bozor)')}>
           <Select
-            value={draft.demand ?? "o'rta"}
-            onChange={v => set('demand', v)}
+            value={draft.demand ?? ''}
+            onChange={v => set('demand', (v || null) as CareerRow['demand'])}
             options={[
+              { value: '', label: t('Aniqlanmagan') },
               { value: 'yuqori', label: t('Yuqori') },
               { value: "o'rta", label: t('Oʻrta') },
               { value: 'past', label: t('Past') },
@@ -796,7 +797,7 @@ export function CareersSection({ access }: { access: AdminAccess }) {
                 label: t('Kategoriya'),
                 render: c => <span className="text-keleshek-muted">{categories.data?.find(k => k.id === c.category_id)?.name ?? '—'}</span>,
               },
-              { key: 'demand', label: t('Talab'), render: c => <Badge tone={c.demand === 'yuqori' ? 'good' : c.demand === 'past' ? 'bad' : 'neutral'}>{t(c.demand)}</Badge> },
+              { key: 'demand', label: t('Talab'), render: c => <Badge tone={c.demand === 'yuqori' ? 'good' : c.demand === 'past' ? 'bad' : 'neutral'}>{c.demand ? t(c.demand) : t('Aniqlanmagan')}</Badge> },
               { key: 'salary', label: t('Maosh'), render: c => <span className="whitespace-nowrap tabular-nums text-keleshek-muted">{fmtRange(c.salary_min, c.salary_max)}</span> },
               { key: 'skills', label: t('Koʻnikma/fan'), render: c => <span className="tabular-nums">{c.skill_count ?? 0} / {c.subject_count ?? 0}</span> },
               { key: 'verify', label: t('Holat'), render: c => <VerifyBadge status={c.verification_status} /> },

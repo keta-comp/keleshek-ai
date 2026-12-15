@@ -301,7 +301,13 @@ export default function Dashboard() {
                     className="flex-shrink-0 w-28 group"
                   >
                     <div className="h-20 rounded-xl overflow-hidden mb-2 relative">
-                      <img src={career.image} alt={career.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                      {career.image ? (
+                        <img src={career.image} alt={career.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                      ) : (
+                        <span aria-hidden className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#EDE7FF] to-white text-3xl">
+                          {career.icon}
+                        </span>
+                      )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                     </div>
                     <p className="text-xs font-semibold text-[#0B0B12] text-center group-hover:text-[#5B3DF5] transition-colors">{career.title}</p>

@@ -20,6 +20,9 @@ import { assessmentContent_3 as part_assessment_content_3 } from './assessment-c
 import { authFlow as part_auth_flow } from './auth-flow';
 import { careerContent_1 as part_career_content_1 } from './career-content-1';
 import { careerContent_2 as part_career_content_2 } from './career-content-2';
+import { careerContent_3 as part_career_content_3 } from './career-content-3';
+import { careerContent_4 as part_career_content_4 } from './career-content-4';
+import { careerContent_5 as part_career_content_5 } from './career-content-5';
 import { careerEnums as part_career_enums } from './career-enums';
 import { cohort as part_cohort } from './cohort';
 import { dashText as part_dash_text } from './dash-text';
@@ -62,6 +65,9 @@ export const catalog: Record<string, string> = {
   ...part_auth_flow,
   ...part_career_content_1,
   ...part_career_content_2,
+  ...part_career_content_3,
+  ...part_career_content_4,
+  ...part_career_content_5,
   ...part_career_enums,
   ...part_cohort,
   ...part_dash_text,

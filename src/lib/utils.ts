@@ -22,6 +22,16 @@ export function studyYearsLabel(years: number | null | undefined) {
 }
 
 /**
+ * Bozor talabi. Rasmiy qabul hujjatlarida kasb bo'yicha talab ko'rsatkichi
+ * yo'q — `null` holatda «o'rta» deb yashirmaymiz, «Aniqlanmagan» chiqadi.
+ * `map` — sahifaga xos to'liq ibora («Bozorda talab yuqori» va h.k.).
+ */
+export function demandText(demand: string | null | undefined, map?: Record<string, string>) {
+  if (!demand) return tr('Aniqlanmagan');
+  return tr(map?.[demand] ?? demand);
+}
+
+/**
  * Maosh oralig'i. Manbada raqam bo'lmasa "0 mln–0 mln" chiqarmaymiz,
  * chegara bittasi bo'lmasa ham son uydirmaymiz.
  */

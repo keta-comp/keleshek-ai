@@ -413,7 +413,7 @@ function MatchPreview({ catalog }: { catalog: CareerCatalog | null }) {
                   </span>
                   {score === null ? (
                     <span className="shrink-0 rounded-full bg-keleshek-purple-glow px-2 py-0.5 text-[12.5px] font-semibold text-keleshek-purple-dark">
-                      {t(DEMAND_LABELS[career.demand] ?? 'Katalog kartasi')}
+                      {t(DEMAND_LABELS[career.demand ?? ''] ?? 'Katalog kartasi')}
                     </span>
                   ) : (
                     <span className="font-display text-sm font-extrabold text-keleshek-purple-dark">

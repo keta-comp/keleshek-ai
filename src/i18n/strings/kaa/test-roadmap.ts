@@ -143,6 +143,8 @@ export const testRoadmap: Record<string, string> = {
   "bog'langan OTM": 'baylanǵan OTMler',
   'Raqamlar ilovadagi kasb bazasidan olingan, rasmiy manbada hali teksharilmagan.':
     'Sanalar qosımshadaǵı kásip bazasınan alınǵan, rasmiy dereklerde házirshe tekserilmegen.',
+  "Bu kasb bo'yicha bozor talabi rasmiy manbada ko'rsatilmagan.":
+    'Bul kásip boyınsha bazardaǵı talap rasmiy derekte kórsetilmegen.',
   "Bu kasb uchun ma'lumot bazada karta topilmadi — raqamlar ko'rsatilmaydi.":
     'Bul kásip ushın maǵlıwmat bazasında karta tabılmadı — sanalar kórsetilmeydi.',
   'Kasb kartasini ochish': 'Kásip kartasın ashıw',

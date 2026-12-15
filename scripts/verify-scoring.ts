@@ -126,9 +126,13 @@ check(
 
 console.log('\n=== 5. Payload shakli ===');
 const payload = toResultPayload(sci.result);
+// Kasblar soni statik katalog bilan bog'langan: katalog o'sganda tekshiruv
+// ham shu sondi kutadi (11 deb qotirib qo'yish yangi kasblarda yiqilardi).
+const CAREER_COUNT = Object.keys(CAREER_NAMES).length;
 check(
-  'Payloadda 11 ta kasb bali bor',
-  Object.keys(payload.careers ?? {}).length === 11 || Object.keys(payload.career_scores ?? {}).length === 11,
+  `Payloadda har bir kasb uchun ball bor (${CAREER_COUNT} ta)`,
+  Object.keys(payload.careers ?? {}).length === CAREER_COUNT ||
+    Object.keys(payload.career_scores ?? {}).length === CAREER_COUNT,
   Object.keys(payload.career_scores ?? {}).length + ' ta',
 );
 check('Payload top_domains 3 ta omil', payload.top_domains.length === 3, payload.top_domains.join(''));

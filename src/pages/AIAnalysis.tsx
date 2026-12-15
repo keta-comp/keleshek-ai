@@ -40,7 +40,7 @@ import { downloadAnalysisPdf } from '../lib/reportPdf';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { useAuthStore } from '../stores/authStore';
 import { useTestStore } from '../stores/testStore';
-import { salaryRangeLabel, studyYearsLabel } from '../lib/utils';
+import { demandText, salaryRangeLabel, studyYearsLabel } from '../lib/utils';
 
 interface StoredReport {
   personality_type: string | null;
@@ -232,9 +232,7 @@ export default function AIAnalysis() {
         strengths: scoring.strengths.map(s => t(s)),
         improvements: scoring.improvements.map(s => t(s)),
         topSalary: salaryRangeLabel(top.career.salary),
-        topDemand: DEMAND_LABEL[top.career.demand]
-          ? t(DEMAND_LABEL[top.career.demand])
-          : t(top.career.demand),
+        topDemand: top.career.demand ? demandText(top.career.demand, DEMAND_LABEL) : '',
         topSubjects: top.career.subjects.map(s => `${t(s.name)} · ${t(s.importance)}`),
         universities: matchedUniversities.map(u => ({
           name: u.name,
@@ -468,9 +466,7 @@ export default function AIAnalysis() {
             <div className="rounded-3xl border border-keleshek-border bg-keleshek-surface p-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-keleshek-muted">{t('Bozordagi talab')}</p>
               <p className="mt-1 font-display text-lg font-extrabold text-keleshek-ink">
-                {DEMAND_LABEL[top.career.demand]
-                  ? t(DEMAND_LABEL[top.career.demand])
-                  : t(top.career.demand)}
+                {demandText(top.career.demand, DEMAND_LABEL)}
               </p>
               <p className="mt-1 text-[12.5px] text-keleshek-muted">
                 {t('O‘qish muddati: {years} · {level}', {

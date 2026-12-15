@@ -288,7 +288,11 @@ export interface Career {
   description: string;
   longDescription: string;
   salary: { min: number | null; max: number | null };
-  demand: 'yuqori' | 'o\'rta' | 'past';
+  /**
+   * `null` — bozor talabi rasmiy manbada keltirilmagan. Kartalar bo'yicha
+   * ochiq ko'rsatkich yo'q, shuning uchun «o'rta» deb uylamaymiz.
+   */
+  demand: 'yuqori' | 'o\'rta' | 'past' | null;
   studyYears: number | null;
   educationLevel: string;
   type: string;

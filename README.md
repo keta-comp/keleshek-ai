@@ -227,6 +227,7 @@ Server tomonida qat'iy qilinadiganlar (mijoz kodiga ishonilmaydi):
 | Test javoblari va baholash | `grade_quiz()` RPC — to'g'ri javob mijozga chiqmaydi |
 | Video tahlili | `video_analytics` INSERT faqat o'z `user_id`si yoki `NULL` |
 | AI limiti, kvota | `ai_usage` (yozuvi faqat Edge Function'da), `ai_rate_limit_remaining()`. Mehmon (JWT'siz) limiti ikki qatlam: IP bo'yicha 20/kun + `ai_usage`'dagi `user_id`-siz yozuvlardan sanaladigan 200/kun umumiy kvota — ikkinchisi `x-forwarded-for`ni almashtirib aylanib o'tib bo'lmaydi |
+| Tarif darvozalari | Yagona manba — `has_premium()` / `has_premium(uuid)` (`user_entitlement()` iqlimi). Klient (`src/lib/entitlement.ts`), yo'l xaritasi INSERT RLS siyosatlari va AI kvotasi shu bitta functionni o'qiydi. `platform_settings.billing.tier_limits_enabled = false` bo'lsa function hammasiga `true` qaytaradi, ya'ni cheklovlar vaqtincha o'chiq (2026-12-15 holati); `true` yoki qator bo'lmasa obuna bo'yicha hisoblanadi. Qaytarish — bitta UPDATE, redeploy shart emas: `node scripts/apply-prod-sql.mjs --sql "update public.platform_settings set value='{\"value\": true}'::jsonb where key='billing.tier_limits_enabled'"` |
 | Anon o'qish doirasi | `20261212120000_close_legacy_anon_read_policies.sql` — erta bosqichdagi uchta `USING (true)` siyosatni o'chiradi (`profiles_select_public`, `test_results_select_anon`, `test_results_insert_anon`). Keyinroq qo'shilgan cheklovli siyosatlar eski og'ni yopmaydi: Postgres RLS'da bir necha permissive siyosat OR qilinadi, ya'ni bittasi `true` bo'lsa jadval ochiq qoladi |
 | Murojaat qutisi (`feedback_messages`) | `20261215130000` — anon uchun siyosat yo'q, `authenticated` faqat o'z qatorini ko'radi/yozadi. `status`, `admin_reply`, `replied_at`, `replied_by` mijozdan kelmaydi: INSERT siyosati ularni NULL/majburiy `yangi` qiladi, UPDATE ruxsati umuman berilmagan. Holat va javobni faqat `admin_feedback_update` (`require_admin('feedback_manage')`) yozadi va `activity_logs`ga tushadi |
 | Chirash hisoboti (mehmon) | `20261215190000` — `submit_error_report(p_message, p_page, p_device)`: matnni ilova yasaydi (`errorDigest()`), shuning uchun bu yo'l hisobsiz ham ishlaydi; `kind` funksiya ichida qattiq `xato`, `user_id IS NULL → kind='xato'` CHECK bilan boglangan. Chegaralar serverda: qurilma bo'yicha soatiga 3, qurilma bo'yicha 24 soatlik takror, butun platforma bo'yicha 24 soatda 300. `device_id` — foydalanuvchi identifikatori emas, faqat spam chegarasi; erkin matnli «fikr/tavsiya» kirishni talab qiladi |
@@ -666,8 +667,10 @@ npm run verify:roadmap    # reja dvigateli: uzluksiz oynalar, determinizm, soxta
 npm run verify:i18n       # til qatlami: qidiruv, fallback, sana/son formati
 npm run verify:seo        # head matnlari ↔ sitemap ↔ robots.txt ↔ noindex sarlavhalari mosligi
 npm run verify:ai         # AI javoblari: manba, limit, «sozlanmagan» holati ochiqmi
+npm run verify:guards     # admin_can/guard_* funksiyalarida yoʻqolgan ruxsat/tokenlar (drift)
 npm run db:selftest       # server + haqiqiy supabase-js: RLS, triggerlar, RPC, storage
 npm run db:selftest:stack # shu testlarni serverni o'zi ochib, TOZA yopib bajaradi
+npm run db:money:test     # monetizatsiya: RLS, tarif kaliti, maktab, marketplace (138 tekshiruv)
 npm run db:audit          # RLS/guard hisoboti — server to'xtatilgan holda ishga tushiriladi
 npm run build
 ```

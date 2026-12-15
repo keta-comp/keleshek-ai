@@ -104,6 +104,12 @@ try {
 
   // ==================================================================== 2. RLS chegaralari
   sec('2. Klient huquqsiz yozolmaydi');
+  // Guardning ikki teshigi: o'ziga rol berish (bootstrap bayrog'i mijozdan
+  // kelmaydi) va admin rolini o'z qo'liga olish.
+  const selfSchoolRole = await ins('user_roles', { user_id: student.id, role: 'school_admin' }, student.token);
+  check('oʻziga maktab rolini bera olmaydi', selfSchoolRole.status >= 400, selfSchoolRole.data ?? selfSchoolRole.status);
+  const selfAdminRole = await ins('user_roles', { user_id: student.id, role: 'admin' }, student.token);
+  check('oʻziga admin rolini bera olmaydi', selfAdminRole.status >= 400, selfAdminRole.data ?? selfAdminRole.status);
   const anonCheckout = await rpc('premium_checkout_start', {}, null);
   check('anon checkout rad etildi', anonCheckout.status === 403 || anonCheckout.data?.message, anonCheckout.status);
 
@@ -167,9 +173,24 @@ try {
   check('ikkinchi faollashtirish ham xavfsiz', fakePrice.data?.ok === true, fakePrice.data);
 
   // ============================================ 3b. yo'l xaritasi: INSERT chegarasi
-  // Premium tarif bosqichi — yaratish taqiqlanadi, mavjud reja esa bepul
-  // foydalanuvchida ham o'qiladi/tahrirlanadi (eski rejani yo'q qilmaydi).
+  // Tarif kaliti (`billing.tier_limits_enabled`) ishda tekshiriladi: o'chiq
+  // holda hammasi ochiq, yoqilganda esa CREATE taqiqlanadi — mavjud reja esa
+  // bepul foydalanuvchida ham o'qiladi/tahrirlanadi (eski rejani yo'q qilmaydi).
   sec('3b. Yo\'l xaritasi RLS chegarasi');
+  const keyRow = first(await sel('platform_settings', 'key=eq.billing.tier_limits_enabled&select=value', SERVICE));
+  check('kalit qatori mavjud', keyRow?.value?.value === false, keyRow);
+  const roadmapOpen = await newUser('roadmap-open');
+  const openRow = first(await ins('roadmaps', {
+    user_id: roadmapOpen.id, title: 'Kalit oʻchiq reja', goal_career_slug: 'dasturchi', status: 'active',
+  }, roadmapOpen.token));
+  check('kalit oʻchiq — bepul foydalanuvchi reja yaratadi', !!openRow?.id, openRow ?? 'rad etildi');
+  const openStage = await ins('roadmap_stages', { roadmap_id: openRow?.id, title: 'Bosqich', order_index: 1 }, roadmapOpen.token);
+  check('kalit oʻchiq — bosqich ham qoʻshiladi', openStage.status < 400, openStage.data ?? openStage.status);
+
+  // Kalitni yoqib, RLS darvozasining o'zini tekshiramiz.
+  await pat('platform_settings', 'key=eq.billing.tier_limits_enabled', { value: { value: true } }, SERVICE);
+  const enforcedOff = await rpc('tier_limits_enforced', {}, roadmapOpen.token);
+  check('kalit yoqilganda function true qaytaradi', enforcedOff.data === true, enforcedOff.data);
   const roadmapFree = await newUser('roadmap-free');
   const roadmapBlocked = await ins('roadmaps', {
     user_id: roadmapFree.id, title: 'Bepul reja', goal_career_slug: 'dasturchi', status: 'active',
@@ -195,6 +216,15 @@ try {
     user_id: student.id, title: 'Begala user_id', goal_career_slug: 'shifokor', status: 'active',
   }, roadmapFree.token);
   check('boshqa uchun reja yaratib bo\'lmaydi', blockedAgain.status >= 400, blockedAgain.status);
+
+  // Kalitni yopib qo'yamiz — bazadagi haqiqiy holat shu (cheklov vaqtincha o'chiq).
+  await pat('platform_settings', 'key=eq.billing.tier_limits_enabled', { value: { value: false } }, SERVICE);
+  const hpOpen = await rpc('has_premium', {}, roadmapFree.token);
+  check('kalit oʻchgach has_premium = true', hpOpen.data === true, hpOpen.data ?? hpOpen.status);
+  const reopened = await ins('roadmaps', {
+    user_id: roadmapFree.id, title: 'Qayta oʻchiq reja', goal_career_slug: 'dasturchi', status: 'active',
+  }, roadmapFree.token);
+  check('kalit oʻchgach reja yana yaratiladi', reopened.status < 400, reopened.data ?? reopened.status);
 
   // ==================================================================== 4. maktab litsenziyasi
   sec('4. Maktab: bitta huquq manbayi');

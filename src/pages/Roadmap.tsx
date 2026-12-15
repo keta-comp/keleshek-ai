@@ -25,12 +25,17 @@ import { ROUTES } from '../config/routes';
 import { useEntitlement } from '../lib/entitlement';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { progressOf, useRoadmapStore, type RoadmapStage } from '../stores/roadmapStore';
+import { STUDY_LEVEL_LABEL, TIME_BAND_LABEL } from '../lib/studySchedule';
 import { useAuthStore } from '../stores/authStore';
 import { useTestStore } from '../stores/testStore';
 import { demandText, salaryRangeLabel, studyYearsLabel } from '../lib/utils';
 import { formatDayMonth, formatDate, formatNumber, tr } from '../i18n';
 import { dayNumber, dayPhase, stagePhase, stageWindow, todayNumber } from '../lib/roadmapView';
 import { useRoadmapView } from '../hooks/useRoadmapView';
+import StudySetup from '../components/roadmap/StudySetup';
+import TodayPanel from '../components/roadmap/TodayPanel';
+import WeeklyInsight from '../components/roadmap/WeeklyInsight';
+import { StudyProgress, WeeklyPlan } from '../components/roadmap/StudyProgress';
 import { useT } from '../i18n/hooks';
 
 /**
@@ -85,13 +90,29 @@ export default function Roadmap() {
     roadmap: storedRoadmap,
     loading,
     generating,
+    notice,
+    preferences,
+    prefsLoaded,
+    hydrated,
     load,
     generate,
     toggleTask,
     remove,
+    rebalance,
+    refreshStats,
+    dismissNotice,
   } = useRoadmapStore();
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  /** Sozlash master-klassi — bloklovchi emas: yopilsa reja standart budjet bilan ishlaydi. */
+  const [setupOpen, setSetupOpen] = useState(false);
+  const [setupSeen, setSetupSeen] = useState(false);
+
+  useEffect(() => {
+    if (!hydrated || !prefsLoaded || setupSeen) return;
+    setSetupSeen(true);
+    if (!preferences?.setupDone) setSetupOpen(true);
+  }, [hydrated, prefsLoaded, preferences, setupSeen]);
 
   /** Reja matni doim joriy tildan qayta quriladi (saqlangan qator tilga bog'liq). */
   const { roadmap, goalCareer } = useRoadmapView(storedRoadmap);
@@ -335,6 +356,66 @@ export default function Roadmap() {
         </div>
       </div>
 
+      {notice && (
+        <div className="flex items-start justify-between gap-3 rounded-3xl border border-keleshek-purple/25 bg-keleshek-purple-glow px-5 py-4">
+          <p className="text-[13px] leading-relaxed text-keleshek-purple-dark">{notice}</p>
+          <button
+            type="button"
+            onClick={dismissNotice}
+            className="shrink-0 text-xs font-bold text-keleshek-purple-dark underline underline-offset-4"
+          >
+            {t('Yashirish')}
+          </button>
+        </div>
+      )}
+
+      {setupOpen && (
+        <StudySetup
+          onClose={() => setSetupOpen(false)}
+          onSaved={async () => {
+            setSetupOpen(false);
+            /* Yangi budjet: avval holat yangilanadi, kechikkanlar shu kunning
+               o'qish kunlariga tarqaladi (bajarilganlar saqlanadi). */
+            await refreshStats();
+            await rebalance();
+          }}
+        />
+      )}
+
+      {roadmap && !setupOpen && (
+        <div className="flex flex-wrap items-center gap-2 rounded-3xl border border-keleshek-border bg-white px-5 py-3.5">
+          <p className="mr-auto text-[13px] font-semibold text-keleshek-ink">{t('O\'quv jadvalingiz')}</p>
+          {[
+            t('{minutes} daqiqa', { minutes: preferences?.dailyMinutes ?? 45 }),
+            t('haftada {days} kun', { days: preferences?.daysPerWeek ?? 5 }),
+            preferences?.level ? t(STUDY_LEVEL_LABEL[preferences.level]) : t('daraja belgilanmagan'),
+            preferences?.timeBand ? t(TIME_BAND_LABEL[preferences.timeBand]) : t('vaqt tanlanmagan'),
+          ].map(chip => (
+            <span key={chip} className="rounded-full bg-keleshek-purple-glow px-3 py-1.5 text-xs font-bold text-keleshek-purple-dark">
+              {chip}
+            </span>
+          ))}
+          <button
+            type="button"
+            onClick={() => setSetupOpen(true)}
+            className="rounded-full border border-keleshek-purple/40 px-3.5 py-1.5 text-xs font-bold text-keleshek-purple-dark transition-colors hover:bg-keleshek-purple-glow"
+          >
+            {t('Jadvalni o\'zgartirish')}
+          </button>
+        </div>
+      )}
+
+      {roadmap && (
+        <TodayPanel
+          tasks={tasksAll}
+          startsOn={roadmap.startsOn}
+          overallProgress={progress}
+          doneCount={doneCount}
+        />
+      )}
+
+      {roadmap && <WeeklyInsight />}
+
       {!roadmap && (
         <EmptyState
           icon={Target}
@@ -539,9 +620,12 @@ export default function Roadmap() {
                     const pct = stageProgress(stage);
                     return (
                       <div key={stage.id} className="flex items-center gap-3">
-                        <span className="w-6 text-xs font-semibold text-keleshek-muted">{i + 1}</span>
-                        <span className="flex-1 truncate text-sm text-keleshek-ink">{t(stage.title)}</span>
-                        <div className="h-1.5 w-24 overflow-hidden rounded-full bg-keleshek-border">
+                        <span className="w-6 shrink-0 text-xs font-semibold text-keleshek-muted">{i + 1}</span>
+                        {/* Kenglik tar qilib berilmaydi: 390px da mini-chiziq nomni
+                            97px ga qisib «Tiykarǵı pánderdi…» qilib tashlardi.
+                            Kichik ekranda foiz yetarli — chiziq o'sha yerda yashirinadi. */}
+                        <span className="min-w-0 flex-1 truncate text-sm text-keleshek-ink">{t(stage.title)}</span>
+                        <div className="hidden h-1.5 w-24 shrink-0 overflow-hidden rounded-full bg-keleshek-border sm:block">
                           <motion.div
                             initial={{ width: 0 }}
                             animate={{ width: `${pct}%` }}
@@ -549,7 +633,7 @@ export default function Roadmap() {
                             className="h-full rounded-full bg-keleshek-purple-dark"
                           />
                         </div>
-                        <span className="w-10 text-right text-xs font-bold tabular-nums text-keleshek-purple-dark">
+                        <span className="w-10 shrink-0 text-right text-xs font-bold tabular-nums text-keleshek-purple-dark">
                           {formatNumber(pct)}%
                         </span>
                       </div>
@@ -644,6 +728,12 @@ export default function Roadmap() {
                 </div>
               )}
             </div>
+          </div>
+
+          {/* Haftalik reja + seriya/nishonlar */}
+          <div className="grid gap-5 xl:grid-cols-2">
+            <WeeklyPlan tasks={tasksAll} startsOn={roadmap.startsOn} />
+            <StudyProgress tasks={tasksAll} />
           </div>
 
           {/* Taqvim — vazifa muddatlaridan */}

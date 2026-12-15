@@ -17,7 +17,7 @@
 //      javobda "AI sozlanmagan" e'lon qilinadi (soxta hisobot yozilmaydi).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-type Action = "career_advice" | "mentor_chat" | "generate_report";
+type Action = "career_advice" | "mentor_chat" | "generate_report" | "plan_roadmap";
 /** Onboarding intervyusi eski versiyada 'chat_message' deb yuritilgani uchun qabul qilinadi. */
 type IncomingAction = Action | "chat_message";
 type Provider = "gemini" | "openai";
@@ -59,6 +59,30 @@ interface ReportInput {
   rival?: { title?: string; gap?: number; onlyForTop?: string[]; onlyForRival?: string[] } | null;
   /** Kasb bo'yicha dalillar — izohlar aynan shu javoblarga tayanishi kerak. */
   evidence?: CareerEvidenceInput[];
+}
+
+interface RoadmapTaskInput {
+  /** Bazadagi `roadmap_tasks.id` — model faqat shu ID'larga havola qila oladi. */
+  ref?: string;
+  title?: string;
+  stage?: string;
+  minutes?: number;
+  due?: string;
+  state?: "today" | "upcoming" | "overdue" | "done";
+  subject?: string | null;
+  /** `courses` jadvalidagi haqiqiy kurs nomi; katalogda yo'q bo'lsa — yo'q. */
+  material?: string | null;
+}
+
+/** Yo'l xaritasi konteksti — mentor suhbati va haftalik tahlil shundan yozadi. */
+interface RoadmapInput {
+  goal?: string;
+  goalSlug?: string | null;
+  schedule?: { dailyMinutes?: number; daysPerWeek?: number; preferredTime?: string; level?: string };
+  progress?: { total?: number; done?: number; percent?: number; late?: number; streak?: number };
+  startsOn?: string | null;
+  today?: string;
+  tasks?: RoadmapTaskInput[];
 }
 
 // SITE_ORIGIN sozlanmasa `*` qaytmasligi kerak (lokal stack `*` ni o'zi
@@ -119,6 +143,13 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     style_unknown: "Testda aniqlanmagan",
     note_full: "AI kaliti sozlanmagan — raqamlar ixtiro qilinmadi, faqat test natijalari keltirildi.",
     note_partial: "AI kaliti sozlanmagan va test yakunlanmagan — bu ro'yxat natija emas, qisman javoblar asosidagi taxmin.",
+    plan_focus: "{stage} bosqichida {count} ta vazifa qolgan — ularni {minutes} daqiqalik bo'laklarga bo'lib bajaring.",
+    plan_focus_done: "Barcha vazifalar bajarilgan — keyingi bosqichni tanlang yoki birinchi natujani mustahkamlang.",
+    plan_step: "{title} — {minutes} daqiqa ajratilgan. Boshlash tugmasini bosing va shu bo'lakni bo'lmagan ishga uzatmang.",
+    plan_step_overdue: "Kechikkan «{title}» vazifasini bugungi jadvalga {minutes} daqiqalik qilib joylashtiring.",
+    plan_replan_late: "{late} ta vazifa muddatidan o'tib ketgan. Ular keyingi o'qish kunlariga taqsimlandi — ketma-ket ikki kun qolsa, bosqich muddatini qisqartiring.",
+    plan_replan_ok: "Reja jadvalda ketmoqda: haftada {days} kun, kuniga {minutes} daqiqa yetarli. Seriyani uzmaslik uchun bugun bitta kichik vazifa kifoya.",
+    plan_empty: "Yo'l xaritasi bo'sh — avval kasb testini yakunlab rejani tuzing.",
   },
   ru: {
     label: "на русском языке",
@@ -152,6 +183,13 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     style_unknown: "Тестом не определён",
     note_full: "Ключ AI не настроен — цифры не придуманы, приведены только результаты теста.",
     note_partial: "Ключ AI не настроен и тест не завершён — этот список не результат, а оценка по частичным ответам.",
+    plan_focus: "На этапе «{stage}» осталось {count} заданий — выполняйте их блоками по {minutes} минут.",
+    plan_focus_done: "Все задания выполнены — выберите следующий этап или закрепите первый результат.",
+    plan_step: "На «{title}» отведено {minutes} минут. Нажмите «Начать» и не растягивайте этот блок на другие дела.",
+    plan_step_overdue: "Просроченное задание «{title}» поставьте в сегодняшний план как блок по {minutes} минут.",
+    plan_replan_late: "{late} заданий просрочено. Они перераспределены на ближайшие учебные дни; если задержки два дня подряд — сократите срок этапа.",
+    plan_replan_ok: "План идёт по графику: {days} дней в неделю по {minutes} минут достаточно. Чтобы не прервать серию, сегодня хватит одного небольшого задания.",
+    plan_empty: "Дорожная карта пуста — сначала завершите тест на профориентацию и составьте план.",
   },
   en: {
     label: "in English",
@@ -185,6 +223,13 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     style_unknown: "Not determined by the test",
     note_full: "The AI key is not set — no numbers were invented, only test results are listed.",
     note_partial: "The AI key is not set and the test is not completed — this list is not a result, it is an estimate from partial answers.",
+    plan_focus: "{count} tasks are left in the “{stage}” stage — work through them in {minutes}-minute blocks.",
+    plan_focus_done: "Every task is done — pick the next stage or consolidate what you have achieved.",
+    plan_step: "“{title}” is scheduled for {minutes} minutes. Press Start and keep this block to this one task.",
+    plan_step_overdue: "Put the overdue “{title}” task into today's plan as a {minutes}-minute block.",
+    plan_replan_late: "{late} tasks are overdue. They have been moved to the next study days; if you fall behind two days in a row, shorten the stage deadline.",
+    plan_replan_ok: "The plan is on track: {days} study days a week at {minutes} minutes is enough. One small task today keeps the streak alive.",
+    plan_empty: "The roadmap is empty — finish the career test first, then build the plan.",
   },
   // Qaraqalpoqcha matnlar milliy tahrirdan o'tkazelgan.
   kaa: {
@@ -219,6 +264,13 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     style_unknown: "Testte anıqlanbaǵan",
     note_full: "AI kaliti sozlanbaǵan — sanlar uydırılmadı, tek ǵana test nátiyjeleri keltirildi.",
     note_partial: "AI kaliti sozlanbaǵan hám test juwmaqlanbaǵan — bul dizim nátiyje emes, qismiy juwablaryńız tiykarındaǵı boljaw.",
+    plan_focus: "{stage} basqıshında {count} tapsırma qaldı — olardı {minutes} minutlıq bóleklerge bólip orınlawıńız kerek.",
+    plan_focus_done: "Barlıq tapsırmalar orınlandı — keyingi basqıshdı tańlań yaki dáshtagı nátiyjeni bekkemleń.",
+    plan_step: "«{title}» tapsırmasına {minutes} minut ajıratılǵan. Baslawdı basıń hám bul bólekten basqa iske waqıt sozmawıńız kerek.",
+    plan_step_overdue: "Muddetinen ótken «{title}» tapsırmasın búgingi rejege {minutes} minutlıq bólek etip qoyıń.",
+    plan_replan_late: "{late} tapsırma muddetinen ótip ketken. Olar aldaǵı oqıw kúnlerine bólisti — eki kún qatarı qalsa, basqısh muddetin qısqartıń.",
+    plan_replan_ok: "Reje keste boysha baratır: háptesine {days} kún, kúnine {minutes} minut jetedi. Seriyanı úzbeslik ushın búgin bir kishi tapsırma da jeterli.",
+    plan_empty: "Jol kartası bos — aldın kásip testin juwmaqlap, reje tuzıń.",
   },
 };
 
@@ -325,6 +377,8 @@ Deno.serve(async (req: Request) => {
     ? "mentor_chat"
     : payload.action === "generate_report"
     ? "generate_report"
+    : payload.action === "plan_roadmap"
+    ? "plan_roadmap"
     : "career_advice";
 
   // --- kunlik limit ---------------------------------------------------------
@@ -352,9 +406,11 @@ Deno.serve(async (req: Request) => {
   /**
    * AI universitet, maosh va fan nomlarini uydirmasligi uchun kataloq
    * oldindan bazadan o'qiladi. Suhbatda kerak emas — javob tezligi uchun
-   * faqat maslahat/ hisobot yo'llarida so'raladi.
+   * faqat maslahat/ hisobot yo'llarida so'raladi. Reja tahlilida esa
+   * materiallar brauzerdan keladi (allaqachon `courses`dan tekshirilgan).
    */
-  const catalogTitles = action === "mentor_chat"
+  const isPlan = action === "plan_roadmap";
+  const catalogTitles = action === "mentor_chat" || isPlan
     ? []
     : (payload.topCareers ?? []).slice(0, 4).map(c => c.title).filter(Boolean);
   const readClient = verify ??
@@ -374,6 +430,7 @@ Deno.serve(async (req: Request) => {
       advice,
       reply: advice,
       report: action === "generate_report" ? structuredFallback(payload, P) : undefined,
+      plan: isPlan ? rulesPlan(payload, P) : undefined,
       source: "rules",
       configured: false,
       message: P.not_configured,
@@ -382,9 +439,25 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const result = await callProvider(prompt, action === "generate_report" ? 2400 : 520);
+    const result = await callProvider(prompt, action === "generate_report" ? 2400 : isPlan ? 900 : 520);
     const latency = Date.now() - started;
     await logUsage(userId, action, "ok", result.promptTokens, result.completionTokens, latency, null);
+
+    if (isPlan) {
+      /** Model javobi faqat haqiqiy vazifa ID'lari bilan qabul qilinadi. */
+      const plan = groundPlan(parseJsonBlock(result.text), payload);
+      if (plan) {
+        return json({ plan, source: PROVIDER, configured: true, remaining: nextRemaining });
+      }
+      return json({
+        plan: rulesPlan(payload, P),
+        advice: result.text,
+        source: "rules",
+        configured: true,
+        message: P.no_json,
+        remaining: nextRemaining,
+      });
+    }
 
     if (action === "generate_report") {
       const parsed = parseJsonBlock(result.text);
@@ -420,6 +493,7 @@ Deno.serve(async (req: Request) => {
       advice: fallback,
       reply: fallback,
       report: action === "generate_report" ? structuredFallback(payload, P) : undefined,
+      plan: isPlan ? rulesPlan(payload, P) : undefined,
       source: "rules",
       configured: true,
       degraded: true,
@@ -612,6 +686,7 @@ interface RequestPayload {
   answers?: AnswerInput[];
   report?: ReportInput;
   messages?: { role: "user" | "assistant"; content: string }[];
+  roadmap?: RoadmapInput;
   context?: Record<string, unknown>;
   basic_info?: { fullName?: string; grade?: string; region?: string; school?: string };
   academic_info?: { favoriteSubjects?: string[]; languages?: { name: string; level: string }[] };
@@ -776,6 +851,7 @@ ${careers || "ma'lum emas"}
 Tanlangan javoblar:
 ${answers || "ma'lum emas"}
 ${evidenceBlock(payload.report)}
+${roadmapBlock(payload.roadmap)}
 ${catalog}
 ${interview ? `Anketa ma'lumotlari:\n${interview}` : ""}`;
 
@@ -790,6 +866,21 @@ SUHBAT TARIXI:
 ${history || "(yangi suhbat)"}
 
 O'quvchining oxirgi xabagiga javob bering.`;
+  }
+
+  if (action === "plan_roadmap") {
+    return `Sen o'quvchining shaxsiy yo'l xaritasi bo'yicha mentormisan. Faqat yuqoridagi "YO'L XARITASI" bo'limidagi haqiqiy vazifalar bilan ishla.
+${shared}
+
+QAT'IY QOIDALAR:
+1) steps ichida faqat ro'yxatda berilgan "ref:" qiymatlari bo'lsin — ID uydirmang, ro'yxatdan tashqari vazifa yozmang.
+2) Yangi kurs, universitet, kitob yoki havola nomini yozmang. Material haqida gapirsangiz faqat "kurs:" yozuvidagi nomni ishlating; bo'lmasa materialni tilga olmang.
+3) Daqiqa, foiz va sanalarni o'zgartirmang — ular dvigatelning haqiqiy hisobi.
+4) focus — 1-2 jumla, aynan shu haftaga; steps — ko'pi bilan 4 ta, har biri 25 so'zdan oshmasin; replan — muddati o'tgan vazifalar bo'lsa 1-2 jumla amaliy yechim, bo'lmasa bo'sh qoldiring.
+5) Barcha matn ${P.label} bo'lsin.
+
+Faqat quyidagi JSON'ni qaytaring (boshqa matn yo'q):
+{"focus": "", "steps": [{"ref": "royxatdagi ref", "tip": ""}], "replan": ""}`;
   }
 
   if (action === "generate_report") {
@@ -827,7 +918,7 @@ ${P.label} 3 bo'limda yoz: ${P.sections} (birinchi bo'lim javoblardan an nimani 
 }
 
 // ------------------------------------------------------- qoidali (sozlanmagan)
-function ruleBased(action: Action, payload: { topCareers?: CareerInput[]; answers?: AnswerInput[]; report?: ReportInput; messages?: { role: string; content: string }[] }, P: Record<string, string>): string {
+function ruleBased(action: Action, payload: RequestPayload, P: Record<string, string>): string {
   const top = payload.topCareers?.[0];
   const second = payload.topCareers?.[1];
   const riasec = payload.report?.riasec ?? [];
@@ -836,6 +927,12 @@ function ruleBased(action: Action, payload: { topCareers?: CareerInput[]; answer
   // bu onboarding bosqichidagi taxmin.
   const testComplete = isTestComplete(payload.report, payload.answers);
   const basis = testComplete ? P.basis_full : P.basis_partial;
+
+  if (action === "plan_roadmap") {
+    const plan = rulesPlan(payload, P);
+    const steps = (plan.steps as { tip: string }[]).map(s => `• ${s.tip}`).join("\n");
+    return [plan.focus as string, steps, plan.replan as string | null].filter(Boolean).join("\n");
+  }
 
   if (action === "mentor_chat") {
     const last = [...(payload.messages ?? [])].reverse().find(m => m.role === "user")?.content ?? "";
@@ -950,6 +1047,117 @@ function groundReport(
     }
   }
   return parsed;
+}
+
+/**
+ * Yo'l xaritasi bloki — promptdagi yagona reja manbai. Vazifalar raqamlangan,
+ * `ref` ID bilana beriladi: model o'sha ID'ni qaytarsin, interfeys esa maslahatni
+ * aynan shu qatorga bog'laydi. Material nomi faqat brauzer `courses`dan
+ * tekshirib yuborgan bo'lsa yoziladi.
+ */
+function roadmapBlock(roadmap?: RoadmapInput): string {
+  if (!roadmap?.tasks?.length) return "";
+  const s = roadmap.schedule;
+  const p = roadmap.progress;
+  const lines = roadmap.tasks.slice(0, 12).map((t, i) => {
+    const bits = [
+      `${i + 1}. [${t.state ?? "upcoming"}] ${t.title ?? ""}`,
+      t.stage ? `bosqich: ${t.stage}` : "",
+      t.due ? `muddat: ${t.due}` : "",
+      t.minutes ? `${t.minutes} daqiqa` : "",
+      t.subject ? `fan: ${t.subject}` : "",
+      t.material ? `kurs: ${t.material}` : "",
+      t.ref ? `ref: ${t.ref}` : "",
+    ].filter(Boolean);
+    return bits.join(" | ");
+  });
+  return `YO'L XARITASI (haqiqiy reja, boshqasini ixtiro qilmang):
+Maqsad: ${roadmap.goal ?? "ma'lum emas"}
+Jadval: kuniga ${s?.dailyMinutes ?? "?"} daqiqa, haftada ${s?.daysPerWeek ?? "?"} kun, daraja ${s?.level ?? "?"}, qulay vaqt ${s?.preferredTime ?? "?"}
+Progress: ${p?.done ?? 0}/${p?.total ?? 0} vazifa bajarilgan (${p?.percent ?? 0}%), muddati o'tgan ${p?.late ?? 0} ta, seriya ${p?.streak ?? 0} kun
+Bugun: ${roadmap.today ?? "ma'lum emas"}
+Vazifalar:
+${lines.join("\n")}`;
+}
+
+const PLAN_TEXT_LIMIT = 260;
+
+function planText(value: unknown, limit = PLAN_TEXT_LIMIT): string {
+  if (typeof value !== "string") return "";
+  return value.replace(/\s+/g, " ").trim().slice(0, limit);
+}
+
+/**
+ * Reja javobini haqiqiy qatorlar ustida tekshiradi: `ref` yuborilgan
+ * vazifalardan bo'lmasa tashlab yuboriladi, bo'sh matnlar olib tashlanadi.
+ * Hech narsa qolmasa `null` — interfeys qoidali tahlilga qaytadi.
+ */
+function groundPlan(
+  parsed: Record<string, unknown> | null,
+  payload: RequestPayload,
+): Record<string, unknown> | null {
+  if (!parsed) return null;
+  const known = new Set((payload.roadmap?.tasks ?? []).map(t => t?.ref).filter(Boolean));
+  const rawSteps = Array.isArray(parsed.steps) ? parsed.steps : [];
+  const seen = new Set<string>();
+  const steps: { ref: string; tip: string }[] = [];
+  for (const item of rawSteps) {
+    if (!item || typeof item !== "object") continue;
+    const row = item as Record<string, unknown>;
+    const ref = typeof row.ref === "string" ? row.ref : "";
+    const tip = planText(row.tip, 200);
+    if (!known.has(ref) || !tip || seen.has(ref)) continue;
+    seen.add(ref);
+    steps.push({ ref, tip });
+    if (steps.length >= 6) break;
+  }
+  const focus = planText(parsed.focus);
+  const replan = planText(parsed.replan) || null;
+  if (!focus && steps.length === 0 && !replan) return null;
+  return { focus, steps, replan };
+}
+
+/**
+ * AI sozlanmagan yoki javob buzilgan holat — rejadagi haqiqiy sanalardan
+ * chiqadigan qoidali tahlil. Bu «AI tavsiyasi» emas: `source: "rules"`
+ * bilan qaytadi va interfeys shunday ataydi.
+ */
+function rulesPlan(payload: RequestPayload, P: Record<string, string>): Record<string, unknown> {
+  const roadmap = payload.roadmap;
+  const tasks = roadmap?.tasks ?? [];
+  if (tasks.length === 0) {
+    return { focus: P.plan_empty, steps: [], replan: null };
+  }
+  const open = tasks.filter(t => t.state !== "done");
+  const overdue = open.filter(t => t.state === "overdue");
+  const today = open.filter(t => t.state === "today");
+  const stage = today[0]?.stage ?? overdue[0]?.stage ?? open[0]?.stage ?? "";
+  const minutes = roadmap?.schedule?.dailyMinutes ?? 45;
+  /** `plan_focus` bosqichni nomlaydi — son ham shu bosqichning ochiq
+      vazifalari bo'lishi kerak, aks holda butun reja soni «bosqichda» deb
+      o'qiladi (1/3 bosqich uchun 12 ko'rsatilgan holat). */
+  const inStage = open.filter(t => (t.stage ?? "") === stage);
+
+  const focus = open.length === 0
+    ? P.plan_focus_done
+    : fmt(P.plan_focus, { stage: stage || "—", count: inStage.length, minutes });
+
+  const steps = (today.length ? today : overdue.length ? overdue : open)
+    .slice(0, 4)
+    .filter(t => t.ref)
+    .map(t => ({
+      ref: t.ref as string,
+      tip: t.state === "overdue"
+        ? fmt(P.plan_step_overdue, { title: t.title ?? "", minutes: t.minutes ?? minutes })
+        : fmt(P.plan_step, { title: t.title ?? "", minutes: t.minutes ?? minutes }),
+    }));
+
+  const late = roadmap?.progress?.late ?? overdue.length;
+  const replan = late > 0
+    ? fmt(P.plan_replan_late, { late })
+    : fmt(P.plan_replan_ok, { days: roadmap?.schedule?.daysPerWeek ?? 5, minutes });
+
+  return { focus, steps, replan };
 }
 
 function tryParseObject(raw: string): Record<string, unknown> | null {

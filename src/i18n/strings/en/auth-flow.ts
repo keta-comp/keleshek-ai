@@ -100,4 +100,6 @@ export const authFlow: Record<string, string> = {
     'The Telegram window did not open. Turn off pop-up blocking in your browser and try again.',
   'Telegram tasdiqlandi. Bu oynani yopishingiz mumkin — kirish avvalgi sahifada davom etadi.':
     'Telegram confirmed. You can close this window — sign-in continues on the previous page.',
+  'Bankdagi test savollari': 'Test questions in the bank',
+  'Parol juda qisqa — kamida 8 ta belgi kiriting': 'The password is too short — enter at least 8 characters',
 };

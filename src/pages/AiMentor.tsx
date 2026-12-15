@@ -14,8 +14,10 @@ import { ROUTES } from '../config/routes';
 import { useT } from '../i18n/hooks';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { buildContext } from '../lib/aiPayload';
+import { buildRoadmapInput } from '../lib/roadmapInsight';
 import { useAuthStore } from '../stores/authStore';
 import { mentorGreeting, suggestionChips, useMentorStore } from '../stores/mentorStore';
+import { useRoadmapStore } from '../stores/roadmapStore';
 import { useTestStore } from '../stores/testStore';
 
 /** Soat va daqiqa — barcha tillarimizda 24 soatlik format, shuning uchun tarjimasi yo'q. */
@@ -41,22 +43,29 @@ export default function AiMentor() {
   const answers = useTestStore(s => s.answers);
   const computeResults = useTestStore(s => s.computeResults);
   const loadLatest = useTestStore(s => s.loadLatest);
+  const roadmap = useRoadmapStore(s => s.roadmap);
+  const roadmapStats = useRoadmapStore(s => s.stats);
+  const loadRoadmap = useRoadmapStore(s => s.load);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     void hydrate();
+    // Rejasi bor o'quvchi uchun mentor «bugungi vazifa» haqida gapira olsin.
+    void loadRoadmap();
     // Javoblar brauzerda yo'q (test boshqa sessiyada topshirilgan) bo'lsa —
     // serverdagi natijani olamiz, aks holda panel «test yo'q» deb yonadi.
     if (!results && Object.keys(answers).length === 0 && user?.id) void loadLatest(user.id);
     else if (!results) computeResults();
-  }, [hydrate, user?.id, results, answers, computeResults, loadLatest]);
+  }, [hydrate, loadRoadmap, user?.id, results, answers, computeResults, loadLatest]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages.length, sending]);
 
   const context = useMemo(() => buildContext(results, scoring, answers), [results, scoring, answers]);
-  const chips = useMemo(() => suggestionChips(context), [context]);
+  /** Mentor yuboradigan kontekst bilan bir xil ma'lumot — panel taxmin emas, qatordan. */
+  const plan = useMemo(() => buildRoadmapInput(roadmap, roadmapStats), [roadmap, roadmapStats]);
+  const chips = useMemo(() => suggestionChips(context, plan?.tasks.find(x => x.state !== 'done')?.title), [context, plan]);
   const blocked = !isSupabaseConfigured;
 
   const submit = (text: string) => {
@@ -231,6 +240,47 @@ export default function AiMentor() {
         <aside className="space-y-4">
           <div className="clay rounded-4xl bg-white p-5">
             <h2 className="font-display text-sm font-bold text-keleshek-ink">{t('Mentor nimani biladi')}</h2>
+            {plan && (
+              <div className="mt-3 rounded-3xl border border-keleshek-purple/20 bg-keleshek-purple-glow/60 px-3.5 py-3">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-keleshek-purple-dark">
+                  {t('Rejadan xabardor')}
+                </h3>
+                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-keleshek-muted">
+                  <li>
+                    {t('Maqsad')}:{' '}
+                    <span className="font-semibold text-keleshek-ink">{t(plan.goal)}</span>
+                  </li>
+                  <li>
+                    {t('Bajarilgan')}:{' '}
+                    <span className="font-semibold text-keleshek-ink">
+                      {plan.progress.done}/{plan.progress.total} · {plan.progress.percent}%
+                    </span>
+                  </li>
+                  {plan.progress.late > 0 && (
+                    <li>
+                      {t('Kechikkan')}:{' '}
+                      <span className="font-semibold text-keleshek-ink">{plan.progress.late}</span>
+                    </li>
+                  )}
+                  {plan.progress.streak > 0 && (
+                    <li>
+                      {t('Seriya')}:{' '}
+                      <span className="font-semibold text-keleshek-ink">
+                        {plan.progress.streak} {t('kun')}
+                      </span>
+                    </li>
+                  )}
+                  {plan.tasks.some(x => x.state !== 'done') && (
+                    <li>
+                      {t('Keyingi qadam:')}{' '}
+                      <span className="font-semibold text-keleshek-ink">
+                        {plan.tasks.find(x => x.state !== 'done')?.title}
+                      </span>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            )}
             {context?.hasResult ? (
               <ul className="mt-3 space-y-2 text-xs text-keleshek-muted">
                 <li className="rounded-2xl bg-keleshek-surface px-3 py-2">

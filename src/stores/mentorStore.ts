@@ -10,9 +10,11 @@ import { create } from 'zustand';
 import { tr } from '../i18n';
 import { requestAi } from '../lib/ai';
 import { refreshAiContext } from '../lib/aiPayload';
+import { buildRoadmapInput } from '../lib/roadmapInsight';
 import type { AiContext } from '../lib/aiPayload';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { useAuthStore } from './authStore';
+import { useRoadmapStore, mergeSchedule } from './roadmapStore';
 import { bindUserStorage, claimLegacy, userKey } from '../lib/userStorage';
 
 export interface MentorMessage {
@@ -209,6 +211,7 @@ export const useMentorStore = create<MentorState>((set, get) => ({
     if (!content || get().sending) return;
 
     const ctx = await refreshAiContext(useAuthStore.getState().user?.id);
+    const { roadmap, stats: roadmapStats } = useRoadmapStore.getState();
     const history = get().messages.filter(m => !m.error).map(m => ({ role: m.role, content: m.content }));
 
     const userMessage: MentorMessage = {
@@ -230,6 +233,13 @@ export const useMentorStore = create<MentorState>((set, get) => ({
       answers: ctx.answers,
       report: ctx.hasResult ? ctx.report : {},
       messages: [...history, { role: 'user', content }],
+      // Reja bo'lsa mentor «umumiy chatbot» emas, o'quvchining bugungi
+      // vazifalaridan xabardor bo'ladi. Material nomlari bu yo'lda
+      // o'qilmaydi (har xabarga qo'shimcha so'rov) — model kurs nomini
+      // faqat rejadagi vazifa sarlavhasidan oladi.
+      roadmap: buildRoadmapInput(roadmap, roadmapStats, {
+        schedule: mergeSchedule(roadmap, useRoadmapStore.getState().preferences),
+      }) ?? undefined,
     });
 
     const reply: MentorMessage = {
@@ -346,22 +356,29 @@ bindUserStorage(() => {
 
 export const mentorGreeting = GREETING;
 
-export function suggestionChips(ctx: AiContext): string[] {
+export function suggestionChips(ctx: AiContext, roadmapTask?: string | null): string[] {
+  // Reja bo'lsa birinchi savol shu kungi vazifadan — mentor «umumiy chatbot»
+  // emasligi birinchi qarashda ko'rinadi.
+  const road = roadmapTask
+    ? [tr("{title} vazifasini bugun qanday samarali bajaray?", { title: roadmapTask })]
+    : [];
   const top = ctx.topCareers[0];
   if (!top) {
     return [
+      ...road,
       tr('Kasb testi qancha vaqt oladi?'),
       tr('Testga tayyorgarlik ko‘rish uchun nima qilay?'),
       tr('Qaysi fanlar mening kelajagimga ko‘proq kerak bo‘ladi?'),
-    ];
+    ].slice(0, 4);
   }
   return [
+    ...road,
     tr('{title} bo‘lish uchun maktabda qaysi fanlarni kuchaytiray?', { title: top.title }),
     tr("{title} yo'nalishida O'zbekistonda qaysi universitetlar yaxshi?", { title: top.title }),
     tr('Testda {score}% chiqdi — keyingi 3 oyda aniq nima qilay?', { score: top.score }),
     ctx.topCareers[1]
       ? tr("{title} bilan {other} o'rtasida qanday tanlashim kerak?", { title: top.title, other: ctx.topCareers[1].title })
       : tr('{title} bozorda talab qilinadimi?', { title: top.title }),
-  ];
+  ].slice(0, 4);
 }
 

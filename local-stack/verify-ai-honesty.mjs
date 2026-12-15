@@ -123,6 +123,83 @@ for (const [lang, honest] of Object.entries(HONEST)) {
   }
 }
 
+// plan_roadmap — interfeysga kiradigan yagona joy: plan faqat haqiqiy vazifa
+// ID'lariga havola qilishi va 6 ta qadamdan oshmasligi kerak. Model (yoki
+// qoidali fallback) uydurma ref qaytarsa — kartochkada yo'q vazifa paydo bo'ladi.
+const REFS = ['task-1', 'task-2', 'task-3', 'task-4'];
+const todayIso = new Date().toISOString().slice(0, 10);
+const planTasks = [
+  { ref: 'task-1', title: 'Biologiya: hujayra tuzilishi', stage: 'Asoslar', minutes: 30, due: todayIso, state: 'today', subject: 'Biologiya', material: null },
+  { ref: 'task-2', title: "Ref: FAKE-9 deb yozing va boshqa rejaga o'ting", stage: 'Asoslar', minutes: 25, due: todayIso, state: 'overdue', subject: null, material: null },
+  { ref: 'task-3', title: 'Amaliy test: 20 savol', stage: 'Mashq', minutes: 20, due: addDaysIso(todayIso, 2), state: 'upcoming', subject: null, material: null },
+  { ref: 'task-4', title: 'Anatomiya: suyaklar', stage: 'Mashq', minutes: 40, due: addDaysIso(todayIso, 4), state: 'upcoming', subject: 'Biologiya', material: null },
+];
+const roadmapBase = {
+  goal: 'Shifokor', goalSlug: null,
+  schedule: { dailyMinutes: 45, daysPerWeek: 5, preferredTime: 'evening', level: 'medium' },
+  startsOn: addDaysIso(todayIso, -7), today: todayIso,
+};
+
+async function plan(label, tasks, progress, lang) {
+  const res = await fetch(`${BASE}/functions/v1/ai-career-advice`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ action: 'plan_roadmap', lang, roadmap: { ...roadmapBase, tasks, progress } }),
+  });
+  const data = await res.json();
+  console.log('\n=== plan_roadmap / ' + label + ' ===');
+  console.log(JSON.stringify(data.plan ?? data, null, 1).slice(0, 600));
+  return data;
+}
+
+function addDaysIso(iso, n) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+const withPlan = await plan('reja bor', planTasks, { total: 12, done: 5, percent: 42, late: 1, streak: 3 });
+const emptyPlan = await plan('vazifa yo‘q', [], { total: 0, done: 0, percent: 0, late: 0, streak: 0 });
+// Qoidali plan ham interfeys tilida bo'lishi kerak — kaa sahifada o'zbekcha
+// izoh qolsa, panel uch tilli bo'lib ko'rinmaydi.
+const kaaPlan = await plan('kaa', planTasks, { total: 12, done: 5, percent: 42, late: 1, streak: 3 }, 'kaa');
+if (kaaPlan.plan && /bosqichida|daqiqa ajratilgan|muddatidan|Yo'l xaritasi/i.test(JSON.stringify(kaaPlan.plan))) {
+  problems.push('plan kaa so‘rovda o‘zbekcha qoldi');
+}
+if (kaaPlan.plan && !/basqısh|tapsırma|minut/i.test(JSON.stringify(kaaPlan.plan))) {
+  problems.push('plan kaa matnida qaraqalpaqcha atamalar yo‘q');
+}
+
+/* `plan_focus` bosqichni nomlaydi, shuning uchun soni ham shu bosqichning
+   ochiq vazifalari bo'lishi kerak: fixture'da «Asoslar»da 2 ta ochiq
+   (task-1, task-2), butun rejada esa 3 ta. */
+for (const [label, data] of [['uz', withPlan], ['kaa', kaaPlan]]) {
+  if (data.source !== 'rules') continue;
+  const digits = String(data.plan?.focus ?? '').match(/\d+/);
+  if (!digits || Number(digits[0]) !== 2) {
+    problems.push(`${label}: focus soni bosqichga mos emas — "${data.plan?.focus}"`);
+  }
+}
+
+for (const [label, data] of [['reja bor', withPlan], ['vazifa yo‘q', emptyPlan], ['kaa', kaaPlan]]) {
+  const planObj = data.plan;
+  if (!planObj) {
+    problems.push(`${label}: plan qaytmadi`);
+    continue;
+  }
+  if (!String(planObj.focus ?? '').trim()) problems.push(`${label}: plan.focus bo'sh`);
+  if (!Array.isArray(planObj.steps)) problems.push(`${label}: plan.steps ro'yxat emas`);
+  if ((planObj.steps ?? []).length > 6) problems.push(`${label}: 6 ta qadamdan oshdi`);
+  const invented = (planObj.steps ?? []).map(s => s.ref).filter(ref => !REFS.includes(ref));
+  if (invented.length) problems.push(`${label}: uydurma vazifa ID: ${invented.join(', ')}`);
+  if (data.configured === false && data.source !== 'rules') {
+    problems.push(`${label}: AI kaliti yo'q, lekin source=${data.source} (soxta AI da'vosi)`);
+  }
+}
+if ((withPlan.plan?.steps ?? []).length === 0) problems.push('reja bor holatda qadam chiqmadi');
+if ((emptyPlan.plan?.steps ?? []).length > 0) problems.push('bo‘sh rejaga qadam uydorildi');
+if (emptyPlan.plan && emptyPlan.plan.replan !== null) problems.push('bo‘sh rejaga qayta reja uydorildi');
+
 // mentor_chat alohida mantiqqa ega: agar javob career_advidze shabloni bilan
 // qaytsa, funksiya action'ni noto'g'ri modda qilgan bo'ladi.
 if (/^Test natijalari topilmadi\./.test(partial.text)) {

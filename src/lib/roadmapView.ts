@@ -62,6 +62,9 @@ export function relabelRoadmap(
     scoring: input.scoring,
     grade: input.grade,
     startsOn: new Date(`${model.startsOn}T00:00:00`),
+    // Dvigatel kirishi saqlangan jadvaldan: o'quvchi budjeti boshqacha bo'lsa,
+    // standart budjet bilan qurilgan reja moslikni yuzlamaydi (muddatlar siljiydi).
+    schedule: model.schedule ?? null,
   });
   return planMatchesModel(plan, model) ? applyPlan(model, plan) : model;
 }

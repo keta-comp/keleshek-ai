@@ -51,14 +51,40 @@ export interface AiReportInput {
   evidence?: AiCareerEvidence[];
 }
 
+export interface AiRoadmapTaskInput {
+  /** Vazifa ID'si — model faqat shu ro'yxatdagi vazifaga havola qila oladi. */
+  ref: string;
+  title: string;
+  stage: string;
+  minutes: number;
+  due: string;
+  state: 'today' | 'upcoming' | 'overdue' | 'done';
+  subject?: string | null;
+  /** `courses` jadvalidagi haqiqiy kurs nomi; bo'lmasa — material yo'q. */
+  material?: string | null;
+}
+
+/** Yo'l xaritasi konteksti — mentor va haftalik tahlil shu ma'lumotdan foydalanadi. */
+export interface AiRoadmapInput {
+  goal: string;
+  goalSlug: string | null;
+  schedule: { dailyMinutes: number; daysPerWeek: number; preferredTime: string; level: string };
+  progress: { total: number; done: number; percent: number; late: number; streak: number };
+  /** Reja boshi va bugun — hafta raqamlari shundan hisoblanadi. */
+  startsOn: string | null;
+  today: string;
+  tasks: AiRoadmapTaskInput[];
+}
+
 export interface AiRequest {
-  action: 'career_advice' | 'mentor_chat' | 'generate_report';
+  action: 'career_advice' | 'mentor_chat' | 'generate_report' | 'plan_roadmap';
   /** Interfeys tili — server tomonidan qurilgan halol izohlar shu tilda chiqadi. */
   lang?: string;
   topCareers?: AiCareerInput[];
   answers?: AiAnswerInput[];
   report?: AiReportInput;
   messages?: { role: 'user' | 'assistant'; content: string }[];
+  roadmap?: AiRoadmapInput;
   basic_info?: { fullName?: string; grade?: string; region?: string; school?: string };
   academic_info?: { favoriteSubjects?: string[]; languages?: { name: string; level: string }[] };
 }
@@ -67,6 +93,8 @@ export interface AiResponse {
   ok: boolean;
   text: string | null;
   report: Record<string, unknown> | null;
+  /** `plan_roadmap` javobi — validatsiyadan o'tkazilmagan xom JSON. */
+  plan: Record<string, unknown> | null;
   source: 'gemini' | 'openai' | 'rules' | null;
   configured: boolean;
   /** rate_limited | unauthorized | offline | not_configured | provider_error */
@@ -79,7 +107,7 @@ const OFFLINE = 'Internet aloqangizni tekshirib, qayta urinib ko‘ring.';
 const NOT_LOGGED_IN = 'AI bilan suhbatlashish uchun tizimga kiring.';
 const NO_BACKEND = 'AI yordamchi hozircha ishga tayyor emas — birozdan so‘ng qayta urinib ko‘ring.';
 const NO_RESULT: AiResponse = {
-  ok: false, text: null, report: null, source: null, configured: false,
+  ok: false, text: null, report: null, plan: null, source: null, configured: false,
   code: 'offline', message: null, remaining: null,
 };
 
@@ -98,6 +126,7 @@ export async function requestAi(body: AiRequest): Promise<AiResponse> {
       advice?: string;
       reply?: string;
       report?: Record<string, unknown>;
+      plan?: Record<string, unknown>;
       source?: AiResponse['source'];
       configured?: boolean;
       message?: string;
@@ -117,7 +146,7 @@ export async function requestAi(body: AiRequest): Promise<AiResponse> {
         const tier = entitlementNow();
         const premiumHint = tier.premium || !tier.known ? '' : ` ${tr('Premiumda kunlik limit katta.')}`;
         return {
-          ok: false, text: null, report: null, source: null, configured: true,
+          ok: false, text: null, report: null, plan: null, source: null, configured: true,
           code: 'rate_limited',
           message: (parsed.message || tr('Kunlik AI limiti tugadi — ertaga qayta urinib ko‘ring.')) + premiumHint,
           remaining: 0,
@@ -133,6 +162,7 @@ export async function requestAi(body: AiRequest): Promise<AiResponse> {
       if (parsed.message) console.warn('[ai:message]', parsed.message);
       return {
         ok: false, text: parsed.advice ?? parsed.reply ?? null, report: parsed.report ?? null,
+        plan: parsed.plan ?? null,
         source: parsed.source ?? null, configured: Boolean(parsed.configured),
         code: parsed.code ?? 'provider_error',
         message: tr('AI javob bera olmadi.'),
@@ -142,9 +172,10 @@ export async function requestAi(body: AiRequest): Promise<AiResponse> {
 
     const text = parsed.advice ?? parsed.reply ?? null;
     return {
-      ok: Boolean(text || parsed.report),
+      ok: Boolean(text || parsed.report || parsed.plan),
       text,
       report: parsed.report ?? null,
+      plan: parsed.plan ?? null,
       source: parsed.source ?? null,
       configured: Boolean(parsed.configured),
       code: parsed.configured ? null : 'not_configured',

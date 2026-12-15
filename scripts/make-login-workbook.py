@@ -64,6 +64,17 @@ def style(ws, widths, rows):
 
 wb = Workbook()
 
+# Biriktirish xaritasi: ro'yxat ma'lumoti avval o'zi ochilgan akkauntga
+# qo'shilgan, importdan yaratilgan pochta esa bazadan o'chirilgan.
+MOSE = r"C:/Users/KETA-COMP/Desktop/keleshekai-main/local-stack/tmp-merge-map.json"
+try:
+    with open(MOSE, encoding="utf-8") as f:
+        _pairs = json.load(f)
+except FileNotFoundError:
+    _pairs = []
+mose_by_eski = {p["eskiEmail"].lower(): p for p in _pairs}
+mose_yangi = {p["yangiEmail"].lower(): p for p in _pairs}
+
 # ------------------------------- 1-varqa ---------------------------------
 ws = wb.active
 ws.title = "Loginlar"
@@ -74,6 +85,8 @@ ws.append(hdr)
 
 with open(CSV, encoding="utf-8-sig", newline="") as f:
     data = list(csv.DictReader(f))
+if not SCHOOL:
+    data = [r for r in data if r["pochta"].lower() not in mose_yangi]
 
 n = 0
 for row in data:
@@ -105,7 +118,9 @@ if SCHOOL:
                 "Kasbiy test natijalari yozilmagan — o'quvchi sinfda o'zi topshiradi.")
 else:
     last = ws.cell(row=n + 3, column=1, value=f"Jami: {n} o'quvchi, {len({r['guruh'] for r in data})} guruh. "
-                f"Partiya: guruh-2026-12 · Admin panelida «guruh importi» belgisi bilan ko'rinadi.")
+                f"Partiya: guruh-2026-12 · Admin panelida «guruh importi» belgisi va guruh kodi ko'rinadi. "
+                f"{len(mose_yangi)} nafari avval o'zi ochilgan akkauntiga birlashtirildi — ular bu varaqda YO'Q, "
+                "2-varqadagi eski pochta orqali kiradi.")
 last.font = Font(italic=True, color=GRAY)
 
 if not SHEET2:
@@ -119,25 +134,19 @@ ws2 = wb.create_sheet("Avval ro'yxatdan o'tganlar")
 ws2.append(["Kun", "Rol", "F.I.Sh.", "Email (login)", "Parol", "Telefon", "Maktab (o'zi yozgan)",
             "Sinf", "Kasb-test", "Kirish usuli", "Telegram", "Ro'yxatdagi mos qatori", "Izoh"])
 FAOL = r"C:/Users/KETA-COMP/Desktop/keleshekai-main/local-stack/tmp-eski-faol.json"
-MOSE = r"C:/Users/KETA-COMP/Desktop/keleshekai-main/local-stack/tmp-merge-map.json"
 with open(FAOL, encoding="utf-8") as f:
     b = json.load(f)
-mose = {}
-try:
-    with open(MOSE, encoding="utf-8") as f:
-        mose = {p["eskiEmail"].lower(): p for p in json.load(f)}
-except FileNotFoundError:
-    pass
 dups = set(e.lower() for e in json.load(open(r"C:/Users/KETA-COMP/Desktop/keleshekai-main/local-stack/tmp-dups-final.json", encoding="utf-8")))
 b = [x for x in b if (x["email"] or "").lower() not in dups and (x["rol"] or "") in ("student", "parent", "teacher")]
 ROK = {"student": "Talaba", "parent": "Ota-ona", "teacher": "O'qituvchi"}
 m = 0
 for x in b:
     e = (x["email"] or "").lower()
-    p = mose.get(e)
+    p = mose_by_eski.get(e)
     if p:
-        izoh = (f"Ro'yxatdagi talaba bilan bir xil odam: {p['royxatNom']} ({p['guruh']}). "
-                f"Guruh importida yaratilgan {p['yangiEmail']} akkaunti ortiqcha — o'chirish tavsiya etiladi.")
+        izoh = (f"RO'YXAT MA'LUMOTI SHU AKKAUNTGA QO'SHILDI: {p['royxatNom']} ({p['guruh']} guruh), "
+                "ism va guruh kodi yangilandi. Guruh importida yaratilgan "
+                f"{p['yangiEmail']} akkaunti o'chirildi — parolingiz o'zgarmadi.")
     elif x.get("yakun"):
         izoh = (f"Platformaga o'zi ro'yxatdan o'tgan, kasb testini {x['yakun']} marta yakunlagan. "
                 "Ro'yxatda bunday nom topilmadi — parolini faqat egasi biladi.")

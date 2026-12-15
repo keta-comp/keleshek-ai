@@ -88,6 +88,27 @@ export default function Settings() {
   const [passwordSuccess, setPasswordSuccess] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
 
+  /*
+   * Guruh ro'yxati asosida yaratilgan hisoblarda pochta manzili o'quvchiki
+   * bo'lmasligi mumkin — «Parolni unutdingizmi» shu manzilga ishlaydi.
+   * Shuning uchun hisob egasiga o'z manzilini qo'yish imkon beriladi.
+   */
+  const [claimEmail, setClaimEmail] = useState('');
+  const [claimOpen, setClaimOpen] = useState(false);
+  const [claimSaving, setClaimSaving] = useState(false);
+  const [claimMsg, setClaimMsg] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
+  const importedAccount = Boolean(profile?.import_batch);
+
+  useEffect(() => {
+    if (profile?.import_batch) setClaimOpen(true);
+  }, [profile?.import_batch]);
+
+  useEffect(() => {
+    if (!claimMsg) return;
+    const timer = setTimeout(() => setClaimMsg(null), 5000);
+    return () => clearTimeout(timer);
+  }, [claimMsg]);
+
   /* Uchta «saqlandi» belgisi bir oynada yoqilishi mumkin: har birini alohida
      effect o'chiradi — shunda birinchi taymer yangisini ertasiga yo'q
      qilmaydi va unmount'da qolib ketmaydi. */
@@ -265,6 +286,30 @@ export default function Settings() {
     }
   };
 
+  const handleClaimEmail = async () => {
+    const next = claimEmail.trim().toLowerCase();
+    setClaimMsg(null);
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(next)) {
+      setClaimMsg({ tone: 'err', text: t('Email manzil formati noto‘g‘ri') });
+      return;
+    }
+    setClaimSaving(true);
+    const { data, error: emailError } = await supabase.auth.updateUser({ email: next });
+    setClaimSaving(false);
+    if (emailError) {
+      setClaimMsg({ tone: 'err', text: emailError.message });
+      return;
+    }
+    // Natijani taxmin qilmaymiz: qaysi holat ekanga javobdan ko'rinadi.
+    const applied = (data.user?.email || '').toLowerCase() === next;
+    setClaimMsg({
+      tone: 'ok',
+      text: applied ? t('Email manzilingiz yangilandi.') : t('Yangi manzilga tasdiq xati yuborildi — havolani bosing.'),
+    });
+    setClaimEmail('');
+    if (importedAccount) setClaimOpen(false);
+  };
+
   const handleSignOut = async () => {
     await signOut();
     navigate(ROUTES.home);
@@ -392,7 +437,9 @@ export default function Settings() {
                   <div>
                     <label className="mb-1.5 block text-sm font-semibold text-keleshek-ink">
                       {t('Email manzil')}
-                      <span className="ml-2 text-xs font-normal text-keleshek-muted">{t('(o\'zgartirib bo\'lmaydi)')}</span>
+                      {!importedAccount && (
+                        <span className="ml-2 text-xs font-normal text-keleshek-muted">{t('(o\'zgartirib bo\'lmaydi)')}</span>
+                      )}
                     </label>
                     <div className="relative">
                       <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-keleshek-muted" />
@@ -403,6 +450,57 @@ export default function Settings() {
                         className="w-full cursor-not-allowed rounded-xl border border-keleshek-border bg-keleshek-surface py-3 pl-10 pr-4 text-sm text-keleshek-muted"
                       />
                     </div>
+                    {importedAccount && (
+                      <p className="mt-2 flex items-start gap-1.5 text-xs text-keleshek-muted">
+                        <AlertCircle size={13} className="mt-px shrink-0 text-amber-600" />
+                        {t('Bu hisob guruh ro‘yxati asosida yaratilgan — manzil sizniki bo‘lmasligi mumkin.')}
+                      </p>
+                    )}
+                    {claimOpen ? (
+                      <div className="mt-3 rounded-xl bg-keleshek-surface p-3">
+                        <input
+                          type="email"
+                          value={claimEmail}
+                          onChange={e => setClaimEmail(e.target.value)}
+                          placeholder={t('sizning@email.com')}
+                          className="w-full rounded-lg border border-keleshek-border bg-white px-3 py-2.5 text-sm text-keleshek-ink focus:border-keleshek-purple-dark focus:outline-none"
+                        />
+                        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handleClaimEmail}
+                            disabled={claimSaving || !claimEmail.trim()}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-keleshek-purple px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                          >
+                            {claimSaving ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
+                            {t('Saqlash')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { setClaimOpen(false); setClaimMsg(null); setClaimEmail(''); }}
+                            className="rounded-lg px-3 py-2 text-xs font-semibold text-keleshek-muted hover:text-keleshek-ink"
+                          >
+                            {t('Bekor qilish')}
+                          </button>
+                        </div>
+                        <p className="mt-2 text-[11.5px] leading-relaxed text-keleshek-muted">
+                          {t('Parolni tiklash xatlari shu manzilga boradi — shuning uchun o‘zingizniki bo‘lsin.')}
+                        </p>
+                        {claimMsg && (
+                          <p className={claimMsg.tone === 'ok' ? 'mt-2 text-xs font-medium text-emerald-700' : 'mt-2 text-xs font-medium text-red-600'}>
+                            {claimMsg.text}
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setClaimOpen(true)}
+                        className="mt-2 text-xs font-semibold text-keleshek-purple-dark underline-offset-2 hover:underline"
+                      >
+                        {t('Emailni o‘zgartirish')}
+                      </button>
+                    )}
                   </div>
 
                   <div className="grid gap-5 sm:grid-cols-2">

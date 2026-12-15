@@ -15,6 +15,8 @@ export interface Profile {
   school: string | null;
   region: string | null;
   phone: string | null;
+  /** NULL — hisob o'zi ro'yxatdan o'tgan; else — guruh importi partiyasi kodi. */
+  import_batch: string | null;
 }
 
 // Onboarding types

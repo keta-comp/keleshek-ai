@@ -84,6 +84,7 @@ export function UsersSection({ access, mode }: { access: AdminAccess; mode: 'stu
   const [q, setQ] = useState('');
   const [search, setSearch] = useState('');
   const [blockedOnly, setBlockedOnly] = useState(false);
+  const [importedOnly, setImportedOnly] = useState(false);
   const [from, setFrom] = useState(0);
   const [emails, setEmails] = useState<Record<string, string>>({});
   const [detail, setDetail] = useState<string | null>(null);
@@ -101,12 +102,10 @@ export function UsersSection({ access, mode }: { access: AdminAccess; mode: 'stu
     return () => clearTimeout(timer);
   }, [q]);
 
-  const list = useAdminLoad(() => listUsers({ role: role || undefined, q: search || undefined, from, limit: PAGE, blocked: blockedOnly || undefined }), [
-    role,
-    search,
-    from,
-    blockedOnly,
-  ]);
+  const list = useAdminLoad(
+    () => listUsers({ role: role || undefined, q: search || undefined, from, limit: PAGE, blocked: blockedOnly || undefined, importedOnly: importedOnly || undefined }),
+    [role, search, from, blockedOnly, importedOnly]
+  );
 
   useEffect(() => {
     const ids = (list.data ?? []).map(r => r.id);
@@ -173,6 +172,8 @@ export function UsersSection({ access, mode }: { access: AdminAccess; mode: 'stu
                     sinf: formatGrade(r.grade),
                     onboarding: r.onboarding_completed ? 'yakunlangan' : 'jarayonda',
                     holat: r.is_active ? 'faol' : 'bloklangan',
+                    import: r.import_batch ?? '',
+                    guruh: r.cohort_group ?? '',
                     qoshilgan: r.created_at,
                   }))
                 )
@@ -198,6 +199,7 @@ export function UsersSection({ access, mode }: { access: AdminAccess; mode: 'stu
             />
           )}
           <Toggle checked={blockedOnly} onChange={v => { setBlockedOnly(v); setFrom(0); }} label={t('Faqat bloklangan')} disabled={!access.can.view} />
+          <Toggle checked={importedOnly} onChange={v => { setImportedOnly(v); setFrom(0); }} label={t('Faqat guruh importi')} disabled={!access.can.view} />
         </Toolbar>
 
         {list.loading ? (
@@ -210,7 +212,7 @@ export function UsersSection({ access, mode }: { access: AdminAccess; mode: 'stu
               rows={rows}
               keyOf={r => r.id}
               onRowClick={row => setDetail(row.id)}
-              empty={search || blockedOnly || role ? t('Shartga mos hisob yoʻq.') : t('Hali birorta hisob roʻyxatdan oʻtmagan.')}
+              empty={search || blockedOnly || importedOnly || role ? t('Shartga mos hisob yoʻq.') : t('Hali birorta hisob roʻyxatdan oʻtmagan.')}
               columns={[
                 {
                   key: 'name',
@@ -218,7 +220,15 @@ export function UsersSection({ access, mode }: { access: AdminAccess; mode: 'stu
                   render: r => (
                     <div className="min-w-[180px]">
                       <p className="font-semibold text-keleshek-ink">{r.full_name || t('Ism kiritilmagan')}</p>
-                      <p className="text-xs text-keleshek-muted">{r.email ?? t('email yashirin')}</p>
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-keleshek-muted">
+                        <span>{r.email ?? t('email yashirin')}</span>
+                        {r.import_batch && (
+                          <Badge tone="info">
+                            {r.import_batch.startsWith('birlashtirilgan') ? t('roʻyxat bilan birlashtirilgan') : t('guruh importi')}
+                          </Badge>
+                        )}
+                        {r.cohort_group && <Badge tone="neutral">{t('guruh')} {r.cohort_group}</Badge>}
+                      </div>
                     </div>
                   ),
                 },

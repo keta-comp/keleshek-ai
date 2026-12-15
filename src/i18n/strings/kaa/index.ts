@@ -21,6 +21,7 @@ import { authFlow as part_auth_flow } from './auth-flow';
 import { careerContent_1 as part_career_content_1 } from './career-content-1';
 import { careerContent_2 as part_career_content_2 } from './career-content-2';
 import { careerEnums as part_career_enums } from './career-enums';
+import { cohort as part_cohort } from './cohort';
 import { dashText as part_dash_text } from './dash-text';
 import { dashboards as part_dashboards } from './dashboards';
 import { detail as part_detail } from './detail';
@@ -62,6 +63,7 @@ export const catalog: Record<string, string> = {
   ...part_career_content_1,
   ...part_career_content_2,
   ...part_career_enums,
+  ...part_cohort,
   ...part_dash_text,
   ...part_dashboards,
   ...part_detail,

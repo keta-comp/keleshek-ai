@@ -266,17 +266,24 @@ export interface UserRow {
   created_at: string;
   deactivated_at: string | null;
   deactivation_reason: string | null;
+  /** NULL — foydalanuvchi o'zi ro'yxatdan o'tgan; else — guruh importi partiyasi. */
+  import_batch: string | null;
+  /** Ro'yxatdagi guruh kodi (`1-25`); NULL — ro'yxatga bog'lanmagan. */
+  cohort_group: string | null;
 }
 
-export const listUsers = (opts: { role?: string; q?: string; from?: number; limit?: number; blocked?: boolean } = {}) => {
+export const listUsers = (
+  opts: { role?: string; q?: string; from?: number; limit?: number; blocked?: boolean; importedOnly?: boolean } = {}
+) => {
   const limit = opts.limit ?? 25;
   let query = supabase
     .from('profiles')
-    .select('id, full_name, role, city, grade, region, onboarding_completed, is_active, created_at, deactivated_at, deactivation_reason')
+    .select('id, full_name, role, city, grade, region, onboarding_completed, is_active, created_at, deactivated_at, deactivation_reason, import_batch, cohort_group')
     .order('created_at', { ascending: false })
     .range(opts.from ?? 0, (opts.from ?? 0) + limit - 1);
   if (opts.role) query = query.eq('role', opts.role);
   if (opts.blocked) query = query.eq('is_active', false);
+  if (opts.importedOnly) query = query.not('import_batch', 'is', null);
   const q = opts.q?.trim();
   if (q) query = query.or(`full_name.ilike.%${q}%,city.ilike.%${q}%,region.ilike.%${q}%`);
   return read<UserRow[]>(() => query);

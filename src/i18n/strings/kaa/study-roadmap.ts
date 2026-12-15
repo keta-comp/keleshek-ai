@@ -1,5 +1,6 @@
 /** SMART yo'l xaritasi — o'quv jadvali, kunlik panel, progress (qaraqalpaqsha). */
 export const studyRoadmap: Record<string, string> = {
+  "Yo'l xaritasini ochish uchun kiring": "Jol kartasın ashıw ushın kiriń",
   'Haftalik reja': 'Háptelik reje',
   "Vazifalar o'qish kunlariga tekis bo'linadi — bir kunda budjetdan ko'p vazifa bo'lmaydi.": 'Tapsırmalar oqıw kúnlerine teń bólinedi — bir kúnde byudjetten kóp tapsırma bolmaydı.',
   '{week}-hafta': '{week}-hápte',

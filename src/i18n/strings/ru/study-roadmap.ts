@@ -1,5 +1,6 @@
 /** SMART yo'l xaritasi — o'quv jadvali, kunlik panel, progress (orıssha). */
 export const studyRoadmap: Record<string, string> = {
+  "Yo'l xaritasini ochish uchun kiring": 'Войдите, чтобы открыть маршрут обучения',
   'Haftalik reja': 'План на неделю',
   "Vazifalar o'qish kunlariga tekis bo'linadi — bir kunda budjetdan ko'p vazifa bo'lmaydi.": 'Задания равномерно распределяются по учебным дням — в один день не больше бюджета.',
   '{week}-hafta': 'Неделя {week}',

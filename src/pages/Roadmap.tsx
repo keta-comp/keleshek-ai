@@ -209,6 +209,10 @@ export default function Roadmap() {
   }
 
   if (!roadmap && !canGenerate) {
+    /* Mehmon «Premium»ga to‘qnagan bo‘lmaydi — u hisobga kirishi kerak:
+       reja foydalanuvchi qatorlariga yoziladi. Tarif cheklovi faqat kirgan
+       foydalanuvchida hisobga olinadi. */
+    const guest = !user;
     return (
       <div className="mx-auto max-w-2xl">
         <div className="clay clay-flat rounded-4xl bg-white p-7 sm:p-8">
@@ -217,7 +221,7 @@ export default function Roadmap() {
               <Lock size={19} />
             </span>
             <h1 className="font-display text-xl font-extrabold text-keleshek-ink">
-              {t("Yo'l xaritasi Premium tarifda")}
+              {guest ? t("Yo'l xaritasini ochish uchun kiring") : t("Yo'l xaritasi Premium tarifda")}
             </h1>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-keleshek-muted">
@@ -225,19 +229,29 @@ export default function Roadmap() {
               'Kasb natijangiz asosida bosqichlar, oqiladigan fanlar, imtihon muddatlari va haftalik vazifalar rejasi tuziladi — bajarilganligi shu sahifada yuritiladi.',
             )}
           </p>
-          {!entitlement.known && (
+          {!entitlement.known && !guest && (
             <p className="mt-3 text-[13px] leading-relaxed text-keleshek-muted">
               {t('Tarif holati tekshirilmadi — sahifani yangilab koʻring.')}
             </p>
           )}
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              to={ROUTES.pricing}
-              className="btn-primary inline-flex items-center gap-1.5 rounded-2xl px-5 py-3 text-sm font-semibold text-white"
-            >
-              {t('Tariflarni ko\'rish')}
-              <ArrowRight size={15} />
-            </Link>
+            {guest ? (
+              <Link
+                to={`${ROUTES.auth}?redirect=${encodeURIComponent(ROUTES.roadmap)}`}
+                className="btn-primary inline-flex items-center gap-1.5 rounded-2xl px-5 py-3 text-sm font-semibold text-white"
+              >
+                {t("Kirish yoki ro'yxatdan o'tish")}
+                <ArrowRight size={15} />
+              </Link>
+            ) : (
+              <Link
+                to={ROUTES.pricing}
+                className="btn-primary inline-flex items-center gap-1.5 rounded-2xl px-5 py-3 text-sm font-semibold text-white"
+              >
+                {t('Tariflarni ko\'rish')}
+                <ArrowRight size={15} />
+              </Link>
+            )}
             <Link
               to={ROUTES.test}
               className="inline-flex items-center gap-1.5 rounded-2xl border border-keleshek-border bg-white px-5 py-3 text-sm font-semibold text-keleshek-ink transition-colors hover:bg-keleshek-purple-glow"

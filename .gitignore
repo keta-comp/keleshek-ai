@@ -24,6 +24,9 @@ dist-ssr
 # Lokal stack sirli kalitlari (JWT signaturasi, anon/service_role). Ular faqat
 # shu kompyuter uchun — repo'ga tushsa istalgan kishi service_role JWT yasaydi.
 local-stack/dev-secret.json
+# Telegram bot tokeni + webhook/cron belgilari. @BotFather tokenini shu
+# faylga yozing — suhbatga yozilmaydi, repo'ga tushmaydi.
+local-stack/telegram-secret.json
 # Sessiya tokenlari to'plami (ichida haqiqiy JWT).
 local-stack/browser-sessions.json
 browser-sessions.json

@@ -52,6 +52,9 @@
     "db:payments:test": "node local-stack/payment-functions-test.mjs",
     "db:counters:test": "node local-stack/counters-test.mjs",
     "db:telegram:test": "node local-stack/telegram-auth-test.mjs",
+    "db:reminders:test": "node local-stack/telegram-reminders-test.mjs",
+    "reminders:run": "node scripts/telegram-digest.mjs",
+    "reminders:webhook": "node scripts/telegram-webhook.mjs",
     "db:feedback:test": "node local-stack/feedback-test.mjs",
     "db:smart:test": "esbuild src/lib/studySchedule.ts --bundle --platform=node --format=esm --outfile=.cache/study-schedule.mjs --log-level=error && node local-stack/smart-roadmap-test.mjs",
     "edge:deploy": "node scripts/deploy-edge.mjs"

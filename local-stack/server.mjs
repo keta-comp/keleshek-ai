@@ -125,7 +125,10 @@ export async function startStack({ port = PORT, host = HOST, dataDir, reset = fa
       } else if (url.pathname.startsWith('/storage/v1')) {
         response = await storage.handle(request, url, identity);
       } else if (url.pathname.startsWith('/functions/v1/')) {
-        const name = url.pathname.replace('/functions/v1/', '');
+        // Supabase'dagidek: slug — birinchi segment, undan keyingi yoʻl
+        // (`/telegram-bot/digest`) funksiyaning oʻziga `req.url` orqali yetib
+        // boradi. Avval butun yoʻl nom deb olinar, ichki yoʻnalishlar 501 berardi.
+        const name = url.pathname.slice('/functions/v1/'.length).split('/')[0];
         response = await runFunction(handlers, name, request);
       } else {
         response = new Response(JSON.stringify({ code: 'NOT_FOUND', message: `Yoʻnalishi nomaʼlum: ${url.pathname}` }), {

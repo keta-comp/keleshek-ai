@@ -113,4 +113,49 @@ export default {
 
     return withSecurityHeaders(withCacheControl(assetResponse, pathname));
   },
+
+  /**
+   * Cron Trigger — soatda bir marta `telegram-bot/digest`ni chaqiradi.
+   *
+   * Nega shu yerda: maʼlumotlar bazasida rejalashtiruvchi YOʻQ (PROD'da
+   * pg_cron va pg_net oʻchirilgan — 2026-12-16 da tekshirildi), SMTP ham
+   * sozlanmagan. Cloudflare bu zanjirdagi yagona tashqi ishga tushirgich.
+   *
+   * Worker matnni OʻZI TUZMAYDI: u faqat «vaqti keldi» signalini beradi.
+   * Kimga, qachon va qanday raqamlar bilan yuborish — hammasi bazada
+   * (`telegram_due_digests`), kalit esa edge funksiya sirida.
+   *
+   * Kerakli sozlama (bitta buyruq):
+   *   npx wrangler secret put KELESHEK_CRON_TOKEN
+   * `TELEGRAM_DIGEST_URL` — wrangler.jsonc [vars]ida. Ikkalasi boʻlmasa
+   * cron jim ishdan chiqadi (saytga zarari yoʻq).
+   *
+   * Eslatma: Cloudflare Cron Triggers Workers **toʻlovli** rejada ishlaydi.
+   * Toʻlovsiz variant kerak boʻlsa — `npm run reminders:run` (bir marta
+   * qoʻlda ishlaydigan skript) istalgan tashqi cron ildiziga qoʻyiladi.
+   */
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runReminders(event, env));
+  },
 };
+
+/** Edge funksiyaga bitta soʻrov. Javob matnini logga chiqarmaymiz: unda foydalanuvchi maʼlumoti boʻlishi mumkin. */
+async function runReminders(event, env) {
+  const url = env.TELEGRAM_DIGEST_URL;
+  const token = env.KELESHEK_CRON_TOKEN;
+  if (!url || !token) {
+    console.log('reminders: sozlama yoʻq (TELEGRAM_DIGEST_URL / KELESHEK_CRON_TOKEN) — oʻtkazib yuborildi');
+    return;
+  }
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'x-keleshek-cron': token, 'content-type': 'application/json', 'x-keleshek-cron-at': event.cron },
+      body: '{}',
+    });
+    console.log(`reminders: HTTP ${res.status}`);
+  } catch (error) {
+    console.log(`reminders: xato ${String(error?.message ?? error).slice(0, 160)}`);
+  }
+}
+

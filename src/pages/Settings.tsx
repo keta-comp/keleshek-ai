@@ -12,6 +12,7 @@ import { ROUTES } from '../config/routes';
 import { MIN_PASSWORD_LENGTH } from '../config/env';
 import { useT } from '../i18n/hooks';
 import LanguageSwitcher from '../components/LanguageSwitcher';
+import TelegramReminderCard from '../components/TelegramReminderCard';
 
 type Tab = 'profile' | 'notifications' | 'security';
 
@@ -615,6 +616,7 @@ export default function Settings() {
             )}
 
             {activeTab === 'notifications' && (
+              <>
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className={cardCls}>
                 <h2 className="mb-6 flex items-center gap-2 font-display text-lg font-bold text-keleshek-ink">
                   <Bell size={17} className="text-keleshek-purple-dark" />
@@ -693,6 +695,13 @@ export default function Settings() {
                   </button>
                 </div>
               </motion.div>
+
+              {/* Telegram kanali — sayt ichidagi qoʻngʻiroqdan tashqariga chiqadigan yagona yoʻl.
+                  Sarlavha va holat belgisi kartochkaning ichida: ikki marta yozilmasin. */}
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className={`${cardCls} mt-6`}>
+                <TelegramReminderCard />
+              </motion.div>
+              </>
             )}
 
             {activeTab === 'security' && (

@@ -45,6 +45,7 @@ import { roleDashboards as part_role_dashboards } from './role-dashboards';
 import { seo as part_seo } from './seo';
 import { sharedUi as part_shared_ui } from './shared-ui';
 import { studyRoadmap as part_study_roadmap } from './study-roadmap';
+import { telegram as part_telegram } from './telegram';
 import { testRoadmap as part_test_roadmap } from './test-roadmap';
 
 export const catalog: Record<string, string> = {
@@ -91,5 +92,6 @@ export const catalog: Record<string, string> = {
   ...part_seo,
   ...part_shared_ui,
   ...part_study_roadmap,
+  ...part_telegram,
   ...part_test_roadmap,
 };

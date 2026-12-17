@@ -97,10 +97,14 @@ const LITERAL_RE = /('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")/g;
  *    (qaraqalpoq lotin yozuvidagi xalqara atamalar);
  *  - shablonlar: `{…}` bo'laklarini olib tashlaganda harf qolmaydi.
  */
-const INVARIANT_ALL = ['CSV', 'PDF', '.', 'Keleshek AI', 'video', 'test', '10s'];
+const INVARIANT_ALL = ['CSV', 'PDF', '.', 'Keleshek AI', 'Brain Arena', 'video', 'test', '10s'];
 const INVARIANT_LOCALES = {
-  kaa: ['Katalog', 'Kurslar', 'Kurs', 'Jurnal', 'Statistika', 'Kim', 'Sertifikat', 'Pauza', 'Tezlik', 'modul', 'Foto', 'Berildi'],
-  en: ['Mentor', 'video: {filename}'],
+  kaa: [
+    'Katalog', 'Kurslar', 'Kurs', 'Jurnal', 'Statistika', 'Kim', 'Sertifikat', 'Pauza', 'Tezlik', 'modul', 'Foto', 'Berildi',
+    // Qaraqalpoq lotin yozuwinda bu so'zler o'zbekcha bilan bir xil jazıladı.
+    'Til', 'Profil', 'Universitet', 'Rejam', 'ta',
+  ],
+  en: ['Mentor', 'video: {filename}', 'KELESHEK AI mentor'],
   ru: [],
 };
 const PLACEHOLDER_RE = /\{[^}]*\}/;

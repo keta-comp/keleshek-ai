@@ -85,7 +85,7 @@ export const mobile: Record<string, string> = {
   "Ismingizni to'liq yozing.": 'Atıńızdı tolıq jazıń.',
   'Jami XP': 'Jámi XP',
   'Javoblar serverga yozilmadi — internetni tekshiring.': 'Juwplar serverge jazılbadı — internetti tekseriń.',
-  'KELESHEK AI mentor': 'KELESHEK AI mentor',
+  'KELESHEK AI mentor': 'KELESHEK AI mentorı',
   'Kamroq ma\'lumot': 'Azıraq maǵlıwmat',
   'Kasb guruhini aniqla': 'Kásip topın anıqla',
   'Kasb profili': 'Kásip profili',

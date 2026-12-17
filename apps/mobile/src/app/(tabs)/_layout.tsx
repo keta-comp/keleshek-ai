@@ -1,10 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { router, Tabs } from 'expo-router';
+import { useEffect } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@/i18n';
+import { useSession } from '~/lib/session';
 import { colors } from '~/lib/theme';
 
 export default function TabsLayout() {
   const t = useT();
+  const insets = useSafeAreaInsets();
+  // Sessiya uzilganda (chiqish yoki muddati tugagan token) profil ma'lumotlari
+  // ekranda ko'rinib qolmasin — darhol kirish betiga qaytamiz.
+  const status = useSession(state => state.status);
+  useEffect(() => {
+    if (status === 'anon') router.replace('/kirish');
+  }, [status]);
   return (
     <Tabs
       screenOptions={{
@@ -15,8 +25,12 @@ export default function TabsLayout() {
           backgroundColor: '#fff',
           borderTopColor: colors.line,
           borderTopWidth: 1,
-          height: 62,
+          // `height` qo'lda berilgani uchun React Navigation pastki
+          // bezak bo'shlig'ini o'zi qo'shmaydi — uch tugmeli telefonlarda
+          // yozuvlar navigatsiya paneli ostida qolmasligi kerak.
+          height: 62 + insets.bottom,
           paddingTop: 6,
+          paddingBottom: insets.bottom + 6,
         },
         tabBarLabelStyle: { fontSize: 10.5, fontWeight: '700' },
       }}

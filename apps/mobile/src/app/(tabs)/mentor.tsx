@@ -190,7 +190,7 @@ export default function MentorScreen() {
               {t('Savolingizni yozing — yoki quyidagilardan birini tanlang:')}
             </Text>
             {PROMPTS.map(p => (
-              <Pressable key={p} onPress={() => void send(p)}>
+              <Pressable key={p} onPress={() => void send(t(p))}>
                 <View
                   style={{
                     backgroundColor: colors.violet50,

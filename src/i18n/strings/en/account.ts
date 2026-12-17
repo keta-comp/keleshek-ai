@@ -53,6 +53,16 @@ export const en: Record<string, string> = {
   'Parollar mos kelmaydi': 'The passwords do not match',
 
   // Settings — notification list
+  'Hisobni o‘chirish uchun tizimga kiring.': 'Sign in to delete your account.',
+  'Oxirgi administrator hisobini o‘chirib bo‘lmaydi — avval boshqa administrator tayinlang.':
+    'The last administrator account cannot be deleted — appoint another administrator first.',
+  'Hisobni o‘chirib bo‘lmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.':
+    'Could not delete the account. Check your connection and try again.',
+  'Hisob o‘chirilmadi — ulanish sekin. Qayta urinib ko‘ring.':
+    'The account was not deleted — the connection is slow. Try again.',
+  'Yangi ustozlar va kurslar': 'New mentors and courses',
+  'Universitet yangiliklari': 'University news',
+  'AI maslahatlari': 'AI tips',
   'Aksiyalar va chegirmalar': 'Offers and discounts',
   'Platforma e\'lonlari va kurs aksiyalari (o\'chirsangiz e\'lonlar kelmaydi)': 'Platform announcements and course offers (turn off to stop announcements)',
   'Yangi mentorlar haqida': 'About new mentors',

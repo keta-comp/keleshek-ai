@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { initLocale } from '@/i18n';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '~/lib/session';
 import { colors } from '~/lib/theme';
 
@@ -15,6 +16,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {
 
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
+  const insets = useSafeAreaInsets();
   const boot = useSession(state => state.boot);
 
   useEffect(() => {
@@ -43,7 +45,13 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: colors.canvas },
+          // Android edge-to-edge: status bari shaffof, kontent uning ostiga kiradi.
+          // Bu bo'shliq qo'shilmasa sarlavha kesiladi va orqaga/qo'ng'iroq tugmalari
+          // bosilmaydi — ular status bar oynasi ostida qoladi.
+          contentStyle: {
+            paddingTop: insets.top,
+            backgroundColor: colors.canvas,
+          },
         }}
       >
         <Stack.Screen name="index" />

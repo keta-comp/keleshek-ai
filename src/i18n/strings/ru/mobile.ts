@@ -157,6 +157,17 @@ export const mobile: Record<string, string> = {
   'Reja hali tuzilmagan. Avval kasb testini yakunlang — keyin maqsadingiz bo\'yicha bosqichlar paydo bo\'ladi.':
     'План ещё не составлен. Сначала завершите тест на профессию — затем появятся этапы по вашей цели.',
   'Reja tuzish': 'Составить план',
+  'Rejamni ko‘rish': 'Показать мой план',
+  'Test natijangiz bor — undan qadam-baqadam reja tuzish mumkin.':
+    'У вас есть результат теста — по нему можно построить пошаговый план.',
+  'Reja tuzilmadi. Internetni tekshirib qayta urinib ko‘ring.':
+    'Не удалось составить план. Проверьте интернет и попробуйте снова.',
+  'Natijangizdagi kasb uchun tayyor yo‘l xaritasi topilmadi.':
+    'Для профессии из вашего результата готового маршрута не нашлось.',
+  'Amal bajarilmadi — ulanish sekin. Qayta urinib ko‘ring.':
+    'Действие не выполнено — соединение медленное. Попробуйте снова.',
+  'Reja bazaga yozilmadi — qayta urinib ko‘ring.':
+    'План не записан в базу — попробуйте снова.',
   'Reja yuklanmoqda…': 'Загружается план…',
   'Rejaga kiritilgan vazifalar': 'Задания, включённые в план',
   'Rejalarni tuzish': 'Составление планов',
@@ -235,4 +246,8 @@ export const mobile: Record<string, string> = {
   'Brain Arenaʼda bir raund oʻynang': 'Сыграйте один раунд в Brain Arena',
   'Kamida bitta darsni yakunlang': 'Завершите хотя бы один урок',
   'AI mentorga savol yuboring': 'Отправьте вопрос AI-ментору',
+  // Экран AI-ментора — готовые вопросы
+  'Bugun nimani tugatsam bo‘ladi?': 'Что мне сегодня закончить?',
+  'Rejamdagi keyingi qadam nima?': 'Какой следующий шаг в моём плане?',
+  'Bu kasbga qanday yo‘l bilan yetib boraman?': 'Как мне прийти к этой профессии?',
 };

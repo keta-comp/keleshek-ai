@@ -4,8 +4,9 @@ import { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useT, formatDate } from '@/i18n';
 import type { RoadmapModel, RoadmapTask } from '@/stores/roadmapStore';
-import { fetchDashboardTasks, fetchRoadmapModel, progressOf, toggleDashboardTask, toggleRoadmapTask } from '~/lib/api';
+import { fetchDashboardTasks, fetchLatestResult, fetchRoadmapModel, progressOf, toggleDashboardTask, toggleRoadmapTask } from '~/lib/api';
 import { localToday } from '~/lib/date';
+import { createRoadmapFromResult } from '~/lib/plan';
 import { useSession } from '~/lib/session';
 import { Card, Donut, Empty, Loading, Pill, PrimaryButton } from '~/components/ui';
 import { colors, font, space } from '~/lib/theme';
@@ -49,14 +50,23 @@ function TaskLine({
 export default function RoadmapScreen() {
   const t = useT();
   const user = useSession(state => state.user);
+  const profile = useSession(state => state.profile);
   const [model, setModel] = useState<RoadmapModel | null>(null);
   const [quick, setQuick] = useState<QuickTask[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasResult, setHasResult] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [genError, setGenError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!user) return;
-    const [roadmap, rows] = await Promise.all([fetchRoadmapModel(user.id), fetchDashboardTasks()]);
+    const [roadmap, rows, latest] = await Promise.all([
+      fetchRoadmapModel(user.id),
+      fetchDashboardTasks(),
+      fetchLatestResult(user.id),
+    ]);
     setModel(roadmap);
+    setHasResult(Boolean(latest));
     setQuick((rows as QuickTask[]).slice(0, 12));
     setLoading(false);
   }, [user]);
@@ -66,6 +76,25 @@ export default function RoadmapScreen() {
       void load();
     }, [load]),
   );
+
+  async function generate() {
+    if (!user) return;
+    setGenerating(true);
+    setGenError(null);
+    const gradeRaw = profile?.grade ? Number.parseInt(String(profile.grade).match(/\d+/)?.[0] ?? '', 10) : NaN;
+    const res = await createRoadmapFromResult(user.id, Number.isFinite(gradeRaw) ? gradeRaw : null);
+    if (!res.ok) {
+      setGenError(
+        res.error === 'no-career'
+          ? t('Natijangizdagi kasb uchun tayyor yo‘l xaritasi topilmadi.')
+          : res.error === 'write-failed'
+            ? t('Reja bazaga yozilmadi — qayta urinib ko‘ring.')
+            : t('Reja tuzilmadi. Internetni tekshirib qayta urinib ko‘ring.'),
+      );
+    }
+    await load();
+    setGenerating(false);
+  }
 
   async function flipTask(task: RoadmapTask) {
     await toggleRoadmapTask(task.id, !task.isCompleted);
@@ -164,11 +193,30 @@ export default function RoadmapScreen() {
         </>
       ) : (
         <>
-          <Empty
-            icon="map-outline"
-            text={t('Reja hali tuzilmagan. Avval kasb testini yakunlang — keyin maqsadingiz bo‘yicha bosqichlar paydo bo‘ladi.')}
-          />
-          <PrimaryButton label={t('Kasb testini yechish')} onPress={() => router.push('/test')} />
+          {hasResult ? (
+            <>
+              <Empty
+                icon="map-outline"
+                text={t('Test natijangiz bor — undan qadam-baqadam reja tuzish mumkin.')}
+              />
+              <PrimaryButton
+                label={t('Reja tuzish')}
+                onPress={() => void generate()}
+                loading={generating}
+              />
+            </>
+          ) : (
+            <>
+              <Empty
+                icon="map-outline"
+                text={t('Reja hali tuzilmagan. Avval kasb testini yakunlang — keyin maqsadingiz bo‘yicha bosqichlar paydo bo‘ladi.')}
+              />
+              <PrimaryButton label={t('Kasb testini yechish')} onPress={() => router.push('/test')} />
+            </>
+          )}
+          {genError ? (
+            <Text style={[font.small, { color: colors.danger }]}>{genError}</Text>
+          ) : null}
           {quick.length ? (
             <View style={{ gap: space.sm }}>
               <Text style={font.h2}>{t('Vazifalarim')}</Text>

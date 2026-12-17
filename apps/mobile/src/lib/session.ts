@@ -2,8 +2,10 @@ import './storage';
 import { create } from 'zustand';
 import type { Session, User } from '@supabase/supabase-js';
 import { normalizeGrade } from '@/config/locality';
+import { tr } from '@/i18n';
 import { SITE_URL } from './env';
 import { supabase } from './supabase';
+import { withTimeout } from './timeout';
 
 export interface Profile {
   id: string;
@@ -69,6 +71,16 @@ async function purgeOwnFiles(userId: string) {
   }
 }
 
+async function profileAlive(userId: string): Promise<boolean | null> {
+  const res = await withTimeout(
+    supabase.from('profiles').select('id').eq('id', userId).maybeSingle(),
+    undefined,
+    8000,
+  );
+  if (!res || res.error) return null;
+  return Boolean(res.data);
+}
+
 async function readProfile(userId: string): Promise<Profile | null> {
   const { data } = await supabase
     .from('profiles')
@@ -109,40 +121,47 @@ export const useSession = create<SessionState>((set, get) => {
     },
 
     async signInWithPassword(email, password) {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
-      if (!error) return null;
-      return error.message;
+      const res = await withTimeout(
+        supabase.auth.signInWithPassword({ email: email.trim(), password }),
+        null,
+      );
+      // `null` — so'rov javobsiz qoldi; so'rov hali ham fon ketmoqda,
+      // foydalanuvchiga kutish o'rniga ochiq xato ko'rsatiladi.
+      if (!res) return tr('Amal bajarilmadi — ulanish sekin. Qayta urinib ko‘ring.');
+      if (!res.error) return null;
+      return res.error.message;
     },
 
     async signUp(fullName, email, password, grade) {
-      const { data, error } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-        // Rol server tomonida oq ro'yxatdan tekshiriladi; metadata — faqat
-        // `handle_new_user()` triggersi o'qiydigan xavfsiz maydonlar.
-        options: {
-          data: {
-            full_name: fullName.trim(),
-            role: 'student',
-            grade: normalizeGrade(grade) ?? '',
+      const data = await withTimeout(
+        supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          // Rol server tomonida oq ro'yxatdan tekshiriladi; metadata — faqat
+          // `handle_new_user()` triggersi o'qiydigan xavfsiz maydonlar.
+          options: {
+            data: {
+              full_name: fullName.trim(),
+              role: 'student',
+              grade: normalizeGrade(grade) ?? '',
+            },
           },
-        },
-      });
-      if (error) return { error: error.message, needsConfirm: false };
-      if (data.session?.user) {
+        }),
+        null,
+      );
+      if (!data) return { error: tr('Amal bajarilmadi — ulanish sekin. Qayta urinib ko‘ring.'), needsConfirm: false };
+      if (data.error) return { error: data.error.message, needsConfirm: false };
+      if (data.data.session?.user) {
         // Mobil tanishtiruv slaydlari o'tildi — veb-dagi bayroq bilan bir xil
         // hisoblanadi, admin hisob-kitoblari shunga qaraydi.
         await supabase
           .from('profiles')
           .update({ onboarding_completed: true })
-          .eq('id', data.session.user.id);
+          .eq('id', data.data.session.user.id);
       }
       // PROD'da pochta tasdiqlash yoniq bo'lsa sessiya bo'sh qoladi —
       // foydalanuvchiga shu aytiladi, soxta «muvaffaqiyat» ko'rsatilmaydi.
-      return { error: null, needsConfirm: !data.session };
+      return { error: null, needsConfirm: !data.data.session };
     },
 
     async resetPassword(email) {
@@ -160,9 +179,15 @@ export const useSession = create<SessionState>((set, get) => {
     async deleteAccount() {
       const user = get().user;
       if (!user) return '42501';
-      await purgeOwnFiles(user.id);
-      const { error } = await supabase.rpc('delete_account');
-      if (error) return error.code || 'unknown';
+      await withTimeout(purgeOwnFiles(user.id), undefined, 15000);
+      const error = await withTimeout(supabase.rpc('delete_account'), null);
+      if (!error) {
+        // So'rov qaytmadi — bazada hisob qolgan-qolmaganini tekshiramiz.
+        // Faqat aniq o'chganida «bajarildi» deyiladi; shubhali bo'lsa xato.
+        if ((await profileAlive(user.id)) !== false) return 'timeout';
+      } else if (error.error) {
+        return error.error.code || 'unknown';
+      }
       // Sessiya serverda o'chirilgan — `scope: 'local'` bilan so'rov yubormaymiz.
       await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
       apply(null);

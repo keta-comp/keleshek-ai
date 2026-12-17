@@ -149,7 +149,12 @@ for (const file of SCAN_ROOTS.map(d => walk(d)).flat()) {
     if (/\b(class|href|to|path|key|id|type|from|import)$/i.test(inner)) continue;
     // Katalogda bor kalit — demak qator `t(ozgaruvchi)` orqali o'ralgan.
     if (knownKeys.has(canonical(inner))) continue;
-    if (UZ_SIGNAL.test(inner) && /[ʻʼ'’]/.test(inner)) hits += 1;
+    // Apostrof shart emas edi: `t(ozgaruvchi)` bilan chiqadigan massivlar
+    // (masalan PREF_LABELS) katalogda kalit bo'lmasa ham bu yerdan
+    // butunlay ko'rinmasdan o'tib ketardi.
+    if (UZ_SIGNAL.test(inner) && (/[ʻʼ‘'’]/.test(inner) || inner.trim().split(/\s+/).length >= 3)) {
+      hits += 1;
+    }
   }
   // JSX matn bloklari: `<p>…</p>` ichidagi tutash so'zlar
   for (const [, text] of withoutCalls.matchAll(/>([^<>{}]*[ʻʼ][^<>{}]*)</g)) {
@@ -199,4 +204,11 @@ if (asJson) {
     }
   }
 }
-process.exit(LOCALES.some(l => catalogs[l].dupes.length) ? 1 : 0);
+const uncovered = LOCALES.filter(l => missing[l].length);
+if (uncovered.length) {
+  for (const l of uncovered) {
+    console.log(`\nQAMROV TO‘LIQ EMAS: ${l} — ${missing[l].length} ta manba qator katalogda yo‘q`);
+    for (const key of missing[l].slice(0, 5)) console.log('  ? ' + key.slice(0, 90));
+  }
+}
+process.exit(LOCALES.some(l => catalogs[l].dupes.length) || uncovered.length ? 1 : 0);

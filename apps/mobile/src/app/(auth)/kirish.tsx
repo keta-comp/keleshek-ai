@@ -3,8 +3,6 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   Text,
   TextInput,
@@ -123,190 +121,185 @@ export default function AuthScreen() {
   }
 
   return (
-    <Screen scroll={false}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1, gap: space.lg }}
-      >
-        <View style={{ alignItems: 'center', gap: space.sm, paddingTop: space.xxl }}>
-          <View
-            style={{
-              width: 72,
-              height: 72,
-              borderRadius: radius.xl,
-              overflow: 'hidden',
-              backgroundColor: colors.violet50,
-              boxShadow: clay.chip,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Image source={LOGO} style={{ width: 72, height: 72 }} contentFit="contain" />
-          </View>
-          <Text style={[font.h1, { textAlign: 'center' }]}>{t('Xush kelibsiz!')}</Text>
-          <Text style={[font.small, { textAlign: 'center' }]}>
-            {t('Davom etish uchun tizimga kiring')}
+    <Screen>
+      <View style={{ alignItems: 'center', gap: space.sm, paddingTop: space.xxl }}>
+        <View
+          style={{
+            width: 72,
+            height: 72,
+            borderRadius: radius.xl,
+            overflow: 'hidden',
+            backgroundColor: colors.violet50,
+            boxShadow: clay.chip,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Image source={LOGO} style={{ width: 72, height: 72 }} contentFit="contain" />
+        </View>
+        <Text style={[font.h1, { textAlign: 'center' }]}>{t('Xush kelibsiz!')}</Text>
+        <Text style={[font.small, { textAlign: 'center' }]}>
+          {t('Davom etish uchun tizimga kiring')}
+        </Text>
+      </View>
+
+      {!backendConfigured ? (
+        <View
+          style={{
+            backgroundColor: colors.warnSoft,
+            borderRadius: radius.lg,
+            padding: space.lg,
+            gap: 4,
+          }}
+        >
+          <Text style={[font.h3, { color: colors.warn }]}>{t('Backend ulanmagan')}</Text>
+          <Text style={[font.small, { color: colors.inkSoft }]}>
+            {t('Ilova ma‘lumotlar bazasiga ulana olmadi — EXPO_PUBLIC_SUPABASE sozlamalarini tekshiring.')}
           </Text>
         </View>
-
-        {!backendConfigured ? (
-          <View
-            style={{
-              backgroundColor: colors.warnSoft,
-              borderRadius: radius.lg,
-              padding: space.lg,
-              gap: 4,
-            }}
-          >
-            <Text style={[font.h3, { color: colors.warn }]}>{t('Backend ulanmagan')}</Text>
-            <Text style={[font.small, { color: colors.inkSoft }]}>
-              {t('Ilova ma‘lumotlar bazasiga ulana olmadi — EXPO_PUBLIC_SUPABASE sozlamalarini tekshiring.')}
-            </Text>
-          </View>
-        ) : (
-          <View style={{ flex: 1, gap: space.md }}>
-            <Pressable onPress={busy ? undefined : submitGoogle}>
-              <View
-                style={{
-                  height: 50,
-                  borderRadius: radius.lg,
-                  borderWidth: 1,
-                  borderColor: colors.line,
-                  boxShadow: clay.raised,
-                  backgroundColor: colors.surface,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: space.sm,
-                }}
-              >
-                {busy === 'google' ? (
-                  <ActivityIndicator color={colors.violet600} />
-                ) : (
-                  <Ionicons name="logo-google" size={18} color={colors.inkSoft} />
-                )}
-                <Text style={[font.h3, { color: colors.inkSoft, fontSize: 15 }]}>
-                  {t('Google orqali davom etish')}
-                </Text>
-              </View>
-            </Pressable>
-
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-              <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
-              <Text style={font.tiny}>{t('yoki')}</Text>
-              <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
-            </View>
-
-            <View style={{ gap: space.sm }}>
-              {mode === 'signup' ? (
-                <TextInput
-                  style={FIELD}
-                  placeholder={t('F.I.Sh.')}
-                  placeholderTextColor={colors.faint}
-                  value={fullName}
-                  onChangeText={setFullName}
-                  autoComplete="name"
-                  textContentType="name"
-                />
-              ) : null}
-              <TextInput
-                style={FIELD}
-                placeholder={t('E-pochta')}
-                placeholderTextColor={colors.faint}
-                value={email}
-                onChangeText={setEmail}
-                autoCapitalize="none"
-                keyboardType="email-address"
-                autoComplete="email"
-                textContentType="emailAddress"
-              />
-              <TextInput
-                style={FIELD}
-                placeholder={t('Parol')}
-                placeholderTextColor={colors.faint}
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                autoComplete={mode === 'signup' ? 'new-password' : 'password'}
-                textContentType={mode === 'signup' ? 'newPassword' : 'password'}
-                onSubmitEditing={() => void submitMail()}
-              />
-              {mode === 'signup' ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                  <Text style={[font.small, { flex: 1 }]}>{t('Sinf')}</Text>
-                  {SUPPORTED_GRADES.map((g) => (
-                    <Pill
-                      key={g}
-                      label={formatGrade(String(g))}
-                      active={grade === String(g)}
-                      onPress={() => setGrade(String(g))}
-                    />
-                  ))}
-                </View>
-              ) : null}
-            </View>
-
-            {error ? (
-              <Text style={[font.small, { color: colors.danger }]}>{error}</Text>
-            ) : null}
-            {notice ? (
-              <Text style={[font.small, { color: colors.ok }]}>{notice}</Text>
-            ) : null}
-
-            <PrimaryButton
-              label={mode === 'login' ? t('Kirish') : t('Ro‘yxatdan o‘tish')}
-              onPress={() => void submitMail()}
-              loading={busy === 'mail'}
-            />
-
-            {mode === 'login' ? (
-              <Pressable onPress={busy ? undefined : () => void sendReset()} hitSlop={8}>
-                <Text style={[font.small, { textAlign: 'center', color: colors.violet700 }]}>
-                  {t('Parolni unutdingizmi?')}
-                </Text>
-              </Pressable>
-            ) : null}
-
-            <Pressable
-              onPress={() => {
-                setMode(mode === 'login' ? 'signup' : 'login');
-                setError(null);
-                setNotice(null);
+      ) : (
+        <View style={{ gap: space.md }}>
+          <Pressable onPress={busy ? undefined : submitGoogle}>
+            <View
+              style={{
+                height: 50,
+                borderRadius: radius.lg,
+                borderWidth: 1,
+                borderColor: colors.line,
+                boxShadow: clay.raised,
+                backgroundColor: colors.surface,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: space.sm,
               }}
             >
-              <Text style={[font.small, { textAlign: 'center' }]}>
-                {mode === 'login' ? (
-                  <>
-                    {t('Hisobingiz yo‘qmi?')}{' '}
-                    <Text style={{ color: colors.violet700, fontWeight: '800' }}>
-                      {t('Ro‘yxatdan o‘tish')}
-                    </Text>
-                  </>
-                ) : (
-                  <>
-                    {t('Hisobingiz bormi?')}{' '}
-                    <Text style={{ color: colors.violet700, fontWeight: '800' }}>{t('Kirish')}</Text>
-                  </>
-                )}
+              {busy === 'google' ? (
+                <ActivityIndicator color={colors.violet600} />
+              ) : (
+                <Ionicons name="logo-google" size={18} color={colors.inkSoft} />
+              )}
+              <Text style={[font.h3, { color: colors.inkSoft, fontSize: 15 }]}>
+                {t('Google orqali davom etish')}
+              </Text>
+            </View>
+          </Pressable>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+            <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
+            <Text style={font.tiny}>{t('yoki')}</Text>
+            <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
+          </View>
+
+          <View style={{ gap: space.sm }}>
+            {mode === 'signup' ? (
+              <TextInput
+                style={FIELD}
+                placeholder={t('F.I.Sh.')}
+                placeholderTextColor={colors.faint}
+                value={fullName}
+                onChangeText={setFullName}
+                autoComplete="name"
+                textContentType="name"
+              />
+            ) : null}
+            <TextInput
+              style={FIELD}
+              placeholder={t('E-pochta')}
+              placeholderTextColor={colors.faint}
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              autoComplete="email"
+              textContentType="emailAddress"
+            />
+            <TextInput
+              style={FIELD}
+              placeholder={t('Parol')}
+              placeholderTextColor={colors.faint}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoComplete={mode === 'signup' ? 'new-password' : 'password'}
+              textContentType={mode === 'signup' ? 'newPassword' : 'password'}
+              onSubmitEditing={() => void submitMail()}
+            />
+            {mode === 'signup' ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                <Text style={[font.small, { flex: 1 }]}>{t('Sinf')}</Text>
+                {SUPPORTED_GRADES.map((g) => (
+                  <Pill
+                    key={g}
+                    label={formatGrade(String(g))}
+                    active={grade === String(g)}
+                    onPress={() => setGrade(String(g))}
+                  />
+                ))}
+              </View>
+            ) : null}
+          </View>
+
+          {error ? (
+            <Text style={[font.small, { color: colors.danger }]}>{error}</Text>
+          ) : null}
+          {notice ? (
+            <Text style={[font.small, { color: colors.ok }]}>{notice}</Text>
+          ) : null}
+
+          <PrimaryButton
+            label={mode === 'login' ? t('Kirish') : t('Ro‘yxatdan o‘tish')}
+            onPress={() => void submitMail()}
+            loading={busy === 'mail'}
+          />
+
+          {mode === 'login' ? (
+            <Pressable onPress={busy ? undefined : () => void sendReset()} hitSlop={8}>
+              <Text style={[font.small, { textAlign: 'center', color: colors.violet700 }]}>
+                {t('Parolni unutdingizmi?')}
               </Text>
             </Pressable>
+          ) : null}
 
-            <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space.sm, paddingTop: space.md }}>
-              <Pressable onPress={() => void WebBrowser.openBrowserAsync(legal('shartlar'))}>
-                <Text style={[font.tiny, { color: colors.violet700, textDecorationLine: 'underline' }]}>
-                  {t('Foydalanish shartlari')}
-                </Text>
-              </Pressable>
-              <Text style={font.tiny}>·</Text>
-              <Pressable onPress={() => void WebBrowser.openBrowserAsync(legal('maxfiylik'))}>
-                <Text style={[font.tiny, { color: colors.violet700, textDecorationLine: 'underline' }]}>
-                  {t('Maxfiylik siyosati')}
-                </Text>
-              </Pressable>
-            </View>
+          <Pressable
+            onPress={() => {
+              setMode(mode === 'login' ? 'signup' : 'login');
+              setError(null);
+              setNotice(null);
+            }}
+          >
+            <Text style={[font.small, { textAlign: 'center' }]}>
+              {mode === 'login' ? (
+                <>
+                  {t('Hisobingiz yo‘qmi?')}{' '}
+                  <Text style={{ color: colors.violet700, fontWeight: '800' }}>
+                    {t('Ro‘yxatdan o‘tish')}
+                  </Text>
+                </>
+              ) : (
+                <>
+                  {t('Hisobingiz bormi?')}{' '}
+                  <Text style={{ color: colors.violet700, fontWeight: '800' }}>{t('Kirish')}</Text>
+                </>
+              )}
+            </Text>
+          </Pressable>
+
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space.sm, paddingTop: space.md }}>
+            <Pressable onPress={() => void WebBrowser.openBrowserAsync(legal('shartlar'))}>
+              <Text style={[font.tiny, { color: colors.violet700, textDecorationLine: 'underline' }]}>
+                {t('Foydalanish shartlari')}
+              </Text>
+            </Pressable>
+            <Text style={font.tiny}>·</Text>
+            <Pressable onPress={() => void WebBrowser.openBrowserAsync(legal('maxfiylik'))}>
+              <Text style={[font.tiny, { color: colors.violet700, textDecorationLine: 'underline' }]}>
+                {t('Maxfiylik siyosati')}
+              </Text>
+            </Pressable>
           </View>
-        )}
-      </KeyboardAvoidingView>
+        </View>
+      )}
     </Screen>
   );
 }

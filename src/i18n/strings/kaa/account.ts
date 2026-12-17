@@ -54,6 +54,16 @@ export const kaa: Record<string, string> = {
   'Parollar mos kelmaydi': 'Paroller sáykes kelpeydi',
 
   // Sazlawlar — xabarlama dizimi
+  'Hisobni o‘chirish uchun tizimga kiring.': 'Esaptı óshiriw ushın sistemaǵı kiriń.',
+  'Oxirgi administrator hisobini o‘chirib bo‘lmaydi — avval boshqa administrator tayinlang.':
+    'Aqırǵı administrator esabın óshiriw múmkin emes — aldın basqa administratordı tayınlań.',
+  'Hisobni o‘chirib bo‘lmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.':
+    'Esaptı óshiriw múmkin bolmadı. Internet baylanısın tekserip, qayta urınıp kóriń.',
+  'Hisob o‘chirilmadi — ulanish sekin. Qayta urinib ko‘ring.':
+    'Esap óshirilmedi — baylanıs áste. Qayta urınıp kóriń.',
+  'Yangi ustozlar va kurslar': 'Jańa ustazlar hám kurslar',
+  'Universitet yangiliklari': 'Universitetler jańalıkları',
+  'AI maslahatlari': 'AI máslahátlari',
   'Aksiyalar va chegirmalar': 'Aksiyalar hám shákemeler',
   'Platforma e\'lonlari va kurs aksiyalari (o\'chirsangiz e\'lonlar kelmaydi)': 'Platforma xabarları hám kurs aksiyaları (óshirseńiz xabarlar kelmeydi)',
   'Yangi mentorlar haqida': 'Jańa mentorlar haqqında',

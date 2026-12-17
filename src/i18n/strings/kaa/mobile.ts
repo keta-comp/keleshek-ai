@@ -157,6 +157,17 @@ export const mobile: Record<string, string> = {
   'Reja hali tuzilmagan. Avval kasb testini yakunlang — keyin maqsadingiz bo\'yicha bosqichlar paydo bo\'ladi.':
     'Reja házir dúzilmegen. Aldın kásip testin tamamlań — soń maqsetińiz boyınsha basqıshlar payda boladı.',
   'Reja tuzish': 'Reja dúziw',
+  'Rejamni ko‘rish': 'Rejamdı kóriw',
+  'Test natijangiz bor — undan qadam-baqadam reja tuzish mumkin.':
+    'Test nátiyjeniz bar — onan qádem-be-qádem reja dúziw múmkin.',
+  'Reja tuzilmadi. Internetni tekshirib qayta urinib ko‘ring.':
+    'Reja dúzilmedi. Internetti tekserip, qayta urınıp kóriń.',
+  'Natijangizdagi kasb uchun tayyor yo‘l xaritasi topilmadi.':
+    'Nátiyjenizdegi kásip ushın tayyor jol xaritası tabılmadı.',
+  'Amal bajarilmadi — ulanish sekin. Qayta urinib ko‘ring.':
+    'Ámel orınlanbadi — baylanıs áste. Qayta urınıp kóriń.',
+  'Reja bazaga yozilmadi — qayta urinib ko‘ring.':
+    'Reja bazaǵa jazılǵan joq — qayta urınıp kóriń.',
   'Reja yuklanmoqda…': 'Reja júklenip atır…',
   'Rejaga kiritilgan vazifalar': 'Rejaǵa kiritilgen tapsırmalar',
   'Rejalarni tuzish': 'Rejalar dúziw',
@@ -234,4 +245,8 @@ export const mobile: Record<string, string> = {
   'Brain Arenaʼda bir raund oʻynang': 'Brain Arenaʼda bir basqısh oynań',
   'Kamida bitta darsni yakunlang': 'Keminde bir sabaqtı aqırın jetkiziń',
   'AI mentorga savol yuboring': 'AI mentorǵa soraw jiberiń',
+  // AI mentor ekrani — tayyor sorawlar
+  'Bugun nimani tugatsam bo‘ladi?': 'Búgin neni tamamlaўım kerek?',
+  'Rejamdagi keyingi qadam nima?': 'Rejamdaǵı kezekli qádem qanday?',
+  'Bu kasbga qanday yo‘l bilan yetib boraman?': 'Bul kásipke qanday jol menen jetip baraman?',
 };

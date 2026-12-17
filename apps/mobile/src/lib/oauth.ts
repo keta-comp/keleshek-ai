@@ -39,7 +39,8 @@ export async function signInWithGoogle(): Promise<OAuthResult> {
   if (error || !data?.url) return { error: error?.message ?? tr('Kirish imkoni bo‘lmadi.') };
 
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-  if (result.type === 'cancel') return { error: null, cancelled: true };
+  // X (yopish) tugmasi `dismiss` qaytaradi — `cancel` emas. Ikkalasi ham bekor qilish.
+  if (result.type === 'cancel' || result.type === 'dismiss') return { error: null, cancelled: true };
   if (result.type !== 'success' || !result.url) {
     return { error: tr('Brauzer ochilmadi — internetni tekshiring.') };
   }

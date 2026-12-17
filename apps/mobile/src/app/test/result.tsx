@@ -5,10 +5,11 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useT } from '@/i18n';
 import { RIASEC_DOMAINS, type DomainCode } from '@/data/assessmentBank';
 import type { ScoringResult } from '@/lib/assessmentScoring';
+import { createRoadmapFromResult, hasOwnRoadmap } from '~/lib/plan';
 import { loadStoredScoring } from '~/lib/resultRestore';
 import { useSession } from '~/lib/session';
 import { useTestRun } from '~/lib/testRun';
-import { Card, Empty, GradientCard, Loading, Pill, PrimaryButton, Progress } from '~/components/ui';
+import { Card, Empty, GradientCard, Header, Loading, Pill, PrimaryButton, Progress } from '~/components/ui';
 import { colors, font, radius, space, clay } from '~/lib/theme';
 
 const DOMAINS: DomainCode[] = ['R', 'I', 'A', 'S', 'E', 'C'];
@@ -22,10 +23,36 @@ function scoreTone(score: number) {
 export default function TestResultScreen() {
   const t = useT();
   const user = useSession(state => state.user);
+  const profile = useSession(state => state.profile);
   const live = useTestRun(state => state.scoring);
   const [scoring, setScoring] = useState<ScoringResult | null>(live);
   const [loading, setLoading] = useState(!live);
   const [detail, setDetail] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [planError, setPlanError] = useState<string | null>(null);
+  // Reja allaqachon bo'lsa tugma uni qayta yozmaydi — «ko'rish» ga aylanadi.
+  const [hasPlan, setHasPlan] = useState(false);
+
+  const gradeRaw = profile?.grade ? Number.parseInt(String(profile.grade).match(/\d+/)?.[0] ?? '', 10) : NaN;
+
+  async function makePlan() {
+    if (!user) return;
+    setGenerating(true);
+    setPlanError(null);
+    const res = await createRoadmapFromResult(user.id, Number.isFinite(gradeRaw) ? gradeRaw : null);
+    setGenerating(false);
+    if (!res.ok) {
+      setPlanError(
+        res.error === 'no-career'
+          ? t('Natijangizdagi kasb uchun tayyor yo‘l xaritasi topilmadi.')
+          : res.error === 'write-failed'
+            ? t('Reja bazaga yozilmadi — qayta urinib ko‘ring.')
+            : t('Reja tuzilmadi. Internetni tekshirib qayta urinib ko‘ring.'),
+      );
+      return;
+    }
+    router.push('/roadmap');
+  }
 
   useEffect(() => {
     if (live) {
@@ -38,6 +65,7 @@ export default function TestResultScreen() {
       setScoring(res?.scoring ?? null);
       setLoading(false);
     });
+    void hasOwnRoadmap(user.id).then(setHasPlan);
   }, [live, user]);
 
   if (!user) return <Redirect href="/kirish" />;
@@ -60,19 +88,16 @@ export default function TestResultScreen() {
   const lowCoverage = scoring.completeness < 0.6;
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.canvas }}
-      contentContainerStyle={{ padding: space.xl, paddingBottom: 48, gap: space.lg }}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <Pressable onPress={() => router.back()} hitSlop={10}>
-          <Ionicons name="chevron-back" size={22} color={colors.inkSoft} />
-        </Pressable>
-        <Text style={[font.h2, { flex: 1 }]}>{t('Kasb profili')}</Text>
-      </View>
-
-      <GradientCard>
+    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
+      {/* Sarlavha skroll ichida emas: pastga tushganda orqaga tugma
+          ko‘rinmay qolardi va qaytish uchun yuqoriga chiqish kerak edi. */}
+      <Header title={t('Kasb profili')} onBack={() => router.back()} />
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: space.xl, paddingTop: space.md, paddingBottom: 48, gap: space.lg }}
+        showsVerticalScrollIndicator={false}
+      >
+        <GradientCard>
         <Text style={[font.label, { color: 'rgba(255,255,255,0.82)' }]}>{t('Sizning kasbiy profilingiz')}</Text>
         <Text style={[font.h1, { color: '#fff', marginTop: 6 }]}>{scoring.riasecLabel || top.name}</Text>
         <Text style={[font.body, { color: 'rgba(255,255,255,0.9)', marginTop: 4 }]}>
@@ -203,9 +228,13 @@ export default function TestResultScreen() {
 
       <View style={{ gap: space.sm }}>
         <PrimaryButton
-          label={t('Reja tuzish')}
-          onPress={() => router.push('/roadmap')}
+          label={hasPlan ? t('Rejamni ko‘rish') : t('Reja tuzish')}
+          onPress={() => (hasPlan ? router.push('/roadmap') : void makePlan())}
+          loading={generating}
         />
+        {planError ? (
+          <Text style={[font.small, { color: colors.danger }]}>{planError}</Text>
+        ) : null}
         <PrimaryButton
           tone="ghost"
           label={t('AI mentor bilan muhokama qilish')}
@@ -213,5 +242,6 @@ export default function TestResultScreen() {
         />
       </View>
     </ScrollView>
+    </View>
   );
 }

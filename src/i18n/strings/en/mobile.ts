@@ -193,6 +193,17 @@ export const mobile: Record<string, string> = {
   "O'sish uchun": 'Room to grow',
   'Ishonchlilik': 'Confidence',
   'Reja tuzish': 'Build a plan',
+  'Rejamni ko‘rish': 'View my plan',
+  'Test natijangiz bor — undan qadam-baqadam reja tuzish mumkin.':
+    'You already have a test result — a step-by-step plan can be built from it.',
+  'Reja tuzilmadi. Internetni tekshirib qayta urinib ko‘ring.':
+    'Could not create the plan. Check your connection and try again.',
+  'Natijangizdagi kasb uchun tayyor yo‘l xaritasi topilmadi.':
+    'No roadmap was found for the career in your result.',
+  'Amal bajarilmadi — ulanish sekin. Qayta urinib ko‘ring.':
+    'Action did not complete — the connection is slow. Try again.',
+  'Reja bazaga yozilmadi — qayta urinib ko‘ring.':
+    'The plan was not saved to the database — try again.',
   'AI mentor bilan muhokama qilish': 'Discuss it with the AI mentor',
   "{n} yo'nalish": '{n} programmes',
   "Yo'nalishlar soni tekshirilmoqda": 'Programme count still being verified',
@@ -233,4 +244,8 @@ export const mobile: Record<string, string> = {
   'Brain Arenaʼda bir raund oʻynang': 'Play one round in Brain Arena',
   'Kamida bitta darsni yakunlang': 'Finish at least one lesson',
   'AI mentorga savol yuboring': 'Send a question to the AI mentor',
+  // AI mentor screen — ready-made questions
+  'Bugun nimani tugatsam bo‘ladi?': 'What should I finish today?',
+  'Rejamdagi keyingi qadam nima?': 'What is the next step in my plan?',
+  'Bu kasbga qanday yo‘l bilan yetib boraman?': 'How do I get to this career?',
 };

@@ -80,7 +80,9 @@ export default function NotificationsScreen() {
         right={
           unread > 0 ? (
             <Pressable onPress={() => void readAll()} hitSlop={10}>
-              <Text style={[font.small, { color: colors.violet700, fontWeight: '700' }]}>{t('Hammasini oʻqilgan')}</Text>
+              <Text style={[font.small, { color: colors.violet700, fontWeight: '700' }]} numberOfLines={1}>
+                {t('Hammasini oʻqilgan')}
+              </Text>
             </Pressable>
           ) : undefined
         }

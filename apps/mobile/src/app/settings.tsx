@@ -56,6 +56,7 @@ const DELETE_ERRORS: Record<string, string> = {
   '42501': 'Hisobni o‘chirish uchun tizimga kiring.',
   P0001: 'Oxirgi administrator hisobini o‘chirib bo‘lmaydi — avval boshqa administrator tayinlang.',
   unknown: 'Hisobni o‘chirib bo‘lmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.',
+  timeout: 'Hisob o‘chirilmadi — ulanish sekin. Qayta urinib ko‘ring.',
 };
 
 export default function SettingsScreen() {

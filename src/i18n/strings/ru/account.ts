@@ -53,6 +53,16 @@ export const ru: Record<string, string> = {
   'Parollar mos kelmaydi': 'Пароли не совпадают',
 
   // Sozlamalar — bildirishnomalar ro'yxati
+  'Hisobni o‘chirish uchun tizimga kiring.': 'Чтобы удалить аккаунт, войдите в систему.',
+  'Oxirgi administrator hisobini o‘chirib bo‘lmaydi — avval boshqa administrator tayinlang.':
+    'Нельзя удалить последний аккаунт администратора — сначала назначьте другого администратора.',
+  'Hisobni o‘chirib bo‘lmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.':
+    'Не удалось удалить аккаунт. Проверьте интернет-соединение и попробуйте снова.',
+  'Hisob o‘chirilmadi — ulanish sekin. Qayta urinib ko‘ring.':
+    'Аккаунт не удалён — соединение медленное. Попробуйте снова.',
+  'Yangi ustozlar va kurslar': 'Новые наставники и курсы',
+  'Universitet yangiliklari': 'Новости университетов',
+  'AI maslahatlari': 'Советы ИИ',
   'Aksiyalar va chegirmalar': 'Акции и скидки',
   'Platforma e\'lonlari va kurs aksiyalari (o\'chirsangiz e\'lonlar kelmaydi)': 'Объявления платформы и акции на курсы (отключите — и объявлений не будет)',
   'Yangi mentorlar haqida': 'О новых наставниках',

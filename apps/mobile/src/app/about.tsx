@@ -36,8 +36,16 @@ function Line({
         }}
       >
         <Ionicons name={icon} size={19} color={colors.violet700} />
-        <Text style={[font.body, { flex: 1, fontWeight: '600' }]}>{label}</Text>
-        {value ? <Text style={font.tiny}>{value}</Text> : null}
+        <Text style={[font.body, { flex: 1, fontWeight: '600' }]} numberOfLines={1}>
+          {label}
+        </Text>
+        {/* RN'da Text`ning flexShrink`i 0: uzun qiymat (e-pochta) keyingi
+            buyruq belgisini ekran tashqarisiga itaradi. */}
+        {value ? (
+          <Text style={[font.tiny, { flexShrink: 1, textAlign: 'right' }]} numberOfLines={1}>
+            {value}
+          </Text>
+        ) : null}
         {onPress ? <Ionicons name="chevron-forward" size={17} color={colors.faint} /> : null}
       </View>
     </Pressable>

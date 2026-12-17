@@ -15,12 +15,10 @@ import { card, clay, colors, font, gradient, radius, space } from '~/lib/theme';
 
 export function Screen({
   children,
-  scroll = true,
   style,
   padded = true,
 }: {
   children: ReactNode;
-  scroll?: boolean;
   style?: StyleProp<ViewStyle>;
   padded?: boolean;
 }) {
@@ -29,7 +27,6 @@ export function Screen({
       {children}
     </View>
   );
-  if (!scroll) return <View style={{ flex: 1, backgroundColor: colors.canvas }}>{body}</View>;
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.canvas }}
@@ -275,7 +272,17 @@ export function Header({
   onBack?: () => void;
 }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
+        // `Header` har doim paddingi yo'q konteynerda turadi: chekincha
+        // sarlavha ekran qirrasi bilan tutashib, kesilib qolardi.
+        paddingHorizontal: space.xl,
+        paddingTop: space.sm,
+      }}
+    >
       {onBack ? (
         <Pressable onPress={onBack} hitSlop={10}>
           {({ pressed }) => (
@@ -308,7 +315,9 @@ export function Header({
           </Text>
         ) : null}
       </View>
-      {right}
+      {/* Uzun til (qaraqalpoqcha) yozuvida o'ng tugma qirradan chiqib
+          ketadi: shuning uchun qisqarishga ruhsat beramiz. */}
+      {right ? <View style={{ flexShrink: 1, alignItems: 'flex-end' }}>{right}</View> : null}
     </View>
   );
 }

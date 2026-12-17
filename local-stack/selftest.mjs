@@ -1057,6 +1057,16 @@ await check('kurs bosqichi va video huquqi serverda hisoblanadi', async () => {
   const readEnrollment = async () =>
     (await service.from('course_enrollments').select('progress, completed, completed_at').eq('user_id', uid).eq('course_id', courseId2).maybeSingle()).data;
 
+  // Server kreditni DEVAXT bilan cheklaydi (`record_watch_heartbeat`):
+  // heartbeatʼlar orasida haqiqiy vaqt oʻtmagan boʻlsa, pozitsiya siljishi
+  // hisobga kirmaydi. Shu test «vaqt oʻtdi» holatini simulyatsiya qiladi.
+  const warpClock = async (seconds) => {
+    const { error } = await service.from('video_watch_history')
+      .update({ last_watched_at: new Date(Date.now() - seconds * 1000).toISOString() })
+      .eq('user_id', uid).eq('video_file_id', file2.id);
+    assert(!error, `devaqtni surib boʻlmadi: ${error?.message}`);
+  };
+
   try {
     assert(file2, 'video_files qatori qoʻshilmadi');
     // 1) Yozilmagan oʻquvchi videoni ocholmaydi (RLS emas, Edge Function eshigi).
@@ -1099,8 +1109,14 @@ await check('kurs bosqichi va video huquqi serverda hisoblanadi', async () => {
       `numeric ustun son boʻlib qaytmadi (PostgREST shunday qiladi): ${JSON.stringify(afterSpoof)}`);
 
     // 4) Heartbeat — sessiya va koʻrish tarixi darsga bogʻlanadi
-    //    (`video_watch_history.lesson_id NOT NULL`). 45s / 120s = 38%:
-    //    dars hali yakunlanmagan, foiz brauzerda emas, serverda hisoblanadi.
+    //    (`video_watch_history.lesson_id NOT NULL`). Birinchi «nol» heartbeat
+    //    qatorni ochadi, soʻngdagi 45s ga sakrash HISOBGa KIRMAYDI: orada
+    //    haqiqiy vaqt oʻtmadi. 45 soniya oʻtgach esa 45s / 120s = 38%
+    //    boʻladi — foiz brauzerda emas, serverda hisoblanadi.
+    await playback({ action: 'heartbeat', sessionToken, currentTime: 0 });
+    const jumped = await playback({ action: 'heartbeat', sessionToken, currentTime: 45 });
+    assert(jumped.body?.allowedSeconds === 0, `sakrash hisobga olindi: ${JSON.stringify(jumped.body).slice(0, 160)}`);
+    await warpClock(45);
     const beat = await playback({ action: 'heartbeat', sessionToken, currentTime: 45 });
     assert(beat.status === 200, `heartbeat ${beat.status}: ${JSON.stringify(beat.body).slice(0, 160)}`);
     const { data: history } = await service
@@ -1167,6 +1183,9 @@ await check('kurs bosqichi va video huquqi serverda hisoblanadi', async () => {
 
     // 7) Video haqiqatan oxirigacha koʻrilgach dars serverda yakunlanadi va
     //    kurs bosqichi shundan 100% boʻladi (`enrollments_guard_progress`).
+    //    45s → 118s oraligʻi ham devaqti bilan «oʻtkaziladi»: aks holda
+    //    server buni oʻtkazib yuborish deb sanaydi.
+    await warpClock(60);
     const done = await playback({ action: 'heartbeat', sessionToken, currentTime: 118 });
     assert(done.body?.completed === true, `yakun yozib olinmadi: ${JSON.stringify(done.body).slice(0, 160)}`);
     const full = await readProgress();

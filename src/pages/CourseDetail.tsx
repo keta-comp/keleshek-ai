@@ -282,6 +282,42 @@ function useLessonVideoFile(lessonId: string, contentType: string) {
   return { file, checking };
 }
 
+/** Kurs boʻylab qulf xaritasi — `my_course_locks()`. */
+interface LessonLock {
+  prevId: string | null;
+  prevTitle: string | null;
+}
+
+/**
+ * Yozilgan oʻquvchi uchun butun kursning qulflangan darslari bitta soʻrovda
+ * olinadi (`my_course_locks`, 20261217120000). Roʻyxatda kelmagan dars ochiq.
+ * Muallif/admin uchun qulf umuman yoʻq — ular soʻrov yubormaydi.
+ */
+function useCourseLocks(courseId: string | undefined, enabled: boolean) {
+  const [locks, setLocks] = useState<Map<string, LessonLock>>(new Map());
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    if (!enabled || !courseId || !isSupabaseConfigured) {
+      setLocks(new Map());
+      return;
+    }
+    void (async () => {
+      const { data, error } = await supabase.rpc('my_course_locks', { p_course_id: courseId });
+      if (!alive || error) return;
+      const rows = Array.isArray(data) ? (data as unknown as { lesson_id: string; prev_lesson_id?: string | null; prev_title?: string | null }[]) : [];
+      setLocks(new Map(rows.map(r => [r.lesson_id, { prevId: r.prev_lesson_id ?? null, prevTitle: r.prev_title ?? null }])));
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [courseId, enabled, tick]);
+
+  // Dars yakungach qulf ochiladi — xaritani qayta oʻqish kerak.
+  return { locks, reloadLocks: () => setTick(v => v + 1) };
+}
+
 function LessonPlayer({ lesson, onClose, onToggle, onMarkDone, onProgress, onRefresh, completed }: {
   lesson: DraftLesson;
   onClose: () => void;
@@ -495,9 +531,14 @@ export default function CourseDetail() {
   );
   // «Boshlash / davom etish» har doim tartibli birinchi bajarilmagan darsni ochadi.
   const orderedLessons = useMemo(() => (course?.modules ?? []).flatMap(m => m.lessons), [course]);
+  const { locks, reloadLocks } = useCourseLocks(course?.id, enrolled && !isOwner);
   const nextLesson = useMemo(
-    () => orderedLessons.find(l => !doneSet.has(l.id)) ?? orderedLessons[0] ?? null,
-    [orderedLessons, doneSet],
+    () =>
+      orderedLessons.find(l => !doneSet.has(l.id) && !locks.has(l.id)) ??
+      orderedLessons.find(l => !doneSet.has(l.id)) ??
+      orderedLessons[0] ??
+      null,
+    [orderedLessons, doneSet, locks],
   );
   // `lessons_select` siyosati yozilmagan o'quvchiga faqat `is_preview` darslarni
   // qaytaradi (`can_view_module`), shuning uchun bepul kurs ham yozilishni kutadi.
@@ -524,6 +565,12 @@ export default function CourseDetail() {
   const openLesson = (lesson: DraftLesson) => {
     setActiveLesson(lesson);
     window.setTimeout(() => playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  };
+
+  /** Qulf ostidagi darsdan «oldingisini» ochish — roʻyxatdagi «Oching» tugmasi. */
+  const openPrevLesson = (prevId: string) => {
+    const prev = orderedLessons.find(l => l.id === prevId);
+    if (prev) openLesson(prev);
   };
 
   const handleEnroll = async () => {
@@ -747,7 +794,10 @@ export default function CourseDetail() {
               if (!doneSet.has(activeLesson.id)) void toggleLesson(course.id, activeLesson.id);
             }}
             onProgress={seconds => void watchLesson(course.id, activeLesson.id, seconds)}
-            onRefresh={() => void hydrate(true)}
+            onRefresh={() => {
+              void hydrate(true);
+              reloadLocks();
+            }}
           />
         </div>
       )}
@@ -801,6 +851,7 @@ export default function CourseDetail() {
                     {module.lessons.map(lesson => {
                       const viewable = canView(lesson);
                       const done = doneSet.has(lesson.id);
+                      const lock = locks.get(lesson.id);
                       return (
                         <li key={lesson.id} className="flex items-center gap-3 px-4 py-3">
                           <button
@@ -813,8 +864,8 @@ export default function CourseDetail() {
                             )}
                           >
                             <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-xl',
-                              done ? 'bg-emerald-100 text-emerald-700' : 'bg-keleshek-surface text-keleshek-purple-dark')}>
-                              {done ? <CheckCircle2 size={15} /> : viewable ? <Play size={14} /> : <Lock size={14} />}
+                              done ? 'bg-emerald-100 text-emerald-700' : lock ? 'bg-amber-100 text-amber-700' : 'bg-keleshek-surface text-keleshek-purple-dark')}>
+                              {done ? <CheckCircle2 size={15} /> : viewable && !lock ? <Play size={14} /> : <Lock size={14} />}
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className={cn('block truncate text-sm font-medium', done ? 'text-keleshek-muted line-through' : 'text-keleshek-ink')}>
@@ -825,10 +876,26 @@ export default function CourseDetail() {
                                 {lesson.durationSec > 0 && <> · {t('{count} daqiqa', { count: Math.round(lesson.durationSec / 60) })}</>}
                                 {lesson.isPreview && <> · {t('ochiq dars')}</>}
                               </span>
+                              {lock && (
+                                <span className="block text-xs font-medium text-amber-700">
+                                  {lock.prevTitle
+                                    ? t('Avval “{prev}” darsini oxirigacha ko‘ring', { prev: t(lock.prevTitle) })
+                                    : t('Avval oldingi darsni oxirigacha ko‘ring')}
+                                </span>
+                              )}
                             </span>
                           </button>
-                          {lesson.isPreview && !viewable && <Unlock size={14} className="text-emerald-600" />}
-                          {viewable && enrolled && (
+                          {lock && lock.prevId && (
+                            <button
+                              type="button"
+                              onClick={() => openPrevLesson(lock.prevId!)}
+                              className="shrink-0 rounded-lg border border-amber-300 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-50"
+                            >
+                              {t('Oching')}
+                            </button>
+                          )}
+                          {!lock && lesson.isPreview && !viewable && <Unlock size={14} className="text-emerald-600" />}
+                          {viewable && enrolled && !lock && (
                             <button
                               type="button"
                               onClick={() => void toggleLesson(course.id, lesson.id)}

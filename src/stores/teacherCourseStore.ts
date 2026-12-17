@@ -27,6 +27,11 @@ export interface DraftLesson {
   videoUrl: string;
   durationSec: number;
   isPreview: boolean;
+  /**
+   * Ustoz «bu darsni oxirigacha koʻring» degan belgi: keyingi darsning
+   * video-sessiyasi shu dars tugamaguncha ochilmaydi (`lesson_sequence_lock`).
+   */
+  requiresPrevious: boolean;
   orderIndex: number;
   /**
    * `videos` bucketiga yuklangan, lekin kurs hali serverda bo'lmagani uchun
@@ -147,6 +152,7 @@ function mapServerCourse(row: Record<string, unknown>): TeacherCourse {
               videoUrl: (l.video_url as string) ?? '',
               durationSec: Number(l.video_duration ?? 0),
               isPreview: Boolean(l.is_preview),
+              requiresPrevious: Boolean(l.requires_previous),
               orderIndex: Number(l.order_index ?? li),
               video: serverVideoSource(l.video_files),
             })),
@@ -279,6 +285,7 @@ async function insertServerLesson(moduleId: string, lesson: DraftLesson): Promis
       video_url: lesson.videoUrl || null,
       video_duration: lesson.durationSec,
       is_preview: lesson.isPreview,
+      requires_previous: lesson.requiresPrevious,
     })
     .select('id')
     .single();

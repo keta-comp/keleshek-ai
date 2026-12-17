@@ -19,6 +19,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  TrendingUp,
   Users,
   UsersRound,
 } from 'lucide-react';
@@ -43,6 +44,7 @@ import {
 import { QuestionsSection } from '../components/admin/QuestionsSection';
 import { ContentSection, CoursesSection } from '../components/admin/CoursesSection';
 import { ActivitySection, ReportsSection } from '../components/admin/InsightsSections';
+import { ActivationSection } from '../components/admin/ActivationSection';
 import {
   AiSection,
   NotificationsSection,
@@ -75,6 +77,7 @@ const TABS: Tab[] = [
   { key: 'courses', label: 'Kurslar', icon: ClipboardCheck, group: 'Kontent' },
   { key: 'content', label: 'Moderatsiya', icon: ShieldAlert, group: 'Kontent' },
   { key: 'payments', label: 'Toʻlovlar', icon: CreditCard, group: 'Moliya' },
+  { key: 'activation', label: 'Faollashuv funeli', icon: TrendingUp, group: 'AI va tahlil' },
   { key: 'ai', label: 'AI sozlamalari', icon: Sparkles, group: 'AI va tahlil' },
   { key: 'reports', label: 'Hisobotlar', icon: BarChart3, group: 'AI va tahlil' },
   { key: 'activity', label: 'Faoliyat jurnali', icon: Activity, group: 'AI va tahlil' },
@@ -264,6 +267,7 @@ export default function AdminPanel() {
             {tabKey === 'courses' && <CoursesSection access={access} />}
             {tabKey === 'content' && <ContentSection access={access} />}
             {tabKey === 'payments' && <PaymentsSection access={access} />}
+            {tabKey === 'activation' && <ActivationSection access={access} />}
             {tabKey === 'ai' && <AiSection access={access} />}
             {tabKey === 'reports' && <ReportsSection access={access} />}
             {tabKey === 'activity' && <ActivitySection access={access} />}

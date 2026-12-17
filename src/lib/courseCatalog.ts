@@ -159,6 +159,7 @@ function fromDb(row: Record<string, unknown>): CatalogCourse {
               videoUrl: (l.video_url as string) ?? '',
               durationSec: Number(l.video_duration ?? 0),
               isPreview: Boolean(l.is_preview),
+              requiresPrevious: Boolean(l.requires_previous),
               orderIndex: Number(l.order_index ?? li),
             })),
         };

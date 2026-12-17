@@ -7,7 +7,7 @@
  * belgilanadi. O'quvchilar va daromad yozuvlari faqat ma'lumot bazasida —
  * ulanmagan holatda 0 emas, «maʼlumot yo‘q» deb ko'rsatiladi.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import {
@@ -51,6 +51,7 @@ import { useAuthStore } from '../stores/authStore';
 import { EmptyState, LoadingState } from '../components/shared/StateViews';
 import FeedbackPanel from '../components/FeedbackPanel';
 import TeacherProfilePanel from '../components/TeacherProfilePanel';
+import LessonCheckpoints from '../components/teacher/LessonCheckpoints';
 import { cn } from '../lib/utils';
 
 type Tab = 'dashboard' | 'courses' | 'students' | 'earnings' | 'profil' | 'fikr';
@@ -1283,9 +1284,11 @@ function ManageCourse({
   const t = useT();
   const [moduleTitle, setModuleTitle] = useState('');
   const [openLessonFor, setOpenLessonFor] = useState<string | null>(course.modules[0]?.id ?? null);
+  /** Tekshiruv savollarini ochilgan dars (`lessons.id`) — bir vaqtda bittasi. */
+  const [checkpointFor, setCheckpointFor] = useState<string | null>(null);
   const [lesson, setLesson] = useState({
     title: '', description: '', contentType: 'video' as LessonContentType,
-    textContent: '', videoUrl: '', durationMin: '0', isPreview: false,
+    textContent: '', videoUrl: '', durationMin: '0', isPreview: false, requiresPrevious: false,
   });
   const [uploading, setUploading] = useState(false);
   const [uploadNote, setUploadNote] = useState<string | null>(null);
@@ -1468,27 +1471,53 @@ function ManageCourse({
                 {module.lessons.length > 0 && (
                   <ul className="divide-y divide-keleshek-border bg-white">
                     {module.lessons.map(l => (
-                      <li key={l.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-keleshek-surface text-keleshek-purple-dark">
-                          {l.contentType === 'video' ? <Film size={13} /> : l.contentType === 'quiz' ? <Award size={13} /> : <BookOpen size={13} />}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-medium text-keleshek-ink">{l.title}</span>
-                          <span className="block text-xs text-keleshek-muted">
-                            {contentTypeLabel(l.contentType)}
-                            {l.durationSec > 0 && ` · ${t('{count} daqiqa', { count: Math.round(l.durationSec / 60) })}`}
-                            {l.video && ` · ${t('video: {filename}', { filename: l.video.filename })}`}
-                            {l.isPreview && ` · ${t('ochiq dars')}`}
+                      <Fragment key={l.id}>
+                        <li className="flex items-center gap-3 px-4 py-2.5 text-sm">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-keleshek-surface text-keleshek-purple-dark">
+                            {l.contentType === 'video' ? <Film size={13} /> : l.contentType === 'quiz' ? <Award size={13} /> : <BookOpen size={13} />}
                           </span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => onRemoveLesson(l.id)}
-                          className="shrink-0 rounded-full border border-red-100 p-1.5 text-red-500 hover:bg-red-50"
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </li>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-medium text-keleshek-ink">{l.title}</span>
+                            <span className="block text-xs text-keleshek-muted">
+                              {contentTypeLabel(l.contentType)}
+                              {l.durationSec > 0 && ` · ${t('{count} daqiqa', { count: Math.round(l.durationSec / 60) })}`}
+                              {l.video && ` · ${t('video: {filename}', { filename: l.video.filename })}`}
+                              {l.isPreview && ` · ${t('ochiq dars')}`}
+                              {l.requiresPrevious && ` · ${t('keyingisi uchun shart')}`}
+                            </span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setCheckpointFor(checkpointFor === l.id ? null : l.id)}
+                            className={cn(
+                              'shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors',
+                              checkpointFor === l.id
+                                ? 'border-keleshek-purple bg-keleshek-purple-glow text-keleshek-purple-dark'
+                                : 'border-keleshek-border text-keleshek-muted hover:bg-keleshek-surface',
+                            )}
+                          >
+                            {t('Savollar')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onRemoveLesson(l.id)}
+                            className="shrink-0 rounded-full border border-red-100 p-1.5 text-red-500 hover:bg-red-50"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </li>
+                        {checkpointFor === l.id && (
+                          <li className="block p-0">
+                            <LessonCheckpoints
+                              lessonId={l.id}
+                              lessonTitle={l.title}
+                              durationSec={l.durationSec}
+                              synced={course.synced}
+                              onClose={() => setCheckpointFor(null)}
+                            />
+                          </li>
+                        )}
+                      </Fragment>
                     ))}
                   </ul>
                 )}
@@ -1609,6 +1638,20 @@ function ManageCourse({
                         />
                         {t("Ochiq dars — yozilmagan o'quvchi ham ko'radi")}
                       </label>
+                      <label className="inline-flex items-start gap-2 text-sm sm:col-span-2">
+                        <input
+                          type="checkbox"
+                          checked={lesson.requiresPrevious}
+                          onChange={e => setLesson(p => ({ ...p, requiresPrevious: e.target.checked }))}
+                          className="mt-0.5 h-4 w-4 accent-keleshek-purple"
+                        />
+                        <span>
+                          {t('Bu darsdan keyingisi uchun shart')}
+                          <span className="block text-xs text-keleshek-muted">
+                            {t('Belgilansa, keyingi dars videosi bu dars 95% koʻrilmaguncha oʻchib turadi.')}
+                          </span>
+                        </span>
+                      </label>
                     </div>
 
                     <button
@@ -1623,6 +1666,7 @@ function ManageCourse({
                           videoUrl: lesson.videoUrl.trim(),
                           durationSec: (Number(lesson.durationMin) || 0) * 60,
                           isPreview: lesson.isPreview,
+                          requiresPrevious: lesson.requiresPrevious,
                           video: uploaded,
                         });
                         setLesson(p => ({ ...p, title: '', description: '', textContent: '', videoUrl: '' }));

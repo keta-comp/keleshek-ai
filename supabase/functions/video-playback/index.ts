@@ -16,6 +16,12 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
 const SIGN_TTL_SECONDS = 3600;
 const MAX_CONCURRENT_DEVICES = 3;
+/**
+ * Pleyerdagi tezlik boʻsagʻasi. Server krediti 2.0× devaqtigacha ruxsat
+ * beradi (`record_watch_heartbeat`), shuning uchun 1.5 halol foydalanuvchini
+ * hech qachon chekmaydi — lekin «2 tezlikda boʻlib chiqish» hisobga kirmaydi.
+ */
+const MAX_PLAYBACK_RATE = 1.5;
 
 interface VideoFile {
   id: string;
@@ -26,6 +32,18 @@ interface VideoFile {
   hls_playlist_path: string | null;
   duration: number | null;
   qualities: string[] | null;
+}
+
+/** `record_watch_heartbeat()` jsonb javobi (20261217110000). */
+interface HeartbeatState {
+  allowed_seconds: number;
+  effective_seconds: number;
+  furthest_position: number;
+  percent: number;
+  completed: boolean;
+  skipped: boolean;
+  skip_events: number;
+  course_percent: number | null;
 }
 
 interface PlaybackSession {
@@ -151,6 +169,22 @@ Deno.serve(async (req: Request) => {
           return reply(403, { error: 'Access denied' });
         }
 
+        // Ketma-ketlik qulfi: ustoz «bu darsni oxirigacha koʻrilsin» deb
+        // belgilagan boʻlsa va oldingi dars hali 95%ga yetmagan boʻlsa —
+        // signed URL UMUMAN berilmaydi. Brauzerdan aylanib oʻtib boʻlmaydi:
+        // fayl yopiq bucketda, havola esa shu funksiyaning ichida yasaladi.
+        const { data: lock, error: lockError } = await supabase.rpc('lesson_sequence_lock', {
+          p_lesson_id: lessonId,
+          p_user_id: userId,
+        });
+        if (lockError) return reply(500, { error: lockError.message });
+        if ((lock as { locked?: boolean } | null)?.locked) {
+          return reply(403, {
+            error: 'sequence_locked',
+            prevTitle: (lock as { prev_title?: string } | null)?.prev_title ?? null,
+          });
+        }
+
         const { data: files, error: fileError } = await supabase
           .from('video_files')
           .select('id, lesson_id, upload_id, original_filename, storage_path, hls_playlist_path, duration, qualities')
@@ -186,8 +220,13 @@ Deno.serve(async (req: Request) => {
           .eq('id', userId)
           .maybeSingle();
 
-        // `profiles.email` jadvalda yo‘q — suv belgisi faqat saqlangan ism va sana.
-        const watermarkText = `${profile?.full_name || 'Foydalanuvchi'} | ${new Date().toLocaleDateString('uz-UZ')}`;
+        // Suv belgisi endi F AQAT bezak emas — IZ. `trace` kodi sessiya yozuvida
+        // (`video_playback_sessions.watermark_text`) qoladi, shuning uchun
+        // sizdirilgan fayldan kod topilsa `admin_video_trace()` egasini
+        // aniqlaydi. `profiles.email` jadvalda yo‘q — ism, kod va sana yetarli.
+        const trace = generateToken().slice(0, 6).toUpperCase();
+        const watermarkText = `${profile?.full_name || 'Foydalanuvchi'} | ${trace} | ${new Date().toLocaleDateString('uz-UZ')}`;
+
         const sessionToken = generateToken();
         const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
@@ -217,6 +256,16 @@ Deno.serve(async (req: Request) => {
           expires_at: new Date(Date.now() + SIGN_TTL_SECONDS * 1000).toISOString(),
         });
 
+        // «Qancha yursang boʻladi» — serverdagi chegara. Shu sabab boshqa
+        // qurilmada koʻrilgan joy saqlanadi va brauzerdagi sozlamani
+        // tozalab yuborib oʻtkazib yubora boʻlmaydi.
+        const { data: watchRow } = await supabase
+          .from('video_watch_history')
+          .select('furthest_position, effective_seconds, skip_events')
+          .eq('user_id', userId)
+          .eq('video_file_id', videoFile.id)
+          .maybeSingle();
+
         return reply(200, {
           success: true,
           sessionToken,
@@ -224,6 +273,10 @@ Deno.serve(async (req: Request) => {
           watermarkText,
           duration: videoFile.duration ?? 0,
           qualities: videoFile.qualities ?? [],
+          allowedSeconds: (watchRow as { furthest_position?: number } | null)?.furthest_position ?? 0,
+          effectiveSeconds: (watchRow as { effective_seconds?: number } | null)?.effective_seconds ?? 0,
+          skipEvents: (watchRow as { skip_events?: number } | null)?.skip_events ?? 0,
+          maxRate: MAX_PLAYBACK_RATE,
         });
       }
 
@@ -245,62 +298,40 @@ Deno.serve(async (req: Request) => {
           .eq('user_id', userId);
         if (updateError) return reply(500, { error: updateError.message });
 
-        const session = existing;
+        // Hisob-kitob butunlay SQL ichida (`record_watch_heartbeat`,
+        // 20261217110000): kredit devaqt bilan cheklangan, qator FOR UPDATE
+        // bilan kilitlangan. Shu sabab videoni oxirigacha sakrash ham, 3
+        // qurilmani parallel yoqish ham «koʻrilgan vaqt» qoʻshmaydi.
         const { data: fileRow } = await supabase
           .from('video_files')
           .select('id, lesson_id, duration')
-          .eq('id', session.video_file_id)
+          .eq('id', existing.video_file_id)
           .maybeSingle();
         const videoFile = (fileRow ?? null) as Pick<VideoFile, 'id' | 'lesson_id' | 'duration'> | null;
-        const lessonId = session.lesson_id ?? videoFile?.lesson_id ?? null;
         // `video_watch_history.lesson_id NOT NULL` — darsnisiz yozuv yaratmaymiz.
-        if (!lessonId) return reply(200, { success: true, skipped: 'lesson_id yoʻq' });
+        if (!existing.lesson_id) return reply(200, { success: true, skipped: 'lesson_id yoʻq' });
 
-        const position = Math.max(0, Math.round(currentTime));
-        const { data: history } = await supabase
-          .from('video_watch_history')
-          .select('watch_time')
-          .eq('user_id', session.user_id)
-          .eq('video_file_id', session.video_file_id)
-          .maybeSingle();
-        // Orqaga sakrashni «ko‘rilgan vaqt»ga qo‘shmaymiz.
-        const step = Math.max(0, position - Math.round((history?.watch_time as number | undefined) ?? 0));
-        const total = videoFile?.duration ?? 0;
-        const percentage = total > 0 ? Math.min(100, Math.round((position / total) * 100)) : 0;
-
-        const { error: historyError } = await supabase.from('video_watch_history').upsert(
-          {
-            user_id: session.user_id,
-            video_file_id: session.video_file_id,
-            lesson_id: lessonId,
-            watch_time: (history?.watch_time as number | undefined ?? 0) + step,
-            last_position: position,
-            completion_percentage: percentage,
-            completed: total > 0 && percentage >= 95,
-            last_watched_at: new Date().toISOString(),
-          },
-          { onConflict: 'user_id,video_file_id' }
-        );
-        if (historyError) return reply(500, { error: historyError.message });
-
-        // Dars holati shu yerdan: 95% real ko‘rilgan bo‘lsa dars yakunlangan,
-        // kurs bosqichi trigger orqali qayta hisoblanadi. Mijoz bu funksiyani
-        // chaqira olmaydi — yozuv faqat tekshirilgan sessiyadan keladi.
-        const { data: synced, error: syncError } = await supabase.rpc('apply_watch_completion', {
-          p_user_id: session.user_id,
-          p_lesson_id: lessonId,
-          p_position: position,
-          p_total: total,
+        const { data: beat, error: beatError } = await supabase.rpc('record_watch_heartbeat', {
+          p_session_id: existing.id,
+          p_position: Math.max(0, Math.round(currentTime)),
+          p_duration: Math.round(videoFile?.duration ?? 0),
         });
-        if (syncError) return reply(500, { error: syncError.message });
+        if (beatError) return reply(500, { error: beatError.message });
 
-        const done = total > 0 && percentage >= 95;
+        const state = (beat ?? null) as HeartbeatState | null;
+        const done = state?.completed === true;
         return reply(200, {
           success: true,
           // DB'dagi holat bilan bir xil: yakunlangan dars — 100%.
-          lessonPercent: done ? 100 : percentage,
+          lessonPercent: done ? 100 : (state?.percent ?? 0),
           completed: done,
-          coursePercent: typeof synced === 'number' ? synced : null,
+          // Pleyer shu sondan oldinga oʻtkazishni cheklaydi.
+          allowedSeconds: state?.allowed_seconds ?? 0,
+          effectiveSeconds: state?.effective_seconds ?? 0,
+          skipEvents: state?.skip_events ?? 0,
+          skipped: state?.skipped === true,
+          maxRate: MAX_PLAYBACK_RATE,
+          coursePercent: typeof state?.course_percent === 'number' ? state.course_percent : null,
         });
       }
 
@@ -340,6 +371,15 @@ Deno.serve(async (req: Request) => {
         const grantLessonId = session.lesson_id ?? videoFile?.lesson_id ?? null;
         if (!grantLessonId || !(await canViewLesson(grantLessonId, userId))) {
           return reply(403, { error: 'Access denied' });
+        }
+        // Sessiya ochilgandan keyin qulf qaytib yopilgan boʻlishi mumkin
+        // (oldingi dars «bajarilmagan»ga qaytdi) — URL berishdan oldin tekshiriladi.
+        const { data: relock } = await supabase.rpc('lesson_sequence_lock', {
+          p_lesson_id: grantLessonId,
+          p_user_id: userId,
+        });
+        if ((relock as { locked?: boolean } | null)?.locked) {
+          return reply(403, { error: 'sequence_locked' });
         }
         const basePath = videoFile ? filePathOf(videoFile) : null;
         if (!basePath) return reply(404, { error: 'Video fayl topilmadi' });

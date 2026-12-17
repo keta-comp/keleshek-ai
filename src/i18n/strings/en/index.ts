@@ -7,6 +7,7 @@ import { chrome as part_chrome } from './chrome';
 import { engine as part_engine } from './engine';
 import { chromeText as part_chrome_text } from './chrome-text';
 import { en as part_account } from './account';
+import { activation as part_activation } from './activation';
 import { adminB as part_admin_b } from './admin-b';
 import { adminData as part_admin_data } from './admin-data';
 import { adminOwner as part_admin_owner } from './admin-owner';
@@ -47,6 +48,7 @@ import { sharedUi as part_shared_ui } from './shared-ui';
 import { studyRoadmap as part_study_roadmap } from './study-roadmap';
 import { telegram as part_telegram } from './telegram';
 import { testRoadmap as part_test_roadmap } from './test-roadmap';
+import { video as part_video } from './video';
 
 export const catalog: Record<string, string> = {
   ...part_core,
@@ -54,6 +56,7 @@ export const catalog: Record<string, string> = {
   ...part_engine,
   ...part_chrome_text,
   ...part_account,
+  ...part_activation,
   ...part_admin_b,
   ...part_admin_data,
   ...part_admin_owner,
@@ -94,4 +97,5 @@ export const catalog: Record<string, string> = {
   ...part_study_roadmap,
   ...part_telegram,
   ...part_test_roadmap,
+  ...part_video,
 };

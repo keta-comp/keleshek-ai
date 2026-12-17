@@ -181,6 +181,64 @@ export interface AdminReports {
 
 export const fetchReports = (days: number) => rpc<AdminReports>('admin_reports', { p_days: days });
 
+// ------------------------------------------------------- faollashuv funeli
+/** `activation_funnel()` qaytarmasi. Sonlar hisoblanmaydi — mavjud jadvallardan o'qiladi. */
+export interface FunnelStage {
+  key: string;
+  label: string;
+  source: string;
+  count: number;
+}
+
+export interface FunnelDay {
+  day: string;
+  signups: number;
+  tests_done: number;
+  tasks_done: number;
+  roadmaps: number;
+}
+
+export interface FunnelCohort {
+  cohort: string;
+  signups: number;
+  tests_done: number;
+  roadmaps: number;
+}
+
+export interface ActivationFunnel {
+  stages: FunnelStage[];
+  daily: FunnelDay[];
+  cohorts: FunnelCohort[];
+  generated_at: string;
+}
+
+export const fetchActivationFunnel = () => rpc<ActivationFunnel>('activation_funnel', {});
+
+// ------------------------------------------------------ video sizdirish izi
+/**
+ * `admin_video_trace(p_code)` — suv belgisidagi qisqa kod boʻyicha
+ * sessiyalar. Kod `video_playback_sessions.watermark_text` ichida qoladi,
+ * shuning uchun sizdirilgan fayldan topilgan belgi egasiga olib keladi.
+ */
+export interface VideoTraceMatch {
+  at: string | null;
+  user_id: string;
+  full_name: string | null;
+  email: string | null;
+  lesson_title: string | null;
+  course_title: string | null;
+  watermark_text: string | null;
+  skip_events: number | null;
+  watched_percent: number | null;
+}
+
+export interface VideoTraceResult {
+  code: string | null;
+  matches: VideoTraceMatch[];
+}
+
+export const fetchVideoTrace = (code: string) => rpc<VideoTraceResult>('admin_video_trace', { p_code: code });
+
 /** `admin_user_overview` qaytaradigan jsonb shakli (migration: 20261210200000). */
 export interface UserOverview {
   profile: {

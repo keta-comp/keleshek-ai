@@ -27,6 +27,31 @@ interface PlaybackResponse {
 }
 
 /**
+ * Videoni «ko'rgan» chegarasi — serverda hisoblanadi (`record_watch_heartbeat`,
+ * 20261217110000). Mijoz faqat shu raqamgacha oldinga yura oladi; bag'ish
+ * (GRACE) — heartbeat orasidagi 10 sekundlik tabiiy bo'shliq uchun.
+ */
+const GRACE_SECONDS = 20;
+/** Noto'g'ri checkpoint javobidan keyin qayta ko'riladigan oraliq. */
+const REWIND_SECONDS = 20;
+/** Tezlik ro'yxati — `maxRate`dan yuqorisi ko'rsatilmaydi. */
+const SPEED_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+
+interface CheckpointQuestion {
+  id: string;
+  at_seconds: number;
+  question: string;
+  options: string[];
+  answered_correct: boolean;
+}
+
+interface CheckpointVerdict {
+  is_correct: boolean;
+  correct_answer: string | null;
+  explanation: string | null;
+}
+
+/**
  * `video-playback` Edge Function’iga murojaat. `functions.invoke` foydalanuvchi
  * JWT'sini o'zi yuboradi — anon kalitni `Authorization`ga qo'yish funksiya
  * tomonida `auth.getUser()` ni sindiradi va sessiya hech qachon ochilmaydi.
@@ -53,6 +78,11 @@ interface PlayerError {
 function playbackErrorText(res: PlaybackResponse): PlayerError {
   if (res.status === 0) return { source: 'Videoni yuklab bo‘lmadi — qayta urinib ko‘ring.' };
   if (res.status === 401) return { source: "Videoni ko'rish uchun tizimga kirish kerak." };
+  // Ketma-ketlik qulfi: edge funksiya signed URL’ni BERMDAYDI — bu shunchaki
+  // matn emas, faylga hech qanday yo‘l bilan kirib bo‘lmaydi.
+  if (res.status === 403 && res.data?.error === 'sequence_locked') {
+    return { source: 'Bu dars oldingi darsni oxirigacha ko‘rmasingiz ochilmaydi.' };
+  }
   if (res.status === 403) return { source: "Bu videoni ko'rish huquqingiz yo'q — kursga yozilgach ochiladi." };
   if (res.status === 404) return { source: 'Bu dars uchun video fayli topilmadi.' };
   return { source: 'Videoni ochib bo‘lmadi — qayta urinib ko‘ring.' };
@@ -99,6 +129,36 @@ export default function SecureVideoPlayer({
   // shuning uchun `end_session` uchun ref ishlatiladi.
   const sessionTokenRef = useRef<string | null>(null);
 
+  /** Server tasdiqlagan «shu yergacha ko‘rdingiz» chegarasi (ref — timeupdate
+   *  handleri har heartbeat’da qayta bog‘lanmasligi uchun). */
+  const allowedRef = useRef(0);
+  /** Oxirgi ko‘rilgan soniya — sessiya yopilganda ham hisobga olinadi. */
+  const lastTimeRef = useRef(0);
+  const [allowedSeconds, setAllowedSeconds] = useState(0);
+  const [maxRate, setMaxRate] = useState(1.5);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  // Video ichidagi savollar: pleyer shu soniyada to‘xtaydi.
+  const [checkpoints, setCheckpoints] = useState<CheckpointQuestion[]>([]);
+  const [active, setActive] = useState<CheckpointQuestion | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [verdict, setVerdict] = useState<CheckpointVerdict | null>(null);
+  const [grading, setGrading] = useState(false);
+  const shownRef = useRef<Set<string>>(new Set());
+  const noticeTimerRef = useRef<NodeJS.Timeout | null>(null);
+  /** Notoʻgʻri javobdan keyin qaytariladigan soniya (`null` — shart emas). */
+  const pendingRewindRef = useRef<number | null>(null);
+
+  const flash = useCallback((text: string) => {
+    setNotice(text);
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = setTimeout(() => setNotice(null), 5000);
+  }, []);
+
+  useEffect(() => () => {
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+  }, []);
+
   // Initialize session and get signed URL
   useEffect(() => {
     let cancelled = false;
@@ -106,6 +166,16 @@ export default function SecureVideoPlayer({
     const initSession = async () => {
       setIsLoading(true);
       setError(null);
+      // Yangi sessiya/dars: oldingi holat aralashib qolmasin. Tozalash `await`dan
+      // OLDIN bajariladi — savollar roʻyxati koʻpincha edge funksiyadan tezroq
+      // keladi, keyin oʻchirib qoʻyilsa video ichidagi savol hech qachon
+      // koʻrinmaydi.
+      shownRef.current = new Set();
+      setCheckpoints([]);
+      setActive(null);
+      setVerdict(null);
+      setPicked(null);
+      setNotice(null);
 
       const res = await callPlayback('init_session', { videoId, lessonId });
       if (cancelled) return;
@@ -114,6 +184,8 @@ export default function SecureVideoPlayer({
         setError(playbackErrorText(res));
         setSessionToken(null);
         setSignedUrl(null);
+        allowedRef.current = 0;
+        setAllowedSeconds(0);
         setIsLoading(false);
         return;
       }
@@ -128,6 +200,12 @@ export default function SecureVideoPlayer({
       if (typeof res.data.duration === 'number' && res.data.duration > 0) {
         setDuration(res.data.duration);
       }
+      // Yurish chegarasi serverdan: brauzer sahifasini yangilash yoki
+      // LocalStorage’ni tozalash uni orttirib yubora olmaydi.
+      const frontier = typeof res.data.allowedSeconds === 'number' ? res.data.allowedSeconds : 0;
+      allowedRef.current = frontier;
+      setAllowedSeconds(frontier);
+      if (typeof res.data.maxRate === 'number' && res.data.maxRate > 0) setMaxRate(res.data.maxRate);
       setIsLoading(false);
     };
 
@@ -137,9 +215,33 @@ export default function SecureVideoPlayer({
       cancelled = true;
       const token = sessionTokenRef.current;
       sessionTokenRef.current = null;
-      if (token) void callPlayback('end_session', { sessionToken: token });
+      if (token) {
+        // Avval oxirgi soniyani yuboramiz, keyin sessiyani yopamiz: `end_session`
+        // oldin tushsa heartbeat rad etiladi.
+        void callPlayback('heartbeat', { sessionToken: token, currentTime: lastTimeRef.current })
+          .then(() => callPlayback('end_session', { sessionToken: token }));
+      }
     };
   }, [videoId, lessonId]);
+
+  /**
+   * Video ichidagi savollar (`quiz_questions.at_seconds`). Savol matni va
+   * variantlar keladi, to‘g‘ri javob KELMAYDI — u `quiz_answer_keys`da,
+   * baholash `grade_checkpoint()` ichida.
+   */
+  useEffect(() => {
+    let alive = true;
+    if (!isSupabaseConfigured) return;
+    void (async () => {
+      const { data, error } = await supabase.rpc('my_lesson_checkpoints', { p_lesson_id: lessonId });
+      if (!alive || error) return;
+      const rows = Array.isArray(data) ? (data as unknown as CheckpointQuestion[]) : [];
+      setCheckpoints(rows.filter(r => typeof r.at_seconds === 'number' && r.question));
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [lessonId]);
 
   // Anti-piracy: Disable right-click
   useEffect(() => {
@@ -211,27 +313,41 @@ export default function SecureVideoPlayer({
     };
   }, [watermark.text]);
 
+  /**
+   * Serverga bitta «ko‘rdim» xabari. Intervaldan tashqari video tugaganda va
+   * pleyer yopilganda ham chaqiriladi — aks holda 10 sekundlik derazaga sig‘magan
+   * oxirgi bo‘lak (qisqa videolar butunlay) hisobga olinmay qoladi.
+   */
+  const sendHeartbeat = useCallback(async () => {
+    const video = videoRef.current;
+    const token = sessionTokenRef.current;
+    if (!video || !token) return;
+
+    onProgress?.(video.currentTime);
+
+    const res = await callPlayback('heartbeat', { sessionToken: token, currentTime: video.currentTime });
+    const allowed = typeof res.data?.allowedSeconds === 'number' ? res.data.allowedSeconds : null;
+    if (allowed !== null) {
+      allowedRef.current = allowed;
+      setAllowedSeconds(allowed);
+    }
+    if (typeof res.data?.maxRate === 'number' && res.data.maxRate > 0) setMaxRate(res.data.maxRate);
+    if (res.data?.skipped === true) flash(t('Tez o‘tkazib yuborilgan qism hisobga olinmadi.'));
+    if (res.data?.completed === true) onComplete?.();
+  }, [onProgress, onComplete, flash, t]);
+
   // Progress tracking
   useEffect(() => {
     if (!isPlaying || !sessionToken) return;
 
-    const trackProgress = () => {
-      const video = videoRef.current;
-      if (!video) return;
-
-      onProgress?.(video.currentTime);
-
-      void callPlayback('heartbeat', { sessionToken, currentTime: video.currentTime });
-    };
-
-    progressIntervalRef.current = setInterval(trackProgress, 10000);
+    progressIntervalRef.current = setInterval(() => void sendHeartbeat(), 10000);
 
     return () => {
       if (progressIntervalRef.current) {
         clearInterval(progressIntervalRef.current);
       }
     };
-  }, [isPlaying, sessionToken, onProgress]);
+  }, [isPlaying, sessionToken, sendHeartbeat]);
 
   // Control visibility
   useEffect(() => {
@@ -267,12 +383,35 @@ export default function SecureVideoPlayer({
     }
   }, [isPlaying]);
 
+  /**
+   * Eng so‘nggi tasdiqlangan nuqta + bag‘ish. Chegara serverda hisoblanadi,
+   * shuning uchun brauzerdagi istalgan sakrash shu sondan oshmaydi.
+   */
+  const watchCeiling = useCallback(() => {
+    const ceiling = allowedRef.current + GRACE_SECONDS;
+    return duration > 0 ? Math.min(ceiling, duration) : ceiling;
+  }, [duration]);
+
   const handleTimeUpdate = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
 
+    if (video.currentTime > allowedRef.current + GRACE_SECONDS) {
+      video.currentTime = Math.max(0, allowedRef.current);
+      flash(t('Tez o‘tkazib yuborilgan qism hisobga olinmadi.'));
+    }
     setCurrentTime(video.currentTime);
-  }, []);
+    lastTimeRef.current = video.currentTime;
+
+    const due = checkpoints.find(c => !c.answered_correct && !shownRef.current.has(c.id) && video.currentTime >= c.at_seconds);
+    if (due) {
+      shownRef.current.add(due.id);
+      video.pause();
+      setActive(due);
+      setPicked(null);
+      setVerdict(null);
+    }
+  }, [checkpoints, flash, t]);
 
   const handleLoadedMetadata = useCallback(() => {
     const video = videoRef.current;
@@ -280,22 +419,47 @@ export default function SecureVideoPlayer({
 
     setDuration(video.duration);
     setIsLoading(false);
-  }, []);
+
+    // Davom ettirish: ko‘rilgan joydan boshlaydi — lekin ko‘rilmagan qismga
+    // sakrab bo‘lmaydi, shuning uchun chegara bundan yuqori bo‘la olmaydi.
+    const resume = Math.min(allowedRef.current, Math.max(0, video.duration - 1));
+    if (resume > 1 && video.currentTime < resume) {
+      video.currentTime = resume;
+      checkpoints.forEach(c => {
+        if (c.at_seconds <= resume) shownRef.current.add(c.id);
+      });
+    }
+  }, [checkpoints]);
 
   const handleEnded = useCallback(() => {
     setIsPlaying(false);
-    onComplete?.();
+    const video = videoRef.current;
+    const token = sessionTokenRef.current;
+    // Intervaldan mustaqil: oxirgi bo‘lak shu yerdada hisoblanadi.
+    if (video && token) {
+      void callPlayback('heartbeat', { sessionToken: token, currentTime: video.currentTime })
+        .finally(() => onComplete?.());
+    } else {
+      onComplete?.();
+    }
   }, [onComplete]);
 
   const handleSeek = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const video = videoRef.current;
     const progressBar = e.currentTarget;
-    if (!video || !progressBar) return;
+    if (!video || !progressBar || duration <= 0) return;
 
     const rect = progressBar.getBoundingClientRect();
     const pos = (e.clientX - rect.left) / rect.width;
-    video.currentTime = pos * duration;
-  }, [duration]);
+    const target = pos * duration;
+    const ceiling = watchCeiling();
+    if (target > ceiling) {
+      video.currentTime = ceiling;
+      flash(t('Oxirigacha ko‘rilmagan qismga o‘tkazib bo‘lmaydi.'));
+      return;
+    }
+    video.currentTime = target;
+  }, [duration, watchCeiling, flash, t]);
 
   const handleVolumeChange = useCallback((value: number) => {
     const video = videoRef.current;
@@ -323,10 +487,11 @@ export default function SecureVideoPlayer({
     const video = videoRef.current;
     if (!video) return;
 
-    video.playbackRate = rate;
-    setPlaybackRate(rate);
+    const applied = Math.min(rate, maxRate);
+    video.playbackRate = applied;
+    setPlaybackRate(applied);
     setShowSettings(false);
-  }, []);
+  }, [maxRate]);
 
   const toggleFullscreen = useCallback(async () => {
     const container = containerRef.current;
@@ -349,14 +514,113 @@ export default function SecureVideoPlayer({
     const video = videoRef.current;
     if (!video) return;
 
-    video.currentTime = Math.max(0, Math.min(duration, video.currentTime + seconds));
-  }, [duration]);
+    const target = Math.max(0, video.currentTime + seconds);
+    const ceiling = watchCeiling();
+    if (target > ceiling) {
+      video.currentTime = ceiling;
+      if (seconds > 0) flash(t('Oxirigacha ko‘rilmagan qismga o‘tkazib bo‘lmaydi.'));
+      return;
+    }
+    video.currentTime = target;
+  }, [watchCeiling, flash, t]);
+
+  /** Javob SERVERDA baholanadi (`grade_checkpoint`) — toʻgʻri variant brauzerga tushmaydi. */
+  const submitCheckpoint = useCallback(async () => {
+    const video = videoRef.current;
+    if (!active || !picked || grading || !isSupabaseConfigured) return;
+    setGrading(true);
+    const { data, error } = await supabase.rpc('grade_checkpoint', {
+      p_question_id: active.id,
+      p_answer: picked,
+    });
+    setGrading(false);
+    if (error || !data) {
+      flash(t('Javobni yubora olmadik — internetni tekshirib qayta urinib koʻring.'));
+      return;
+    }
+    const result = data as unknown as CheckpointVerdict;
+    setVerdict(result);
+    // Bosqich yashil bo‘lsin — ro‘yxatni qayta o‘qishga hojat yo‘q.
+    if (result.is_correct) {
+      setCheckpoints(prev => prev.map(c => (c.id === active.id ? { ...c, answered_correct: true } : c)));
+    }
+    if (!result.is_correct && video) {
+      pendingRewindRef.current = Math.max(0, active.at_seconds - REWIND_SECONDS);
+    }
+  }, [active, picked, grading, flash, t]);
+
+  const closeCheckpoint = useCallback(() => {
+    const video = videoRef.current;
+    setActive(null);
+    setPicked(null);
+    setVerdict(null);
+    if (!video) return;
+    if (pendingRewindRef.current !== null) {
+      video.currentTime = pendingRewindRef.current;
+      pendingRewindRef.current = null;
+      flash(t('Savolga notoʻgʻri javob berdingiz — qismni qayta koʻring.'));
+    }
+    void video.play();
+  }, [flash, t]);
+
+  /**
+   * Klaviatura bilan ham sakrab boʻlmasin: yoʻnaltirgichlar bizning
+   * cheklangan `skip()` orqali oʻtadi, Home/End oʻchirilgan.
+   */
+  const handleContainerKey = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (active) {
+      if (e.key === 'Enter' && picked && !grading) void submitCheckpoint();
+      if (e.key === 'Escape') e.preventDefault();
+      return;
+    }
+    switch (e.key) {
+      case ' ':
+      case 'k':
+        e.preventDefault();
+        togglePlay();
+        break;
+      case 'ArrowRight':
+      case 'l':
+        e.preventDefault();
+        skip(10);
+        break;
+      case 'ArrowLeft':
+      case 'j':
+        e.preventDefault();
+        skip(-10);
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        handleVolumeChange(Math.min(1, volume + 0.1));
+        break;
+      case 'ArrowDown':
+        e.preventDefault();
+        handleVolumeChange(Math.max(0, volume - 0.1));
+        break;
+      case 'm':
+        e.preventDefault();
+        toggleMute();
+        break;
+      case 'f':
+        e.preventDefault();
+        void toggleFullscreen();
+        break;
+      case 'Home':
+      case 'End':
+        e.preventDefault();
+        break;
+      default:
+        break;
+    }
+  }, [active, picked, grading, submitCheckpoint, togglePlay, skip, volume, handleVolumeChange, toggleMute, toggleFullscreen]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
+
+  const pct = (seconds: number) => (duration > 0 ? Math.max(0, Math.min(100, (seconds / duration) * 100)) : 0);
 
   if (error) {
     return (
@@ -372,6 +636,8 @@ export default function SecureVideoPlayer({
   return (
     <div
       ref={containerRef}
+      tabIndex={-1}
+      onKeyDown={handleContainerKey}
       className={cn(
         "relative aspect-video bg-black rounded-xl overflow-hidden group",
         "select-none",
@@ -450,17 +716,29 @@ export default function SecureVideoPlayer({
 
         {/* Bottom controls */}
         <div className="p-4 space-y-3">
-          {/* Progress bar */}
+          {/* Ko'rilgan / ruxsat etilgan / yopiq qism */}
           <div
             onClick={handleSeek}
-            className="h-1 bg-white/30 rounded-full cursor-pointer hover:h-2 transition-all group/progress"
+            className="relative h-1 rounded-full overflow-hidden bg-black/60 cursor-pointer hover:h-2 transition-all group/progress"
           >
             <div
-              className="h-full bg-violet-500 rounded-full relative group-hover/progress:bg-violet-400"
-              style={{ width: `${(currentTime / duration) * 100}%` }}
-            >
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full opacity-0 group-hover/progress:opacity-100 transition-opacity" />
-            </div>
+              className="absolute inset-y-0 left-0 bg-white/30"
+              style={{ width: `${pct(Math.min(duration, allowedSeconds + GRACE_SECONDS))}%` }}
+            />
+            <div
+              className="absolute inset-y-0 left-0 bg-violet-500 group-hover/progress:bg-violet-400"
+              style={{ width: `${pct(currentTime)}%` }}
+            />
+            {duration > 0 && checkpoints.map(c => (
+              <span
+                key={c.id}
+                className="absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full ring-1 ring-black/40"
+                style={{
+                  left: `calc(${pct(c.at_seconds)}% - 3px)`,
+                  background: c.answered_correct ? '#4ade80' : '#fbbf24',
+                }}
+              />
+            ))}
           </div>
 
           {/* Controls row */}
@@ -544,7 +822,7 @@ export default function SecureVideoPlayer({
                     <div>
                       <p className="text-xs text-gray-400 mb-2">{t('Tezlik')}</p>
                       <div className="grid grid-cols-4 gap-1">
-                        {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((rate) => (
+                        {SPEED_OPTIONS.filter(rate => rate <= maxRate).map((rate) => (
                           <button
                             key={rate}
                             onClick={() => changePlaybackRate(rate)}
@@ -577,6 +855,82 @@ export default function SecureVideoPlayer({
           </div>
         </div>
       </div>
+
+      {/* Chegara haqida qisqa xabar — ustiga bosish talab qilinmaydi */}
+      {notice && (
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 max-w-[90%] rounded-full bg-black/75 px-4 py-2 text-[13px] text-white/95 text-center pointer-events-none">
+          {notice}
+        </div>
+      )}
+
+      {/* Video ichidagi tekshiruv savoli — javob serverda baholanadi */}
+      {active && (
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/85 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-gray-900/95 p-5">
+            <p className="mb-2 text-[12.5px] font-semibold uppercase tracking-wide text-violet-300">
+              {t('Tekshiruv savoli')}
+            </p>
+            <p className="mb-4 text-[15px] font-semibold leading-snug text-white">{active.question}</p>
+
+            {!verdict ? (
+              <>
+                <div className="space-y-2">
+                  {active.options.map((option, i) => (
+                    <button
+                      key={`${option}-${i}`}
+                      type="button"
+                      onClick={() => setPicked(option)}
+                      className={cn(
+                        'w-full rounded-xl border px-3 py-2 text-left text-[14px] transition-colors',
+                        picked === option
+                          ? 'border-violet-400 bg-violet-600/25 text-white'
+                          : 'border-white/15 bg-white/5 text-white/85 hover:border-white/30'
+                      )}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  disabled={!picked || grading}
+                  onClick={() => void submitCheckpoint()}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  {grading && <Loader2 size={16} className="animate-spin" />}
+                  {t('Javobni yuborish')}
+                </button>
+              </>
+            ) : (
+              <>
+                <div
+                  className={cn(
+                    'rounded-xl border px-3 py-2 text-[14px] font-semibold',
+                    verdict.is_correct ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200' : 'border-red-400/40 bg-red-500/15 text-red-200'
+                  )}
+                >
+                  {verdict.is_correct ? t('To‘g‘ri!') : t('Noto‘g‘ri.')}
+                </div>
+                {!verdict.is_correct && verdict.correct_answer && (
+                  <p className="mt-3 text-[14px] text-white/90">
+                    {t('To‘g‘ri javob')}: <span className="font-semibold">{verdict.correct_answer}</span>
+                  </p>
+                )}
+                {verdict.explanation && (
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-white/70">{verdict.explanation}</p>
+                )}
+                <button
+                  type="button"
+                  onClick={closeCheckpoint}
+                  className="mt-4 w-full rounded-xl bg-violet-600 px-4 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-violet-500"
+                >
+                  {t('Davom etish')}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

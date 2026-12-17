@@ -53,6 +53,8 @@
     "db:counters:test": "node local-stack/counters-test.mjs",
     "db:telegram:test": "node local-stack/telegram-auth-test.mjs",
     "db:reminders:test": "node local-stack/telegram-reminders-test.mjs",
+    "db:activation:test": "node local-stack/activation-test.mjs",
+    "db:video:test": "node local-stack/video-integrity-test.mjs",
     "reminders:run": "node scripts/telegram-digest.mjs",
     "reminders:webhook": "node scripts/telegram-webhook.mjs",
     "db:feedback:test": "node local-stack/feedback-test.mjs",

@@ -66,6 +66,10 @@ export const termsSections: LegalSection[] = [
       'Moderatsiyadan otmagan kurs ommaviy katalogda ko\'rinmaydi.',
       "Brend, logotip va sayt dizayni Keleshek AI'ga tegishli; kurs mazmuni muallifida qoladi.",
       'Kurs materialidan nusxa olish yoki uni tashqarida qayta chiqarish taqiqlanadi.',
+      "Video darslar ketma-ketligini o'qituvchi belgilaydi: «keyingisi uchun shart» belgilangan bo'lsa, dars 95% ko'rilmasdan keyingi dars ochilmaydi.",
+      "Ko'rish hisobi serverda yuritiladi: videoni oldinga o'tkazib yoki ruxsat etilgandan tez o'ynatib progress olay olmaydi — hisobga faqat haqiqatan o'tgan vaqt kiritiladi.",
+      "Video ichidagi savollarning to'g'ri javobi faqat siz javob berganingizdan keyin ochiladi.",
+      "Ekranni tashqi dastur bilan yozishni hech bir kod to'xtata olmaydi. Shuning uchun video sessiyasida ismingiz va sessiya kodini suv belgisi ko'rinishida ko'rsatamiz — tashqariga chiqqan material shu kod orqali aniqlanadi.",
     ],
   },
   {
@@ -96,6 +100,7 @@ export const termsSections: LegalSection[] = [
       "Boshqa foydalanuvchi ma'lumotini yig'ish, tahdid yoki haqorat.",
       "Platforma xavfsizligini ruxsatsiz sinash; muammo topsangiz — «Fikr va tavsiyalar» sahifasi orqali xabar qiling.",
       'Zararli yoki zo\'ravon material joylashtirish.',
+      "Kurs videolarini ekranga yozib olish, suv belgisini yashirish yoki ularni ruxsatsiz joylashtirish.",
     ],
   },
   {
@@ -150,6 +155,7 @@ export const privacySections: LegalSection[] = [
       'Kasb testi: javoblar, hisoblangan natijalar, ularning dalillari va ishonch darajasi.',
       "Yo'l xaritasi, kurs faoliyati (qaysi dars tugatilgan), sertifikatlar va ularning raqamlari.",
       "Murojaatlar: fikr va xato xabarlari hamda ularga biriktirilgan qatorlar.",
+      "Video darslar: qaysi dars qachon ochilgani, nechinchi soniyagacha ko'rilgani, qancha vaqt haqiqatan o'ynatilgani, necha marta oldinga o'tkazilgani va suv belgisi kodi.",
       "O'qituvchi yoki mentor sifatida: kasbiy profil — yo'nalish, tajriba, dars narxi, bayonot.",
     ],
   },
@@ -189,6 +195,7 @@ export const privacySections: LegalSection[] = [
     items: [
       "Video darslar YouTube'ning maxfiy rejimidagi (youtube-nocookie) pleyer orqali ko'rsatiladi; ular YouTube o'z siyosati bo'yicha yozadi.",
       "Sayt yuklanishlari va o'rtacha ko'rsatkichlar Cloudflare Web Analytics orqali sanaladi — bu cookie yubormaydigan hisob-kitob.",
+      "Ba'zi kurslar videosi YouTube orqali emas, platformaning o'z saqlagichidan beriladi: fayl bir martalik imzolangan havola orqali uzatiladi va yuqorida sanab o'tilgan ko'rish tarixi serverda yuritiladi.",
     ],
   },
   {

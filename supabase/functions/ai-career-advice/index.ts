@@ -17,7 +17,7 @@
 //      javobda "AI sozlanmagan" e'lon qilinadi (soxta hisobot yozilmaydi).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-type Action = "career_advice" | "mentor_chat" | "generate_report" | "plan_roadmap";
+type Action = "career_advice" | "mentor_chat" | "lesson_help" | "generate_report" | "plan_roadmap";
 /** Onboarding intervyusi eski versiyada 'chat_message' deb yuritilgani uchun qabul qilinadi. */
 type IncomingAction = Action | "chat_message";
 type Provider = "gemini" | "openai";
@@ -119,6 +119,7 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     provider_error: "AI provayderiga ulnib bo'lmadi — javoblaringiz asosidagi qoidali tahlil ko'rsatildi.",
     rate_limited: "Kunlik limit tugadi. Ertaga qayta urinib ko'ring.",
     greeting: "Salom! Men Keleshek AI mentormani. Kasbingiz, fanlar yoki universitet haqida savol bering.",
+    lesson_none: "AI kaliti sozlanmagan — bu dars bo'yicha avtomatik izoh yo'q. Qaysi qadam tushunarsiz ekanini yozing, javob keyinroq tekshiriladi.",
     no_results: "Test natijalari topilmadi. Avval kasb testini yakunlang — shundan keyin tahlil tayyorlanadi.",
     basis_full: "test javoblaringiz",
     basis_partial: "hozirgi javoblaringiz (test yakunlanmagan)",
@@ -159,6 +160,7 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     provider_error: "Не удалось подключиться к AI-провайдеру — показан расчёт по правилам на основе ваших ответов.",
     rate_limited: "Дневной лимит исчерпан. Попробуйте завтра.",
     greeting: "Привет! Я AI-наставник Keleshek. Спрашивайте о профессии, предметах или университетах.",
+    lesson_none: "Ключ ИИ не настроен — автоматического объяснения по этому уроку нет. Опишите, какой шаг непонятен; ответ проверяется позже.",
     no_results: "Результаты теста не найдены. Сначала завершите тест по профессиям — после этого будет готов анализ.",
     basis_full: "ваших ответов в тесте",
     basis_partial: "ваших текущих ответов (тест не завершён)",
@@ -200,6 +202,7 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     rate_limited: "Daily limit reached. Try again tomorrow.",
     greeting: "Hi! I am the Keleshek AI mentor. Ask me about careers, school subjects or universities.",
     no_results: "No test results found. Finish the career test first — the analysis is prepared after that.",
+    lesson_none: "The AI key is not set — there is no automatic explanation for this lesson. Write which step is unclear; the answer is reviewed later.",
     basis_full: "your test answers",
     basis_partial: "your current answers (test not completed)",
     ack: 'I noted your question: "{q}". The AI service key is not set, so I answer based on {basis}: {detail}. {hint}',
@@ -241,6 +244,7 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     rate_limited: "Kúnlik limit bitken. Ertage qayta urınıp kóriń.",
     greeting: "Sálem! Men Keleshek AI mentormın. Kásibińiz, pánder yamasa unibersitetler haqqında soraw beriń.",
     no_results: "Test nátiyjeleri tabılmadı. Aldın kásip testin juwmaqlań — sonnan keyin taldaw tayarlanadı.",
+    lesson_none: "AI kaliti sozlanbaǵan — bul sabaq boyınsha avtomatlık izoh joq. Qaysı qádem túsíniksiz ekenin jazıń, juwap keyinirek tekseriledi.",
     basis_full: "test juwablaryńa",
     basis_partial: "házirgi juwablaryńa (test juwmaqlanbaǵan)",
     ack: 'Sawalıńızdı qayd ettim: "{q}". Házir AI xizmeti kaliti sozlanbaǵan, sonlıqtan {basis} tiykarında juwap beremen: {detail}. {hint}',
@@ -375,6 +379,8 @@ Deno.serve(async (req: Request) => {
   // 'mentor_chat' — hozirgi interfeys yuboradigan qiymat.
   const action: Action = payload.action === "chat_message" || payload.action === "mentor_chat"
     ? "mentor_chat"
+    : payload.action === "lesson_help"
+    ? "lesson_help"
     : payload.action === "generate_report"
     ? "generate_report"
     : payload.action === "plan_roadmap"
@@ -410,16 +416,19 @@ Deno.serve(async (req: Request) => {
    * materiallar brauzerdan keladi (allaqachon `courses`dan tekshirilgan).
    */
   const isPlan = action === "plan_roadmap";
-  const catalogTitles = action === "mentor_chat" || isPlan
-    ? []
-    : (payload.topCareers ?? []).slice(0, 4).map(c => c.title).filter(Boolean);
   const readClient = verify ??
     createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+  const catalogTitles = action === "mentor_chat" || action === "lesson_help" || isPlan
+    ? []
+    : (payload.topCareers ?? []).slice(0, 4).map(c => c.title).filter(Boolean);
   const facts = catalogTitles.length === 0
     ? []
     : await fetchCatalogFacts(readClient, catalogTitles);
   const catalog = catalogTitles.length === 0 ? "" : catalogBlock(facts, P);
-  const prompt = buildPrompt(action, payload, catalog);
+  // Dars bo'yicha savolda matn serverda o'qiladi — brauzer yuborgan matnga
+  // ishonmaymiz (u istalgan narsani «dars matni» deb yubora oladi).
+  const lesson = action === "lesson_help" ? await fetchLesson(readClient, payload.lessonId) : null;
+  const prompt = buildPrompt(action, payload, catalog, lesson);
   // Mehmon uchun remaining null — -1 ni uydirmaslik uchun alohida hisoblanadi.
   const nextRemaining = remaining === null ? null : Math.max(0, remaining - 1);
 
@@ -687,6 +696,8 @@ interface RequestPayload {
   report?: ReportInput;
   messages?: { role: "user" | "assistant"; content: string }[];
   roadmap?: RoadmapInput;
+  /** `lesson_help` — o'quvchi ochiq turgan dars ID'si (matn serverda o'qiladi). */
+  lessonId?: string;
   context?: Record<string, unknown>;
   basic_info?: { fullName?: string; grade?: string; region?: string; school?: string };
   academic_info?: { favoriteSubjects?: string[]; languages?: { name: string; level: string }[] };
@@ -780,6 +791,56 @@ function catalogBlock(facts: CatalogFact[], P: Record<string, string>): string {
 ${lines.join("\n")}`;
 }
 
+interface LessonFacts {
+  title: string;
+  description: string | null;
+  text: string;
+  contentType: string;
+}
+
+/**
+ * Dars matni — AI «kurs bo'yicha javob beradi» deb o'z o'ylaganini
+ * yozmasligi uchun stundagi haqiqiy `text_content` o'qiladi. So'rov
+ * foydalanuvchining own JWT'si bilan ketadi: RLS ochiq bo'lmagan darsni
+ * o'quvchining o'zi ham ko'rmaydi, shuning uchun bu yerda ham kelmaydi.
+ */
+async function fetchLesson(client: unknown, lessonId?: string): Promise<LessonFacts | null> {
+  if (!client || !lessonId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(lessonId)) {
+    return null;
+  }
+  const q = client as SupabaseClientish;
+  const { data, error } = await q
+    .from("lessons")
+    .select("title, description, text_content, content_type")
+    .eq("id", lessonId)
+    .maybeSingle();
+  if (error || !data) return null;
+  const row = data as Record<string, unknown>;
+  const title = String(row.title ?? "").trim();
+  if (!title) return null;
+  return {
+    title,
+    description: row.description ? String(row.description).trim().slice(0, 400) : null,
+    text: String(row.text_content ?? "").trim(),
+    contentType: String(row.content_type ?? "video"),
+  };
+}
+
+function lessonBlock(lesson: LessonFacts | null): string {
+  if (!lesson) {
+    return "DARS: bazadan o'qib bo'lmadi (dars ID'si topilmadi yoki ko'rish huquqi yo'q). Buni o'quvchiga ochiq ayting va dars matnidan ixtiro qilmang.";
+  }
+  const text = lesson.text.slice(0, 2400);
+  return [
+    `DARS: ${lesson.title}`,
+    lesson.description ? `qisqa tavsif: ${lesson.description}` : "",
+    text
+      ? `DARS MATNI (bazadan o'qildi — shundan tashqarisini bilmaymiz):\n${text}${
+          lesson.text.length > 2400 ? "\n(matn uzun — qolgan qismi kesilgan)" : ""}`
+      : `DARS MATNI YO'Q (turi: ${lesson.contentType}) — videoni ham ko'rmaymiz. Qaysi qadam tushunarsizligini o'quvchidan so'rab, umumiy tushuntirish bering va buni «dars matnidan» deb kiymang.`,
+  ].filter(Boolean).join("\n");
+}
+
 function evidenceBlock(report: ReportInput | undefined): string {
   const items = (report?.evidence ?? []).filter(e => e.title);
   if (items.length === 0) return "";
@@ -812,7 +873,12 @@ DALILLAR (har bir xulosani shu javoblardan biriga bog'lang):
 ${lines.join("\n")}`;
 }
 
-function buildPrompt(action: Action, payload: RequestPayload, catalog: string): string {
+function buildPrompt(
+  action: Action,
+  payload: RequestPayload,
+  catalog: string,
+  lesson: LessonFacts | null = null,
+): string {
   const P = phrases(payload.lang);
   const careers = (payload.topCareers ?? []).map((c, i) =>
     `${i + 1}. ${c.title} — ${c.score}%${c.category ? ` (${c.category})` : ""}${
@@ -861,6 +927,26 @@ ${interview ? `Anketa ma'lumotlari:\n${interview}` : ""}`;
       .join("\n");
     return `Sen O'zbekistondagi yoshlar uchun karyera mentorsan. Javob 2-4 jumla, ${P.label}, aniq va amaliy bo'lsin, yakunida bitta savol bering.
 ${shared}
+
+SUHBAT TARIXI:
+${history || "(yangi suhbat)"}
+
+O'quvchining oxirgi xabagiga javob bering.`;
+  }
+
+  if (action === "lesson_help") {
+    const history = (payload.messages ?? [])
+      .map(m => (m.role === "user" ? `O'quvchi: ${m.content}` : `Mentor: ${m.content}`))
+      .join("\n");
+    return `Sen O'zbekistondagi o'quvchini shu dars bo'yicha o'rgayotgan ustozsan. U ayni damda quyidagi darsni o'qiyapti va biror joyini tushunmagan.
+${lessonBlock(lesson)}
+${shared}
+
+QAT'IY QOIDALAR:
+1) Faqat yuqoridagi DARS MATNIGA tayan. Matnda aytilmagan narsani «darsda shunday» deb kiymang; kerak bo'lsa «bu darsda aytilmagan» deng.
+2) Dars matni bo'lmasa yoki o'qib bo'lmasa — buni birinchi jumladay ochiq ayting, so'ngra o'quvchidan aynan qaysi qadam tushunarsizligini so'rang.
+3) Javob ${P.label}, 3-6 jumla, qadamma-qadam va imkon bo'lsa misol bilan.
+4) Yakunida o'quvchini tekshiradigan bitta qisqa savol bering.
 
 SUHBAT TARIXI:
 ${history || "(yangi suhbat)"}
@@ -932,6 +1018,10 @@ function ruleBased(action: Action, payload: RequestPayload, P: Record<string, st
     const plan = rulesPlan(payload, P);
     const steps = (plan.steps as { tip: string }[]).map(s => `• ${s.tip}`).join("\n");
     return [plan.focus as string, steps, plan.replan as string | null].filter(Boolean).join("\n");
+  }
+
+  if (action === "lesson_help") {
+    return P.lesson_none;
   }
 
   if (action === "mentor_chat") {

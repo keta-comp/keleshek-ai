@@ -23,8 +23,10 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.faint,
         tabBarStyle: {
           backgroundColor: '#fff',
-          borderTopColor: colors.line,
-          borderTopWidth: 1,
+          // Qattiq cheg'ara o'rniga yumshoq tushish soyasi: oq fon bilan
+          // tutashganda chiziq «kesilgan» ko'rinardi.
+          borderTopWidth: 0,
+          boxShadow: '0 -8px 24px -18px rgba(44, 24, 96, 0.5)',
           // `height` qo'lda berilgani uchun React Navigation pastki
           // bezak bo'shlig'ini o'zi qo'shmaydi — uch tugmeli telefonlarda
           // yozuvlar navigatsiya paneli ostida qolmasligi kerak.
@@ -32,7 +34,7 @@ export default function TabsLayout() {
           paddingTop: 6,
           paddingBottom: insets.bottom + 6,
         },
-        tabBarLabelStyle: { fontSize: 10.5, fontWeight: '700' },
+        tabBarLabelStyle: { fontSize: 10.5, fontWeight: '700', letterSpacing: 0.1 },
       }}
     >
       <Tabs.Screen

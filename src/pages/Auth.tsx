@@ -29,6 +29,7 @@ import { GRADE_OPTIONS, REGIONS } from '../config/locality';
 import { isHostedSupabase, MIN_PASSWORD_LENGTH } from '../config/env';
 import {
   clearAuthIntent,
+  consumeAppRelayNotice,
   normalizeTelegramPayload,
   onTelegramHandoff,
   openTelegramLogin,
@@ -272,6 +273,9 @@ export default function Auth() {
       },
     });
     startTelegramHandoff();
+    if (consumeAppRelayNotice()) {
+      setInfo(t('Telegram tasdiqlandi — ilovaga o‘tkazilmoqda. Bu oynani yopishingiz mumkin.'));
+    }
     return stop;
   }, [completeTelegram, t]);
 

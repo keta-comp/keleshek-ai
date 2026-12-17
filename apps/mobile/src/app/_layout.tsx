@@ -37,7 +37,9 @@ export default function RootLayout() {
     if (ready) void SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
 
-  if (!ready) return <View style={{ flex: 1, backgroundColor: colors.violet900 }} />;
+  // Splash ham, ilova foni ham oq — oradagi bir kadrlik bo'shliq violet
+  // bo'lsa, ochilishda «binafsha chaqnash» ko'rinadi.
+  if (!ready) return <View style={{ flex: 1, backgroundColor: colors.canvas }} />;
 
   return (
     <>

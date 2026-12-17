@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Modal,
   Pressable,
   ScrollView,
   StyleProp,
@@ -9,18 +10,23 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle } from 'react-native-svg';
+import { LOCALES, LOCALE_META, useLocale, useSetLocale, useT } from '@/i18n';
 import { card, clay, colors, font, gradient, radius, space } from '~/lib/theme';
 
 export function Screen({
   children,
   style,
   padded = true,
+  floating,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   padded?: boolean;
+  /** Ekran siljisiga qo'shilmaydigan yuqori qatlam (masalan, til tugmasi). */
+  floating?: ReactNode;
 }) {
   const body = (
     <View style={[{ gap: space.lg, paddingBottom: 40 }, padded && { paddingHorizontal: space.xl }, style]}>
@@ -28,14 +34,24 @@ export function Screen({
     </View>
   );
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.canvas }}
-      contentContainerStyle={{ paddingTop: space.xl }}
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-    >
-      {body}
-    </ScrollView>
+    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
+      <ScrollView
+        style={{ flex: 1, backgroundColor: colors.canvas }}
+        contentContainerStyle={{ paddingTop: space.xl }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {body}
+      </ScrollView>
+      {floating ? (
+        <View
+          pointerEvents="box-none"
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: space.xl, paddingTop: space.xs }}
+        >
+          {floating}
+        </View>
+      ) : null}
+    </View>
   );
 }
 
@@ -175,6 +191,162 @@ export function Pill({
         </View>
       )}
     </Pressable>
+  );
+}
+
+/**
+ * To'rt til: o'zbekcha / qaraqalpoqsha / ruscha / inglizcha. Tanlangan til
+ * darhol butun ilovaga qo'llanadi (`localeStore`), qayta kirish shart emas.
+ * `align` — kirish betida markazda, tanishtiruvda chapda turadi.
+ */
+export function LanguagePicker({ align = 'center' }: { align?: 'center' | 'start' }) {
+  const locale = useLocale();
+  const setLocale = useSetLocale();
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: space.sm,
+        justifyContent: align === 'center' ? 'center' : 'flex-start',
+      }}
+    >
+      {LOCALES.map(code => (
+        <Pill
+          key={code}
+          label={LOCALE_META[code].endonym}
+          active={locale === code}
+          onPress={() => void setLocale(code)}
+        />
+      ))}
+    </View>
+  );
+}
+
+/**
+ * Yuqori-chapdagi til tugmasi. Ilova birinchi ekranlardayoq tilni almashtirish
+ * imkonini berishi kerak: owner «tizimdan otishdan boshlab yuqoridan chapga»
+ * dedi. Bosilganda to'rt tilning o'z nomi chiqadi, tanlash darhol qo'llanadi.
+ */
+export function LanguageChip({ style }: { style?: StyleProp<ViewStyle> }) {
+  const t = useT();
+  const locale = useLocale();
+  const setLocale = useSetLocale();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('Tilni tanlang')}
+        onPress={() => setOpen(true)}
+        hitSlop={6}
+        style={[{ alignSelf: 'flex-start' }, style as ViewStyle]}
+      >
+        {({ pressed }) => (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 5,
+              paddingHorizontal: space.md,
+              paddingVertical: 6,
+              borderRadius: radius.pill,
+              backgroundColor: colors.surface,
+              borderWidth: 1,
+              borderColor: clay.edge,
+              boxShadow: pressed ? clay.pressed : clay.chip,
+              transform: pressed ? [{ translateY: 1 }] : [],
+            }}
+          >
+            <Ionicons name="globe-outline" size={15} color={colors.violet600} />
+            <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.inkSoft, letterSpacing: 0.4 }}>
+              {LOCALE_META[locale].badge}
+            </Text>
+            <Ionicons name="chevron-down" size={12} color={colors.faint} />
+          </View>
+        )}
+      </Pressable>
+
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+        <Pressable
+          onPress={() => setOpen(false)}
+          style={{ flex: 1, backgroundColor: 'rgba(24, 14, 54, 0.42)', padding: space.xl, justifyContent: 'flex-start' }}
+        >
+          {/* Karta bosish orqadirga yopilmasin: bo'sh onPress qalqon bo'ladi. */}
+          <Pressable
+            onPress={() => {}}
+            style={{
+              backgroundColor: colors.surface,
+              borderRadius: radius.lg,
+              borderWidth: 1,
+              borderColor: clay.edge,
+              boxShadow: clay.raised,
+              paddingVertical: space.md,
+              paddingHorizontal: space.sm,
+              gap: 2,
+            }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, paddingBottom: space.sm }}>
+              <Ionicons name="globe-outline" size={15} color={colors.violet600} />
+              <Text style={font.label}>{t('Tilni tanlang')}</Text>
+            </View>
+            {LOCALES.map(code => {
+              const active = code === locale;
+              return (
+                <Pressable
+                  key={code}
+                  accessibilityRole="button"
+                  accessibilityLabel={LOCALE_META[code].endonym}
+                  onPress={() => {
+                    setOpen(false);
+                    void setLocale(code);
+                  }}
+                  style={{ borderRadius: radius.md }}
+                >
+                  {({ pressed }) => (
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: space.md,
+                        paddingHorizontal: space.md,
+                        paddingVertical: 12,
+                        backgroundColor: pressed ? colors.violet50 : active ? colors.violet50 : 'transparent',
+                        borderRadius: radius.md,
+                      }}
+                    >
+                      <View
+                        style={{
+                          width: 30,
+                          height: 22,
+                          borderRadius: 7,
+                          backgroundColor: active ? colors.violet600 : colors.canvasAlt,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Text
+                          style={{
+                            fontSize: 10.5,
+                            fontWeight: '900',
+                            letterSpacing: 0.4,
+                            color: active ? '#fff' : colors.muted,
+                          }}
+                        >
+                          {LOCALE_META[code].badge}
+                        </Text>
+                      </View>
+                      <Text style={[font.h3, { flex: 1, fontSize: 15 }]}>{LOCALE_META[code].endonym}</Text>
+                      {active ? <Ionicons name="checkmark" size={18} color={colors.violet600} /> : null}
+                    </View>
+                  )}
+                </Pressable>
+              );
+            })}
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </>
   );
 }
 

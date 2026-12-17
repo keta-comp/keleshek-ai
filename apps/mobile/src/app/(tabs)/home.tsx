@@ -7,7 +7,7 @@ import { useLocale, useT, formatDayMonth } from '@/i18n';
 import { fetchHome, type MobileHome } from '~/lib/gamify';
 import { useSession } from '~/lib/session';
 import { readOnboarded } from '~/lib/onboarding';
-import { Card, GradientCard, Progress } from '~/components/ui';
+import { Card, GradientCard, LanguageChip, Progress } from '~/components/ui';
 import { WEEKDAYS, clayCard, colors, font, radius, space, clay } from '~/lib/theme';
 import LOGO from '~assets/brand/logo.png';
 
@@ -91,7 +91,17 @@ export default function HomeScreen() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={colors.violet600} />}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        {/* Til — yuqori chapda: hisob yaratgandan keyin ham almashtirish oson bo'lsin. */}
+        <LanguageChip />
         <Image source={LOGO} style={{ width: 30, height: 30, borderRadius: 9 }} contentFit="contain" />
+        <View>
+          <Text style={{ fontSize: 13.5, fontWeight: '900', color: colors.ink, letterSpacing: 0.3 }}>
+            KELESHEK
+          </Text>
+          <Text style={{ fontSize: 9, fontWeight: '800', color: colors.violet600, letterSpacing: 2.4 }}>
+            AI
+          </Text>
+        </View>
         <View style={{ flex: 1 }} />
         <Pressable onPress={() => router.push('/notifications')} hitSlop={8}>
           <View>
@@ -125,13 +135,18 @@ export default function HomeScreen() {
               height: 36,
               borderRadius: radius.pill,
               backgroundColor: colors.violet600,
+              overflow: 'hidden',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Text style={{ fontSize: 12.5, fontWeight: '800', color: '#fff' }}>
-              {initials(profile?.full_name, user?.email)}
-            </Text>
+            {profile?.avatar_url ? (
+              <Image source={{ uri: profile.avatar_url }} style={{ width: 36, height: 36 }} contentFit="cover" />
+            ) : (
+              <Text style={{ fontSize: 12.5, fontWeight: '800', color: '#fff' }}>
+                {initials(profile?.full_name, user?.email)}
+              </Text>
+            )}
           </View>
         </Pressable>
       </View>

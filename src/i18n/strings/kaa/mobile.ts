@@ -249,4 +249,26 @@ export const mobile: Record<string, string> = {
   'Bugun nimani tugatsam bo‘ladi?': 'Búgin neni tamamlaўım kerek?',
   'Rejamdagi keyingi qadam nima?': 'Rejamdaǵı kezekli qádem qanday?',
   'Bu kasbga qanday yo‘l bilan yetib boraman?': 'Bul kásipke qanday jol menen jetip baraman?',
+  // Profil súwreti hám til tańlaw (apps/mobile)
+  'Tilni tanlang': 'Tildi tańlań',
+  'Rasm va ismni sozlash': 'Súwret hám atıńdı ózgertiw',
+  'Profil rasmi': 'Profil súwreti',
+  'Rasm tanlash': 'Súwret tańlaw',
+  'Rasmni o‘chirish': 'Súwretti óshiriw',
+  'Galereyadan tanlanadi — kamera ruxsati so‘ralmaydi.':
+    'Galereyadan tańlanadı — kamera ruxsatı soralmaydı.',
+  'Profil rasmi yangilandi.': 'Profil súwreti jańalandı.',
+  'Rasm o‘chirildi.': 'Súwret óshirildi.',
+  'Rasm tanlanmadi.': 'Súwret tańlanbadı.',
+  'Rasm yuklanmadi — internet aloqasini tekshirib qayta urinib ko‘ring.':
+    'Súwret júklenbidi — internet baylanısın tekserip, qaytadan urınıp kóriń.',
+  'Rasm saqlandi, lekin ko‘rinmayapti — qayta urinib ko‘ring.':
+    'Súwret saqlandı, biraq kórinbeyatır — qaytadan urınıp kóriń.',
+  'Rasm o‘qilmadi — boshqa rasmni tanlab ko‘ring.':
+    'Súwret oqılmadı — basqa súwretti tańlap kóriń.',
+  'Telegram orqali davom etish': 'Telegram arqalı dawam etiw',
+  'Telegram orqali kirish bekor qilindi.': 'Telegram arqalı kiriw biykar etildi.',
+  'Telegram kirish hozircha sozlanmagan.': 'Telegram arqalı kiriw háli sazlanbaǵan.',
+  'Telegram orqali kirib bo‘lmadi — pochta yoki Google bilan urinib ko‘ring.':
+    'Telegram arqalı kiriw múmkin bolmadı — e-poçta yamasa Google menen sınap kóriń.',
 };

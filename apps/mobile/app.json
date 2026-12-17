@@ -24,7 +24,7 @@
       "package": "uz.keleshek.mobile",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#2c1a6b",
+        "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/brand/icon-foreground.png",
         "backgroundImage": "./assets/brand/icon-background.png",
         "monochromeImage": "./assets/brand/icon-monochrome.png"
@@ -48,16 +48,23 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#2c1a6b",
+          "backgroundColor": "#ffffff",
           "image": "./assets/brand/splash-mark.png",
           "imageWidth": 168,
           "dark": {
-            "backgroundColor": "#2c1a6b"
+            "backgroundColor": "#ffffff"
           }
         }
       ],
       "expo-sqlite",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

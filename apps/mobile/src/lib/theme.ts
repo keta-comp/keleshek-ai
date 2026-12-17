@@ -18,8 +18,11 @@ export const colors = {
   faint: '#8b86a8',
   line: 'rgba(124, 92, 255, 0.10)',
   surface: '#ffffff',
-  canvas: '#f2eeff',
-  canvasAlt: '#eae3ff',
+  // Fon deyarli oq: owner «dasturni oq qil» dedi. To'liq #fff emas — clay
+  // kartochkalar oq fonda ko'tarilganligi ko'rinishi uchun ozgina sovuq tus
+  // qoldiriladi, aks holda kartochka chegaralari yo'qoladi.
+  canvas: '#f7f7fb',
+  canvasAlt: '#ebeaf4',
   ok: '#12855c',
   okSoft: '#e4f7ee',
   warn: '#b25b00',

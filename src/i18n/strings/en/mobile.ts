@@ -248,4 +248,25 @@ export const mobile: Record<string, string> = {
   'Bugun nimani tugatsam bo‘ladi?': 'What should I finish today?',
   'Rejamdagi keyingi qadam nima?': 'What is the next step in my plan?',
   'Bu kasbga qanday yo‘l bilan yetib boraman?': 'How do I get to this career?',
+  // Profile photo and language choice (apps/mobile)
+  'Tilni tanlang': 'Choose a language',
+  'Rasm va ismni sozlash': 'Edit photo and name',
+  'Profil rasmi': 'Profile photo',
+  'Rasm tanlash': 'Choose photo',
+  'Rasmni o‘chirish': 'Remove photo',
+  'Galereyadan tanlanadi — kamera ruxsati so‘ralmaydi.':
+    'Picked from the gallery — no camera permission is requested.',
+  'Profil rasmi yangilandi.': 'Profile photo updated.',
+  'Rasm o‘chirildi.': 'Photo removed.',
+  'Rasm tanlanmadi.': 'No photo selected.',
+  'Rasm yuklanmadi — internet aloqasini tekshirib qayta urinib ko‘ring.':
+    'The photo didn’t upload — check your connection and try again.',
+  'Rasm saqlandi, lekin ko‘rinmayapti — qayta urinib ko‘ring.':
+    'The photo was saved but isn’t showing — please try again.',
+  'Rasm o‘qilmadi — boshqa rasmni tanlab ko‘ring.':
+    'The photo couldn’t be read — pick a different image.',
+  'Telegram orqali davom etish': 'Continue with Telegram',
+  'Telegram orqali kirish bekor qilindi.': 'Telegram sign-in was cancelled.',
+  'Telegram kirish hozircha sozlanmagan.': 'Telegram sign-in is not set up yet.',
+  'Telegram orqali kirib bo‘lmadi — pochta yoki Google bilan urinib ko‘ring.': 'Could not sign in with Telegram — try e-mail or Google.',
 };

@@ -101,4 +101,6 @@ export const authFlow: Record<string, string> = {
     'Telegram tastıyqlandı. Bul terezeni jabıwıńız múmkin — kiriw aldınǵı bette dawam etedi.',
   'Bankdagi test savollari': 'Banktegi test sorawları',
   'Parol juda qisqa — kamida 8 ta belgi kiriting': 'Parol óte qısqı — kemine 8 belgi kiritiń',
+  'Telegram tasdiqlandi — ilovaga o‘tkazilmoqda. Bu oynani yopishingiz mumkin.':
+    'Telegram tastıyqlandı — ilovaǵa ótkerilip atır. Bul terezeni jabıwıńız múmkin.',
 };

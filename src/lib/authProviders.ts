@@ -276,6 +276,11 @@ const RELAY_DONE = 'keleshek:telegram-relayed';
 const HASH_RE = /([#&?])tgAuthResult=([A-Za-z0-9\-_=]*)$/;
 const RELAY_WAIT_MS = 1500;
 
+/** Mobil ilova `?tg_app=1` bilan ochilgan qaytish oynasi — payload unga qaytariladi. */
+const APP_REQUEST_RE = /[?&]tg_app=1(?:&|$)/;
+const APP_NOTICE_KEY = 'keleshek:telegram-to-app';
+const APP_CALLBACK_DEEP_LINK = 'keleshek://auth/callback';
+
 /** URL-safe base64 → obyekt. `atob` latin1 beradi, shuning uchun UTF-8 deb yechamiz. */
 function decodeBase64Json(raw: string): unknown {
   let b64 = raw.replace(/-/g, '+').replace(/_/g, '/');
@@ -303,6 +308,39 @@ export function takeTelegramHashPayload(): TelegramAuthPayload | null {
 let handoffStarted = false;
 
 /**
+ * Mobil ilova brauzerni to'liq ekran ochadi (popup bloklanadi), shuning uchun
+ * Telegram tasdig'i shu oynaga `#tgAuthResult` bilan qaytadi. Payload ilovaga
+ * `keleshek://` havolasi orqali uzatiladi — ilova uni o'qib serverda tekshiradi.
+ *
+ * Brauzerda `keleshek://` ochilmasa (ilova o'rnatilmagan) sahifa shu yerda
+ * qoladi: foydalanuvchi veb-kirishda davom eta oladi, payload yo'qolmaydi.
+ */
+function relayPayloadToApp(payload: TelegramAuthPayload): boolean {
+  if (!APP_REQUEST_RE.test(window.location.search)) return false;
+  try {
+    window.sessionStorage.setItem(APP_NOTICE_KEY, '1');
+  } catch {
+    /* xotira band — xabar ko'rsatilmaydi, relay baribir ishlaydi */
+  }
+  window.location.replace(
+    `${APP_CALLBACK_DEEP_LINK}?tg_payload=${encodeURIComponent(JSON.stringify(payload))}`,
+  );
+  return true;
+}
+
+/** Qaytish oynasi ilovaga uzatilganini bir marta xabar qilish uchun. */
+export function consumeAppRelayNotice(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const hit = window.sessionStorage.getItem(APP_NOTICE_KEY) === '1';
+    if (hit) window.sessionStorage.removeItem(APP_NOTICE_KEY);
+    return hit;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Qaytish oynasida bir marta chaqiriladi. Hash'ni o'qish React umridan MUSTAQIL:
  * StrictMode effektni ikki marta ishga tushiradi — birinchi yurishda yo'qolgan
  * payload ikkinchisida bo'lmaydi, shuning uchun ishni modul darajasida bajarib,
@@ -317,6 +355,7 @@ export function startTelegramHandoff(): void {
   handoffStarted = true;
   const payload = takeTelegramHashPayload();
   if (!payload) return;
+  if (relayPayloadToApp(payload)) return;
 
   const finishHere = () => window.postMessage({ type: RELAY_TYPE, payload }, window.location.origin);
   const opener = window.opener as Window | null;

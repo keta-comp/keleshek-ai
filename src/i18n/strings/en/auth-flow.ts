@@ -102,4 +102,5 @@ export const authFlow: Record<string, string> = {
     'Telegram confirmed. You can close this window — sign-in continues on the previous page.',
   'Bankdagi test savollari': 'Test questions in the bank',
   'Parol juda qisqa — kamida 8 ta belgi kiriting': 'The password is too short — enter at least 8 characters',
+  'Telegram tasdiqlandi — ilovaga o‘tkazilmoqda. Bu oynani yopishingiz mumkin.': 'Telegram confirmed — passing it to the app. You can close this window.',
 };

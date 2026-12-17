@@ -6,7 +6,7 @@ import type { ScrollViewInstance } from 'react-native';
 import { useT } from '@/i18n';
 import { markOnboarded } from '~/lib/onboarding';
 import { colors, font, gradient, radius, space } from '~/lib/theme';
-import { PrimaryButton } from '~/components/ui';
+import { LanguageChip, PrimaryButton } from '~/components/ui';
 import HERO from '~assets/brand/hero-students.webp';
 import MASCOT from '~assets/brand/mascot-greeting.png';
 import ROADMAP from '~assets/brand/mascot-thinking.png';
@@ -57,6 +57,9 @@ export default function Onboarding() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.surface }}>
+      {/* Til — birinchi ekrandayoq yuqori chapda: o'quvchi o'z tilini topolmasa
+          ilovani yopib qo'yadi. */}
+      <LanguageChip style={{ position: 'absolute', top: 62, left: space.xl, zIndex: 2 }} />
       <Pressable onPress={finish} hitSlop={12} style={{ position: 'absolute', top: 62, right: space.xl, zIndex: 2 }}>
         <Text style={[font.small, { color: colors.faint }]}>{t('O‘tkazib yuborish')}</Text>
       </Pressable>
@@ -87,7 +90,7 @@ export default function Onboarding() {
         ))}
       </ScrollView>
 
-      <View style={{ paddingHorizontal: space.xxl, paddingBottom: 44, gap: space.xl }}>
+      <View style={{ paddingHorizontal: space.xxl, paddingBottom: 44, gap: space.lg }}>
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 7 }}>
           {slides.map((_, i) => (
             <View

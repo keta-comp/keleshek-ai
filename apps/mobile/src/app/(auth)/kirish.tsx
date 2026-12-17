@@ -12,11 +12,13 @@ import { Redirect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useT } from '@/i18n';
 import { formatGrade } from '@/config/locality';
-import { signInWithGoogle } from '~/lib/oauth';
+import { signInWithGoogle, signInWithTelegram } from '~/lib/oauth';
+import { useTelegramBot } from '~/lib/telegram';
 import { useSession } from '~/lib/session';
 import { backendConfigured, MIN_PASSWORD_LENGTH, SITE_URL } from '~/lib/env';
-import { Pill, PrimaryButton, Screen } from '~/components/ui';
+import { LanguageChip, Pill, PrimaryButton, Screen } from '~/components/ui';
 import { colors, font, radius, space, clay } from '~/lib/theme';
+import Svg, { Path } from 'react-native-svg';
 import LOGO from '~assets/brand/logo.png';
 
 type Mode = 'login' | 'signup';
@@ -35,6 +37,18 @@ const FIELD = {
   color: colors.ink,
 } as const;
 
+/** Vebdagi `TelegramMark` bilan bir xil yo'l — brend belgisi bir xil ko'rinsin. */
+function TelegramMark({ size = 18 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M21.9 4.3 18.7 19c-.2 1.1-.9 1.3-1.8.8l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.2 8.6-7.8c.4-.3-.1-.5-.6-.2L5.7 13.6.8 12.1c-1.1-.4-1.2-1.1.3-1.7l19.2-7.4c.9-.3 1.6.3 1.6 1.3z"
+        fill="#29A9E1"
+      />
+    </Svg>
+  );
+}
+
 function legal(path: 'shartlar' | 'maxfiylik') {
   return `${SITE_URL}/${path}`;
 }
@@ -51,7 +65,8 @@ export default function AuthScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [grade, setGrade] = useState('');
-  const [busy, setBusy] = useState<'mail' | 'google' | 'reset' | null>(null);
+  const telegramBotId = useTelegramBot();
+  const [busy, setBusy] = useState<'mail' | 'google' | 'telegram' | 'reset' | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -103,6 +118,19 @@ export default function AuthScreen() {
     }
   }
 
+  async function submitTelegram() {
+    setNotice(null);
+    setError(null);
+    setBusy('telegram');
+    try {
+      const res = await signInWithTelegram();
+      if (res.error) setError(res.error);
+      else if (res.cancelled) setNotice(t('Telegram orqali kirish bekor qilindi.'));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function sendReset() {
     setNotice(null);
     setError(null);
@@ -121,7 +149,7 @@ export default function AuthScreen() {
   }
 
   return (
-    <Screen>
+    <Screen floating={<LanguageChip />}>
       <View style={{ alignItems: 'center', gap: space.sm, paddingTop: space.xxl }}>
         <View
           style={{
@@ -184,6 +212,34 @@ export default function AuthScreen() {
               </Text>
             </View>
           </Pressable>
+
+          {telegramBotId ? (
+            <Pressable onPress={busy ? undefined : () => void submitTelegram()}>
+              <View
+                style={{
+                  height: 50,
+                  borderRadius: radius.lg,
+                  borderWidth: 1,
+                  borderColor: colors.line,
+                  boxShadow: clay.raised,
+                  backgroundColor: colors.surface,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: space.sm,
+                }}
+              >
+                {busy === 'telegram' ? (
+                  <ActivityIndicator color={colors.violet600} />
+                ) : (
+                  <TelegramMark />
+                )}
+                <Text style={[font.h3, { color: colors.inkSoft, fontSize: 15 }]}>
+                  {t('Telegram orqali davom etish')}
+                </Text>
+              </View>
+            </Pressable>
+          ) : null}
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
             <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />

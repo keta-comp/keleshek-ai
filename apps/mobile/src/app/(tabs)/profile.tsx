@@ -3,7 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Image } from 'expo-image';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
-import { useLocale, useT } from '@/i18n';
+import { LOCALE_META, useLocale, useT } from '@/i18n';
 import { formatGrade } from '@/config/locality';
 import { fetchAchievements, syncAchievements } from '~/lib/api';
 import { fetchHome, type MobileHome } from '~/lib/gamify';
@@ -81,13 +81,6 @@ export default function ProfileScreen() {
     }, [load]),
   );
 
-  const LOCALE_LABELS: Record<string, string> = {
-    uz: "O‘zbekcha",
-    kaa: 'Qaraqalpoqsha',
-    ru: 'Русский',
-    en: 'English',
-  };
-
   const earnedCodes = new Set((badges?.earned ?? []).map(e => e.code));
   const earnedMeta = (badges?.meta ?? []).filter(m => earnedCodes.has(m.code)).slice(0, 8);
 
@@ -97,7 +90,7 @@ export default function ProfileScreen() {
     { icon: 'notifications-outline', label: t('Bildirishnomalar'), value: home && home.unread > 0 ? `${home.unread}` : undefined, onPress: () => router.push('/notifications') },
     { icon: 'calendar-outline', label: t('Oylik natija'), onPress: () => router.push('/monthly') },
     { icon: 'school-outline', label: t('Universitetlar'), onPress: () => router.push('/universities') },
-    { icon: 'globe-outline', label: t('Til'), value: LOCALE_LABELS[locale] ?? locale, onPress: () => router.push('/settings') },
+    { icon: 'globe-outline', label: t('Til'), value: LOCALE_META[locale].endonym, onPress: () => router.push('/settings') },
     { icon: 'lock-closed-outline', label: t('Maxfiylik va shartlar'), onPress: () => router.push('/about') },
     { icon: 'information-circle-outline', label: t('Ilova haqida'), value: `v${APP_VERSION}`, onPress: () => router.push('/about') },
   ];
@@ -121,29 +114,35 @@ export default function ProfileScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
-        <View
-          style={{
-            width: 62,
-            height: 62,
-            borderRadius: radius.lg,
-            overflow: 'hidden',
-            backgroundColor: colors.violet50,
-            boxShadow: clay.chip,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {profile?.avatar_url ? (
-            <Image source={{ uri: profile.avatar_url }} style={{ width: 62, height: 62 }} />
-          ) : (
-            <Image source={MASCOT} style={{ width: 58, height: 58 }} contentFit="cover" />
+        <Pressable onPress={() => router.push('/settings')} hitSlop={4}>
+          {({ pressed }) => (
+            <View
+              style={{
+                width: 62,
+                height: 62,
+                borderRadius: radius.lg,
+                overflow: 'hidden',
+                backgroundColor: colors.violet50,
+                boxShadow: pressed ? clay.pressed : clay.chip,
+                transform: pressed ? [{ translateY: 2 }] : [],
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {profile?.avatar_url ? (
+                <Image source={{ uri: profile.avatar_url }} style={{ width: 62, height: 62 }} contentFit="cover" />
+              ) : (
+                <Image source={MASCOT} style={{ width: 58, height: 58 }} contentFit="cover" />
+              )}
+            </View>
           )}
-        </View>
+        </Pressable>
         <View style={{ flex: 1, gap: 3 }}>
           <Text style={font.h1}>{name.length > 0 ? name : t('Talaba')}</Text>
           <Text style={font.small}>
             {grade ? `${grade}${profile?.city ? ` · ${profile.city}` : ''}` : (user?.email ?? '')}
           </Text>
+          <Text style={[font.tiny, { color: colors.violet700 }]}>{t('Rasm va ismni sozlash')}</Text>
         </View>
       </View>
 

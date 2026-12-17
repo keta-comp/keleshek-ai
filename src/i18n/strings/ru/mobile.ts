@@ -250,4 +250,25 @@ export const mobile: Record<string, string> = {
   'Bugun nimani tugatsam bo‘ladi?': 'Что мне сегодня закончить?',
   'Rejamdagi keyingi qadam nima?': 'Какой следующий шаг в моём плане?',
   'Bu kasbga qanday yo‘l bilan yetib boraman?': 'Как мне прийти к этой профессии?',
+  // Фото профиля и выбор языка (apps/mobile)
+  'Tilni tanlang': 'Выберите язык',
+  'Rasm va ismni sozlash': 'Фото и имя профиля',
+  'Profil rasmi': 'Фото профиля',
+  'Rasm tanlash': 'Выбрать фото',
+  'Rasmni o‘chirish': 'Удалить фото',
+  'Galereyadan tanlanadi — kamera ruxsati so‘ralmaydi.':
+    'Выбор из галереи — разрешение на камеру не запрашивается.',
+  'Profil rasmi yangilandi.': 'Фото профиля обновлено.',
+  'Rasm o‘chirildi.': 'Фото удалено.',
+  'Rasm tanlanmadi.': 'Фото не выбрано.',
+  'Rasm yuklanmadi — internet aloqasini tekshirib qayta urinib ko‘ring.':
+    'Фото не загрузилось — проверьте интернет-соединение и попробуйте снова.',
+  'Rasm saqlandi, lekin ko‘rinmayapti — qayta urinib ko‘ring.':
+    'Фото сохранилось, но не отображается — попробуйте снова.',
+  'Rasm o‘qilmadi — boshqa rasmni tanlab ko‘ring.':
+    'Фото не прочиталось — выберите другое изображение.',
+  'Telegram orqali davom etish': 'Продолжить через Telegram',
+  'Telegram orqali kirish bekor qilindi.': 'Вход через Telegram отменён.',
+  'Telegram kirish hozircha sozlanmagan.': 'Вход через Telegram пока не настроен.',
+  'Telegram orqali kirib bo‘lmadi — pochta yoki Google bilan urinib ko‘ring.': 'Не удалось войти через Telegram — попробуйте почту или Google.',
 };

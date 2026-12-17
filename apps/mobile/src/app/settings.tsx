@@ -1,13 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
-import { LOCALES, LOCALE_META, useLocale, useSetLocale, useT } from '@/i18n';
+import { ActivityIndicator, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { Image } from 'expo-image';
+import { useT, type TFn } from '@/i18n';
 import { formatGrade, normalizeGrade } from '@/config/locality';
+import { removeAvatar, uploadAvatar, type AvatarFailure } from '~/lib/avatar';
 import { supabase } from '~/lib/supabase';
 import { useSession } from '~/lib/session';
 import { colors, font, radius, space, clay } from '~/lib/theme';
-import { Card, Header, Loading, Pill } from '~/components/ui';
+import { Card, Header, LanguagePicker, Loading, Pill, PrimaryButton } from '~/components/ui';
+import MASCOT from '~assets/brand/mascot-greeting.png';
 
 const GRADES = ['5', '6', '7', '8', '9', '10', '11'] as const;
 
@@ -59,10 +62,20 @@ const DELETE_ERRORS: Record<string, string> = {
   timeout: 'Hisob o‘chirilmadi — ulanish sekin. Qayta urinib ko‘ring.',
 };
 
+/**
+ * Avatar xatolari → matn. Har bir `t()` chaqiruvi literal: audit o'zgaruvchi
+ * ichidagi kalitni ko'rmaydi (qarang `scripts/i18n-audit.mjs`).
+ */
+function avatarMessage(t: TFn, kind: AvatarFailure): string {
+  if (kind === 'upload') return t('Rasm yuklanmadi — internet aloqasini tekshirib qayta urinib ko‘ring.');
+  if (kind === 'save') return t('Rasm yuklandi, lekin profilga saqlanmadi.');
+  if (kind === 'read-back') return t('Rasm saqlandi, lekin ko‘rinmayapti — qayta urinib ko‘ring.');
+  if (kind === 'empty') return t('Rasm o‘qilmadi — boshqa rasmni tanlab ko‘ring.');
+  return t('Rasm tanlanmadi.');
+}
+
 export default function SettingsScreen() {
   const t = useT();
-  const locale = useLocale();
-  const setLocale = useSetLocale();
   const user = useSession(state => state.user);
   const profile = useSession(state => state.profile);
   const refreshProfile = useSession(state => state.refreshProfile);
@@ -75,6 +88,9 @@ export default function SettingsScreen() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
 
   const [prefs, setPrefs] = useState<NotifPrefs>(DEFAULT_PREFS);
   const [prefsLoading, setPrefsLoading] = useState(true);
@@ -140,6 +156,34 @@ export default function SettingsScreen() {
     setNotice(t('Saqlandi.'));
   }
 
+  async function changeAvatar() {
+    if (!user || avatarBusy) return;
+    setAvatarBusy(true);
+    setAvatarError(null);
+    const res = await uploadAvatar(user.id);
+    setAvatarBusy(false);
+    if (!res.ok) {
+      if (res.error !== 'cancelled') setAvatarError(avatarMessage(t, res.error));
+      return;
+    }
+    await refreshProfile();
+    setNotice(t('Profil rasmi yangilandi.'));
+  }
+
+  async function dropAvatar() {
+    if (!user || avatarBusy) return;
+    setAvatarBusy(true);
+    setAvatarError(null);
+    const done = await removeAvatar(user.id);
+    setAvatarBusy(false);
+    if (!done) {
+      setAvatarError(avatarMessage(t, 'save'));
+      return;
+    }
+    await refreshProfile();
+    setNotice(t('Rasm o‘chirildi.'));
+  }
+
   /** Yozuvdan keyin o'qib tekshiramiz: RLS ostida "xatosiz" saqlanmasligi mumkin. */
   async function savePrefs(next: NotifPrefs) {
     if (!user) return;
@@ -198,16 +242,7 @@ export default function SettingsScreen() {
       >
         <Card style={{ gap: space.md }}>
           <Text style={font.h3}>{t('Til')}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            {LOCALES.map(code => (
-              <Pill
-                key={code}
-                label={LOCALE_META[code].endonym}
-                active={locale === code}
-                onPress={() => void setLocale(code)}
-              />
-            ))}
-          </View>
+          <LanguagePicker align="start" />
           <Text style={font.tiny}>
             {t('Til butun ilovaga darhol qoʻllanadi — qayta kirish shart emas.')}
           </Text>
@@ -215,6 +250,71 @@ export default function SettingsScreen() {
 
         <Card style={{ gap: space.sm }}>
           <Text style={font.h3}>{t('Profil')}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+            <Pressable onPress={() => void changeAvatar()} disabled={avatarBusy} hitSlop={4}>
+              {({ pressed }) => (
+                <View
+                  style={{
+                    width: 68,
+                    height: 68,
+                    borderRadius: radius.pill,
+                    overflow: 'hidden',
+                    backgroundColor: colors.violet50,
+                    borderWidth: 2,
+                    borderColor: '#fff',
+                    boxShadow: pressed ? clay.pressed : clay.chip,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Image
+                    source={profile?.avatar_url ? { uri: profile.avatar_url } : MASCOT}
+                    style={{ width: 68, height: 68 }}
+                    contentFit="cover"
+                    transition={160}
+                  />
+                  {avatarBusy ? (
+                    <View
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        backgroundColor: 'rgba(255,255,255,0.72)',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <ActivityIndicator color={colors.violet600} />
+                    </View>
+                  ) : null}
+                </View>
+              )}
+            </Pressable>
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text style={[font.h3, { fontSize: 15 }]}>{t('Profil rasmi')}</Text>
+              <Text style={font.tiny}>{t('Galereyadan tanlanadi — kamera ruxsati so‘ralmaydi.')}</Text>
+              <Pressable
+                onPress={() => void (profile?.avatar_url ? dropAvatar() : changeAvatar())}
+                hitSlop={6}
+                disabled={avatarBusy}
+              >
+                <Text
+                  style={[
+                    font.tiny,
+                    { color: profile?.avatar_url ? colors.danger : colors.violet700, fontWeight: '800' },
+                  ]}
+                >
+                  {profile?.avatar_url ? t('Rasmni o‘chirish') : t('Rasm tanlash')}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+          {avatarError ? (
+            <Text style={[font.small, { color: colors.danger }]}>{avatarError}</Text>
+          ) : null}
+          <View style={{ height: 1, backgroundColor: colors.line, marginVertical: 2 }} />
           <TextInput
             style={FIELD}
             value={fullName}
@@ -242,21 +342,9 @@ export default function SettingsScreen() {
           </View>
           {error ? <Text style={[font.small, { color: colors.danger }]}>{error}</Text> : null}
           {notice ? <Text style={[font.small, { color: colors.ok }]}>{notice}</Text> : null}
-          <Pressable
-            onPress={() => void saveProfile()}
-            disabled={saving}
-            style={{
-              height: 46,
-              borderRadius: radius.md,
-              backgroundColor: colors.violet600,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: saving ? 0.6 : 1,
-              marginTop: 4,
-            }}
-          >
-            <Text style={{ color: '#fff', fontWeight: '800', fontSize: 15 }}>{t('Saqlash')}</Text>
-          </Pressable>
+          <View style={{ marginTop: 4 }}>
+            <PrimaryButton label={t('Saqlash')} onPress={() => void saveProfile()} loading={saving} />
+          </View>
           <Text style={font.tiny}>
             {t('Raqamli telefon, pasport yoki millat soʻralmaydi va saqlanmaydi.')}
           </Text>

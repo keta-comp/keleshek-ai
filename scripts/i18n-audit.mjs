@@ -208,7 +208,7 @@ const uncovered = LOCALES.filter(l => missing[l].length);
 if (uncovered.length) {
   for (const l of uncovered) {
     console.log(`\nQAMROV TO‘LIQ EMAS: ${l} — ${missing[l].length} ta manba qator katalogda yo‘q`);
-    for (const key of missing[l].slice(0, 5)) console.log('  ? ' + key.slice(0, 90));
+    for (const key of missing[l].slice(0, 25)) console.log('  ? ' + key.slice(0, 90));
   }
 }
 process.exit(LOCALES.some(l => catalogs[l].dupes.length) || uncovered.length ? 1 : 0);

@@ -3,8 +3,9 @@
  *
  * Bu sahifadagi har bir sonha haqiqiy manbadan olinadi: test dvijatelining
  * top kasbi, roadmapStore'dagi bosqichlar, dashboardStore vazifalari va
- * saqlangan universitetlar. Ketma-ketlik (streak), yutuqlar va kurs
- * progressi kuzatilmagani uchu bu yerda ko'rsatilmaydi.
+ * saqlangan universitetlar. Ketma-ketlik (streak) kuzatilmagani uchun bu
+ * yerda ko'rsatilmaydi; oylik hisobot esa jadval yozuvlaridan chiqadi
+ * (MonthReportCard).
  */
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
@@ -21,6 +22,7 @@ import {
   Target,
 } from 'lucide-react';
 import { ROUTES } from '../config/routes';
+import MonthReportCard from '../components/roadmap/MonthReportCard';
 import { formatDate, formatDayMonth } from '../i18n/format';
 import { useT } from '../i18n/hooks';
 import { progressOf, useRoadmapStore } from '../stores/roadmapStore';
@@ -233,6 +235,8 @@ export default function StudentDashboard() {
           </div>
         ))}
       </div>
+
+      <MonthReportCard userId={user?.id} />
 
       <div className="grid gap-5 xl:grid-cols-3">
         <div className="clay clay-flat rounded-4xl bg-white p-6 xl:col-span-2">

@@ -65,6 +65,29 @@ export function formatDayMonth(
   return locale === 'uz' || locale === 'kaa' ? `${d.getDate()}-${month}` : `${d.getDate()} ${month}`;
 }
 
+/**
+ * Oy nomi mustaqil yozilganda ru kelishik javobi ketadi: `декабрь`, `декабря`
+ * emas. Qolgan tillar `MONTHS`da allaqachon ataus (nominativ) holatda.
+ */
+const MONTHS_NOM: Record<Locale, readonly string[]> = {
+  uz: MONTHS.uz,
+  kaa: MONTHS.kaa,
+  en: MONTHS.en,
+  ru: ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
+    'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
+};
+
+/** uz/kaa `dekabr, 2026`, ru/en `декабрь 2026` — oy sarlavhasi uchun. */
+export function formatMonth(
+  value: string | number | Date | null | undefined,
+  locale: Locale = currentLocale(),
+): string {
+  const d = toDay(value);
+  if (!d) return '—';
+  const month = MONTHS_NOM[locale][d.getMonth()];
+  return locale === 'uz' || locale === 'kaa' ? `${month}, ${d.getFullYear()}` : `${month} ${d.getFullYear()}`;
+}
+
 /** Sana + soat: `10-dekabr, 2026 · 14:05`. */
 export function formatDateTime(
   value: string | number | Date | null | undefined,

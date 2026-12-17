@@ -25,6 +25,7 @@ import { careerContent_3 as part_career_content_3 } from './career-content-3';
 import { careerContent_4 as part_career_content_4 } from './career-content-4';
 import { careerContent_5 as part_career_content_5 } from './career-content-5';
 import { careerEnums as part_career_enums } from './career-enums';
+import { checkin as part_checkin } from './checkin';
 import { cohort as part_cohort } from './cohort';
 import { dashText as part_dash_text } from './dash-text';
 import { dashboards as part_dashboards } from './dashboards';
@@ -36,6 +37,7 @@ import { learnText as part_learn_text } from './learn-text';
 import { learn as part_learn } from './learn';
 import { leftovers as part_leftovers } from './leftovers';
 import { legal as part_legal } from './legal';
+import { lessonHelp as part_lesson_help } from './lesson-help';
 import { marketText as part_market_text } from './market-text';
 import { market as part_market } from './market';
 import { marketplace as part_marketplace } from './marketplace';
@@ -46,6 +48,7 @@ import { roleDashboards as part_role_dashboards } from './role-dashboards';
 import { seo as part_seo } from './seo';
 import { sharedUi as part_shared_ui } from './shared-ui';
 import { studyRoadmap as part_study_roadmap } from './study-roadmap';
+import { teacherGuide as part_teacher_guide } from './teacher-guide';
 import { telegram as part_telegram } from './telegram';
 import { testRoadmap as part_test_roadmap } from './test-roadmap';
 import { video as part_video } from './video';
@@ -74,6 +77,7 @@ export const catalog: Record<string, string> = {
   ...part_career_content_4,
   ...part_career_content_5,
   ...part_career_enums,
+  ...part_checkin,
   ...part_cohort,
   ...part_dash_text,
   ...part_dashboards,
@@ -85,6 +89,7 @@ export const catalog: Record<string, string> = {
   ...part_learn,
   ...part_leftovers,
   ...part_legal,
+  ...part_lesson_help,
   ...part_market_text,
   ...part_market,
   ...part_marketplace,
@@ -95,6 +100,7 @@ export const catalog: Record<string, string> = {
   ...part_seo,
   ...part_shared_ui,
   ...part_study_roadmap,
+  ...part_teacher_guide,
   ...part_telegram,
   ...part_test_roadmap,
   ...part_video,

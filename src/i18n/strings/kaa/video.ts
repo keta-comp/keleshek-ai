@@ -49,6 +49,6 @@ export const video: Record<string, string> = {
   "Sizdirish izini tekshirish": "Zızdırıw izin tekseriw",
   "Videodagi suv belgisidagi kodni kiriting — sessiya egasi topiladi.": "Videodagı suw belgisindegi kodtı kiritiń — sessiya iye tabıladı.",
   "Bu kod bo'yicha sessiya topilmadi. Kodni to'liq kiritganingizni tekshiring — belgi faylga tushmagan bo'lishi ham mumkin.": "Bul kod boyınsha sessiya tabılmadı. Kodtı tolıq kiritkenińizdi tekseriń — belgi faylǵa túspegeni de múmkin.",
-  "Kod: {code}": "Kod: {code}",
+  "Kod: {code}": "Kodi: {code}",
   "{count} ta sessiya topildi (oxirgi 50 tasi).": "{count} sessiya tabıldı (eń sońǵı 50 si).",
 };

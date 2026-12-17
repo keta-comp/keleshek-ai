@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore, roleLabel } from '../stores/authStore';
 import { supabase } from '../lib/supabase';
+import { deleteAccount } from '../lib/account';
 import { useNavigate } from 'react-router-dom';
 import { CITIES, formatGrade, GRADE_OPTIONS, normalizeGrade, REGIONS } from '../config/locality';
 import { ROUTES } from '../config/routes';
@@ -15,6 +16,19 @@ import LanguageSwitcher from '../components/LanguageSwitcher';
 import TelegramReminderCard from '../components/TelegramReminderCard';
 
 type Tab = 'profile' | 'notifications' | 'security';
+
+/** Tasdiq so'zi — bir bosishda butun hisob ketmasin. */
+const CONFIRM_WORD = "O'CHIRISH";
+
+/**
+ * `delete_account()` xato kodlari → tushuntirish. Server xabarini o'zi
+ * o'zbekcha yozilgan, shuning uchun kod bo'yicha tarjima qilinadi.
+ */
+const DELETE_ERRORS: Record<string, string> = {
+  '42501': 'Hisobni o‘chirish uchun tizimga kiring.',
+  P0001: 'Oxirgi administrator hisobini o‘chirib bo‘lmaydi — avval boshqa administrator tayinlang.',
+  unknown: 'Hisobni o‘chirib bo‘lmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.',
+};
 
 interface NotifPrefs {
   new_mentors: boolean;
@@ -88,6 +102,13 @@ export default function Settings() {
   const [passwordSaving, setPasswordSaving] = useState(false);
   const [passwordSuccess, setPasswordSuccess] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
+
+  // Hisobni o'chirish — Play Market talabi: foydalanuvchi o'z ma'lumotini
+  // ilova ichidan o'chira olishi kerak («Chiqish» yetarli emas).
+  const [askDelete, setAskDelete] = useState(false);
+  const [confirmText, setConfirmText] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   /*
    * Guruh ro'yxati asosida yaratilgan hisoblarda pochta manzili o'quvchiki
@@ -312,6 +333,19 @@ export default function Settings() {
   };
 
   const handleSignOut = async () => {
+    await signOut();
+    navigate(ROUTES.home);
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeleting(true);
+    setDeleteError(null);
+    const code = await deleteAccount(user.id);
+    setDeleting(false);
+    if (code) {
+      setDeleteError(t(DELETE_ERRORS[code] ?? DELETE_ERRORS.unknown));
+      return;
+    }
     await signOut();
     navigate(ROUTES.home);
   };
@@ -769,6 +803,67 @@ export default function Settings() {
                   </div>
                 </form>
               </motion.div>
+            )}
+
+            {activeTab === 'security' && (
+              <div className={`${cardCls} mt-6 border-red-200`}>
+                <h2 className="mb-2 flex items-center gap-2 font-display text-lg font-bold text-keleshek-ink">
+                  <AlertCircle size={17} className="text-red-600" />
+                  {t('Hisobni o‘chirish')}
+                </h2>
+                <p className="mb-4 max-w-prose text-sm leading-relaxed text-keleshek-muted">
+                  {t('Profil, reja, test natijalari, dars progressi, Brain Arena raundlari va yuklagan fayllaringiz butunlay o‘chiriladi. Bu amalni qaytarib bo‘lmaydi.')}
+                </p>
+                {!askDelete ? (
+                  <button
+                    onClick={() => setAskDelete(true)}
+                    className="rounded-xl border border-red-300 px-5 py-2.5 text-sm font-semibold text-red-700 transition-colors hover:bg-red-50"
+                  >
+                    {t('Hisobni o‘chirish')}
+                  </button>
+                ) : (
+                  <div className="max-w-md space-y-3">
+                    <input
+                      value={confirmText}
+                      onChange={e => setConfirmText(e.target.value)}
+                      placeholder={t('Tasdiqlash uchun “{word}” deb yozing', { word: CONFIRM_WORD })}
+                      autoComplete="off"
+                      className={inputCls}
+                    />
+                    {deleteError && (
+                      <div className="flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        <AlertCircle size={15} className="flex-shrink-0" />
+                        {deleteError}
+                      </div>
+                    )}
+                    <div className="flex justify-end gap-3">
+                      <button
+                        onClick={() => {
+                          setAskDelete(false);
+                          setConfirmText('');
+                          setDeleteError(null);
+                        }}
+                        className="rounded-xl border border-keleshek-border px-5 py-2.5 text-sm font-semibold text-keleshek-ink transition-colors hover:bg-keleshek-surface"
+                      >
+                        {t('Bekor qilish')}
+                      </button>
+                      <button
+                        onClick={handleDeleteAccount}
+                        disabled={
+                          deleting || confirmText.trim().replace(/’/g, "'") !== CONFIRM_WORD
+                        }
+                        className="flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {deleting ? <Loader2 size={15} className="animate-spin" /> : <AlertCircle size={15} />}
+                        {deleting ? t('O‘chirilmoqda…') : t('Hisobni o‘chirish')}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                <p className="mt-3 text-xs text-keleshek-muted">
+                  {t('To‘lov tizimi hozircha yopiq — o‘chirish uchun hech qanday pul undirilmaydi.')}
+                </p>
+              </div>
             )}
 
             <div className={`${cardCls} mt-6`}>

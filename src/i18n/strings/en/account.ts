@@ -231,6 +231,12 @@ export const en: Record<string, string> = {
     'The server did not respond — check your internet connection and try again.',
   'AI suhbati vaqtinchalik ishlamayapti — savollaringiz brauzerda saqlanadi.':
     'The AI chat is temporarily unavailable — your questions are stored in the browser.',
+  // Account deletion (web and mobile app)
+  'O‘chirilmoqda…': 'Deleting…',
+  'Profil, reja, test natijalari, dars progressi, Brain Arena raundlari va yuklagan fayllaringiz butunlay o‘chiriladi. Bu amalni qaytarib bo‘lmaydi.':
+    'Your profile, roadmap, test results, lesson progress, Brain Arena rounds and uploaded files are deleted permanently. This action cannot be undone.',
+  'To‘lov tizimi hozircha yopiq — o‘chirish uchun hech qanday pul undirilmaydi.':
+    'Payments are not enabled yet — deleting your account never charges you.',
 };
 
 /** `account` — qo'shimcha nom: birlashtirishda `en` yoki `account` chaqiriladi. */

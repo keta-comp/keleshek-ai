@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { LOCALES, LOCALE_META, useLocale, useSetLocale, useT } from '@/i18n';
@@ -48,6 +48,16 @@ const FIELD = {
   color: colors.ink,
 } as const;
 
+/** Tasdiq so'zi — qadamni tasodifiy bosishdan saqlaydi. */
+const CONFIRM_WORD = "O'CHIRISH";
+
+/** `delete_account()` xato kodlari → tushuntirish (server matni tarjima qilinmaydi). */
+const DELETE_ERRORS: Record<string, string> = {
+  '42501': 'Hisobni o‘chirish uchun tizimga kiring.',
+  P0001: 'Oxirgi administrator hisobini o‘chirib bo‘lmaydi — avval boshqa administrator tayinlang.',
+  unknown: 'Hisobni o‘chirib bo‘lmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.',
+};
+
 export default function SettingsScreen() {
   const t = useT();
   const locale = useLocale();
@@ -55,6 +65,8 @@ export default function SettingsScreen() {
   const user = useSession(state => state.user);
   const profile = useSession(state => state.profile);
   const refreshProfile = useSession(state => state.refreshProfile);
+  const deleteAccount = useSession(state => state.deleteAccount);
+  const router = useRouter();
 
   const [fullName, setFullName] = useState('');
   const [city, setCity] = useState('');
@@ -68,6 +80,11 @@ export default function SettingsScreen() {
   const [prefsStored, setPrefsStored] = useState(false);
   const [prefsSaving, setPrefsSaving] = useState(false);
   const [prefsError, setPrefsError] = useState<string | null>(null);
+
+  const [askDelete, setAskDelete] = useState(false);
+  const [confirmText, setConfirmText] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     setFullName((profile?.full_name ?? '').trim());
@@ -155,6 +172,18 @@ export default function SettingsScreen() {
     setPrefs(next);
     void savePrefs(next);
   };
+
+  async function confirmDelete() {
+    setDeleting(true);
+    setDeleteError(null);
+    const code = await deleteAccount();
+    setDeleting(false);
+    if (code) {
+      setDeleteError(t(DELETE_ERRORS[code] ?? DELETE_ERRORS.unknown));
+      return;
+    }
+    router.replace('/kirish');
+  }
 
   if (!user) return <Loading />;
 
@@ -267,6 +296,107 @@ export default function SettingsScreen() {
               <Text style={font.tiny}>{t('Tanlamalar birinchi safar saqlanganda bazaga yoziladi.')}</Text>
             </View>
           ) : null}
+        </Card>
+
+        <Card style={{ gap: space.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <Ionicons name="alert-circle-outline" size={17} color={colors.danger} />
+            <Text style={[font.h3, { color: colors.danger }]}>{t('Hisobni o‘chirish')}</Text>
+          </View>
+          <Text style={font.small}>
+            {t('Profil, reja, test natijalari, dars progressi, Brain Arena raundlari va yuklagan fayllaringiz butunlay o‘chiriladi. Bu amalni qaytarib bo‘lmaydi.')}
+          </Text>
+          {askDelete ? (
+            <>
+              <TextInput
+                style={FIELD}
+                value={confirmText}
+                onChangeText={setConfirmText}
+                placeholder={t('Tasdiqlash uchun “{word}” deb yozing', { word: CONFIRM_WORD })}
+                placeholderTextColor={colors.faint}
+                autoCapitalize="characters"
+                autoCorrect={false}
+              />
+              <View style={{ flexDirection: 'row', gap: space.sm }}>
+                <Pressable
+                  onPress={() => {
+                    setAskDelete(false);
+                    setConfirmText('');
+                    setDeleteError(null);
+                  }}
+                  style={{ flex: 1, borderRadius: radius.md }}
+                >
+                  {({ pressed }) => (
+                    <View
+                      style={{
+                        height: 46,
+                        borderRadius: radius.md,
+                        borderWidth: 1,
+                        borderColor: clay.edge,
+                        backgroundColor: colors.surface,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        boxShadow: pressed ? clay.pressed : clay.chip,
+                      }}
+                    >
+                      <Text style={[font.h3, { fontSize: 14.5 }]}>{t('Bekor qilish')}</Text>
+                    </View>
+                  )}
+                </Pressable>
+                <Pressable
+                  onPress={() => void confirmDelete()}
+                  disabled={deleting || confirmText.trim().replace(/’/g, "'") !== CONFIRM_WORD}
+                  style={{ flex: 1, borderRadius: radius.md }}
+                >
+                  {({ pressed }) => (
+                    <View
+                      style={{
+                        height: 46,
+                        borderRadius: radius.md,
+                        backgroundColor: colors.danger,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        opacity:
+                          deleting || confirmText.trim().replace(/’/g, "'") !== CONFIRM_WORD ? 0.45 : 1,
+                        boxShadow: pressed ? clay.pressed : `0 3px 0 rgba(140, 30, 24, 0.35)`,
+                      }}
+                    >
+                      <Text style={{ color: '#fff', fontWeight: '800', fontSize: 14.5 }}>
+                        {deleting ? t('O‘chirilmoqda…') : t('Hisobni o‘chirish')}
+                      </Text>
+                    </View>
+                  )}
+                </Pressable>
+              </View>
+            </>
+          ) : (
+            <Pressable onPress={() => setAskDelete(true)} style={{ borderRadius: radius.md }}>
+              {({ pressed }) => (
+                <View
+                  style={{
+                    height: 46,
+                    borderRadius: radius.md,
+                    borderWidth: 1.5,
+                    borderColor: 'rgba(179, 38, 30, 0.35)',
+                    backgroundColor: colors.surface,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: pressed ? clay.pressed : clay.raised,
+                  }}
+                >
+                  <Text style={[font.h3, { color: colors.danger, fontSize: 14.5 }]}>
+                    {t('Hisobni o‘chirish')}
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+          )}
+          {deleteError ? (
+            <Text style={[font.small, { color: colors.danger }]}>{deleteError}</Text>
+          ) : null}
+          <Text style={font.tiny}>
+            {t('To‘lov tizimi hozircha yopiq — o‘chirish uchun hech qanday pul undirilmaydi.')}
+          </Text>
         </Card>
       </ScrollView>
     </View>

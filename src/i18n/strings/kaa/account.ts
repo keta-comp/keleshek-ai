@@ -239,6 +239,12 @@ export const kaa: Record<string, string> = {
   "Tanlamalar hali saqlanmagan — «Saqlash» tugmasini bosing.":
     'Tanlawlar házir saqlanǵan joq — «Saqlaw» túymesin basıń.',
   "Tanlamalar saqlandi": 'Tanlawlar saqlandı',
+  // Hisap óshiriw bólimi (veb hám mobil)
+  'O‘chirilmoqda…': 'Óshirilmekte…',
+  'Profil, reja, test natijalari, dars progressi, Brain Arena raundlari va yuklagan fayllaringiz butunlay o‘chiriladi. Bu amalni qaytarib bo‘lmaydi.':
+    'Profil, reje, test nátiyjeleri, sabaq progressi, Brain Arena raundları hám júklegen fayllarıńız butunlay óshiriledi. Bul ámeldi qaytarıw múmkin emes.',
+  'To‘lov tizimi hozircha yopiq — o‘chirish uchun hech qanday pul undirilmaydi.':
+    'Tólemler sisteması házirshe jabıq — óshiriw ushın hesh qanday pul alynbaydı.',
 };
 
 /** `account` — qosımsha ataw: birlastırıwda `kaa` yamasa `account` shaqırıladı. */

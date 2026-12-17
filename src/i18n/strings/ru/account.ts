@@ -238,6 +238,12 @@ export const ru: Record<string, string> = {
   "Tanlamalar hali saqlanmagan — «Saqlash» tugmasini bosing.":
     'Настройки ещё не сохранены — нажмите кнопку «Сохранить».',
   'Tanlamalar saqlandi': 'Настройки сохранены',
+  // Удаление аккаунта (веб и мобильное приложение)
+  'O‘chirilmoqda…': 'Удаление…',
+  'Profil, reja, test natijalari, dars progressi, Brain Arena raundlari va yuklagan fayllaringiz butunlay o‘chiriladi. Bu amalni qaytarib bo‘lmaydi.':
+    'Профиль, план, результаты тестов, прогресс по урокам, раунды Brain Arena и загруженные вами файлы будут удалены безвозвратно. Это действие нельзя отменить.',
+  'To‘lov tizimi hozircha yopiq — o‘chirish uchun hech qanday pul undirilmaydi.':
+    'Платежи пока отключены — при удалении аккаунта деньги не списываются.',
 };
 
 /** `account` — qo'shimcha nom: birlashtirishda `ru` yoki `account` chaqiriladi. */

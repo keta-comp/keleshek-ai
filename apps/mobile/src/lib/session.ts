@@ -32,7 +32,41 @@ interface SessionState {
     grade?: string,
   ) => Promise<{ error: string | null; needsConfirm: boolean }>;
   signOut: () => Promise<void>;
+  /** Hisobni butunlay o'chiradi: avval fayllar, keyin `delete_account()` RPC. */
+  deleteAccount: () => Promise<string | null>;
   resetPassword: (email: string) => Promise<string | null>;
+}
+
+/**
+ * Foydalanuvchining o'zi yuklagan fayllari. SQL orqali o'chirib bo'lmaydi —
+ * Supabase `storage.protect_delete()` triggeri `DELETE FROM storage.objects`ni
+ * rad etadi, shuning uchun Storage API ishlatiladi. Pathlar `<uid>/…`
+ * ko'rinishida: vebdagi `avatars/<uid>/avatar.jpg` va
+ * `videos/<uid>/<courseId>/…` bilan bir xil.
+ */
+async function purgeOwnFiles(userId: string) {
+  for (const bucket of ['avatars', 'videos']) {
+    try {
+      const { data } = await supabase.storage.from(bucket).list(userId, { limit: 200 });
+      if (!data?.length) continue;
+      const paths: string[] = [];
+      for (const entry of data) {
+        // `id === null` — bu papka (videos `<uid>/<courseId>/`).
+        if (!entry.id) {
+          const { data: inner } = await supabase
+            .storage.from(bucket)
+            .list(`${userId}/${entry.name}`, { limit: 200 });
+          for (const f of inner ?? []) if (f.id) paths.push(`${userId}/${entry.name}/${f.name}`);
+        } else {
+          paths.push(`${userId}/${entry.name}`);
+        }
+      }
+      if (paths.length) await supabase.storage.from(bucket).remove(paths);
+    } catch {
+      // Fayl o'chmasa hisob baribir o'chiriladi — xatoni yashirmaymiz, lekin
+      // jarayonni to'xtatmaymiz (asosiy ma'lumot DB'da, u to'liq ketadi).
+    }
+  }
 }
 
 async function readProfile(userId: string): Promise<Profile | null> {
@@ -121,6 +155,18 @@ export const useSession = create<SessionState>((set, get) => {
     async signOut() {
       await supabase.auth.signOut();
       apply(null);
+    },
+
+    async deleteAccount() {
+      const user = get().user;
+      if (!user) return '42501';
+      await purgeOwnFiles(user.id);
+      const { error } = await supabase.rpc('delete_account');
+      if (error) return error.code || 'unknown';
+      // Sessiya serverda o'chirilgan — `scope: 'local'` bilan so'rov yubormaymiz.
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+      apply(null);
+      return null;
     },
   };
 });

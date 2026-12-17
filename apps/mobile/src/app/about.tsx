@@ -9,7 +9,7 @@ import { fetchUniversities } from '~/lib/api';
 import { APP_VERSION, SITE_URL } from '~/lib/env';
 import { useSession } from '~/lib/session';
 import { Card, Header } from '~/components/ui';
-import { colors, font, radius, space } from '~/lib/theme';
+import { colors, font, radius, space, clay } from '~/lib/theme';
 import LOGO from '~assets/brand/logo.png';
 
 function Line({
@@ -76,6 +76,7 @@ export default function AboutScreen() {
               borderRadius: radius.xl,
               overflow: 'hidden',
               backgroundColor: colors.surface,
+              boxShadow: clay.raised,
               borderWidth: 1,
               borderColor: colors.line,
               alignItems: 'center',

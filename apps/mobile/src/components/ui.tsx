@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle } from 'react-native-svg';
-import { card, colors, font, gradient, radius, shadow, space } from '~/lib/theme';
+import { card, clay, colors, font, gradient, radius, space } from '~/lib/theme';
 
 export function Screen({
   children,
@@ -72,18 +72,37 @@ export function Card({
   children,
   style,
   onPress,
+  tint,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
+  tint?: boolean;
 }) {
-  const body = <View style={[card, style]}>{children}</View>;
-  if (!onPress) return body;
-  return (
-    <Pressable onPress={onPress} style={({ pressed }) => [{ opacity: pressed ? 0.92 : 1 }, shadow]}>
-      {body}
-    </Pressable>
+  const surface = (pressed: boolean) => (
+    <LinearGradient
+      colors={((tint ? clay.tint : clay.surface) as unknown) as [string, string, ...string[]]}
+      start={{ x: 0.32, y: 0 }}
+      end={{ x: 0.68, y: 1 }}
+      style={
+        [
+          {
+            borderRadius: radius.lg,
+            borderWidth: 1,
+            borderColor: tint ? clay.edgeTint : clay.edge,
+            padding: space.lg,
+            boxShadow: pressed ? clay.pressed : clay.raised,
+          },
+          pressed && { transform: [{ translateY: 2 }] },
+          style as ViewStyle,
+        ] as StyleProp<ViewStyle>
+      }
+    >
+      {children}
+    </LinearGradient>
   );
+  if (!onPress) return surface(false);
+  return <Pressable onPress={onPress}>{({ pressed }) => surface(pressed)}</Pressable>;
 }
 
 export function GradientCard({
@@ -100,7 +119,16 @@ export function GradientCard({
       colors={(tint ?? gradient.hero) as [string, string, ...string[]]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      style={[{ borderRadius: radius.xl, padding: space.xl, overflow: 'hidden' }, style as ViewStyle]}
+      style={[
+        {
+          borderRadius: radius.xl,
+          padding: space.xl,
+          borderWidth: 1,
+          borderColor: 'rgba(255, 255, 255, 0.16)',
+          boxShadow: `inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 4px 0 rgba(74, 48, 160, 0.28), 0 22px 40px -22px rgba(44, 24, 96, 0.55)`,
+        },
+        style as ViewStyle,
+      ]}
     >
       {children}
     </LinearGradient>
@@ -127,18 +155,28 @@ export function Pill({
   const palette = tones[tone];
   return (
     <Pressable onPress={onPress} disabled={!onPress} hitSlop={6}>
-      <View
-        style={{
-          backgroundColor: active ? colors.violet600 : palette.bg,
-          borderRadius: radius.pill,
-          paddingHorizontal: space.md + 2,
-          paddingVertical: 7,
-        }}
-      >
-        <Text style={[font.small, { color: active ? '#fff' : palette.fg, fontWeight: '700', fontSize: 13 }]}>
-          {label}
-        </Text>
-      </View>
+      {({ pressed }) => (
+        <View
+          style={{
+            backgroundColor: active ? colors.violet600 : palette.bg,
+            borderRadius: radius.pill,
+            paddingHorizontal: space.md + 2,
+            paddingVertical: 7,
+            borderWidth: 1,
+            borderColor: active ? 'rgba(255, 255, 255, 0.22)' : clay.edge,
+            boxShadow: pressed
+              ? clay.pressed
+              : active
+                ? `0 3px 0 rgba(74, 48, 160, 0.3), ${clay.groove}`
+                : `inset 0 1px 0 rgba(255, 255, 255, 1), 0 3px 0 ${clay.ledge}`,
+            transform: pressed ? [{ translateY: 1 }] : [],
+          }}
+        >
+          <Text style={[font.small, { color: active ? '#fff' : palette.fg, fontWeight: '700', fontSize: 13 }]}>
+            {label}
+          </Text>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -156,8 +194,24 @@ export function Progress({
 }) {
   const pct = Math.max(0, Math.min(100, value));
   return (
-    <View style={{ height, borderRadius: height, backgroundColor: track, overflow: 'hidden' }}>
-      <View style={{ width: `${pct}%`, height: '100%', borderRadius: height, backgroundColor: fill }} />
+    <View
+      style={{
+        height,
+        borderRadius: height,
+        backgroundColor: track,
+        overflow: 'hidden',
+        boxShadow: clay.groove,
+      }}
+    >
+      <View
+        style={{
+          width: `${pct}%`,
+          height: '100%',
+          borderRadius: height,
+          backgroundColor: fill,
+          boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.45)',
+        }}
+      />
     </View>
   );
 }
@@ -224,20 +278,24 @@ export function Header({
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
       {onBack ? (
         <Pressable onPress={onBack} hitSlop={10}>
-          <View
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: radius.md,
-              backgroundColor: colors.surface,
-              borderWidth: 1,
-              borderColor: colors.line,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Ionicons name="chevron-back" size={19} color={colors.inkSoft} />
-          </View>
+          {({ pressed }) => (
+            <View
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: radius.md,
+                backgroundColor: colors.surface,
+                borderWidth: 1,
+                borderColor: clay.edge,
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: pressed ? clay.pressed : clay.raised,
+                transform: pressed ? [{ translateY: 2 }] : [],
+              }}
+            >
+              <Ionicons name="chevron-back" size={19} color={colors.inkSoft} />
+            </View>
+          )}
         </Pressable>
       ) : null}
       <View style={{ flex: 1 }}>
@@ -282,31 +340,53 @@ export function PrimaryButton({
   if (tone === 'ghost') {
     return (
       <Pressable onPress={off ? undefined : onPress} style={{ borderRadius: radius.lg }}>
-        <View
-          style={{
-            height: 50,
-            borderRadius: radius.lg,
-            borderWidth: 1.5,
-            borderColor: colors.violet200,
-            backgroundColor: colors.surface,
-            alignItems: 'center',
-            justifyContent: 'center',
-            opacity: off ? 0.55 : 1,
-          }}
-        >
-          {loading ? <ActivityIndicator color={colors.violet600} /> : <Text style={[font.h3, { color: colors.violet700 }]}>{label}</Text>}
-        </View>
+        {({ pressed }) => (
+          <View
+            style={{
+              height: 50,
+              borderRadius: radius.lg,
+              borderWidth: 1.5,
+              borderColor: colors.violet200,
+              backgroundColor: colors.surface,
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: off ? 0.55 : 1,
+              boxShadow: pressed && !off ? clay.pressed : `inset 0 1px 0 rgba(255,255,255,1), 0 4px 0 ${clay.ledge}`,
+              transform: pressed && !off ? [{ translateY: 2 }] : [],
+            }}
+          >
+            {loading ? (
+              <ActivityIndicator color={colors.violet600} />
+            ) : (
+              <Text style={[font.h3, { color: colors.violet700 }]}>{label}</Text>
+            )}
+          </View>
+        )}
       </Pressable>
     );
   }
   return (
     <Pressable onPress={off ? undefined : onPress} style={{ borderRadius: radius.lg }}>
-      <LinearGradient
-        colors={off ? [colors.violet400, colors.violet400] : (gradient.accent as unknown as [string, string, ...string[]])}
-        style={{ height: 50, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' }}
-      >
-        {loading ? <ActivityIndicator color="#fff" /> : <Text style={[font.h3, { color: '#fff', fontSize: 15.5 }]}>{label}</Text>}
-      </LinearGradient>
+      {({ pressed }) => (
+        <LinearGradient
+          colors={off ? [colors.violet400, colors.violet400] : (gradient.accent as unknown as [string, string, ...string[]])}
+          style={{
+            height: 50,
+            borderRadius: radius.lg,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: 1,
+            borderColor: 'rgba(255, 255, 255, 0.18)',
+            boxShadow:
+              pressed && !off
+                ? `inset 0 2px 6px rgba(44, 24, 96, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.22)`
+                : `inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 4px 0 rgba(74, 48, 160, 0.3), 0 16px 28px -18px rgba(44, 24, 96, 0.5)`,
+            transform: pressed && !off ? [{ translateY: 2 }] : [],
+          }}
+        >
+          {loading ? <ActivityIndicator color="#fff" /> : <Text style={[font.h3, { color: '#fff', fontSize: 15.5 }]}>{label}</Text>}
+        </LinearGradient>
+      )}
     </Pressable>
   );
 }

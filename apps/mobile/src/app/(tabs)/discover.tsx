@@ -7,7 +7,7 @@ import { loadArena, type ArenaRounds } from '~/lib/arena';
 import { fetchHome, type MobileHome } from '~/lib/gamify';
 import { useSession } from '~/lib/session';
 import { Card, GradientCard, Loading, Pill, Progress } from '~/components/ui';
-import { colors, font, radius, shadow, space } from '~/lib/theme';
+import { clayCard, colors, font, radius, space, clay } from '~/lib/theme';
 
 const ICONS = { universities: 'school-outline', careers: 'briefcase-outline', lessons: 'play-circle-outline' } as const;
 
@@ -86,7 +86,7 @@ export default function DiscoverScreen() {
               key={mode.game}
               onPress={() => (locked ? undefined : router.push(`/arena/${mode.game}`))}
             >
-              <View style={[shadow, { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, opacity: locked ? 0.65 : 1, gap: 6 }]}>
+              <View style={[clayCard, { padding: space.lg, opacity: locked ? 0.65 : 1, gap: 6 }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                   <View
                     style={{
@@ -94,6 +94,7 @@ export default function DiscoverScreen() {
                       height: 40,
                       borderRadius: radius.md,
                       backgroundColor: colors.violet50,
+                      boxShadow: clay.chip,
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}

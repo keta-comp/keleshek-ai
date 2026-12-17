@@ -10,7 +10,7 @@ import { useSession } from '~/lib/session';
 import { finishAssessment, syncAttempt } from '~/lib/testSync';
 import { useTestRun } from '~/lib/testRun';
 import { Loading, PrimaryButton, Progress } from '~/components/ui';
-import { colors, font, radius, space } from '~/lib/theme';
+import { colors, font, radius, space, clay } from '~/lib/theme';
 
 function OptionRow({
   label,
@@ -205,6 +205,7 @@ export default function TestScreen() {
           <View
             style={{
               backgroundColor: colors.violet50,
+              boxShadow: clay.chip,
               borderRadius: radius.pill,
               paddingHorizontal: space.md,
               paddingVertical: 5,
@@ -259,6 +260,7 @@ export default function TestScreen() {
           padding: space.xl,
           gap: space.sm,
           backgroundColor: colors.surface,
+          boxShadow: clay.raised,
           borderTopWidth: 1,
           borderTopColor: colors.line,
         }}

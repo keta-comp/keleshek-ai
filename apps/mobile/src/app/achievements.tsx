@@ -5,7 +5,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { formatDate, useT } from '@/i18n';
 import { fetchAchievements, syncAchievements } from '~/lib/api';
 import { Card, Empty, GradientCard, Header, Loading } from '~/components/ui';
-import { colors, font, radius, space } from '~/lib/theme';
+import { colors, font, radius, space, clay, badgeGlyph } from '~/lib/theme';
 
 interface Meta {
   code: string;
@@ -84,7 +84,7 @@ export default function AchievementsScreen() {
                   justifyContent: 'center',
                 }}
               >
-                <Text style={{ fontSize: 21 }}>{m.icon ?? '🏅'}</Text>
+                <Text style={{ fontSize: 21 }}>{badgeGlyph(m.icon)}</Text>
               </View>
               <View style={{ flex: 1, gap: 3 }}>
                 <Text style={font.h3}>{t(m.title)}</Text>
@@ -110,6 +110,7 @@ export default function AchievementsScreen() {
                   borderRadius: radius.lg,
                   borderWidth: 1,
                   borderColor: colors.line,
+                  boxShadow: clay.raised,
                   backgroundColor: colors.surface,
                   padding: space.lg,
                   opacity: 0.75,
@@ -121,6 +122,7 @@ export default function AchievementsScreen() {
                     height: 44,
                     borderRadius: radius.md,
                     backgroundColor: colors.canvasAlt,
+                    boxShadow: clay.groove,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}

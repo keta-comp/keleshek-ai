@@ -18,7 +18,7 @@ import { signInWithGoogle } from '~/lib/oauth';
 import { useSession } from '~/lib/session';
 import { backendConfigured, MIN_PASSWORD_LENGTH, SITE_URL } from '~/lib/env';
 import { Pill, PrimaryButton, Screen } from '~/components/ui';
-import { colors, font, radius, space } from '~/lib/theme';
+import { colors, font, radius, space, clay } from '~/lib/theme';
 import LOGO from '~assets/brand/logo.png';
 
 type Mode = 'login' | 'signup';
@@ -27,6 +27,7 @@ const SUPPORTED_GRADES = [9, 10, 11] as const;
 
 const FIELD = {
   backgroundColor: colors.surface,
+  boxShadow: clay.raised,
   borderWidth: 1,
   borderColor: colors.line,
   borderRadius: radius.md,
@@ -135,6 +136,7 @@ export default function AuthScreen() {
               borderRadius: radius.xl,
               overflow: 'hidden',
               backgroundColor: colors.violet50,
+              boxShadow: clay.chip,
               alignItems: 'center',
               justifyContent: 'center',
             }}
@@ -170,6 +172,7 @@ export default function AuthScreen() {
                   borderRadius: radius.lg,
                   borderWidth: 1,
                   borderColor: colors.line,
+                  boxShadow: clay.raised,
                   backgroundColor: colors.surface,
                   flexDirection: 'row',
                   alignItems: 'center',

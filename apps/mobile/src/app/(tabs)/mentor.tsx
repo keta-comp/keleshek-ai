@@ -26,7 +26,7 @@ import {
 import { requestAi } from '~/lib/ai';
 import { readOnboarded } from '~/lib/onboarding';
 import { useSession } from '~/lib/session';
-import { colors, font, radius, space } from '~/lib/theme';
+import { colors, font, radius, space, clay } from '~/lib/theme';
 import MASCOT from '~assets/brand/mascot-speaking.png';
 
 interface Bubble {
@@ -160,6 +160,7 @@ export default function MentorScreen() {
           paddingTop: space.xl,
           paddingBottom: space.md,
           backgroundColor: colors.surface,
+          boxShadow: clay.raised,
           borderBottomWidth: 1,
           borderBottomColor: colors.line,
         }}
@@ -193,6 +194,7 @@ export default function MentorScreen() {
                 <View
                   style={{
                     backgroundColor: colors.violet50,
+                    boxShadow: clay.chip,
                     borderRadius: radius.lg,
                     paddingHorizontal: space.lg,
                     paddingVertical: 12,
@@ -220,6 +222,7 @@ export default function MentorScreen() {
                   paddingVertical: 11,
                   borderWidth: mine ? 0 : 1,
                   borderColor: colors.line,
+                  boxShadow: clay.raised,
                   gap: 4,
                 }}
               >
@@ -273,6 +276,7 @@ export default function MentorScreen() {
           padding: space.md,
           paddingBottom: Platform.OS === 'android' ? space.lg : space.md,
           backgroundColor: colors.surface,
+          boxShadow: clay.raised,
           borderTopWidth: 1,
           borderTopColor: colors.line,
         }}

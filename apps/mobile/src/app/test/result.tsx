@@ -9,7 +9,7 @@ import { loadStoredScoring } from '~/lib/resultRestore';
 import { useSession } from '~/lib/session';
 import { useTestRun } from '~/lib/testRun';
 import { Card, Empty, GradientCard, Loading, Pill, PrimaryButton, Progress } from '~/components/ui';
-import { colors, font, radius, space } from '~/lib/theme';
+import { colors, font, radius, space, clay } from '~/lib/theme';
 
 const DOMAINS: DomainCode[] = ['R', 'I', 'A', 'S', 'E', 'C'];
 
@@ -107,6 +107,7 @@ export default function TestResultScreen() {
                     height: 30,
                     borderRadius: radius.pill,
                     backgroundColor: colors.violet50,
+                    boxShadow: clay.chip,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}

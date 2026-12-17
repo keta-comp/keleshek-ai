@@ -7,7 +7,7 @@ import { formatDateTime, useT } from '@/i18n';
 import { fetchNotifications, markAllNotificationsRead, markNotificationRead } from '~/lib/api';
 import { SITE_URL } from '~/lib/env';
 import { Card, Empty, Header, Loading } from '~/components/ui';
-import { colors, font, radius, space } from '~/lib/theme';
+import { colors, font, radius, space, clay } from '~/lib/theme';
 
 interface Note {
   id: string;
@@ -119,6 +119,7 @@ export default function NotificationsScreen() {
                     height: 34,
                     borderRadius: radius.sm,
                     backgroundColor: colors.canvasAlt,
+                    boxShadow: clay.groove,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}

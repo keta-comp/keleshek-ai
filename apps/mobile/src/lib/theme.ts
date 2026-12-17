@@ -16,10 +16,10 @@ export const colors = {
   inkSoft: '#2a2340',
   muted: '#524c70',
   faint: '#8b86a8',
-  line: 'rgba(124, 92, 255, 0.14)',
+  line: 'rgba(124, 92, 255, 0.10)',
   surface: '#ffffff',
-  canvas: '#f6f4ff',
-  canvasAlt: '#efe9ff',
+  canvas: '#f2eeff',
+  canvasAlt: '#eae3ff',
   ok: '#12855c',
   okSoft: '#e4f7ee',
   warn: '#b25b00',
@@ -49,25 +49,85 @@ export const font = {
   label: { fontSize: 12, fontWeight: '700', color: colors.muted, letterSpacing: 0.2 },
 } as const;
 
-export const shadow: ViewStyle = Platform.select({
-  ios: {
-    shadowColor: 'rgb(44, 24, 96)',
-    shadowOpacity: 0.1,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
-  },
-  android: { elevation: 3 },
-  default: { boxShadow: '0 6px 14px rgba(44, 24, 96, 0.10)' } as ViewStyle,
-}) as ViewStyle;
+/**
+ * Claymorphism — vebdagi `.clay` retseptining React Native ko'chirmasi
+ * (`src/index.css`). RN 0.79+ `boxShadow`ni iOS va Android'da ham CSS
+ * sintaksisi bilan chizadi, shuning uchun uch platformada bitta qator yoziladi:
+ * tepada ichki yorug'lik, pastda violet soyasi, ostida «clay ledge» va uzun
+ * yumshoq tushish soyasi.
+ */
+const SHADOW_RGB = '44, 24, 96';
+const LEDGE = 'rgba(226, 216, 250, 0.55)';
+
+export const clay = {
+  /** Kartochka yuzasi — clay-on-clay: fon bilan bir xil oila, ochrog'i. */
+  surface: ['#ffffff', '#f8f6ff'] as const,
+  tint: ['#f4f0ff', '#e9e3ff'] as const,
+  inset: ['#e9e3fb', '#f6f3ff'] as const,
+  edge: 'rgba(124, 92, 255, 0.10)',
+  edgeTint: 'rgba(124, 92, 255, 0.16)',
+  ledge: LEDGE,
+  raised:
+    'inset 0 2px 0 rgba(255, 255, 255, 1), ' +
+    'inset 0 -3px 6px rgba(124, 92, 255, 0.07), ' +
+    `0 4px 0 ${LEDGE}, ` +
+    `0 22px 40px -22px rgba(${SHADOW_RGB}, 0.34)`,
+  /** Bosilganda: ko'tarilish yo'qoladi, sirt ichkariga cho'kadi. */
+  pressed:
+    `inset 0 2px 5px rgba(${SHADOW_RGB}, 0.12), inset 0 -1px 0 rgba(255, 255, 255, 0.9)`,
+  /** Botirg'ichdagi chuqurchilik (Progress traegi, chip fonlari). */
+  groove: `inset 0 1px 3px rgba(${SHADOW_RGB}, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.85)`,
+  /** Kichik ko'tarilgan plitka: ikonka kvadratchalari, navbat chip'lari. */
+  chip: 'inset 0 1px 0 rgba(255, 255, 255, 1), 0 3px 0 rgba(214, 201, 255, 0.75)',
+  /** Rangli panellar ichidagi kichik bloklar ( GradientCard ustidagi plitkalar). */
+  onColor: `inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px -10px rgba(${SHADOW_RGB}, 0.45)`,
+} as const;
+
+export const shadow: ViewStyle = { boxShadow: clay.raised };
 
 export const card: ViewStyle = {
   backgroundColor: colors.surface,
   borderRadius: radius.lg,
   padding: space.lg,
   borderWidth: 1,
-  borderColor: colors.line,
-  ...shadow,
+  borderColor: clay.edge,
+  boxShadow: clay.raised,
 };
+
+/** Qo'lda yozilgan plitkalar uchun: xuddi shu sirt, lekin paddingi chaqiruvchida. */
+export const clayCard: ViewStyle = {
+  backgroundColor: colors.surface,
+  borderRadius: radius.lg,
+  borderWidth: 1,
+  borderColor: clay.edge,
+  boxShadow: clay.raised,
+};
+
+/** Bosish effektini berish uchun: `pressed` holatda cho'kadi. */
+export const clayPressed: ViewStyle = {
+  boxShadow: clay.pressed,
+  transform: [{ translateY: 2 }],
+};
+
+/**
+ * `achievements.icon` ustuni veb ikonka nomlarini saqlaydi (`check`, `flame`…),
+ * ular RN'da matn bo'lib chiqib qolmasligi uchun emoji'ga bog'lanadi.
+ */
+const BADGE_GLYPH: Record<string, string> = {
+  check: '✅',
+  flame: '🔥',
+  flag: '🚩',
+  target: '🎯',
+  chart: '📈',
+  trophy: '🏆',
+  sparkles: '✨',
+};
+
+export function badgeGlyph(icon: string | null | undefined): string {
+  if (!icon) return '🏅';
+  if (BADGE_GLYPH[icon]) return BADGE_GLYPH[icon];
+  return /[a-z]/i.test(icon) ? '🏅' : icon;
+}
 
 /** Hafta kunlari — web `format.ts` dagi kabi qo'lda: ICU `uz-UZ` ishonchsiz. */
 export const WEEKDAYS: Record<string, readonly string[]> = {

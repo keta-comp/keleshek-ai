@@ -7,7 +7,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { formatNumber, useT } from '@/i18n';
 import { fetchUniversityById, type UniversityDetail } from '~/lib/api';
 import { Card, Empty, Header, Loading, Pill } from '~/components/ui';
-import { colors, font, radius, space } from '~/lib/theme';
+import { colors, font, radius, space, clay } from '~/lib/theme';
 
 const DEGREE_LABEL: Record<string, string> = {
   bakalavr: "Bakalavr",
@@ -87,6 +87,7 @@ export default function UniversityDetailScreen() {
                 borderRadius: radius.md,
                 overflow: 'hidden',
                 backgroundColor: colors.violet50,
+                boxShadow: clay.chip,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -210,6 +211,7 @@ export default function UniversityDetailScreen() {
                 borderRadius: radius.lg,
                 borderWidth: 1,
                 borderColor: colors.line,
+                boxShadow: clay.raised,
                 backgroundColor: colors.surface,
               },
             ]}

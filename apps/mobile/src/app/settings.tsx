@@ -6,7 +6,7 @@ import { LOCALES, LOCALE_META, useLocale, useSetLocale, useT } from '@/i18n';
 import { formatGrade, normalizeGrade } from '@/config/locality';
 import { supabase } from '~/lib/supabase';
 import { useSession } from '~/lib/session';
-import { colors, font, radius, space } from '~/lib/theme';
+import { colors, font, radius, space, clay } from '~/lib/theme';
 import { Card, Header, Loading, Pill } from '~/components/ui';
 
 const GRADES = ['5', '6', '7', '8', '9', '10', '11'] as const;
@@ -38,6 +38,7 @@ const PREF_LABELS: Array<{ key: keyof NotifPrefs; label: string }> = [
 
 const FIELD = {
   backgroundColor: colors.surface,
+  boxShadow: clay.raised,
   borderWidth: 1,
   borderColor: colors.line,
   borderRadius: radius.md,

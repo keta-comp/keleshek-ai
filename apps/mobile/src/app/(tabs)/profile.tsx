@@ -10,7 +10,7 @@ import { fetchHome, type MobileHome } from '~/lib/gamify';
 import { APP_VERSION } from '~/lib/env';
 import { useSession } from '~/lib/session';
 import { Card, GradientCard, Loading, Pill, Progress } from '~/components/ui';
-import { colors, font, radius, shadow, space } from '~/lib/theme';
+import { clayCard, colors, font, radius, space, clay, badgeGlyph } from '~/lib/theme';
 import MASCOT from '~assets/brand/mascot-greeting.png';
 
 interface Row {
@@ -39,6 +39,7 @@ function InfoRow({ icon, label, value, onPress }: Row) {
             height: 32,
             borderRadius: radius.sm,
             backgroundColor: colors.violet50,
+            boxShadow: clay.chip,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -126,6 +127,7 @@ export default function ProfileScreen() {
             borderRadius: radius.lg,
             overflow: 'hidden',
             backgroundColor: colors.violet50,
+            boxShadow: clay.chip,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -195,11 +197,12 @@ export default function ProfileScreen() {
                   flexShrink: 0,
                   borderRadius: radius.md,
                   backgroundColor: colors.violet50,
+                  boxShadow: clay.chip,
                   padding: space.md,
                   gap: 4,
                 }}
               >
-                <Text style={{ fontSize: 22 }}>{b.icon ?? '🏅'}</Text>
+                <Text style={{ fontSize: 22 }}>{badgeGlyph(b.icon)}</Text>
                 <Text style={[font.tiny, { color: colors.violet900, fontWeight: '800' }]} numberOfLines={2}>
                   {t(b.title)}
                 </Text>
@@ -209,7 +212,7 @@ export default function ProfileScreen() {
         </Card>
       ) : null}
 
-      <View style={[shadow, { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: space.lg }]}>
+      <View style={[clayCard, { paddingHorizontal: space.lg }]}>
         {rows.map(r => (
           <InfoRow key={r.label} {...r} />
         ))}

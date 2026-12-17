@@ -7,7 +7,7 @@ import { formatNumber } from '@/i18n';
 import { fetchCareers, type CareerRow } from '~/lib/api';
 import { useTestRun } from '~/lib/testRun';
 import { Card, Empty, Loading, Pill, PrimaryButton, Progress } from '~/components/ui';
-import { colors, font, radius, space } from '~/lib/theme';
+import { colors, font, radius, space, clay } from '~/lib/theme';
 
 function money(value: number) {
   return `${formatNumber(value)} so'm`;
@@ -74,6 +74,7 @@ export default function CareerDetailScreen() {
               height: 46,
               borderRadius: radius.md,
               backgroundColor: colors.violet50,
+              boxShadow: clay.chip,
               alignItems: 'center',
               justifyContent: 'center',
             }}

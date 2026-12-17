@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 
 import { useT } from '@/i18n';
 import { fetchSavedUniversities, fetchUniversities, toggleSavedUniversity, type UniversityRow } from '~/lib/api';
 import { Card, Empty, Header, Pill } from '~/components/ui';
-import { colors, font, radius, shadow, space } from '~/lib/theme';
+import { clayCard, colors, font, radius, space, clay } from '~/lib/theme';
 
 type Filter = 'all' | 'davlat' | 'xususiy';
 
@@ -29,7 +29,7 @@ function UniversityCard({
   const programs = uni.university_programs?.length ?? 0;
   const city = (uni.city ?? '').trim();
   return (
-    <View style={[shadow, { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, gap: space.sm }]}>
+    <View style={[clayCard, { padding: space.lg, gap: space.sm }]}>
       <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start' }}>
         <View
           style={{
@@ -38,6 +38,7 @@ function UniversityCard({
             borderRadius: radius.md,
             overflow: 'hidden',
             backgroundColor: colors.violet50,
+            boxShadow: clay.chip,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -140,6 +141,7 @@ export default function UniversitiesScreen() {
             alignItems: 'center',
             gap: space.sm,
             backgroundColor: colors.surface,
+            boxShadow: clay.raised,
             borderRadius: radius.md,
             borderWidth: 1,
             borderColor: colors.line,

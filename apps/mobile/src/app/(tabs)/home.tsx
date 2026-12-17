@@ -8,7 +8,7 @@ import { fetchHome, type MobileHome } from '~/lib/gamify';
 import { useSession } from '~/lib/session';
 import { readOnboarded } from '~/lib/onboarding';
 import { Card, GradientCard, Progress } from '~/components/ui';
-import { WEEKDAYS, colors, font, radius, shadow, space } from '~/lib/theme';
+import { WEEKDAYS, clayCard, colors, font, radius, space, clay } from '~/lib/theme';
 import LOGO from '~assets/brand/logo.png';
 
 function initials(name: string | null | undefined, email: string | null | undefined) {
@@ -31,13 +31,14 @@ function Tile({
 }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [{ opacity: pressed ? 0.93 : 1 }]}>
-      <View style={[shadow, { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md, gap: 6, flex: 1 }]}>
+      <View style={[clayCard, { padding: space.md, gap: 6, flex: 1 }]}>
         <View
           style={{
             width: 34,
             height: 34,
             borderRadius: radius.md,
             backgroundColor: colors.violet50,
+            boxShadow: clay.chip,
             alignItems: 'center',
             justifyContent: 'center',
           }}

@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
-const OUT = join(root, 'supabase', 'migrations', '20261213233000_assessment_bank_sync.sql');
+const OUT = join(root, 'supabase', 'migrations', '20261217210000_assessment_bank_sync_v4.sql');
 
 const { assessmentQuestions, orderedQuestions, ENGINE_VERSION } = await import(
   pathToFileURL(join(root, 'src/data/assessmentBank.ts')).href
@@ -32,9 +32,9 @@ line(`-- =======================================================================
 -- Generator: node scripts/generate-bank-sync.mjs
 --
 -- Nima uchun: seed ON CONFLICT DO NOTHING qiladi, shuning uchun oldin tushgan
--- savollar yangilanib qolmaydi (PROD'da 48 savol engine 2026.1 edi, yangi 27
--- shox esa 2026.2). Bu fayl ${assessmentQuestions.length} savol va ularning
--- variantlarini DO UPDATE bilan qayta yozadi — bank endi bitta versiyada.
+-- savollar yangilanib qolmaydi (shu sabab PROD'da aralash engine versiyali
+-- bank qolib ketgan edi). Bu fayl koddagi bankni — ${assessmentQuestions.length}
+-- savol, engine ${ENGINE_VERSION} — variantlari bilan DO UPDATE qayta yozadi.
 --
 -- Xavfsizlik: javoblar (assessment_answers) o'chirilmaydi. Bankda qolmagan
 -- variantlar faolsizlantiriladi (mapper is_active=false ni olmaysiz qilmaydi).

@@ -5,7 +5,14 @@
  * tekshiradi va natijalarni chop etadi: deterministiklik, farqlash qobiliyati
  * (har xil profil har xil top-kasb berishi), chegaraviy holatlar.
  */
-import { CORE_QUESTIONS, orderedQuestions, RIASEC_DOMAINS, CAREER_NAMES } from '../src/data/assessmentBank';
+import {
+  assessmentQuestions,
+  CAREER_DOMAIN_AFFINITY,
+  CAREER_NAMES,
+  CORE_QUESTIONS,
+  orderedQuestions,
+  RIASEC_DOMAINS,
+} from '../src/data/assessmentBank';
 import type { DomainCode } from '../src/data/assessmentBank';
 import { scoreAssessment, toResultPayload } from '../src/lib/assessmentScoring';
 import type { AnswerMap } from '../src/lib/assessmentScoring';
@@ -365,6 +372,101 @@ if (hiddenOne) {
 } else {
   check('Ko‘rsatilmagan shox topildi (simulyatsiya qamrovi)', false, 'barcha shoxlar ochilib ketgan');
 }
+
+console.log('\n=== 11. Kasb aniqligi (qamrov, shakllar, tartib) ===');
+type Slug = keyof typeof CAREER_NAMES;
+const careerSlugs = Object.keys(CAREER_NAMES) as Slug[];
+const shapes = careerSlugs.map(slug =>
+  [slug, domains.map(code => CAREER_DOMAIN_AFFINITY[slug]?.[code] ?? 0).join(':')] as const,
+);
+const shapeSeen = new Map<string, string>();
+const dupShapes: string[] = [];
+for (const [slug, key] of shapes) {
+  if (shapeSeen.has(key)) dupShapes.push(`${shapeSeen.get(key)} = ${slug}`);
+  else shapeSeen.set(key, slug);
+}
+check(
+  'Har bir kasbning RIASEC vektori noyob (tenglik alphabetic nomga tushmaydi)',
+  dupShapes.length === 0,
+  dupShapes.join('; '),
+);
+const baseQuestions = assessmentQuestions.filter(q => !q.followUp?.length);
+const coreCareerMax = (slug: Slug): number =>
+  baseQuestions.reduce((sum, q) => {
+    if (q.type === 'slider') return sum + Math.max(0, q.scale?.effect?.careers?.[slug] ?? 0);
+    const limit = q.type === 'multi_select' ? (q.maxSelect ?? q.options.length) : 1;
+    return (
+      sum +
+      q.options
+        .map(o => o.careers?.[slug] ?? 0)
+        .sort((a, b) => b - a)
+        .slice(0, limit)
+        .reduce((a, b) => a + Math.max(0, b), 0)
+    );
+  }, 0);
+const blind = careerSlugs.filter(slug => coreCareerMax(slug) === 0);
+check(
+  'Har bir kasb shoxlanmagan asosiy savollarda ham bevosita dalil yig‘a oladi',
+  blind.length === 0,
+  blind.join(', '),
+);
+for (const { code, result } of profiles) {
+  const bestMeasured = result.careers
+    .filter(c => c.directScore !== null)
+    .reduce((m, c) => Math.max(m, c.score), 0);
+  const speculative = result.careers.filter(c => c.directScore === null);
+  check(
+    `${code}: dalilsiz kasb o‘lchangan yetakchini ortda qoldirmaydi`,
+    bestMeasured < 40 || speculative.every(c => c.score <= bestMeasured),
+    `o‘lchangan=${bestMeasured}, dalilsiz=${speculative.reduce((m, c) => Math.max(m, c.score), 0)}`,
+  );
+}
+const leadSpec = profiles.filter(p => p.result.careers[0]?.directScore === null);
+check(
+  'Namunaviy profillarning yetakchi kasbi bevosita dalilga tayanadi',
+  leadSpec.length === 0,
+  leadSpec.map(p => p.code).join(', '),
+);
+/** Kasbga yo'naltirilgan «eng ixlosli» javoblar: har bir savolda shu kasbga
+ *  eng katta og'irlik beradigan variant tanlanadi. Real o'quvchi bundan
+ *  kuchliroq signal bera olmaydi — demak #1 shu kasb bo'lishi shart. */
+function devotedAnswers(target: Slug): AnswerMap {
+  const answers: AnswerMap = {};
+  for (let pass = 0; pass < 2; pass++) {
+    for (const q of visibleQuestions(QUESTIONS, answers)) {
+      if (q.type === 'slider') {
+        const eff = q.scale?.effect;
+        const range = q.scale!;
+        answers[q.code] =
+          eff && (eff.careers?.[target] ?? 0) > 0 ? range.max : Math.round((range.min + range.max) / 2);
+        continue;
+      }
+      const limit = q.type === 'multi_select' ? (q.maxSelect ?? q.options.length) : 1;
+      const picked = [...q.options]
+        .map(o => ({ key: o.key, w: o.careers?.[target] ?? 0 }))
+        .sort((a, b) => b.w - a.w)
+        .slice(0, limit)
+        .filter(o => o.w > 0);
+      if (picked.length) answers[q.code] = picked.map(o => o.key);
+    }
+  }
+  return answers;
+}
+const misranked = careerSlugs.filter(slug => {
+  const answers = devotedAnswers(slug);
+  const ranked = scoreAssessment(answers, visibleQuestions(QUESTIONS, answers)).careers;
+  return ranked[0]?.slug !== slug;
+});
+check(
+  'Kasbga qaratilgan javobda o‘sha kasb birinchi chiqadi (birodar kasblar bilan almashtirmaydi)',
+  misranked.length === 0,
+  misranked.length ? `chala: ${misranked.join(', ')}` : `${careerSlugs.length}/${careerSlugs.length} kasb`,
+);
+const payloadWide = toResultPayload(sci.result);check(
+  'Saqlangan izohlar soni ko‘rsatiladigan ro‘yxatni qamrab oladi',
+  payloadWide.match_explanations.length >= 10,
+  `${payloadWide.match_explanations.length} yozuv`,
+);
 
 console.log(failures === 0 ? '\nBarcha tekshiruvlar o\'tdi.' : `\n${failures} ta tekshiruv muvaffaqiyatsiz.`);
 process.exit(failures === 0 ? 0 : 1);

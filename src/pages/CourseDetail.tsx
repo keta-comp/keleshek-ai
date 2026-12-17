@@ -8,7 +8,7 @@
  * saqlangan foizga ishonilmaydi.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   BookOpen,
@@ -38,6 +38,7 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { allLessons, courseAuthor, courseStats, loadCourseById, type CatalogCourse } from '../lib/courseCatalog';
 import { breadcrumbNode, brandTitle, NO_INDEX, SITE_NAME, SITE_ORIGIN, useSeo } from '../lib/seo';
 import type { DraftLesson } from '../stores/teacherCourseStore';
+import { useMentorStore } from '../stores/mentorStore';
 import { progressPercent, useLearningStore } from '../stores/learningStore';
 import { useAuthStore } from '../stores/authStore';
 import SecureVideoPlayer from '../components/SecureVideoPlayer';
@@ -418,6 +419,14 @@ export default function CourseDetail() {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(true);
   const [activeLesson, setActiveLesson] = useState<DraftLesson | null>(null);
+  // Dars ochiq bo'lganda pufakcha shu darsning matniga bog'lanadi: o'quvchi
+  // tushunmagan joyini ochiq sahifani tark etmasdan so'raydi.
+  const setLessonContext = useMentorStore(s => s.setLesson);
+  useEffect(() => {
+    if (!activeLesson) return;
+    setLessonContext({ id: activeLesson.id, title: activeLesson.title });
+    return () => setLessonContext(null);
+  }, [activeLesson, setLessonContext]);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -543,6 +552,21 @@ export default function CourseDetail() {
   // `lessons_select` siyosati yozilmagan o'quvchiga faqat `is_preview` darslarni
   // qaytaradi (`can_view_module`), shuning uchun bepul kurs ham yozilishni kutadi.
   const canView = (lesson: DraftLesson) => lesson.isPreview || hasAccess;
+
+  /**
+   * Yo'l xaritasidan «keyingi dars» havolasi: `?lesson=<id>` ochiq bo'lsa
+   * shu dars darhol ochiladi. Dars ko'rinmaydigan yoki oldingi dars bilan
+   * qulflangan bo'lsa jim o'tamiz — o'quvchini aldamaydigan xabar chizmaymiz.
+   */
+  const lessonParam = useSearchParams()[0].get('lesson');
+  useEffect(() => {
+    if (!course || !lessonParam || activeLesson) return;
+    const target = orderedLessons.find(l => l.id === lessonParam);
+    if (!target || !canView(target) || locks.has(target.id)) return;
+    setActiveLesson(target);
+    window.setTimeout(() => playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [course, lessonParam, orderedLessons, hasAccess, locks]);
   // Ro'yxat bo'sh bo'lsa bu «darslar yo'q» degani emas: bizga ko'rinmayotgan
   // bo'lishi ham mumkin. Faqat to'liq ko'rish huquqi bo'lganda shunday deyiladi.
   const seesAllLessons = hasAccess;

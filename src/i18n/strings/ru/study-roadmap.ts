@@ -111,4 +111,24 @@ export const studyRoadmap: Record<string, string> = {
   '3 oy': '3 месяца',
   '12 oy': '12 месяцев',
   'O\'zim muddat belgilayman': 'Срок укажу сам',
+  'Darsni ochish: «{title}»': 'Открыть урок: «{title}»',
+  'Oylik hisobot': 'Месячный отчёт',
+  "O'qish vaqti": 'Время учёбы',
+  'Belgilangan darslar': 'Отмеченные уроки',
+  'Faol kunlar': 'Активные дни',
+  'Oldingi oy': 'Предыдущий месяц',
+  'Keyingi oy': 'Следующий месяц',
+  "Hisobni yuklab bo'lmadi: {detail}": 'Не удалось загрузить отчёт: {detail}',
+  "Bu oyda hali yozuv yo'q — birinchi vazifani belgilang, hisob shundan boshlanadi.":
+    'В этом месяце записей пока нет — отметьте первую задачу, и отчёт начнётся с неё.',
+  "Bu oyda o'qish yozuvi qolmagan.": 'В этом месяце учебных записей не осталось.',
+  'Eng faol kun: {day} · {minutes} daqiqa': 'Самый активный день: {day} · {minutes} мин',
+  "O'tgan oy: {tasks} vazifa · {minutes} daqiqa":
+    'Прошлый месяц: {tasks} задача · {minutes} мин|Прошлый месяц: {tasks} задачи · {minutes} мин|Прошлый месяц: {tasks} задач · {minutes} мин',
+  'Bu oydagi yutuqlar': 'Достижения этого месяца',
+  "Har oy o'sgan yozuv — keyingi oyga kirish uchun asos.": 'Растущая каждый месяц статистика — основа для следующего месяца.',
+  'Rejamni davom ettirish': 'Продолжить мой план',
+  "Ma'lumot bazasi ulanmagan.": 'База данных не подключена.',
+  "Har bir ustun — o'sha kundagi daqiqa: {count} faol kun":
+    'Каждый столбик — это минуты за день: {count} активный день|Каждый столбик — это минуты за день: {count} активных дня|Каждый столбик — это минуты за день: {count} активных дней',
 };

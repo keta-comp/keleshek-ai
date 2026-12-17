@@ -111,4 +111,23 @@ export const studyRoadmap: Record<string, string> = {
   '3 oy': '3 ay',
   '12 oy': '12 ay',
   'O\'zim muddat belgilayman': 'Ózim múddet belgileymen',
+  'Darsni ochish: «{title}»': 'Dástirdi ashıw: «{title}»',
+  'Oylik hisobot': 'Aylıq esabat',
+  "O'qish vaqti": 'Oqıw waqıtı',
+  'Belgilangan darslar': 'Belgilengen dástirler',
+  'Faol kunlar': 'Oqıw kúnleri',
+  'Oldingi oy': 'Alınǵı ay',
+  'Keyingi oy': 'Keyingi ay',
+  "Hisobni yuklab bo'lmadi: {detail}": 'Esabatı júklew múmkin bolmadı: {detail}',
+  "Bu oyda hali yozuv yo'q — birinchi vazifani belgilang, hisob shundan boshlanadi.":
+    'Bul ayda háli jazba joq — birinshi tapsırmanı belgileń, esabat sonan baslanadı.',
+  "Bu oyda o'qish yozuvi qolmagan.": 'Bul ayda oqıw jazbası qalmadı.',
+  'Eng faol kun: {day} · {minutes} daqiqa': 'Eń faal kún: {day} · {minutes} minut',
+  "O'tgan oy: {tasks} vazifa · {minutes} daqiqa": 'Ótken ay: {tasks} tapsırma · {minutes} minut',
+  'Bu oydagi yutuqlar': 'Bul aydaǵı jetiskenlikler',
+  "Har oy o'sgan yozuv — keyingi oyga kirish uchun asos.": 'Hár ayda ósgen jazba — keyingi ayǵa tiykar.',
+  'Rejamni davom ettirish': 'Rejemdi dawam ettiriw',
+  "Ma'lumot bazasi ulanmagan.": 'Maǵlıwmat bazası ulanbaǵan.',
+  "Har bir ustun — o'sha kundagi daqiqa: {count} faol kun":
+    'Hár bir ustun — sol kúndegi minut: {count} faal kún',
 };

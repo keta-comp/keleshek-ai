@@ -77,9 +77,14 @@ export interface AiRoadmapInput {
 }
 
 export interface AiRequest {
-  action: 'career_advice' | 'mentor_chat' | 'generate_report' | 'plan_roadmap';
+  action: 'career_advice' | 'mentor_chat' | 'lesson_help' | 'generate_report' | 'plan_roadmap';
   /** Interfeys tili — server tomonidan qurilgan halol izohlar shu tilda chiqadi. */
   lang?: string;
+  /**
+   * `lesson_help`: faqat ID yuboriladi — dars matnini server bazadan o'zi
+   * o'qiydi, shuning uchun «kontekst» brauzerden soxtalanishi mumkin emas.
+   */
+  lessonId?: string;
   topCareers?: AiCareerInput[];
   answers?: AiAnswerInput[];
   report?: AiReportInput;

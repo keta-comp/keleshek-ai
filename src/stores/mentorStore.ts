@@ -139,8 +139,14 @@ export interface MentorState {
   status: MentorStatus;
   notice: string | null;
   remaining: number | null;
+  /**
+   * O'quvchi hozir ochiq turgan dars. Bo'lsa har bir xabar `lesson_help`
+   * bo'ladi va javob shu darsning bazadagi matniga taylanadi.
+   */
+  lesson: { id: string; title: string } | null;
   hydrate: (force?: boolean) => Promise<void>;
   send: (text: string) => Promise<void>;
+  setLesson: (lesson: { id: string; title: string } | null) => void;
   startNew: () => Promise<void>;
   openConversation: (id: string) => Promise<void>;
   dismissNotice: () => void;
@@ -161,6 +167,13 @@ export const useMentorStore = create<MentorState>((set, get) => ({
   status: 'idle',
   notice: null,
   remaining: null,
+  lesson: null,
+
+  setLesson: lesson => {
+    const current = get().lesson;
+    if (current?.id === lesson?.id) return;
+    set({ lesson });
+  },
 
   hydrate: async force => {
     if (get().hydrated && !force) return;
@@ -213,6 +226,7 @@ export const useMentorStore = create<MentorState>((set, get) => ({
     const ctx = await refreshAiContext(useAuthStore.getState().user?.id);
     const { roadmap, stats: roadmapStats } = useRoadmapStore.getState();
     const history = get().messages.filter(m => !m.error).map(m => ({ role: m.role, content: m.content }));
+    const lesson = get().lesson;
 
     const userMessage: MentorMessage = {
       id: uid(), role: 'user', content, createdAt: new Date().toISOString(), localOnly: true,
@@ -226,7 +240,10 @@ export const useMentorStore = create<MentorState>((set, get) => ({
     writeLocal(get());
 
     const result = await requestAi({
-      action: 'mentor_chat',
+      // Dars ochiq bo'lsa javob shu darsning matniga bog'lanadi — aks holda
+      // umumiy mentor suhbati.
+      action: lesson ? 'lesson_help' : 'mentor_chat',
+      lessonId: lesson?.id,
       // Test komil bo'lmasa store baribir ballar chiqaradi — ularni yuborish
       // modelni "test natijangiz" deb da'vo qilishga majbur qiladi.
       topCareers: ctx.hasResult ? ctx.topCareers : [],
@@ -351,6 +368,7 @@ bindUserStorage(() => {
     hydrated: false,
     status: 'idle',
     notice: null,
+    lesson: null,
   });
 });
 

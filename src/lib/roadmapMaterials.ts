@@ -6,7 +6,7 @@
  * qoladi — interfeys «kurs yo'q» deb o'zini ko'rsatmaydi, faqat tugma
  * chizilmaydi. Ixtiro qilingan resurs havolasi mumkin emas.
  */
-import type { CatalogCourse } from './courseCatalog';
+import { type CatalogCourse } from './courseCatalog';
 
 const APOS = /[ʻʼ’‘´`']/g;
 
@@ -46,3 +46,34 @@ export function courseForSubject(
   });
   return byCategory ?? null;
 }
+
+export interface LessonTarget {
+  lessonId: string;
+  title: string;
+  /** Kursdagi ko'rinadigan darslar bo'ylab tartib raqami (1-den boshlanadi). */
+  position: number;
+  total: number;
+}
+
+/**
+ * Reja vazifasidagi «keyingi dars» — ko'rinadigan darslar ichida
+ * bajarılmagan birinchisi. Ro'yxat allaqachon RLS'dan o'tgan: yozilmagan
+ * o'quvchiga faqat `is_preview` darslar keladi, shuning uchun bu yerda
+ * qo'shimcha qulf tekshirilmaydi. Darslar bo'lmasa `null` — interfeys
+ * «Materialni ochish» deb kurs sahifasiga qoladi, soxta «1-dars» yozilmaydi.
+ */
+export function nextLessonTarget(course: CatalogCourse, completed: Set<string>): LessonTarget | null {
+  const ordered = [...course.modules]
+    .sort((a, b) => a.orderIndex - b.orderIndex)
+    .flatMap(m => [...m.lessons].sort((a, b) => a.orderIndex - b.orderIndex));
+  if (ordered.length === 0) return null;
+
+  const pick = ordered.find(l => !completed.has(l.id)) ?? ordered[ordered.length - 1];
+  return {
+    lessonId: pick.id,
+    title: pick.title,
+    position: ordered.indexOf(pick) + 1,
+    total: ordered.length,
+  };
+}
+

@@ -111,4 +111,24 @@ export const studyRoadmap: Record<string, string> = {
   '3 oy': '3 months',
   '12 oy': '12 months',
   'O\'zim muddat belgilayman': 'I will set the deadline',
+  'Darsni ochish: «{title}»': 'Open the lesson: “{title}”',
+  'Oylik hisobot': 'Monthly report',
+  "O'qish vaqti": 'Study time',
+  'Belgilangan darslar': 'Lessons marked',
+  'Faol kunlar': 'Active days',
+  'Oldingi oy': 'Previous month',
+  'Keyingi oy': 'Next month',
+  "Hisobni yuklab bo'lmadi: {detail}": 'Could not load the report: {detail}',
+  "Bu oyda hali yozuv yo'q — birinchi vazifani belgilang, hisob shundan boshlanadi.":
+    'No records yet this month — mark your first task and the report starts from there.',
+  "Bu oyda o'qish yozuvi qolmagan.": 'No study records were kept this month.',
+  'Eng faol kun: {day} · {minutes} daqiqa': 'Most active day: {day} · {minutes} min',
+  "O'tgan oy: {tasks} vazifa · {minutes} daqiqa":
+    'Last month: {tasks} task · {minutes} min|Last month: {tasks} tasks · {minutes} min',
+  'Bu oydagi yutuqlar': 'Achievements this month',
+  "Har oy o'sgan yozuv — keyingi oyga kirish uchun asos.": 'Every month of records is what carries you into the next one.',
+  'Rejamni davom ettirish': 'Continue my plan',
+  "Ma'lumot bazasi ulanmagan.": 'Database not connected.',
+  "Har bir ustun — o'sha kundagi daqiqa: {count} faol kun":
+    'Each bar is the minutes studied that day: {count} active day|Each bar is the minutes studied that day: {count} active days',
 };

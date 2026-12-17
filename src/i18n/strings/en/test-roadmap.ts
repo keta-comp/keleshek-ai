@@ -51,6 +51,10 @@ export const testRoadmap: Record<string, string> = {
     'Scores are calculated from the weights in your answers.',
   'Sizga mos kasblar (Top {count})': 'Careers that fit you (Top {count})',
   'Barcha kasblar': 'All careers',
+  'Yana o‘lchangan kasblar': 'Other careers measured from your answers',
+  'Umumiy profilingizga yaqin': 'Close to your overall profile',
+  'Bu kasblar bo‘yicha sizga alohida savol berilmagan — ular faqat umumiy profilingizdan hisoblandi.':
+    'You were not asked specific questions about these careers — they come only from your overall profile.',
   'Kuchli tomonlaringiz': 'Your strengths',
   "Foizlar kasb kartasidagi ko'nikmalar ahamiyati — sizning javoblaringiz emas.":
     'Percentages show how important each skill is in the career profile — not your own answers.',
@@ -253,4 +257,9 @@ export const testRoadmap: Record<string, string> = {
     'This is the short selection shown on the free plan. Premium extends the list of matching institutions.',
   "Premiumda bu ro'yxat kengayadi — katalogning o'zi barcha tariflarga ochiq.":
     'Premium extends this list — the catalog itself is open to every plan.',
+  // Yutuq nomlari `achievements` jadvalidagi o'zbekcha yozuvlar bilan bir xil kalit.
+  'Uch kunlik ritm': 'Three-day rhythm',
+  'Bosqich yakuni': 'Stage completed',
+  'Yarmi ortda': 'Halfway there',
+  "To'rt haftalik iz": 'Four-week trail',
 };

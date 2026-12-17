@@ -6,7 +6,7 @@
  * o'qish kunisi» degan holat ham ochiq ko'rsatiladi. Kechikkan vazifalar
  * `roadmap_rebalance()` orqali keyingi o'qish kunlariga tarqaladi.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -22,10 +22,13 @@ import {
 import { useT } from '../../i18n/hooks';
 import { formatDate, formatDayMonth } from '../../i18n';
 import { ROUTES } from '../../config/routes';
+import { loadCourseById, type CatalogCourse } from '../../lib/courseCatalog';
+import { nextLessonTarget, type LessonTarget } from '../../lib/roadmapMaterials';
 import { dayPhase } from '../../lib/roadmapView';
 import { isStudyDay, studyWeekdays, tasksOnDay, weekdayOf } from '../../lib/studySchedule';
 import { minutesLeftToday } from '../../lib/studyStats';
 import { EMPTY_PREFERENCES, todayIso, useRoadmapStore, type RoadmapTask } from '../../stores/roadmapStore';
+import { completedLessonIds, useLearningStore } from '../../stores/learningStore';
 
 interface Props {
   tasks: RoadmapTask[];
@@ -34,6 +37,71 @@ interface Props {
   overallProgress: number;
   doneCount: number;
 }
+
+/** Vazifa kursga ulangan bo'lsa — shu kursdagi keyingi dars. */
+export type MaterialMap = Record<
+  string,
+  | {
+      target: LessonTarget | null;
+      done: number;
+      total: number;
+      /** Yozilgan o'quvchi butun ro'yxatni ko'radi — san belgisi shundagina halol. */
+      countable: boolean;
+    }
+  | undefined
+>;
+
+function useMaterials(tasks: RoadmapTask[]): MaterialMap {
+  const lessons = useLearningStore(s => s.lessons);
+  const enrollments = useLearningStore(s => s.enrollments);
+  const hydrate = useLearningStore(s => s.hydrate);
+  const [courses, setCourses] = useState<Record<string, CatalogCourse>>({});
+  const ids = useMemo(
+    () => [...new Set(tasks.filter(x => x.refTable === 'courses' && x.refId).map(x => x.refId!))],
+    [tasks],
+  );
+
+  useEffect(() => {
+    void hydrate();
+  }, [hydrate]);
+
+  useEffect(() => {
+    const missing = ids.filter(id => !courses[id]);
+    if (missing.length === 0) return;
+    let alive = true;
+    void Promise.all(missing.map(async id => ({ id, course: (await loadCourseById(id)).course }))).then(rows => {
+      if (!alive) return;
+      setCourses(prev => {
+        const next = { ...prev };
+        rows.forEach(r => {
+          if (r.course) next[r.id] = r.course;
+        });
+        return next;
+      });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [ids, courses]);
+
+  return useMemo(() => {
+    const out: MaterialMap = {};
+    ids.forEach(id => {
+      const course = courses[id];
+      if (!course) return;
+      const enrolled = enrollments.some(e => e.courseId === id);
+      const doneIds = new Set(completedLessonIds(lessons, id));
+      const total = course.modules.reduce((n, m) => n + m.lessons.length, 0);
+      const done = course.modules.reduce(
+        (n, m) => n + m.lessons.filter(l => doneIds.has(l.id)).length,
+        0,
+      );
+      out[id] = { target: nextLessonTarget(course, doneIds), done, total, countable: enrolled && total > 0 };
+    });
+    return out;
+  }, [ids, courses, lessons, enrollments]);
+}
+
 
 function DayHead({ iso }: { iso: string }) {
   const t = useT();
@@ -63,6 +131,8 @@ export default function TodayPanel({ tasks, startsOn, overallProgress, doneCount
   const lastRebalance = useRoadmapStore(s => s.lastRebalance);
   const setRestDay = useRoadmapStore(s => s.setRestDay);
   const dismissNotice = useRoadmapStore(s => s.dismissNotice);
+  const logMaterialOpen = useRoadmapStore(s => s.logMaterialOpen);
+  const materials = useMaterials(tasks);
   const [showAll, setShowAll] = useState(false);
 
   const day = todayIso(stats);
@@ -191,8 +261,10 @@ export default function TodayPanel({ tasks, startsOn, overallProgress, doneCount
           <TaskRow
             key={task.id}
             task={task}
+            material={task.refTable === 'courses' && task.refId ? materials[task.refId] : undefined}
             onStart={() => startTask(task.id)}
             onToggle={() => toggleTask(task.id)}
+            onOpenMaterial={() => logMaterialOpen(task)}
           />
         ))}
         {plan.list.length === 0 && (
@@ -238,8 +310,27 @@ export default function TodayPanel({ tasks, startsOn, overallProgress, doneCount
   );
 }
 
-function TaskRow({ task, onStart, onToggle }: { task: RoadmapTask; onStart: () => void; onToggle: () => void }) {
+function TaskRow({
+  task,
+  material,
+  onStart,
+  onToggle,
+  onOpenMaterial,
+}: {
+  task: RoadmapTask;
+  material: MaterialMap[string];
+  onStart: () => void;
+  onToggle: () => void;
+  onOpenMaterial: () => void;
+}) {
   const t = useT();
+  const target = material?.target ?? null;
+  const total = material?.total ?? 0;
+  const done = material?.done ?? 0;
+  const countable = material?.countable ?? false;
+  /** «Tugagan» — yozilgan o'quvchi `lesson_progress`da barcha darsni belgilagan. */
+  const finished = countable && done >= total;
+  const linkTo = `${ROUTES.courses}/${task.refId}${target ? `?lesson=${target.lessonId}` : ''}`;
   return (
     <li
       className={`flex flex-wrap items-start gap-3 rounded-2xl border px-4 py-3.5 transition-colors ${
@@ -277,10 +368,21 @@ function TaskRow({ task, onStart, onToggle }: { task: RoadmapTask; onStart: () =
           )}
           {task.refTable === 'courses' && task.refId && (
             <Link
-              to={`${ROUTES.courses}/${task.refId}`}
+              to={linkTo}
+              onClick={onOpenMaterial}
               className="inline-flex items-center gap-1 text-keleshek-purple-dark hover:underline"
             >
-              <BookOpen size={12} /> {t('Materialni ochish')}
+              <BookOpen size={12} />
+              {finished
+                ? t('Kursni qayta ko‘rish')
+                : target
+                  ? t('Darsni ochish: «{title}»', { title: target.title })
+                  : t('Materialni ochish')}
+              {countable && (
+                <span className="font-bold text-keleshek-muted">
+                  {done}/{total}
+                </span>
+              )}
             </Link>
           )}
           {task.week != null && (

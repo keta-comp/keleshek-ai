@@ -51,6 +51,10 @@ export const testRoadmap: Record<string, string> = {
     'Kórsetkishler juwaplarıńızdaǵı awırlıqlardan esaplangan.',
   'Sizga mos kasblar (Top {count})': 'Sizge mas kásipler (Top {count})',
   'Barcha kasblar': 'Barlıq kásipler',
+  'Yana o‘lchangan kasblar': 'Juwaplarıńız boyınsha bahalangan basqa kásipler',
+  'Umumiy profilingizga yaqin': 'Ulıwma profilińizge jaqın',
+  'Bu kasblar bo‘yicha sizga alohida savol berilmagan — ular faqat umumiy profilingizdan hisoblandi.':
+    'Bul kásipler boyınsha sizge ayırım soraw berilmegen — olar tek ǵana ulıwma profilińizden esaplandı.',
   'Kuchli tomonlaringiz': 'Kúshli táreplerińiz',
   "Foizlar kasb kartasidagi ko'nikmalar ahamiyati — sizning javoblaringiz emas.":
     'Payızlar kásip kartasındagı kónlikmeler áhmiyeti — sizdiń juwaplarıńız emes.',
@@ -267,4 +271,9 @@ export const testRoadmap: Record<string, string> = {
     'Bul — tegin tarifdegı qısqasha tańlaw. Premiumda sáykes joqarı oqıw orınlarınıń dizimi kengeyedi.',
   "Premiumda bu ro'yxat kengayadi — katalogning o'zi barcha tariflarga ochiq.":
     'Premiumda bul dizim kengeyedi — katalogdıń ózi barlıq tariflerge ashıq.',
+  // Yutuq nomlari `achievements` jadvalidagi o'zbekcha yozuvlar bilan bir xil kalit.
+  'Uch kunlik ritm': 'Úsh kúnlik ritm',
+  'Bosqich yakuni': 'Basqısh juwmaǵı',
+  'Yarmi ortda': 'Jartısı artta qaldı',
+  "To'rt haftalik iz": 'Tórt aptalıq iz',
 };

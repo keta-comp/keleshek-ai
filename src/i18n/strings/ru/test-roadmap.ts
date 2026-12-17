@@ -48,6 +48,10 @@ export const testRoadmap: Record<string, string> = {
     'Показатели рассчитаны из весов ваших ответов.',
   'Sizga mos kasblar (Top {count})': 'Подходящие вам профессии (Top {count})',
   'Barcha kasblar': 'Все профессии',
+  'Yana o‘lchangan kasblar': 'Ещё профессии, оценённые по вашим ответам',
+  'Umumiy profilingizga yaqin': 'Близкие к общему профилю',
+  'Bu kasblar bo‘yicha sizga alohida savol berilmagan — ular faqat umumiy profilingizdan hisoblandi.':
+    'По этим профессиям вам не задавали отдельных вопросов — они рассчитаны только по общему профилю.',
   'Kuchli tomonlaringiz': 'Ваши сильные стороны',
   "Foizlar kasb kartasidagi ko'nikmalar ahamiyati — sizning javoblaringiz emas.":
     'Проценты показывают важность навыков в карточке профессии, а не ваши ответы.',
@@ -269,4 +273,9 @@ export const testRoadmap: Record<string, string> = {
     'Это краткий подбор бесплатного тарифа. В Premium список подходящих вузов расширяется.',
   "Premiumda bu ro'yxat kengayadi — katalogning o'zi barcha tariflarga ochiq.":
     'В Premium этот список расширяется — сам каталог доступен всем тарифам.',
+  // Yutuq nomlari `achievements` jadvalidagi o'zbekcha yozuvlar bilan bir xil kalit.
+  'Uch kunlik ritm': 'Ритм трёх дней',
+  'Bosqich yakuni': 'Этап завершён',
+  'Yarmi ortda': 'Половина пройдена',
+  "To'rt haftalik iz": 'След четырёх недель',
 };

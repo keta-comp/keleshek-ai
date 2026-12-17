@@ -13,13 +13,18 @@
  * bo'lsa panel buni yashirmaydi; «Yozmoqda» indikatori faqat so'rov amalda
  * bo'lganda yonadi.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, Bot, Send, Sparkles, X } from 'lucide-react';
+import { AlertTriangle, Bot, CalendarCheck, FileText, Send, Sparkles, X } from 'lucide-react';
 import { useT } from '../../i18n/hooks';
 import { useEntitlement } from '../../lib/entitlement';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { mentorGreeting, useMentorStore } from '../../stores/mentorStore';
+import { useAuthStore } from '../../stores/authStore';
+import { isPlannedStudyDay, todayIso, useRoadmapStore } from '../../stores/roadmapStore';
+import { dailyCheckIn, questionAboutTask } from '../../lib/dailyCheckIn';
+import { ROUTES } from '../../config/routes';
 
 const TEASER_KEY = 'keleshek:ai-assistant-bubble:v1';
 const POS_KEY = 'keleshek:ai-assistant-pos:v2';
@@ -30,6 +35,9 @@ const CHIPS = [
   "Testga tayyorgarlik ko'rish uchun nima qilay?",
   "Qaysi fanlar mening kelajagimga ko'proq kerak bo'ladi?",
 ];
+
+/** Dars ochiq bo'lganda birinchi bo'lib shu so'rovdan boshlanadi. */
+const LESSON_CHIP = 'Bu darsni oddiy tilda, qadamma-qadam tushuntiring.';
 
 /**
  * Robotning «o'rgatilgan» xabarlari — faqat matn, AI so'rovi emas.
@@ -83,11 +91,50 @@ function loadPos(size: number) {
 export default function AiAssistantWidget() {
   const t = useT();
   const entitlement = useEntitlement();
-  const { messages, sending, status, notice, remaining, hydrated, hydrate, send, dismissNotice } =
+  const { messages, sending, status, notice, remaining, hydrated, hydrate, send, dismissNotice, lesson, setLesson } =
     useMentorStore();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  // Kundalik tekshiruv — pufakcha savoli emas, foydalanuvchining o'z
+  // rejasi-qatorlariga bog'liq (yo'q bo'lsa statik savollar qoladi).
+  const { user } = useAuthStore();
+  const roadmap = useRoadmapStore(s => s.roadmap);
+  const preferences = useRoadmapStore(s => s.preferences);
+  const stats = useRoadmapStore(s => s.stats);
+  const toggleTask = useRoadmapStore(s => s.toggleTask);
+  const startTask = useRoadmapStore(s => s.startTask);
+  const today = todayIso(stats);
+  const checkIn = useMemo(
+    () => dailyCheckIn({ model: roadmap, today, plannedDay: isPlannedStudyDay(roadmap, preferences, today) }),
+    [roadmap, preferences, today],
+  );
+
+  // Reja sahifasiga kirmagan o'quvchi uchun ham bugungi qadam ko'rinsin:
+  // bir marta, sahifa yuklanishi tugagach o'qiladi (LCP'ga tegmaydi).
+  const planRequested = useRef(false);
+  useEffect(() => {
+    if (!user || planRequested.current) return;
+    const id = window.setTimeout(() => {
+      planRequested.current = true;
+      void useRoadmapStore.getState().load();
+    }, 2500);
+    return () => window.clearTimeout(id);
+  }, [user]);
+
+  const dueTask = checkIn.kind === 'open' || checkIn.kind === 'behind' ? checkIn.next : null;
+
+  async function markDone() {
+    if (!dueTask) return;
+    if (!dueTask.startedAt) await startTask(dueTask.id);
+    await toggleTask(dueTask.id);
+  }
+
+  function askAboutTask() {
+    if (!dueTask) return;
+    submit(questionAboutTask(dueTask));
+  }
 
   const [size, setSize] = useState(petSize);
   const [pos, setPos] = useState(() => loadPos(petSize()));
@@ -110,6 +157,25 @@ export default function AiAssistantWidget() {
     }
   });
   const [scriptIdx, setScriptIdx] = useState(0);
+
+  /** Pufakcha matni: haqiqiy reja bo'lsa — bugungi qadam, bo'lmasa statik savol. */
+  const bubbleLine = useMemo(() => {
+    if (checkIn.kind === 'open') {
+      return t('Bugungi darsni qildingizmi? {left} ta vazifa qoldi — keling, birga qilamiz.', {
+        left: checkIn.left,
+      });
+    }
+    if (checkIn.kind === 'behind') {
+      return t('Rejada {n} ta vazifa qolib ketgan — birinchoridan boshlaymizmi?', { n: checkIn.overdue });
+    }
+    if (checkIn.kind === 'finished') {
+      return t('Bugungi {n} vazifani bajardingiz. Yana bir narsa kerak bo‘lsa yozing.', { n: checkIn.total });
+    }
+    if (checkIn.kind === 'rest') {
+      return t('Bugun rejadagi dam olish kuni. Savolingiz bo‘lsa, menga bosing.');
+    }
+    return t(SCRIPTED[scriptIdx]);
+  }, [checkIn, scriptIdx, t]);
 
   const blocked = !isSupabaseConfigured;
 
@@ -323,7 +389,7 @@ export default function AiAssistantWidget() {
             style={bubbleStyle}
             className="absolute flex max-w-[min(300px,calc(100vw-2.5rem))] items-start gap-1.5 rounded-[20px] border border-keleshek-border bg-white px-3.5 py-2.5 text-[12.5px] leading-snug text-keleshek-ink shadow-depth sm:text-[13.5px]"
           >
-            <p className="flex-1">{t(SCRIPTED[scriptIdx])}</p>
+            <p className="flex-1">{bubbleLine}</p>
             <button
               type="button"
               onClick={dismissBubble}
@@ -394,6 +460,74 @@ export default function AiAssistantWidget() {
                     {t('AI javobi hozircha mavjud emas.')}
                   </p>
                 </div>
+              )}
+
+              {checkIn.kind === 'open' && (
+                <div className="rounded-2xl border border-keleshek-purple/25 bg-keleshek-purple-glow/60 px-3.5 py-3">
+                  <p className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wide text-keleshek-purple-dark">
+                    <CalendarCheck size={12} /> {t('Bugungi qadam')}
+                  </p>
+                  <p className="mt-1 text-xs font-semibold leading-snug text-keleshek-ink">{checkIn.next.title}</p>
+                  <p className="mt-0.5 text-[11px] text-keleshek-muted">
+                    {t('{n} daqiqa', { n: checkIn.minutesLeft })} · {t('{done}/{total} bajarildi', { done: checkIn.done, total: checkIn.total })}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={askAboutTask}
+                      disabled={sending || blocked}
+                      className="btn-primary rounded-xl px-3 py-1.5 text-[11px] text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {t('Birga qilamiz')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void markDone()}
+                      className="rounded-xl border border-keleshek-border bg-white px-3 py-1.5 text-[11px] font-semibold text-keleshek-ink transition hover:bg-keleshek-surface"
+                    >
+                      {t('Bajarildi')}
+                    </button>
+                    <Link
+                      to={ROUTES.roadmap}
+                      className="rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-keleshek-purple-dark transition hover:bg-white"
+                    >
+                      {t('Rejani ochish')}
+                    </Link>
+                  </div>
+                </div>
+              )}
+
+              {checkIn.kind === 'behind' && (
+                <div className="rounded-2xl border border-amber-200 bg-amber-50/80 px-3.5 py-3">
+                  <p className="text-[10.5px] font-bold uppercase tracking-wide text-amber-800">{t('Qolib ketgan')}</p>
+                  <p className="mt-1 text-xs font-semibold leading-snug text-keleshek-ink">{checkIn.next.title}</p>
+                  <p className="mt-0.5 text-[11px] text-amber-900">
+                    {t('{n} ta vazifa muddati o‘tgan', { n: checkIn.overdue })}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={askAboutTask}
+                      disabled={sending || blocked}
+                      className="btn-primary rounded-xl px-3 py-1.5 text-[11px] text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {t('Birga qilamiz')}
+                    </button>
+                    <Link
+                      to={ROUTES.roadmap}
+                      className="rounded-xl border border-amber-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-amber-900 transition hover:bg-amber-50"
+                    >
+                      {t('Rejani ochish')}
+                    </Link>
+                  </div>
+                </div>
+              )}
+
+              {checkIn.kind === 'finished' && (
+                <p className="flex items-center gap-1.5 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-[11.5px] text-emerald-900">
+                  <CalendarCheck size={13} className="shrink-0" />
+                  {t('Bugungi {n} vazifa bajarildi — keyingi qadam rejalashtirilgan kunida.', { n: checkIn.total })}
+                </p>
               )}
 
               <AnimatePresence initial={false}>
@@ -484,7 +618,7 @@ export default function AiAssistantWidget() {
 
             {messages.length === 0 && !blocked && (
               <div className="flex flex-wrap gap-1.5 border-t border-keleshek-border px-4 py-2.5">
-                {CHIPS.map(chip => (
+                {(lesson ? [LESSON_CHIP, ...CHIPS] : CHIPS).map(chip => (
                   <button
                     key={chip}
                     type="button"
@@ -494,6 +628,23 @@ export default function AiAssistantWidget() {
                     {t(chip)}
                   </button>
                 ))}
+              </div>
+            )}
+
+            {lesson && (
+              <div className="flex items-center gap-2 border-t border-keleshek-border bg-keleshek-purple-glow/45 px-3.5 py-2">
+                <FileText size={12} className="shrink-0 text-keleshek-purple-dark" />
+                <p className="min-w-0 flex-1 truncate text-[11px] font-semibold text-keleshek-ink">
+                  {t('Savol shu darsga ulangan: «{title}»', { title: lesson.title })}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setLesson(null)}
+                  aria-label={t('Darsni ayirish')}
+                  className="shrink-0 rounded-lg p-1 text-keleshek-muted transition hover:bg-white hover:text-keleshek-ink"
+                >
+                  <X size={12} />
+                </button>
               </div>
             )}
 
@@ -516,7 +667,7 @@ export default function AiAssistantWidget() {
                   }}
                   rows={2}
                   maxLength={1200}
-                  placeholder={t('Savolingizni yozing…')}
+                  placeholder={lesson ? t('Dars bo‘yicha savolingizni yozing…') : t('Savolingizni yozing…')}
                   className="min-h-[44px] flex-1 resize-none rounded-2xl border border-keleshek-border bg-keleshek-surface px-3 py-2.5 text-xs text-keleshek-ink outline-none placeholder:text-keleshek-muted/70 focus:border-keleshek-purple"
                 />
                 <button

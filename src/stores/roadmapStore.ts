@@ -584,6 +584,7 @@ export interface RoadmapState {
   generate: (career?: Career) => Promise<void>;
   toggleTask: (taskId: string) => Promise<void>;
   startTask: (taskId: string) => Promise<void>;
+  logMaterialOpen: (task: RoadmapTask) => void;
   savePreferences: (prefs: StudyPreferences) => Promise<boolean>;
   refreshStats: () => Promise<void>;
   rebalance: () => Promise<RebalanceResult | null>;
@@ -761,6 +762,22 @@ export const useRoadmapStore = create<RoadmapState>((set, get) => ({
     if (get().storage !== 'server' || !isSupabaseConfigured) return;
     const { error } = await supabase.from('roadmap_tasks').update({ started_at: stamp }).eq('id', taskId).is('started_at', null);
     if (error) set({ notice: tr('Vazifa serverda boshlanmadi — sana faqat shu brauzerda qoldi.') });
+  },
+
+  /**
+   * «Materialni ochish» bosilganda jurnalga `material_opened` yoziladi —
+   * shunda qaysi vazifa haqiqatan kursga olib kirgani ko'rinadi. Yozuv
+   * muvaffaqiyatsiz bo'lsa interfeys baribir o'tadi (jurnal — yordamchi).
+   */
+  logMaterialOpen: task => {
+    const current = get().roadmap;
+    if (!current || !task.refId) return;
+    void logTaskEvent({
+      roadmap_id: current.id,
+      task_id: task.id,
+      action: 'material_opened',
+      minutes: task.minutes || null,
+    });
   },
 
   savePreferences: async prefs => {

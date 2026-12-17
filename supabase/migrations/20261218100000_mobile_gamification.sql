@@ -80,6 +80,14 @@ BEGIN
     RAISE EXCEPTION 'Bu bo‘lim uchun tizimga kirish kerak' USING ERRCODE = '42501';
   END IF;
 
+  -- `p_user` parametrik qoldirilgan (admin/ims chaqiruvi uchun), lekin funksiya
+  -- SECURITY DEFINER — RLS uni to'xtatmaydi. Shu sabab oddiy foydalanuvchi
+  -- begona UUID berib boshqa o'quvchining XP/vazifasini o'qiy olmasin:
+  -- `service_role`dan tashqari hamma holatda p_user o'z subjektiga teng bo'lishi shart.
+  IF v_role <> 'service_role' AND p_user IS DISTINCT FROM auth.uid() THEN
+    RAISE EXCEPTION 'Bu bo‘lim uchun tizimga kirish kerak' USING ERRCODE = '42501';
+  END IF;
+
   v_tz := public.study_timezone(p_user);
   v_today := public.study_day_of(now(), p_user);
   v_week_start := v_today - (extract(isodow from v_today)::int - 1);
@@ -225,7 +233,10 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.mobile_home(uuid) FROM PUBLIC;
+-- `FROM PUBLIC` yetarli EMAS: Supabase default privileges `anon`ga EXECUTE
+-- beradi, `p_user` parametrini istalgan kishi bera oladimi deganidir. Shu sabab
+-- `anon` alohida yopiladi (PROD'da 2026-12-17 shu teshik bilan tekshirildi).
+REVOKE ALL ON FUNCTION public.mobile_home(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.mobile_home(uuid) TO authenticated, service_role;
 
 -- ------------------------------------------------------- arena natijasi (yozish)
@@ -281,5 +292,5 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.arena_record(text, smallint, smallint) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.arena_record(text, smallint, smallint) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.arena_record(text, smallint, smallint) TO authenticated, service_role;

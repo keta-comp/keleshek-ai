@@ -18,6 +18,7 @@ export {
   formatDayMonth,
   formatDate,
   formatMoney,
+  formatMonth,
   formatNumber,
 } from './format';
 

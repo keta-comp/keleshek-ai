@@ -116,7 +116,10 @@ const unwrapped = new Map();
 const catalogs = Object.fromEntries(LOCALES.map(l => [l, parseCatalog(l)]));
 const knownKeys = new Set(LOCALES.flatMap(l => [...catalogs[l].keys.keys()]));
 
-for (const file of walk(SRC)) {
+/** Mobil ilova ham shu katalogdan foydalanadi — qamrovga u ham kiradi. */
+const SCAN_ROOTS = [SRC, path.join(ROOT, 'apps', 'mobile', 'src')].filter(d => fs.existsSync(d));
+
+for (const file of SCAN_ROOTS.map(d => walk(d)).flat()) {
   const raw = fs.readFileSync(file, 'utf8');
   const rel = path.relative(ROOT, file).replace(/\\/g, '/');
   const withoutCalls = raw.replace(CALL_RE, (whole, first) => {

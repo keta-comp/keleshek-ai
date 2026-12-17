@@ -278,4 +278,10 @@ export const testRoadmap: Record<string, string> = {
   'Bosqich yakuni': 'Этап завершён',
   'Yarmi ortda': 'Половина пройдена',
   "To'rt haftalik iz": 'След четырёх недель',
+  // Описания достижений приходят из серверной колонки `achievements.note`.
+  'Birinchi vazifani bajardingiz.': 'Вы выполнили первую задачу.',
+  "So'nggi 7 kunda uch turli kunda vazifa bajardingiz.": 'За последние 7 дней вы выполняли задачи в три разных дня.',
+  'Butun bir bosqichni yakunladingiz.': 'Вы завершили целый этап.',
+  "Reja vazifalarining yarmidan ko'pini bajardingiz.": 'Вы выполнили больше половины задач плана.',
+  "To'rt turli haftada kamida bittadan vazifa bajardingiz.": 'В четырёх разных неделях вы выполнили хотя бы по одной задаче.',
 };

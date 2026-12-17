@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "Keleshek AI",
+    "slug": "keleshek-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/brand/app-icon.png",
+    "scheme": "keleshek",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f6f4ff",
+    "primaryColor": "#5b3df5",
+    "ios": {
+      "bundleIdentifier": "uz.keleshek.mobile",
+      "supportsTablet": false,
+      "infoPlist": {
+        "CFBundleURLTypes": [
+          {
+            "CFBundleURLSchemes": ["keleshek"]
+          }
+        ]
+      }
+    },
+    "android": {
+      "package": "uz.keleshek.mobile",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#2c1a6b",
+        "foregroundImage": "./assets/brand/icon-foreground.png",
+        "backgroundImage": "./assets/brand/icon-background.png",
+        "monochromeImage": "./assets/brand/icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": false,
+          "data": [{ "scheme": "keleshek" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/brand/logo.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#2c1a6b",
+          "image": "./assets/brand/splash-mark.png",
+          "imageWidth": 168,
+          "dark": {
+            "backgroundColor": "#2c1a6b"
+          }
+        }
+      ],
+      "expo-sqlite",
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

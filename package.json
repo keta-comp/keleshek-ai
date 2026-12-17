@@ -55,6 +55,7 @@
     "db:reminders:test": "node local-stack/telegram-reminders-test.mjs",
     "db:activation:test": "node local-stack/activation-test.mjs",
     "db:video:test": "node local-stack/video-integrity-test.mjs",
+    "db:mobile:test": "node local-stack/mobile-test.mjs",
     "reminders:run": "node scripts/telegram-digest.mjs",
     "reminders:webhook": "node scripts/telegram-webhook.mjs",
     "db:feedback:test": "node local-stack/feedback-test.mjs",

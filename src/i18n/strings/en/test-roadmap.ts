@@ -262,4 +262,10 @@ export const testRoadmap: Record<string, string> = {
   'Bosqich yakuni': 'Stage completed',
   'Yarmi ortda': 'Halfway there',
   "To'rt haftalik iz": 'Four-week trail',
+  // Achievement blurbs arrive from the server column `achievements.note`.
+  'Birinchi vazifani bajardingiz.': 'You completed your first task.',
+  "So'nggi 7 kunda uch turli kunda vazifa bajardingiz.": 'You completed tasks on three different days in the last 7 days.',
+  'Butun bir bosqichni yakunladingiz.': 'You finished a whole stage.',
+  "Reja vazifalarining yarmidan ko'pini bajardingiz.": 'You completed more than half of the tasks in your plan.',
+  "To'rt turli haftada kamida bittadan vazifa bajardingiz.": 'You completed at least one task in four different weeks.',
 };

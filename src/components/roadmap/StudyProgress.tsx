@@ -190,11 +190,11 @@ export function StudyProgress({ tasks }: { tasks: RoadmapTask[] }) {
             {badges.map(b => (
               <li
                 key={b.code}
-                title={b.note ?? undefined}
+                title={b.note ? t(b.note) : undefined}
                 className="rounded-2xl border border-keleshek-purple/25 bg-keleshek-purple-glow px-3.5 py-2"
               >
-                <p className="text-xs font-bold text-keleshek-purple-dark">{b.title}</p>
-                {b.note && <p className="mt-0.5 max-w-[220px] text-[11px] leading-snug text-keleshek-muted">{b.note}</p>}
+                <p className="text-xs font-bold text-keleshek-purple-dark">{t(b.title)}</p>
+                {b.note && <p className="mt-0.5 max-w-[220px] text-[11px] leading-snug text-keleshek-muted">{t(b.note)}</p>}
               </li>
             ))}
           </ul>

@@ -41,6 +41,7 @@ import { lessonHelp as part_lesson_help } from './lesson-help';
 import { marketText as part_market_text } from './market-text';
 import { market as part_market } from './market';
 import { marketplace as part_marketplace } from './marketplace';
+import { mobile as part_mobile } from './mobile';
 import { publicPages as part_public_pages } from './public-pages';
 import { publicText as part_public_text } from './public-text';
 import { roleDash as part_role_dash } from './role-dash';
@@ -93,6 +94,7 @@ export const catalog: Record<string, string> = {
   ...part_market_text,
   ...part_market,
   ...part_marketplace,
+  ...part_mobile,
   ...part_public_pages,
   ...part_public_text,
   ...part_role_dash,

@@ -276,4 +276,10 @@ export const testRoadmap: Record<string, string> = {
   'Bosqich yakuni': 'Basqısh juwmaǵı',
   'Yarmi ortda': 'Jartısı artta qaldı',
   "To'rt haftalik iz": 'Tórt aptalıq iz',
+  // Yutuq qısqasha túsinikleri `achievements.note` ustuninen kelgen server matnları.
+  'Birinchi vazifani bajardingiz.': 'Birinshi tapsırmanı orınladıń.',
+  "So'nggi 7 kunda uch turli kunda vazifa bajardingiz.": 'Sońǵı 7 kúnde úsh túrli kúnde tapsırma orınladıń.',
+  'Butun bir bosqichni yakunladingiz.': 'Pútil bir basqıshtı aqırına jetkizdiń.',
+  "Reja vazifalarining yarmidan ko'pini bajardingiz.": 'Reje tapsırmalarınıń jartınan kóbisin orınladıń.',
+  "To'rt turli haftada kamida bittadan vazifa bajardingiz.": 'Tórt túrli aptada kemine birer tapsırma orınladıń.',
 };

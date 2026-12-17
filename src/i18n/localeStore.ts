@@ -14,17 +14,21 @@ function readStored(): string | null {
 }
 
 function readQuery(): string | null {
-  if (typeof window === 'undefined') return null;
+  // React Native'da `window` bor, lekin `window.location` yo'q.
+  if (typeof window === 'undefined' || !window.location) return null;
   return new URLSearchParams(window.location.search).get('lang');
 }
 
 function initialLocale(): Locale {
   const query = readQuery();
   if (isLocale(query)) return query;
+  // RN'da `navigator.languages` bo'lmasligi mumkin — ro'yxatsiz ham ishlaydi.
+  const languages =
+    typeof navigator === 'undefined' ? [] : Array.from(navigator.languages ?? []);
   return detectLocale({
     stored: readStored(),
     query,
-    navigatorLanguages: typeof navigator === 'undefined' ? [] : [...navigator.languages],
+    navigatorLanguages: languages,
   });
 }
 

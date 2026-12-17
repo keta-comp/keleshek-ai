@@ -42,6 +42,7 @@ import {
   X,
 } from 'lucide-react';
 import { ROUTES } from '../config/routes';
+import { userKey } from '../lib/userStorage';
 import { formatDate, formatMoney, formatNumber } from '../i18n/format';
 import { useT } from '../i18n/hooks';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
@@ -52,12 +53,14 @@ import { EmptyState, LoadingState } from '../components/shared/StateViews';
 import FeedbackPanel from '../components/FeedbackPanel';
 import TeacherProfilePanel from '../components/TeacherProfilePanel';
 import LessonCheckpoints from '../components/teacher/LessonCheckpoints';
+import TeacherGuidePanel from '../components/teacher/TeacherGuidePanel';
 import { cn } from '../lib/utils';
 
-type Tab = 'dashboard' | 'courses' | 'students' | 'earnings' | 'profil' | 'fikr';
+type Tab = 'dashboard' | 'yoriqnoma' | 'courses' | 'students' | 'earnings' | 'profil' | 'fikr';
 
 const TABS: { key: Tab; label: string; icon: typeof LayoutGrid }[] = [
   { key: 'dashboard', label: 'Umumiy', icon: LayoutGrid },
+  { key: 'yoriqnoma', label: 'Yo‘riqnoma', icon: GraduationCap },
   { key: 'courses', label: 'Kurslar', icon: BookOpen },
   { key: 'students', label: "O'quvchilar", icon: Users },
   { key: 'earnings', label: 'Daromad', icon: Wallet },
@@ -120,8 +123,19 @@ const PAYOUT_LABEL: Record<string, string> = {
   failed: 'xato',
 };
 
-const CONTENT_TYPES: { value: LessonContentType; label: string }[] = [
-  { value: 'video', label: 'Video dars' },
+/** Yangi ustozga yo'riqnomani bir marta eslatib turadi — yashirilsa qaytmaydi. */
+const GUIDE_SEEN_KEY = 'keleshek:teacher-guide-seen:v1';
+
+function guideAlreadySeen(): boolean {
+  try {
+    return localStorage.getItem(userKey(GUIDE_SEEN_KEY)) === '1';
+  } catch {
+    /* localStorage o'chirib qo'yilgan brauzerda eslatmani umuman ko'rsatmaymiz. */
+    return true;
+  }
+}
+
+const CONTENT_TYPES: { value: LessonContentType; label: string }[] = [  { value: 'video', label: 'Video dars' },
   { value: 'text', label: 'Matn dars' },
   { value: 'quiz', label: 'Test' },
   { value: 'assignment', label: 'Topshiriq' },
@@ -215,6 +229,22 @@ export default function TeacherDashboard() {
   }, [copiedId]);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [sort, setSort] = useState<CourseFilters['sort']>('newest');
+  const [guideIntro, setGuideIntro] = useState(false);
+
+  /* Eslatma bir marta ko'rsatiladi: hisob almashganda qayta ochiladi,
+     yashirilganda esa shu hisob uchun o'chib qoladi. */
+  useEffect(() => {
+    if (hydrated) setGuideIntro(!guideAlreadySeen());
+  }, [hydrated]);
+
+  const dismissGuideIntro = () => {
+    setGuideIntro(false);
+    try {
+      localStorage.setItem(userKey(GUIDE_SEEN_KEY), '1');
+    } catch {
+      /* saqlab bo'lmasa — keyingi kirishda eslatma yana chiqadi */
+    }
+  };
 
   useEffect(() => setActiveTab(tabFromUrl), [tabFromUrl]);
 
@@ -516,6 +546,43 @@ export default function TeacherDashboard() {
 
       {activeTab === 'dashboard' && (
         <div className="space-y-5">
+          {guideIntro && (
+            <div className="clay clay-flat rounded-4xl bg-white p-5 sm:p-6">
+              <div className="flex items-start gap-3">
+                <span className="clay-icon mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl">
+                  <GraduationCap size={17} className="text-keleshek-purple-dark" />
+                </span>
+                <div className="flex-1">
+                  <h3 className="font-display text-base font-bold tracking-tight text-keleshek-ink">
+                    {t('Kurs yozishni neredan boshlashni bilib oling')}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-keleshek-muted">
+                    {t('Yo‘riqnoma uch narsani ko‘rsatadi: kompyuter yoki telefon uchun bepul dasturlar, yozish qoidalari va kursni bosqichma-bosqich ochish tartibi.')}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        dismissGuideIntro();
+                        goTab('yoriqnoma');
+                      }}
+                      className="btn-k btn-primary inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[13.5px] font-bold"
+                    >
+                      <BookOpen size={14} />
+                      {t('Yo‘riqnomani ochish')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={dismissGuideIntro}
+                      className="btn-k btn-ghost rounded-full px-4 py-2.5 text-[13.5px] font-bold"
+                    >
+                      {t('Keyinroq')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
               {
@@ -659,6 +726,8 @@ export default function TeacherDashboard() {
           </div>
         </div>
       )}
+
+      {activeTab === 'yoriqnoma' && <TeacherGuidePanel onCreateCourse={goNewCourse} />}
 
       {activeTab === 'courses' && !managing && (
         <CoursesTab

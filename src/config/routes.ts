@@ -82,6 +82,7 @@ export const STUDENT_NAV_MORE: NavLink[] = [
 
 export const TEACHER_NAV_LINKS: NavLink[] = [
   { href: `${ROUTES.teacherDashboard}?tab=dashboard`, label: 'Umumiy' },
+  { href: `${ROUTES.teacherDashboard}?tab=yoriqnoma`, label: 'Yo‘riqnoma' },
   { href: `${ROUTES.teacherDashboard}?tab=courses`, label: 'Kurslar' },
   { href: `${ROUTES.teacherDashboard}?tab=students`, label: "O'quvchilar" },
   { href: `${ROUTES.teacherDashboard}?tab=earnings`, label: 'Daromad' },

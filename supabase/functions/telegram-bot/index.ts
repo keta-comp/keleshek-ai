@@ -297,36 +297,47 @@ async function handleUpdate(update: TgUpdate): Promise<void> {
     ? ((message?.from?.language_code ?? 'uz').toLowerCase() as Locale)
     : 'uz';
 
-  // Kod 10 belgili qator — `/start KELESHEKCODE` ko'rinishida keladi.
-  if (command === '/start' && /^[A-Za-z0-9]{6,16}$/.test(arg)) {
-    const result = await rpc<{ ok?: boolean; reason?: string; locale?: Locale }>(
+  // Bog'lash kodi: 10 belgili qator. Ikki yo'l bilan keladi — saytdagi havola
+  // `/start KOD` yuboradi, foydalanuvchi kodni nusxa olib O'ZI ham yuboradi.
+  const CODE_RE = /^[A-Za-z0-9]{6,16}$/;
+  const code = raw.startsWith('/') ? (command === '/start' ? arg : '') : (parts.length === 1 ? raw : '');
+
+  // Bog'langan foydalanuvchi — tilni uning sozlamasidan olamiz.
+  const prefs = await rpc<{ locale?: Locale; digest_hour?: number; linked?: boolean; user_id?: string }>(
+    'telegram_prefs_by_id', { p_telegram_id: telegramId },
+  ).catch(() => null);
+  const l: Locale = prefs?.locale && LOCALES.includes(prefs.locale) ? prefs.locale : lang;
+
+  if (CODE_RE.test(code)) {
+    // Bog'lash har doim serverda (`telegram_complete_link`): u bitta Telegram
+    // hisobini bitta akkauntga ushlaydi va kerak bo'lsa eski egasini uzadi.
+    const result = await rpc<{ ok?: boolean; reason?: string; locale?: Locale; user_id?: string }>(
       'telegram_complete_link',
-      { p_code: arg.toUpperCase(), p_telegram_id: telegramId, p_username: message?.from?.username ?? null, p_language: lang },
+      { p_code: code.toUpperCase(), p_telegram_id: telegramId, p_username: message?.from?.username ?? null, p_language: lang },
     );
     if (result?.ok) {
+      const wl: Locale = LOCALES.includes(result.locale) ? (result.locale as Locale) : l;
+      // O'sha hisobga qayta yuborilgan kod — bog'lanish o'zgarmadi.
+      if (prefs?.linked && prefs.user_id && prefs.user_id === result.user_id) {
+        await reply(telegramId, msg(wl, 'already', { h: String(prefs.digest_hour ?? 20).padStart(2, '0') }));
+        return;
+      }
       const state = await rpc<{ digest_hour?: number }>('telegram_prefs_by_id', {
         p_telegram_id: telegramId,
       }).catch(() => ({ digest_hour: 20 }));
-      const l = LOCALES.includes(result.locale) ? result.locale : lang;
       await reply(telegramId, [
-        msg(l, 'linked'),
-        msg(l, 'scheduled', { h: String(state?.digest_hour ?? 20).padStart(2, '0') }),
-        msg(l, 'settings'),
+        msg(wl, 'linked'),
+        msg(wl, 'scheduled', { h: String(state?.digest_hour ?? 20).padStart(2, '0') }),
+        msg(wl, 'settings'),
       ].join('\n'));
       await rpc('telegram_record_send', {
         p_user_id: result.user_id, p_telegram_id: telegramId, p_kind: 'welcome', p_ok: true,
       }).catch(() => undefined);
       return;
     }
-    await reply(telegramId, msg(lang, 'no_code') + ` (${result?.reason ?? 'unknown'})`);
+    await reply(telegramId, msg(l, 'no_code') + ` (${result?.reason ?? 'unknown'})`);
     return;
   }
-
-  // Bog'langan foydalanuvchi — tilni uning sozlamasidan olamiz.
-  const prefs = await rpc<{ locale?: Locale; digest_hour?: number; linked?: boolean }>(
-    'telegram_prefs_by_id', { p_telegram_id: telegramId },
-  ).catch(() => null);
-  const l: Locale = prefs?.locale && LOCALES.includes(prefs.locale) ? prefs.locale : lang;
 
   if (command === '/start') {
     if (prefs?.linked) {
@@ -369,7 +380,7 @@ async function handleUpdate(update: TgUpdate): Promise<void> {
     await reply(telegramId, `${msg(l, 'help')}\n${msg(l, 'settings')}`);
     return;
   }
-  await reply(telegramId, msg(l, 'unknown'));
+  await reply(telegramId, `${msg(l, 'unknown')}\n${msg(l, 'help')}`);
 }
 
 /* -------------------------------------------------------------- digest ish */

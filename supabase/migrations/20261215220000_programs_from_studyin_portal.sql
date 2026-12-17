@@ -982,6 +982,10 @@ SELECT gen_random_uuid(), v.university_id::uuid, v.name::text, v.degree_level::t
   ('4fb8be26-cab9-4f72-92f0-4e90784eb8de', 'Atrof-muhit va barqaror boshqaruv', 'bakalavr', null, 4, 20336000, 20336000, 'ingliz / o''zbek', false, 'https://studyin-uzbekistan.uz/uz/universities/256'),
   ('4fb8be26-cab9-4f72-92f0-4e90784eb8de', 'Ekologiya va davlat boshqaruvi', 'bakalavr', null, 4, 20336000, 20336000, 'ingliz', false, 'https://studyin-uzbekistan.uz/uz/universities/256')
 ) AS v(university_id, name, degree_level, direction_code, duration_years, tuition_min, tuition_max, language, has_grant, source_url)
+-- OTM ro'yxati migratsiya zanjiridan tashqarida yuklanadi (`db:seed:universities`
+-- / local-stack/import-universities.mjs). Shu filtr bo'lmasa toza bazada zanjir
+-- 23503 (tashqi kalit) bilan uziladi — dasturlar faqat mavjud OTMlarga qo'shiladi.
+WHERE EXISTS (SELECT 1 FROM public.universities u WHERE u.id = v.university_id::uuid)
 ON CONFLICT (university_id, name, degree_level) DO UPDATE
    SET direction_code = COALESCE(excluded.direction_code, university_programs.direction_code),
        duration_years = COALESCE(excluded.duration_years, university_programs.duration_years),

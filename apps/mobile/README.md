@@ -56,7 +56,8 @@ bevosita web katalogidan olinadi.
 
 ```bash
 npm run android:prepare   # expo prebuild + imzolashni android/app/build.gradle'ga ulash
-npm run android:aab       # signed AAB → android/app/build/outputs/bundle/release/
+npm run android:aab       # Play Market uchun → android/app/build/outputs/bundle/release/
+npm run android:apk       # telefonga to'g'ridan-to'g'ri o'rnatish uchun → .../outputs/apk/release/
 ```
 
 Imzolash `scripts/prepare-release.mjs` orqali ulanadi: `android/` papkasi

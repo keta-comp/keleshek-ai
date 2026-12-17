@@ -54,6 +54,16 @@ bevosita web katalogidan olinadi.
 
 ## Play Market
 
-`npx expo prebuild` → `android/` → `./gradlew bundleRelease` (AAB).
+```bash
+npm run android:prepare   # expo prebuild + imzolashni android/app/build.gradle'ga ulash
+npm run android:aab       # signed AAB → android/app/build/outputs/bundle/release/
+```
+
+Imzolash `scripts/prepare-release.mjs` orqali ulanadi: `android/` papkasi
+`expo prebuild` har safar qayta yozilgani uchun qo'lda tahrirlash saqlanmaydi.
+Kalit va parollar repo'da YO'Q — ular `~/.keleshek-keystore/` (keystore) va
+gitignore'dagi `android/keystore.properties` (parollar) da turadi;
+`build.gradle` faqat faylni o'qiydigan blok ko'rinishida yoziladi.
+
 Maxfiylik siyosati: `https://keleshek-ai.uz/maxfiylik`.
 To'lov tizimi hozircha ishga tushirilmagan — ilova hech qanday pul olmaydi.

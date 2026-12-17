@@ -41,8 +41,10 @@
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "android:prepare": "npx expo prebuild --platform android --no-install && node scripts/prepare-release.mjs",
+    "android:aab": "node scripts/prepare-release.mjs && cd android && gradlew.bat -I ../scripts/init-longpath.gradle bundleRelease",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint"
   },

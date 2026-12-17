@@ -1,0 +1,28 @@
+// Windows MAX_PATH yechimi — Gradle init skripti (`-I` bilan beriladi).
+//
+// Muammo: Android SDK'dagi standart CMake 3.22.1 ninja 1.10.2 bilan keladi.
+// Ushbu ninja 260 belgidan uzun katalog yarata olmaydi, shuning uchun
+// react-native-worklets native build'i bunday xato bilan qulaydi:
+//   ninja: error: mkdir(CMakeFiles/worklets.dir/C_/Users/.../Common/cpp)
+// (`LongPathsEnabled=1` bo'lsa ham — natijani binar manifesti belgilaydi).
+//
+// Yechim: uzun yo'lga mos ninja 1.12.1 bilan keladigan CMake 3.31.6'ni
+// ishlatish (`sdkmanager "cmake;3.31.6"`).
+//
+// Nega init skript: `expo-root-project` plagini root `build.gradle`ni
+// baholashda barcha modullarni oldin konfiguratsiya qilib bo'ladi —
+// `subprojects { }` ichida versiya o'rniga «It is too late to set version»
+// deyiladi. `beforeProject` esa modul hali o'qilmasdan oldin ishlaydi.
+//
+// Ishlatish: npm run android:aab (qarang apps/mobile/package.json)
+
+gradle.beforeProject { p ->
+    ['com.android.library', 'com.android.application'].each { id ->
+        p.plugins.withId(id) {
+            def android = p.extensions.findByName('android')
+            if (android != null) {
+                android.externalNativeBuild.cmake.version = '3.31.6'
+            }
+        }
+    }
+}

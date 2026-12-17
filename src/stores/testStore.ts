@@ -187,6 +187,9 @@ function toCareerMatches(scoring: ScoringResult): CareerMatch[] {
         score: entry.score,
         matchReasons: entry.reasons,
         evidence: entry.evidence,
+        directScore: entry.directScore,
+        affinityScore: entry.affinityScore,
+        coverage: entry.coverage,
       } as CareerMatch;
     })
     .filter((m): m is CareerMatch => m !== null);
@@ -289,6 +292,10 @@ export const useTestStore = create<TestState>((set, get) => ({
 
   computeResults: () => {
     const { answers, questions } = get();
+    /** Bo'sh javobdan «natija» chiqarilmaydi. Qurilmadagi javoblar o'chirilgan
+     *  bo'lsa nol ballar serverdagi haqiqiy natijani bosib, butun platformada
+     *  «0% moslik» ko'rsatardi; javob bo'lmasa sahifalar `loadLatest`ga tayanadi. */
+    if (Object.keys(answers).length === 0) return get().results;
     /** Faqat shu o'quvchiga ko'rsatilgan savollar hisobga kiradi — yashirin
      *  shoxlar maxrajga qo'shilsa, qamrov sun'iy pasayadi. */
     const scoring = scoreAssessment(answers, shownOf(questions, answers));
@@ -329,6 +336,8 @@ export const useTestStore = create<TestState>((set, get) => ({
         slug: string;
         score: number;
         name?: string;
+        affinity_score?: number;
+        direct_score?: number | null;
         reasons: string[];
         evidence: string[];
         supporting?: CareerEvidenceItem[];
@@ -377,8 +386,8 @@ export const useTestStore = create<TestState>((set, get) => ({
         slug: entry.slug as CareerSlug,
         name: CAREER_NAMES[entry.slug as CareerSlug] ?? entry.slug,
         score: entry.score,
-        affinityScore: entry.score,
-        directScore: null,
+        affinityScore: entry.affinity_score ?? entry.score,
+        directScore: entry.direct_score ?? null,
         reasons: entry.reasons ?? [],
         evidence: entry.evidence ?? [],
         supporting: entry.supporting ?? [],

@@ -7,7 +7,8 @@
  * oynalari bugundan boshlab ketma-ket taqsimlanadi, vazifalar esa o'quvchining
  * o'qish kunlariga (studySchedule) bo'yicha joylashtiriladi — o'tmishda
  * «bajarilgan» deb soxta holat yozilmaydi, muddatlar reja ekanligi matnda ochiq
- * aytiladi.
+ * aytiladi. Bosqich vazifalari ham karta matniga bog'lanadi: fan yoki ko'nikma
+ * nomi o'sha bosqichda tilga olinmagan bo'lsa, unga bog'lanmaydi.
  */
 import { tr } from '../i18n';
 import { RIASEC_DOMAINS } from '../data/assessmentBank';
@@ -168,6 +169,36 @@ export function planHorizon(schedule: StudySchedule, grade: number | null | unde
   return schedule.horizonDays ?? base;
 }
 
+/**
+ * Bosqich matnida kasb kartasidagi nomzodni izlash uchun bir xil ko'rinish:
+ * kichik harf, aptrofsiz, bo'shliqlar bitta. O'zbek tilida qo'shimchalar
+ * keladi (`kimyoni`), shuning uchun solishtirish 5 belgili prefiks bilan.
+ */
+function foldName(value: string): string {
+  return value
+    .replace(/[ʻʼ’‘´`']/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Bosqichning nomi va izohida tilga olingan fan/ko'nikmani kartadan topadi.
+ * Topilmasa `null` — navbatdagi nomni qo'yish ma'nosiz birikma beradi
+ * («Ona tili: DTM ga tayyorgarlik»), shuning uchun bog'lamaymiz.
+ */
+function boundName(pool: string[], haystack: string, used: Set<string>): string | null {
+  const hay = foldName(haystack);
+  const hit = pool.find(name => {
+    if (used.has(name)) return false;
+    const needle = foldName(name);
+    return needle.length >= 4 && hay.includes(needle.slice(0, 5));
+  });
+  if (!hit) return null;
+  used.add(hit);
+  return hit;
+}
+
 function importanceRank(value: string): number {
   if (value === 'asosiy') return 0;
   if (value === 'yuqori') return 1;
@@ -218,6 +249,29 @@ export function buildRoadmapPlan(input: {
       });
   const steps = career.roadmap.slice(0, 3);
   const unis = career.universities.slice(0, 3);
+  /**
+   * Bosqich vazifalari kasb kartasidagi haqiqiy fan va ko'nikma nomlariga
+   * bog'lanadi: aks holda 9 ta vazifa faqat bosqich nomini almashtirib, bir
+   * xil matn bo'lib qoladi. Aylantirib olinadi — har bosqich boshqa fandan.
+   */
+  const subjectPool = [...career.subjects]
+    .sort((a, b) => importanceRank(a.importance) - importanceRank(b.importance))
+    .slice(0, 6)
+    .map(s => s.name);
+  const skillPool = [...career.skills]
+    .sort((a, b) => b.level - a.level)
+    .slice(0, 6)
+    .map(s => s.name)
+    .filter(n => n.trim().length > 2);
+  const opportunities = career.opportunities.filter(o => o.trim().length > 2);
+  /** Bir fan/ko'nikma ikki bosqichga bir xil yozilmasin. */
+  const usedSubjects = new Set<string>();
+  const usedSkills = new Set<string>();
+  const subjectHint = subjectPool.length
+    ? tr('Kasb uchun muhim fanlar: {subjects}.', {
+        subjects: subjectPool.slice(0, 3).map(s => tr(s)).join(', '),
+      })
+    : '';
 
   const drafts: DraftStage[] = [
     {
@@ -310,29 +364,63 @@ export function buildRoadmapPlan(input: {
   ];
 
   steps.forEach((step, i) => {
+    const stepTitle = tr(step.title);
+    /* Tur `general` bo'lib qoladi: `planMatchesModel()` saqlangan reja bilan
+       `task_type` ketma-ketligini solishtiradi — birinchi vazifani `skill`ga
+       o'girish avval tuzilgan rejallarni til almashuvdan uzib qo'yadi. */
+    const stepText = `${step.title} ${step.description ?? ''}`;
+    const subject = boundName(subjectPool, stepText, usedSubjects);
+    const skill = boundName(skillPool, stepText, usedSkills);
+    const durationNote = tr('Bazadagi muddat "{duration}" — bu taxmin, rasmiy sana emas.', {
+      duration: tr(step.duration),
+    });
     drafts.push({
-      title: tr(step.title),
+      title: stepTitle,
       weight: 1.5,
-      description: step.description
-        ? `${tr(step.description)} ${tr('Bazadagi muddat: {duration}.', { duration: tr(step.duration) })}`
-        : tr('Kasb bazasidagi {step}-bosqich muddati: {duration}.', { step: i + 1, duration: tr(step.duration) }),
+      description: tr('Kasb bazasidagi {step}-bosqich muddati: {duration}.', {
+        step: i + 1,
+        duration: tr(step.duration),
+      }),
       tasks: [
         {
-          title: tr("{step}: resurs va rejalarni yig'ish", { step: tr(step.title) }),
-          description: tr('Bazadagi muddat "{duration}" — bu taxmin, rasmiy sana emas.', { duration: tr(step.duration) }),
+          /* Sarlavha bosqichning o'z izohidan olinadi: «Python yoki JavaScript
+             bilan boshlash» har kasbda boshqa. Fan bosqich matnida uchramasa
+             unga bog'lanmaymiz — faqat ro'yxat ko'rsatiladi. */
+          title: subject
+            ? step.description
+              ? tr('{subject}: {action}', { subject: tr(subject), action: tr(step.description) })
+              : tr("{subject}: «{step}» bo'yicha o'qish", { subject: tr(subject), step: stepTitle })
+            : step.description
+              ? tr(step.description)
+              : tr("«{step}» bo'yicha o'qish", { step: stepTitle }),
+          description: [
+            step.description ? tr('Bosqich: {step}.', { step: stepTitle }) : '',
+            durationNote,
+            subject ? '' : subjectHint,
+          ]
+            .filter(Boolean)
+            .join(' '),
           task_type: 'general',
           dueInDays: 0,
+          subject,
         },
         {
-          title: tr('{step}: natijani isbotlash', { step: tr(step.title) }),
-          description: tr("Sertifikat, loyiha havolasi, baho yoki tajriba yozuvi qo'shing."),
+          title: tr("«{step}» bo'yicha namoyish ishi", { step: stepTitle }),
+          description: skill
+            ? `${tr("Kasb talab qiladigan ko'nikma: {skill}.", { skill: tr(skill) })} ${tr(
+                "Sertifikat, loyiha havolasi, baho yoki tajriba yozuvi qo'shing.",
+              )}`
+            : tr("«{step}» natijasi sifatida sertifikat, loyiha havolasi, baho yoki tajriba yozuvi qo'shing.", {
+                step: stepTitle,
+              }),
           task_type: 'project',
           dueInDays: 0,
         },
         {
-          title: tr('{step}: bilimni tekshirish', { step: tr(step.title) }),
+          title: tr("«{step}» bo'yicha o'zini tekshirish", { step: stepTitle }),
           description: tr(
-            "Bosqich bo'yicha 10 ta asosiy atamani yozib oling va har birini o'z so'zingiz bilan tushuntira olishingizni tekshiring.",
+            "«{step}» bo'yicha asosiy atamalarni yozib oling va har birini o'z so'zingiz bilan tushuntira olishingizni tekshiring.",
+            { step: stepTitle },
           ),
           task_type: 'general',
           dueInDays: 0,
@@ -344,12 +432,16 @@ export function buildRoadmapPlan(input: {
   drafts.push({
     title: tr("O'qishga hujjat topshirish"),
     weight: 1.5,
-    description: unis.length
-      ? tr(
-          "Kasb bazasida bog'langan OTMlar: {unis}. Kirish shartlarini rasmiy manbadan tekshiring.",
-          { unis: unis.map(u => tr(u)).join(', ') },
-        )
-      : tr("Bu kasb uchun OTM ro'yxati bazada yo'q — rasmiy ariza tizimidan tekshirilgan ro'yxat kiriting."),
+    description:
+      (unis.length
+        ? tr(
+            "Kasb bazasida bog'langan OTMlar: {unis}. Kirish shartlarini rasmiy manbadan tekshiring.",
+            { unis: unis.map(u => tr(u)).join(', ') },
+          )
+        : tr("Bu kasb uchun OTM ro'yxati bazada yo'q — rasmiy ariza tizimidan tekshirilgan ro'yxat kiriting.")) +
+      (opportunities.length
+        ? ` ${tr('Kasb imkoniyatlari: {opps}.', { opps: opportunities.slice(0, 3).map(o => tr(o)).join(', ') })}`
+        : ''),
     tasks: [
       ...(unis[0]
         ? [{

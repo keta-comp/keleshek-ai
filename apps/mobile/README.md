@@ -62,7 +62,7 @@ npm run android:aab       # signed AAB → android/app/build/outputs/bundle/rele
 Imzolash `scripts/prepare-release.mjs` orqali ulanadi: `android/` papkasi
 `expo prebuild` har safar qayta yozilgani uchun qo'lda tahrirlash saqlanmaydi.
 Kalit va parollar repo'da YO'Q — ular `~/.keleshek-keystore/` (keystore) va
-gitignore'dagi `android/keystore.properties` (parollar) da turadi;
+gitignore'dagi `android/app/keystore.properties` (parollar) da turadi;
 `build.gradle` faqat faylni o'qiydigan blok ko'rinishida yoziladi.
 
 Maxfiylik siyosati: `https://keleshek-ai.uz/maxfiylik`.

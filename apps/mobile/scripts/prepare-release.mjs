@@ -6,7 +6,7 @@
  * sabab `prebuild`dan KEYIN ishlatiladi: `npm run android:release`.
  *
  * Maxfiylik: kalit REPO'DA YO'Q (~/.keleshek-keystore/), parollar esa faqat
- * gitignore'dagi `android/keystore.properties` faylida turadi — build.gradle
+ * gitignore'dagi `android/app/keystore.properties` faylida turadi — build.gradle
  * ichiga hech narsa yozilmaydi, shuning uchun fayl tasodifan commit bo'lsa ham
  * sir chiqmaydi.
  *
@@ -21,7 +21,9 @@ import { fileURLToPath } from 'node:url';
 
 const ANDROID = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'android');
 const GRADLE = path.join(ANDROID, 'app', 'build.gradle');
-const PROPS = path.join(ANDROID, 'keystore.properties');
+// Gradle `file('keystore.properties')` ni modil papkasidan (`android/app/`) qidiradi:
+// fayl `android/`da qolsa `Store: null` bilan signReleaseBundle NPE beradi.
+const PROPS = path.join(ANDROID, 'app', 'keystore.properties');
 const SOURCE = path.join(os.homedir(), '.keleshek-keystore', 'keystore.properties');
 const CHECK = process.argv.includes('--check');
 

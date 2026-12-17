@@ -365,4 +365,9 @@ export interface CareerMatch {
   matchReasons: string[];
   /** Natijaga hissa qo'shgan savol kodlari (dvigatel izohi). */
   evidence?: string[];
+  /** `null` — bu kasb bo'yicha savol javoblanmagan, foiz faqat umumiy profildan. */
+  directScore?: number | null;
+  affinityScore?: number;
+  /** Kasbga oid savollarning necha foizi javoblangani (0..1). */
+  coverage?: number;
 }

@@ -121,6 +121,11 @@ const CAREER_SLUGS = Object.keys(CAREER_NAMES) as CareerSlug[];
 
 /** Bevosita kasb ballarining salmagi; qolgan qismi RIASEC affinitetidan olinadi. */
 const DIRECT_WEIGHT = 0.28;
+/** Kasb bo'yicha dalilning qanchasi maydonda bo'lsa, bevosita ball shuncha
+ *  ko'proq ishonadi: affinitet — 6 sondan iborat qo'pol signal, birodar
+ *  kasblar (veterinar/agronoom) unda deyarli bir xil ko'rinadi. */
+const DIRECT_EVIDENCE_GAIN = 0.32;
+const DIRECT_WEIGHT_CAP = 0.6;
 /** Kamida shuncha majburiy savol javoblanmasa — natija ishonchsiz deb belgilanadi. */
 const MIN_RELIABLE_RATIO = 0.6;
 /** Hech qachon "100% moslik" deb da'vo qilinmaydi — kataloq taxmin, kafolat emas. */
@@ -134,6 +139,26 @@ const NEAR_TIE_SCORE_CAP = 69;
 const WEAK_LEAD_SCORE = 40;
 const WEAK_SCORE_CAP = 59;
 const VERY_WEAK_SCORE_CAP = 44;
+/** Yetakchi shuncha balldan past bo'lsa raqobatchidan katta farq ham «yuqori
+ *  ishonch» bermaydi: javoblar hech bir kasbni kuchli tasdiqlamaydi. */
+const SOFT_LEAD_SCORE = 55;
+/** Dalilsiz kasb (aloqali savol javoblanmagan) eng yaxshi o'lchangan kasbdan
+ *  kamida shuncha ball past turadi — taxmin dalilni bosmasin. */
+const UNMEASURED_CAP_POINTS = 3;
+/** Yetakchi kasb butunlay taxminga asoslansa isonch shundan oshmaydi. */
+const SPECULATIVE_CONFIDENCE_CAP = 54;
+
+function directWeightOf(coverage: number): number {
+  return Math.min(DIRECT_WEIGHT + DIRECT_EVIDENCE_GAIN * coverage, DIRECT_WEIGHT_CAP);
+}
+
+/** Yetakchi kasbning kuchi ishonch «yuqori» bo'lishi uchun kerakli minimumlar. */
+function weakConfidenceCap(leadScore: number): number {
+  if (leadScore < 30) return VERY_WEAK_SCORE_CAP;
+  if (leadScore < WEAK_LEAD_SCORE) return WEAK_SCORE_CAP;
+  if (leadScore < SOFT_LEAD_SCORE) return NEAR_TIE_SCORE_CAP;
+  return 100;
+}
 
 function round1(value: number): number {
   return Math.round(value * 10) / 10;
@@ -364,6 +389,19 @@ function evidenceWeight(career: ScoredCareer): number {
   return career.supporting.reduce((sum, item) => sum + item.weight, 0);
 }
 
+/** Moslik tartibi: ball, keyin haqiqiy dalil hajmi, affinitet va qamrov.
+ *  Alphabetlik nom — oxirgi chora, u gacha bir xil balli kasblarni ajratadigan
+ *  hech qanday o'lchov qolmasligi kerak. */
+function byCareerFit(a: ScoredCareer, b: ScoredCareer): number {
+  return (
+    b.score - a.score ||
+    evidenceWeight(b) - evidenceWeight(a) ||
+    b.affinityScore - a.affinityScore ||
+    b.coverage - a.coverage ||
+    a.slug.localeCompare(b.slug)
+  );
+}
+
 /** Bir xil savol bir necha marta tanlanishi mumkin — kodlar takrorlanmasin. */
 function uniqueCodes(entries: EvidenceEntry[], limit: number): string[] {
   const out: string[] = [];
@@ -572,7 +610,13 @@ export function scoreAssessment(answers: AnswerMap, questions: QuestionDef[] = o
     const direct = measurableCareers.has(slug)
       ? clamp((careerDirect[slug] / careerMax[slug]) * 100, 0, 100)
       : null;
-    const raw = direct === null ? affinity : affinity * (1 - DIRECT_WEIGHT) + direct * DIRECT_WEIGHT;
+    const coverage =
+      bankCareerMax[slug] > 0 ? clamp(careerMax[slug] / bankCareerMax[slug], 0, 1) : 0;
+    const directWeight = directWeightOf(coverage);
+    const raw =
+      direct === null
+        ? affinity
+        : affinity * (1 - directWeight) + direct * directWeight;
 
     const all = entries[slug];
     const support = all
@@ -586,8 +630,6 @@ export function scoreAssessment(answers: AnswerMap, questions: QuestionDef[] = o
       .filter(e => e.direct === 0 && e.impact > 0)
       .sort((a, b) => b.impact - a.impact || a.question.code.localeCompare(b.question.code));
     const evidencePool = support.length > 0 ? support : affinityRanked;
-    const coverage =
-      bankCareerMax[slug] > 0 ? clamp(careerMax[slug] / bankCareerMax[slug], 0, 1) : 0;
 
     return {
       slug,
@@ -602,13 +644,26 @@ export function scoreAssessment(answers: AnswerMap, questions: QuestionDef[] = o
       counterReasons: buildCounterReasons(slug, conflict, domainScores),
       coverage: Math.round(coverage * 100) / 100,
     };
-  }).sort(
-    (a, b) =>
-      b.score - a.score ||
-      evidenceWeight(b) - evidenceWeight(a) ||
-      b.affinityScore - a.affinityScore ||
-      a.slug.localeCompare(b.slug),
+  }).sort(byCareerFit);
+
+  /** Umumiy profilinga yaqin bo'lsa-yu alohida savoli javoblanmagan kasblar
+   *  kuchli dalil bilan topilgan kasbdan yuqoriga chiqmasligi kerak: aks holda
+   *  «o'lchangan» natija «taxmin qilingan» natija bilan bosiladi. */
+  const bestMeasured = Math.max(
+    0,
+    ...careers.filter(c => c.directScore !== null && c.score >= WEAK_LEAD_SCORE).map(c => c.score),
   );
+  if (bestMeasured > 0) {
+    let capped = false;
+    for (const career of careers) {
+      if (career.directScore === null && career.score > bestMeasured - UNMEASURED_CAP_POINTS) {
+        career.score = Math.max(0, bestMeasured - UNMEASURED_CAP_POINTS);
+        capped = true;
+      }
+    }
+    /** Ball kesilgach tartib eskiradi — qaytadan saralanadi. */
+    if (capped) careers.sort(byCareerFit);
+  }
 
   const completeness = requiredTotal > 0 ? requiredAnswered / requiredTotal : 0;
   const notes: string[] = [];
@@ -683,7 +738,7 @@ export function scoreAssessment(answers: AnswerMap, questions: QuestionDef[] = o
             { top: tr(top.name), second: tr(rival?.name ?? ''), gap: margin },
           ),
     );
-    if (top.score < 40) {
+    if (top.score < SOFT_LEAD_SCORE) {
       confidenceReasons.push(
         tr('Yetakchi yo‘nalishning o‘zi {percent}% — javoblaringiz hech bir kasbni kuchli tasdiqlamaydi.', {
           percent: top.score,
@@ -710,11 +765,24 @@ export function scoreAssessment(answers: AnswerMap, questions: QuestionDef[] = o
   );
   /** Farq shovqindan kattaroq bo'lmasa — "yuqori ishonch" bo'la olmaydi. */
   const nearTie = margin < NEAR_TIE_POINTS;
+  /** Yetakchi kasbda umuman bevosita dalil yo'q — bu taxmin, tasdiq emas. */
+  const speculative = Boolean(top && top.directScore === null);
+  if (speculative && top) {
+    confidenceReasons.push(
+      tr('{name} bo‘yicha savollaringiz javoblanmagan — bu umumiy profilingizdan chiqqan taxmin.', {
+        name: tr(top.name),
+      }),
+    );
+  }
   /** Hech bir kasb kuchli tasdiqlanmagan bo'lsa — to'liq javob ham ishonch qo'shmaydi. */
   const leadScore = top?.score ?? 0;
-  const weakCap =
-    leadScore < 30 ? VERY_WEAK_SCORE_CAP : leadScore < WEAK_LEAD_SCORE ? WEAK_SCORE_CAP : 100;
-  const confidenceScore = Math.min(rawConfidence, nearTie ? NEAR_TIE_SCORE_CAP : 100, weakCap);
+  const weakCap = weakConfidenceCap(leadScore);
+  const confidenceScore = Math.min(
+    rawConfidence,
+    nearTie ? NEAR_TIE_SCORE_CAP : 100,
+    weakCap,
+    speculative ? SPECULATIVE_CONFIDENCE_CAP : 100,
+  );
   const confidence: DecisionConfidence = {
     level: confidenceScore >= 70 ? 'yuqori' : confidenceScore >= 45 ? "o'rtacha" : 'past',
     score: confidenceScore,
@@ -770,7 +838,8 @@ export function toResultPayload(result: ScoringResult) {
     career_scores: careerScores,
     top_domains: result.riasecCode,
     top_careers: result.careers.slice(0, 5).map(c => c.slug),
-    match_explanations: result.careers.slice(0, 5).map(c => ({
+    // 12 ta — natijani qayta ochganda ro'yxat yangi topshirilgan kabi ko'rinishi uchun.
+    match_explanations: result.careers.slice(0, 12).map(c => ({
       slug: c.slug,
       name: c.name,
       score: c.score,

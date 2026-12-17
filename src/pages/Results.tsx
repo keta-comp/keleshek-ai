@@ -187,6 +187,14 @@ export default function Results() {
   // Kartalar joriy katalogdan o'qiladi: administrator maosh yoki nomni
   // o'zgartirsa, saqlangan natijada eski son qolmaydi.
   const matches = results.map(m => ({ ...m, career: resolveCareer(m.career, careerCatalog) }));
+  /** Bevosita savollar bilan o'lchangan kasblar — ro'yxat shulardan tuziladi.
+   *  `directScore === null` dvigatel o'zi qo'yadi; maydon umuman bo'lmasa
+   *  (eski natija) «o'lchangan» deb qoldiriladi, chunki yo'qligi dalil emas. */
+  const measured = matches.filter(m => m.directScore !== null);
+  const speculative = matches.filter(m => m.directScore === null);
+  const evidenced = measured.slice(0, 8);
+  const alsoMeasured = measured.slice(8);
+  const near = speculative;
   const topCareer = matches[0];
   const strengths = topCareer.career.skills.slice(0, 5);
   const growth = topCareer.career.subjects
@@ -463,14 +471,14 @@ export default function Results() {
         <div className="clay clay-flat rounded-4xl bg-white p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-display text-lg font-bold text-keleshek-ink">
-              {t('Sizga mos kasblar (Top {count})', { count: matches.length })}
+              {t('Sizga mos kasblar (Top {count})', { count: evidenced.length })}
             </h2>
             <Link to={ROUTES.careers} className="text-sm font-medium text-keleshek-purple-dark hover:underline">
               {t('Barcha kasblar')}
             </Link>
           </div>
           <div className="mt-5 space-y-3">
-            {matches.map((match, i) => (
+            {evidenced.map((match, i) => (
               <Link
                 key={match.career.slug}
                 to={`/kasblar/${match.career.slug}`}
@@ -481,8 +489,8 @@ export default function Results() {
                     {i + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-keleshek-ink">{t(match.career.title)}</p>
-                    <p className="mt-0.5 truncate text-xs text-keleshek-muted">{t(match.matchReasons[0])}</p>
+                    <p className="text-sm font-semibold text-keleshek-ink">{t(match.career.title)}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-keleshek-muted">{t(match.matchReasons[0])}</p>
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white">
                       <div
                         className="h-full rounded-full bg-keleshek-purple-dark"
@@ -506,6 +514,49 @@ export default function Results() {
               </Link>
             ))}
           </div>
+
+          {alsoMeasured.length > 0 && (
+            <div className="mt-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-keleshek-muted">
+                {t('Yana o‘lchangan kasblar')}
+              </p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {alsoMeasured.map(match => (
+                  <li key={match.career.slug}>
+                    <Link
+                      to={`/kasblar/${match.career.slug}`}
+                      className="block rounded-2xl border border-keleshek-border bg-keleshek-surface px-3 py-2 text-xs font-medium text-keleshek-ink transition-colors hover:border-keleshek-purple/40"
+                    >
+                      {t(match.career.title)} · {formatNumber(match.score)}%
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {near.length > 0 && (
+            <div className="mt-6 border-t border-keleshek-border pt-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-keleshek-muted">
+                {t('Umumiy profilingizga yaqin')}
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-keleshek-muted">
+                {t('Bu kasblar bo‘yicha sizga alohida savol berilmagan — ular faqat umumiy profilingizdan hisoblandi.')}
+              </p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {near.slice(0, 8).map(match => (
+                  <li key={match.career.slug}>
+                    <Link
+                      to={`/kasblar/${match.career.slug}`}
+                      className="block rounded-2xl border border-keleshek-border bg-keleshek-surface px-3 py-2 text-xs font-medium text-keleshek-ink transition-colors hover:border-keleshek-purple/40"
+                    >
+                      {t(match.career.title)} · {formatNumber(match.score)}%
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">

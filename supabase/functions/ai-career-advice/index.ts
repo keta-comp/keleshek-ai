@@ -120,10 +120,13 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     rate_limited: "Kunlik limit tugadi. Ertaga qayta urinib ko'ring.",
     greeting: "Salom! Men Keleshek AI mentormani. Kasbingiz, fanlar yoki universitet haqida savol bering.",
     lesson_none: "AI kaliti sozlanmagan — bu dars bo'yicha avtomatik izoh yo'q. Qaysi qadam tushunarsiz ekanini yozing, javob keyinroq tekshiriladi.",
+    lesson_failed: "AI hozir bu dars bo'yicha javob qaytarmadi — izoh vaqtincha kelmayapti, kalit sozlangan. Qaysi qadam tushunarsiz ekanini yozib qoldiring, birozdan keyin qayta urinib ko'ring.",
+    status_unconfigured: "Hozir AI xizmati kaliti sozlanmagan",
+    status_degraded: "AI provayderi hozir javob qaytarmadi",
     no_results: "Test natijalari topilmadi. Avval kasb testini yakunlang — shundan keyin tahlil tayyorlanadi.",
     basis_full: "test javoblaringiz",
     basis_partial: "hozirgi javoblaringiz (test yakunlanmagan)",
-    ack: 'Savolingizni qayd etdim: "{q}". Hozir AI xizmati kaliti sozlanmagan, shuning uchun {basis} asosida javob beraman: {detail}. {hint}',
+    ack: 'Savolingizni qayd etdim: "{q}". {reason}, shuning uchun {basis} asosida javob beraman: {detail}. {hint}',
     match_line: "{title} yo'nalishi {score}% mos keladi",
     no_result: "test natijangiz hali hisoblanmagan",
     finish_hint: "Kasb testini yakunlasangiz bu taxmin aniqlashadi.",
@@ -134,6 +137,7 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     because: "Buning sababi: {evidence}",
     first_step: "{category} sohasida birinchi qadam — tanlagan kasbning asosiy fanlarini mustahkamlash va amaliy kichik loyiha bajarish.",
     rules_note: "Bu xulosa javoblaringizdan bevosita hisoblangan; AI izohi kalit sozlangach chuqurlashadi.",
+    rules_note_degraded: "Bu xulosa javoblaringizdan bevosita hisoblangan; AI izohi hozir vaqtincha kelmadi.",
     factor: "{code} omili {value}%",
     and: "va",
     type_suffix: "{list} tipi",
@@ -161,10 +165,13 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     rate_limited: "Дневной лимит исчерпан. Попробуйте завтра.",
     greeting: "Привет! Я AI-наставник Keleshek. Спрашивайте о профессии, предметах или университетах.",
     lesson_none: "Ключ ИИ не настроен — автоматического объяснения по этому уроку нет. Опишите, какой шаг непонятен; ответ проверяется позже.",
+    lesson_failed: "ИИ сейчас не ответил по этому уроку — объяснение временно недоступно, ключ настроен. Запишите, какой шаг непонятен, и попробуйте через несколько минут.",
+    status_unconfigured: "Ключ AI-сервиса сейчас не настроен",
+    status_degraded: "AI-провайдер сейчас не ответил",
     no_results: "Результаты теста не найдены. Сначала завершите тест по профессиям — после этого будет готов анализ.",
     basis_full: "ваших ответов в тесте",
     basis_partial: "ваших текущих ответов (тест не завершён)",
-    ack: 'Я записал ваш вопрос: "{q}". Ключ AI-сервиса сейчас не настроен, поэтому отвечаю на основе {basis}: {detail}. {hint}',
+    ack: 'Я записал ваш вопрос: "{q}". {reason}, поэтому отвечаю на основе {basis}: {detail}. {hint}',
     match_line: "направление «{title}» подходит на {score}%",
     no_result: "результат теста ещё не рассчитан",
     finish_hint: "Завершите тест по профессиям — тогда оценка уточнится.",
@@ -175,6 +182,7 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     because: "Причина: {evidence}",
     first_step: "Первый шаг в сфере «{category}» — укрепить основные предметы выбранной профессии и сделать небольшой практический проект.",
     rules_note: "Этот вывод рассчитан напрямую по вашим ответам; AI-комментарий станет глубже, когда будет настроен ключ.",
+    rules_note_degraded: "Этот вывод рассчитан напрямую по вашим ответам; AI-комментарий временно не получен.",
     factor: "{code} — {value}%",
     and: "и",
     type_suffix: "тип {list}",
@@ -203,9 +211,12 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     greeting: "Hi! I am the Keleshek AI mentor. Ask me about careers, school subjects or universities.",
     no_results: "No test results found. Finish the career test first — the analysis is prepared after that.",
     lesson_none: "The AI key is not set — there is no automatic explanation for this lesson. Write which step is unclear; the answer is reviewed later.",
+    lesson_failed: "The AI did not reply for this lesson just now — the explanation is temporarily unavailable, the key is configured. Note which step is unclear and retry in a few minutes.",
+    status_unconfigured: "The AI service key is not set",
+    status_degraded: "The AI provider did not reply just now",
     basis_full: "your test answers",
     basis_partial: "your current answers (test not completed)",
-    ack: 'I noted your question: "{q}". The AI service key is not set, so I answer based on {basis}: {detail}. {hint}',
+    ack: 'I noted your question: "{q}". {reason}, so I answer based on {basis}: {detail}. {hint}',
     match_line: "the {title} path matches at {score}%",
     no_result: "your test result has not been calculated yet",
     finish_hint: "Finish the career test to make this estimate precise.",
@@ -216,6 +227,7 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     because: "Reason: {evidence}",
     first_step: "A first step in the {category} field is to strengthen the core subjects of the chosen career and complete a small practical project.",
     rules_note: "This summary was calculated directly from your answers; the AI commentary deepens once a key is configured.",
+    rules_note_degraded: "This summary was calculated directly from your answers; the AI commentary is temporarily unavailable.",
     factor: "{code} at {value}%",
     and: "and",
     type_suffix: "{list} type",
@@ -245,9 +257,12 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     greeting: "Sálem! Men Keleshek AI mentormın. Kásibińiz, pánder yamasa unibersitetler haqqında soraw beriń.",
     no_results: "Test nátiyjeleri tabılmadı. Aldın kásip testin juwmaqlań — sonnan keyin taldaw tayarlanadı.",
     lesson_none: "AI kaliti sozlanbaǵan — bul sabaq boyınsha avtomatlık izoh joq. Qaysı qádem túsíniksiz ekenin jazıń, juwap keyinirek tekseriledi.",
+    lesson_failed: "AI házir bul sabaq boyınsha juwap qaytarmadı — izoh waqtınsha kelmayatır, kalit sozlanǵan. Qaysı qádem túsíniksiz ekenin jazıp qoyıń, birodan keyin qaytadan urinip kóriń.",
+    status_unconfigured: "Házir AI xizmeti kaliti sozlanbaǵan",
+    status_degraded: "AI provayderi házir juwap qaytarmadı",
     basis_full: "test juwablaryńa",
     basis_partial: "házirgi juwablaryńa (test juwmaqlanbaǵan)",
-    ack: 'Sawalıńızdı qayd ettim: "{q}". Házir AI xizmeti kaliti sozlanbaǵan, sonlıqtan {basis} tiykarında juwap beremen: {detail}. {hint}',
+    ack: 'Sawalıńızdı qayd ettim: "{q}". {reason}, sonlıqtan {basis} tiykarında juwap beremen: {detail}. {hint}',
     match_line: "{title} baǵdarı {score}% sáykes",
     no_result: "test nátiyjeńiz házirge esaplanbaǵan",
     finish_hint: "Kásip testin juwmaqlasańız, bul boljaw anıqlanadı.",
@@ -258,6 +273,7 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     because: "Buniń sebebi: {evidence}",
     first_step: "{category} tarawında birinshi qádem — tanlaǵan kásiptiń tiykarǵı pánderin bekkemlew hám kishi ámeliy joybar orınlaw.",
     rules_note: "Bul xulosa juwablaryńızdan tikkeley esaplanǵan; AI izohi kalit sozlangan sonan tereńlesedi.",
+    rules_note_degraded: "Bul xulosa juwablaryńızdan tikkeley esaplanǵan; AI izohi házir waqtınsha kelmedi.",
     factor: "{code} ámili {value}%",
     and: "hám",
     type_suffix: "{list} tipi",
@@ -497,7 +513,7 @@ Deno.serve(async (req: Request) => {
   } catch (err) {
     await logUsage(userId, action, "error", null, null, Date.now() - started, "provider_error");
     console.error("provider error", err);
-    const fallback = ruleBased(action, payload, P);
+    const fallback = ruleBased(action, payload, P, true);
     return json({
       advice: fallback,
       reply: fallback,
@@ -1004,7 +1020,16 @@ ${P.label} 3 bo'limda yoz: ${P.sections} (birinchi bo'lim javoblardan an nimani 
 }
 
 // ------------------------------------------------------- qoidali (sozlanmagan)
-function ruleBased(action: Action, payload: RequestPayload, P: Record<string, string>): string {
+function ruleBased(
+  action: Action,
+  payload: RequestPayload,
+  P: Record<string, string>,
+  degraded = false,
+): string {
+  /** Kalit sozlangan, ammo provayder javob bermagan holatda «kalit sozlanmagan»
+   *  deb yozish xato ma'lumot — sabab boshqacha va u tuzatiladi. */
+  const reason = degraded ? P.status_degraded : P.status_unconfigured;
+  const note = degraded ? P.rules_note_degraded : P.rules_note;
   const top = payload.topCareers?.[0];
   const second = payload.topCareers?.[1];
   const riasec = payload.report?.riasec ?? [];
@@ -1021,7 +1046,7 @@ function ruleBased(action: Action, payload: RequestPayload, P: Record<string, st
   }
 
   if (action === "lesson_help") {
-    return P.lesson_none;
+    return degraded ? P.lesson_failed : P.lesson_none;
   }
 
   if (action === "mentor_chat") {
@@ -1030,6 +1055,7 @@ function ruleBased(action: Action, payload: RequestPayload, P: Record<string, st
       ? fmt(P.ack, {
           q: last.slice(0, 120),
           basis,
+          reason,
           detail: top ? fmt(P.match_line, { title: top.title, score: top.score }) : P.no_result,
           hint: testComplete ? "" : P.finish_hint,
         })
@@ -1046,7 +1072,7 @@ function ruleBased(action: Action, payload: RequestPayload, P: Record<string, st
     riasec.length ? fmt(P.riasec_line, { list: riasec.join("–") }) : "",
     evidence ? fmt(P.because, { evidence }) : "",
     top.category ? fmt(P.first_step, { category: top.category }) : "",
-    P.rules_note,
+    note,
   ];
   return parts.filter(Boolean).join("\n\n");
 }

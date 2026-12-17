@@ -2,7 +2,7 @@
 // qoidali javob "test natijangiz bo'yicha" deb da'vo qilmasligi kerak.
 import { readFileSync } from 'node:fs';
 
-const BASE = 'http://127.0.0.1:54321';
+const BASE = process.env.KELESHEK_STACK_URL ?? 'http://127.0.0.1:54321';
 const secret = JSON.parse(readFileSync(new URL('./dev-secret.json', import.meta.url), 'utf8'));
 
 const email = `honesty-${Date.now()}@example.uz`;
@@ -220,9 +220,31 @@ if (!adviceDone.claims) problems.push('maslahat yakunlangan testda natijani aytm
 const summary = reportData.report?.personality_summary ?? '';
 if (reportData.report && /Test natijangizda/i.test(summary)) problems.push('hisobot qisman testni "test natijangizda" deb yozdi');
 
+/**
+ * Statik darvoza: kalit SOZLANGAN holatda provayder javob bermasa, matn
+ * «kalit sozlanmagan» da'vosini takrorlamasligi kerak. Buni jonli tekshirib
+ * bo'lmaydi — xato sun'iy chaqirilmaydi — shuning uchun manbadan tekshiriladi:
+ * degraded kalit so'zlari taqiqlangan iborani o'z ichiga olmasin va catch io'li
+ * roppa-rosa degraded bayrog'i bilan chaqirilsin.
+ */
+const fnSrc = readFileSync(new URL('../supabase/functions/ai-career-advice/index.ts', import.meta.url), 'utf8');
+const UNCONFIGURED_CLAIM = /kaliti sozlanmagan|kaliti sozlanbaǵan|service key is not set|не настроен/i;
+for (const key of ['lesson_failed', 'status_degraded', 'rules_note_degraded']) {
+  const lines = fnSrc.split(String.fromCharCode(10)).filter(l => l.trim().startsWith(`${key}:`));
+  if (lines.length !== 4) problems.push(`${key}: 4 tilda topilmadi (${lines.length})`);
+  if (lines.some(l => UNCONFIGURED_CLAIM.test(l))) problems.push(`${key}: sozlangan kalitni «sozlanmagan» dedi`);
+}
+if (!/ruleBased\(action, payload, P, true\)/.test(fnSrc)) {
+  problems.push('catch io\'li ruleBased\'ni degraded bayrog\'isiz chaqiradi');
+}
+if (!/const reason = degraded \? P\.status_degraded : P\.status_unconfigured;/.test(fnSrc)) {
+  problems.push('ack shabloni kalit holatini degraded/status deb ajratmaydi');
+}
+
 await fetch(`${BASE}/auth/v1/admin/users/${created.user?.id ?? created.id}`, {
   method: 'DELETE',
   headers: { Authorization: `Bearer ${secret.serviceRoleKey}`, apikey: secret.serviceRoleKey },
 });
 
 console.log('\n' + (problems.length ? 'XATO: ' + problems.join('; ') : 'OK: javoblar halol, temp foydalanuvchi oʻchirildi'));
+if (problems.length) process.exitCode = 1;

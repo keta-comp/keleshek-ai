@@ -33,4 +33,6 @@ export const telegram: Record<string, string> = {
     'Kodtı kóshiriw múmkin bolmadı — ekrandan qol menen kóshiriń.',
   'Soʻrov bajarilmadi. Bir oz oʻtib qayta urinib koʻring.':
     'Soraw orınlanbadı. Azıraq ótkennen qayta urınıp kóriń.',
+  'Telegram’da «Start» bosganingizdan so‘ng shu sahifa o‘zi yangilanadi.':
+    'Telegramda «Start» basqanınızdan keyin bul bet ózi jańalanadı.',
 };

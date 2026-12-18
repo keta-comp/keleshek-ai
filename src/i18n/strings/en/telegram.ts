@@ -32,4 +32,6 @@ export const telegram: Record<string, string> = {
     'Could not copy the code — select it on screen and copy it by hand.',
   'Soʻrov bajarilmadi. Bir oz oʻtib qayta urinib koʻring.':
     'The request did not go through. Wait a moment and try again.',
+  'Telegram’da «Start» bosganingizdan so‘ng shu sahifa o‘zi yangilanadi.':
+    'This page refreshes on its own once you tap “Start” in Telegram.',
 };

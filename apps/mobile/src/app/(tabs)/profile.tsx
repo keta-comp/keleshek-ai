@@ -91,6 +91,7 @@ export default function ProfileScreen() {
     { icon: 'library-outline', label: t('Mening kurslarim'), onPress: () => router.push('/courses') },
     { icon: 'ribbon-outline', label: t('Sertifikatlarim'), onPress: () => router.push('/certificates') },
     { icon: 'calendar-outline', label: t('Oylik natija'), onPress: () => router.push('/monthly') },
+    { icon: 'paper-plane-outline', label: t('Telegram orqali eslatma'), onPress: () => router.push('/telegram') },
     { icon: 'school-outline', label: t('Universitetlar'), onPress: () => router.push('/universities') },
     { icon: 'globe-outline', label: t('Til'), value: LOCALE_META[locale].endonym, onPress: () => router.push('/settings') },
     { icon: 'lock-closed-outline', label: t('Maxfiylik va shartlar'), onPress: () => router.push('/about') },

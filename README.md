@@ -684,6 +684,8 @@ npm run verify:grants     # PROD'da mehmonga (anon) ochiq funksiyalar — faqat 
 npm run db:selftest       # server + haqiqiy supabase-js: RLS, triggerlar, RPC, storage
 npm run db:selftest:stack # shu testlarni serverni o'zi ochib, TOZA yopib bajaradi
 npm run db:money:test     # monetizatsiya: RLS, tarif kaliti, maktab, marketplace (138 tekshiruv)
+npm run db:teacher:test   # ustoz roli → teacher_profiles triggeri va admin tasdiqi (20 tekshiruv)
+npm run db:teachmob:test  # mobil ustoz paneli: kurs/modul/dars RLS, roʻyxat maxfiyligi (19 tekshiruv)
 npm run db:audit          # RLS/guard hisoboti — server to'xtatilgan holda ishga tushiriladi
 npm run build
 ```
@@ -694,7 +696,8 @@ yoki ro'yxatdagi funksiya yopilib qolsa qizil beradi. Yangi migratsiya `GRANT ..
 qilsa — shu ro'yxatga qo'shib, migratsiyani PROD'ga qayta qo'llash kerak.
 
 `.github/workflows/ci.yml` har push'da quyidagilarni bajardi: `typecheck`, `lint`,
-`build`, `verify:scoring`, `verify:roadmap`, `verify:i18n`, `verify:seo`, `i18n:audit`, `i18n:content`
+`build`, `verify:scoring`, `verify:roadmap`, `verify:i18n`, `verify:seo`, `i18n:audit`,
+`i18n:maps`, `i18n:content`
 va edge funksiyalar uchun `deno check`. `db:selftest`, `verify:bank`, `verify:ai` va
 `db:audit` CI'da YO'Q — ular lokal PGlite serverini va `local-stack/dev-secret.json`ni
 (repo'da kirmaydi) talab qiladi, shuning uchun mashinada qo'lda ishga tushiriladi.

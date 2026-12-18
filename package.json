@@ -36,6 +36,7 @@
     "verify:seo": "esbuild scripts/verify-seo.ts --bundle --platform=node --format=esm --outfile=.cache/verify-seo.mjs --log-level=error && node --disable-warning=ExperimentalWarning .cache/verify-seo.mjs",
     "verify:csp": "node scripts/verify-csp.mjs",
     "verify:guards": "node scripts/verify-guard-drift.mjs",
+    "verify:grants": "node scripts/verify-grants.mjs",
     "i18n:merge": "node scripts/i18n-merge.mjs",
     "i18n:content": "node scripts/i18n-content.mjs --check",
     "i18n:status": "node scripts/i18n-status.cjs",

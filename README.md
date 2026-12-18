@@ -668,6 +668,7 @@ npm run verify:i18n       # til qatlami: qidiruv, fallback, sana/son formati
 npm run verify:seo        # head matnlari ↔ sitemap ↔ robots.txt ↔ noindex sarlavhalari mosligi
 npm run verify:ai         # AI javoblari: manba, limit, «sozlanmagan» holati ochiqmi
 npm run verify:guards     # admin_can/guard_* funksiyalarida yoʻqolgan ruxsat/tokenlar (drift)
+npm run verify:grants     # PROD'da mehmonga (anon) ochiq funksiyalar — faqat allowlist
 npm run db:selftest       # server + haqiqiy supabase-js: RLS, triggerlar, RPC, storage
 npm run db:selftest:stack # shu testlarni serverni o'zi ochib, TOZA yopib bajaradi
 npm run db:money:test     # monetizatsiya: RLS, tarif kaliti, maktab, marketplace (138 tekshiruv)
@@ -675,11 +676,18 @@ npm run db:audit          # RLS/guard hisoboti — server to'xtatilgan holda ish
 npm run build
 ```
 
+`verify:grants` PROD'ga qaraydi: `supabase/migrations/20261218220000_lock_anon_function_grants.sql`
+ichidagi `v_allow` ro'yxatidan tashqari biror `public` funksiya `anon`ga ochiq bo'lsa
+yoki ro'yxatdagi funksiya yopilib qolsa qizil beradi. Yangi migratsiya `GRANT ... TO anon`
+qilsa — shu ro'yxatga qo'shib, migratsiyani PROD'ga qayta qo'llash kerak.
+
 `.github/workflows/ci.yml` har push'da quyidagilarni bajardi: `typecheck`, `lint`,
 `build`, `verify:scoring`, `verify:roadmap`, `verify:i18n`, `verify:seo`, `i18n:audit`, `i18n:content`
 va edge funksiyalar uchun `deno check`. `db:selftest`, `verify:bank`, `verify:ai` va
 `db:audit` CI'da YO'Q — ular lokal PGlite serverini va `local-stack/dev-secret.json`ni
 (repo'da kirmaydi) talab qiladi, shuning uchun mashinada qo'lda ishga tushiriladi.
+`verify:grants` ham CI'da YO'Q: u `local-stack/supabase-token.txt` orqali PROD'ga
+qaraydi.
 
 Serverni qattiq o'ldirish (masalan `taskkill /F`) PGlite WAL'ini buzadi: keyingi ochish
 `could not locate a valid checkpoint record` xatosi bilan qulaydi (2026-12-12 shu bo'ldi,

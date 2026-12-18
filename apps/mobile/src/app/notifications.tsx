@@ -20,12 +20,49 @@ interface Note {
   created_at: string;
 }
 
+/** `notifications.kind` CHECK ro'yxati (20261209100500) — boshqasi kela olmaydi. */
 const KIND_COLOR: Record<string, string> = {
-  task: colors.violet600,
+  welcome: colors.violet600,
+  roadmap: colors.ok,
+  course: colors.violet600,
   lesson: colors.ok,
+  announcement: colors.gold,
+  payment: colors.gold,
   system: colors.muted,
-  achievement: colors.gold,
 };
+
+/**
+ * Server havolalari veb-manshrutlardan yoziladi (`/sertifikatlar`,
+ * `/mening-kurslarim`), mobil da bunday fayl yo'q. Xaritalanmagan yo'lni
+ * `router.push`ga bersak expo-router "Unmatched Route" bilan butun ekranni
+ * o'ldiradi — shuning uchun xaritada bo'lmasa saytning o'zi ochiladi.
+ */
+const WEB_TO_NATIVE: Record<string, string> = {
+  '/dashboard': '/home',
+  '/test': '/test',
+  '/rejaim': '/roadmap',
+  '/mening-kurslarim': '/courses',
+  '/kurslar': '/courses',
+  '/sertifikatlar': '/certificates',
+  '/sozlamalar': '/settings',
+  '/mentorlar': '/mentor',
+  '/universitetlar': '/universities',
+};
+
+function nativeRoute(raw: string): string | null {
+  const path = raw.split('?')[0].split('#')[0].replace(/\/+$/, '');
+  const seg = path.split('/').filter(Boolean);
+  if (seg[0] === 'tabs') seg.shift();
+  const head = `/${seg[0] ?? ''}`;
+  if (seg.length > 1 && head === '/kurslar') return `/course/${seg[1]}`;
+  return WEB_TO_NATIVE[head] ?? null;
+}
+
+/** Admin paneli lucide nomlarini yuborishi mumkin — Ionicons'da yo'q bo'lsa katakcha chiqadi. */
+function glyph(name: string | null): keyof typeof Ionicons.glyphMap {
+  const candidate = name as keyof typeof Ionicons.glyphMap | null;
+  return candidate && candidate in Ionicons.glyphMap ? candidate : 'notifications-outline';
+}
 
 export default function NotificationsScreen() {
   const t = useT();
@@ -55,11 +92,12 @@ export default function NotificationsScreen() {
       return;
     }
     if (url.startsWith('/')) {
-      if (url.startsWith('/tabs') || ['home', 'discover', 'mentor', 'roadmap', 'profile'].includes(url.split('/')[1])) {
-        router.push(url.replace('/tabs/', '/') as never);
-      } else {
-        router.push(url as never);
+      const native = nativeRoute(url);
+      if (native) {
+        router.push(native as never);
+        return;
       }
+      await WebBrowser.openBrowserAsync(SITE_URL + url).catch(() => {});
       return;
     }
     await Linking.openURL(url).catch(() => {});
@@ -126,11 +164,7 @@ export default function NotificationsScreen() {
                     justifyContent: 'center',
                   }}
                 >
-                  <Ionicons
-                    name={(row.icon ?? 'notifications-outline') as keyof typeof Ionicons.glyphMap}
-                    size={18}
-                    color={KIND_COLOR[row.kind ?? ''] ?? colors.violet700}
-                  />
+                  <Ionicons name={glyph(row.icon)} size={18} color={KIND_COLOR[row.kind ?? ''] ?? colors.violet700} />
                 </View>
                 <View style={{ flex: 1, gap: 3 }}>
                   <Text style={[font.h3, { fontSize: 15 }]}>{t(row.title)}</Text>
@@ -145,7 +179,7 @@ export default function NotificationsScreen() {
           ))
         )}
 
-        {rows.some(r => r.action_url && !r.action_url.startsWith('/')) ? (
+        {rows.some(r => r.action_url && (r.action_url.startsWith('http') || !nativeRoute(r.action_url))) ? (
           <Text style={[font.tiny, { textAlign: 'center' }]}>
             {t('Havolalar saytning rasmiy manzilida ochiladi: {host}', { host: SITE_URL.replace('https://', '') })}
           </Text>

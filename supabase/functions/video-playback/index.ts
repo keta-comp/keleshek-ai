@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { objectStoreConfig, playbackUrl } from '../_shared/objectStore.mjs';
 
 const SITE_ORIGIN = Deno.env.get('SITE_ORIGIN');
 // Sozlanmagan holatda ham yovvoyi origin ruxsat etilmaydi (lokal stack `*` ni
@@ -17,6 +18,12 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey);
 const SIGN_TTL_SECONDS = 3600;
 const MAX_CONCURRENT_DEVICES = 3;
 /**
+ * Oracle (S3-uyg‘un) sozlamani — `VIDEO_PROVIDER=oracle` bo‘lmasa `null`, yaʼni
+ * Supabase Storage yo‘li o‘zgarishsiz qoladi. Kalitlar edge secret’larida
+ * (`supabase secrets set`), mijozga hech qachon berilmaydi.
+ */
+const objectStore = objectStoreConfig(Deno.env);
+/**
  * Pleyerdagi tezlik boʻsagʻasi. Server krediti 2.0× devaqtigacha ruxsat
  * beradi (`record_watch_heartbeat`), shuning uchun 1.5 halol foydalanuvchini
  * hech qachon chekmaydi — lekin «2 tezlikda boʻlib chiqish» hisobga kirmaydi.
@@ -30,6 +37,8 @@ interface VideoFile {
   original_filename: string | null;
   storage_path: string | null;
   hls_playlist_path: string | null;
+  /** `supabase` | `oracle` — 20261219120000; eski qatorlarda `supabase`. */
+  storage_backend: string | null;
   duration: number | null;
   qualities: string[] | null;
 }
@@ -112,7 +121,20 @@ function filePathOf(videoFile: VideoFile): string | null {
   return null;
 }
 
-async function createSignedUrl(videoPath: string, expiresIn: number = SIGN_TTL_SECONDS): Promise<string> {
+async function createSignedUrl(
+  videoPath: string,
+  expiresIn: number = SIGN_TTL_SECONDS,
+  backend: string | null = 'supabase'
+): Promise<string> {
+  if (backend === 'oracle') {
+    if (!objectStore) {
+      // Qator Oracle’ni ko‘rsatadi, lekin bu muhitda Oracle kalidlari yo‘q —
+      // jimjit Supabase’ga o‘tmaymiz: fayl o‘sha yerda yo‘q va pleyer
+      // foydalanuvchiga tushunarsiz 404 ko‘rsatardi.
+      throw new Error('video Oracle’da, ammo OBJECT_* sozlamasi yo‘q');
+    }
+    return playbackUrl(objectStore, videoPath, { expires: expiresIn });
+  }
   const { data, error } = await supabase.storage.from('videos').createSignedUrl(videoPath, expiresIn);
   // storage-js `signedUrl` (to‘liq manzil) qaytaradi; eski versiyalar
   // `signedURL` nisbiy yo‘lini beradi — ikkalasi ham ishlaydi.
@@ -187,7 +209,7 @@ Deno.serve(async (req: Request) => {
 
         const { data: files, error: fileError } = await supabase
           .from('video_files')
-          .select('id, lesson_id, upload_id, original_filename, storage_path, hls_playlist_path, duration, qualities')
+          .select('id, lesson_id, upload_id, original_filename, storage_path, storage_backend, hls_playlist_path, duration, qualities')
           .eq('lesson_id', lessonId)
           .eq('processing_status', 'completed');
         if (fileError) return reply(500, { error: fileError.message });
@@ -243,7 +265,7 @@ Deno.serve(async (req: Request) => {
         });
         if (insertError) return reply(500, { error: insertError.message });
 
-        const signedUrl = await createSignedUrl(videoPath);
+        const signedUrl = await createSignedUrl(videoPath, SIGN_TTL_SECONDS, videoFile.storage_backend);
 
         // Har bir sessiya uchun token yozib qo‘yamiz: keyinchalik «kim, qachon,
         // qaysi fayl» degan text/plain so‘rovlari shu yozuvga tayanganadi.
@@ -362,7 +384,7 @@ Deno.serve(async (req: Request) => {
         if (!session) return reply(401, { error: 'Invalid or expired session' });
         const { data: fileRow } = await supabase
           .from('video_files')
-          .select('id, lesson_id, upload_id, original_filename, storage_path, hls_playlist_path, duration, qualities')
+          .select('id, lesson_id, upload_id, original_filename, storage_path, storage_backend, hls_playlist_path, duration, qualities')
           .eq('id', session.video_file_id)
           .maybeSingle();
         const videoFile = (fileRow ?? null) as VideoFile | null;
@@ -389,7 +411,7 @@ Deno.serve(async (req: Request) => {
             ? basePath.replace('master.m3u8', `${quality}.m3u8`)
             : basePath;
 
-        const signedUrl = await createSignedUrl(path, 600);
+        const signedUrl = await createSignedUrl(path, 600, videoFile!.storage_backend);
 
         await supabase.from('video_analytics').insert({
           video_file_id: videoFile!.id,

@@ -69,6 +69,11 @@ jobs:
       # brauzerlik API/web storelarning mobil grafikka kirishi, singan shimlar
       # va `tsconfig`/`Stack.Screen` tuzoqlari.
       - run: npm run verify:mobile
+      # OCI (S3-uyg'un) SigV4 imzosi qo'lda yozilgan: botocore etaloni bilan
+      # solishtirilmasa xato «SignatureDoesNotMatch» bo'lib yuklashda jimgina
+      # sinadi. botocore o'rnatilmasa darvoza skip qiladi (etalon — lokal).
+      - run: python3 -m pip install --quiet botocore || echo "botocore yo'q — verify:oracle skip"
+      - run: npm run verify:oracle
 
   functions:
     name: Edge funksiyalar (Deno)

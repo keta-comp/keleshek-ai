@@ -27,6 +27,9 @@ local-stack/dev-secret.json
 # Telegram bot tokeni + webhook/cron belgilari. @BotFather tokenini shu
 # faylga yozing — suhbatga yozilmaydi, repo'ga tushmaydi.
 local-stack/telegram-secret.json
+# OCI Customer Secret Key (S3-uyg'un API kalidlari). Faylni yaratgandan keyin
+# uni hech qayerga ko'chirmang — repo'ga tushsa video bucket ochiladi.
+local-stack/oracle-secret.json
 # Sessiya tokenlari to'plami (ichida haqiqiy JWT).
 local-stack/browser-sessions.json
 browser-sessions.json

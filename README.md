@@ -379,6 +379,78 @@ muddati o'tgan yoki buzilgan token 403 qaytadi va fayl berilmaydi — bu
 mantiqini isbotlaydi, lekin haqiqiy kadr-dekodlash va sifat almashtirish faqat
 transkod quvshuri bo'lgan muhitda sinovdan o'tadi.
 
+### Videolar Oracle Cloud'da (Always Free, 20 GB)
+
+Supabase Free planida video uchun joy kam: 50 MB/fayl va oyiga 10 GB chiqish
+trafigi ≈ 25 dars / ~250 ko'rish. Oracle Cloud Always Free buche: 20 GB
+(standart) va oyiga 10 GB chiqish trafigi, hajm orttacha $0. Shuning uchun
+`video_files.storage_backend` ustuni qatorning **qayerda** yotishini yozadi
+(`supabase` | `oracle`, `20261219120000`) — bitta `storage_path` ustuni
+ikkala manbaga ham havola bera oladi, farqini taxmin qilish esa o'quvchiga
+tushunarsiz 404 bo'ladi.
+
+**OCI konsolda qadamlar** (bitta marta, owner amali):
+
+1. Oracle hesab → *Object Storage* → yuqoridagi **Namespace** ni yozib oling.
+2. *Compatibility* → *Create Bucket*: `keleshek-videos`, **Private**.
+   Bucket tashqariga o'qilmasin — fayllar faqat muddatli havola orqali beriladi.
+3. Profile (ruhdagi ism) → *My credentials* → *Auth tokens* → **Customer Secret
+   Keys** → *Create Secret Key*. Chiqqan **Access Key** va **Secret Key** ni
+   darhol saqlab oling (bet yopilsa secret qayta ko'rsatilmaydi).
+4. Endpoint — mintaqangizga qarab:
+   `https://<namespace>.compat.objectstorage.<region>.oraclecloud.com`
+   (path-style, `forcePathStyle: true`). Virtual-host ko'rinishi ham ishlaydi:
+   `https://<bucket>.vhcompat.objectstorage.<region>.oraclecloud.com`.
+   Home region `us-ashburn-1` bo'lsa ham S3-uyg'un uchun istalgan mintaqani
+   tanlash mumkin — `OBJECT_REGION` shunga mos bo'lsin.
+5. Siyosaga ehtiyoj yo'q (Customer Secret Key to'g'ridan-to'g'ri foydalanuvchi
+   nomidan ishlaydi), lekin IAM'da *objectstorage* read/write huquqi bo'lgan
+   guruhga kirganingizni tekshiring.
+6. `cp local-stack/oracle-secret.example.json local-stack/oracle-secret.json`
+   va qiymatlarni yozing. **Fayl gitignore'da** — kalit repo'ga tushsa butun
+   bucket ochiladi.
+
+```bash
+node scripts/oracle-video.mjs check                 # sozlama + bog'lanish
+node scripts/oracle-video.mjs probe                 # yoz→o'q→o'chir (imzo sinovi)
+node scripts/oracle-video.mjs upload dars01.mp4 \
+  --lesson <dars-uuid> --duration 842 --title "Frontend asoslari" --register
+node scripts/oracle-video.mjs list --prefix videos/
+```
+
+Yuklash **multipart**: 16 MB bo'laklar (`--part-mb`), uzilsa bo'lak qayta
+yuboriladi, edge/brauzer xotirasiga cheksiz fayl sig'dirilmaydi.
+`--register` `video_files` qatorini Management API orqali PROD'ga yozadi
+(`storage_backend='oracle'`); `--register` siz CLI tayyor SQL chiqaradi —
+lokal stackda `node local-stack/cli.mjs sql` bilan sinash mumkin.
+
+Edge tomoni: `video-playback` qatorning `storage_backend`iga qarab Supabase
+signed URL yoki OCI presigned URL beradi. Faqatlash uchun 4 ta secret yetarli —
+`deploy-edge.mjs` orqali qayta joylangandan keyin:
+
+```bash
+npx supabase functions secrets set VIDEO_PROVIDER=oracle \
+  OBJECT_ENDPOINT=https://<namespace>.compat.objectstorage.<region>.oraclecloud.com \
+  OBJECT_REGION=<region> OBJECT_BUCKET=keleshek-videos \
+  OBJECT_ACCESS_KEY_ID=... OBJECT_SECRET_ACCESS_KEY=...
+```
+
+`VIDEO_PROVIDER` sozlanmasa (hozirgi holat) **hech narsa o'zgarmaydi** —
+funksiya avvalgi Supabase yo'lidan ishlaydi. Shu sabab kalitlar paydo
+bo'lgunicha edge qayta joylanmadi.
+
+**Sinalgan / sinalmagan:** imzo mantig'i botocore (AWS rasmiy kutubxonasi) bilan
+9 ta holatda solishtiriladi — `npm run verify:oracle` (header imzolari,
+multipart create/complete, bo'shliq/kirill/qavsli kalitlar, presigned URL'lar).
+Haqiqiy OCI so'rovlari (check/probe/upload) esa tenancy kalitlari bo'lganda
+birinchi marta sinovdan o'tadi; shuning uchun birinchi kurs videosi
+`probe` → kichik fayl → `--register` tartibida tekshirilsin.
+
+**Brauzer orqali yuklash hali Supabase'da.** Oracle yo'liga o'tish uchun
+`video-upload` chunklarini OCI multipart bo'laklariga aylantirish kerak
+(hozir edge barcha chunklarni xotiraga yig'adi — 25 MB × N limit). Bu
+ish kalitlar bo'lganda va sinov bilan qilinadi, yarim holatda joylanmaydi.
+
 ## Ma'lumot kelib chiqishi
 
 - `universities` (217) va `university_programs` (1706) — `local-stack/import-universities.mjs`
@@ -682,6 +754,8 @@ npm run verify:ai         # AI javoblari: manba, limit, «sozlanmagan» holati o
 npm run verify:guards     # admin_can/guard_* funksiyalarida yoʻqolgan ruxsat/tokenlar (drift)
 npm run verify:grants     # PROD'da mehmonga (anon) ochiq funksiyalar — faqat allowlist
 npm run verify:mobile     # ikkala APK (talaba + ustoz): yo'l xaritasi, brauzerlik API, shimlar
+npm run verify:bundle     # release bundle'da react/zustand/expo — har biri bitta nusxada
+npm run verify:oracle     # OCI SigV4 imzosi botocore bilan 9 holatda bir xilmi
 npm run verify:secrets    # git kuzatayotgan fayllarda service_role / bot token / PEM qoldig'i
 npm run db:selftest       # server + haqiqiy supabase-js: RLS, triggerlar, RPC, storage
 npm run db:selftest:stack # shu testlarni serverni o'zi ochib, TOZA yopib bajaradi

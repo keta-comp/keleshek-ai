@@ -40,6 +40,8 @@
     "verify:grants": "node scripts/verify-grants.mjs",
     "verify:mobile": "node scripts/verify-mobile.mjs",
     "verify:bundle": "node scripts/check-bundle-singletons.mjs",
+    "verify:oracle": "node scripts/verify-objectstore-signature.mjs",
+    "video:oracle": "node scripts/oracle-video.mjs",
     "verify:secrets": "node scripts/verify-secrets.mjs",
     "i18n:merge": "node scripts/i18n-merge.mjs",
     "i18n:content": "node scripts/i18n-content.mjs --check",

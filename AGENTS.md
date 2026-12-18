@@ -52,6 +52,20 @@ ishlatadi (Metro `watchFolders` + `mobile/*`, `~/*` aliaslari).
 - `apps/mobile-teacher/tsconfig.json` `include`iga **`../mobile/src/**`
   qoʻshilmaydi**: talaba ekranlari boshqa route toʻplamiga yozilgan, ikkalasi
   bitta loyihaga kiritilsa `Href` tiplari urishib oʻnlab soxta xato chiqadi.
+- Ustoz Metro grafigi talaba `node_modules`ini ham koʻradi: Metro har bir faylni
+  oʻz papkasidan yuqoriga qidirgani uchun talaba ekranlari `react`ni OWN
+  nusxasidan oladi. Buni `resolver.resolveRequest` (har bir bare import shu
+  hookʼdan oʻtadi — roʻyxat `node_modules`dan olinadi) **bitta** nusxaga qaytaradi.
+  Aks holda ikkita `react`/`zustand` paydo boʻladi: hook dispatcher `null`,
+  ildiz ekran mount boʻlmaydi, ilova splashʼda qotadi (2026-12-19 telefon QAʼsida
+  shu boʻlgan). `extraNodeModules` — yetarli EMAS (u faqat qoʻshimcha nomzod
+  beradi), `Proxy` bilan esa umboʻ ishlamaydi: `metro-config` obyektlarni
+  `{...resolver}` bilan yoyganda Proxy yoʻqoladi — ikkalasi sinab koʻrildi.
+- Tekshirish — qurilishdan keyin: `npm run verify:bundle` (ichki nomzodlar
+  roʻyxatini `scripts/check-bundle-singletons.mjs`dagi `SINGLETONS` belgilaydi).
+  Manba — release sourcemapʼdagi `sources`, chunk emas: Hermes bytecode grepʼi
+  ishonchsiz. `android:apk` faqat APK quradi, AAB eskirib qoladi — panelni
+  ikkalasi uchun ham yurit.
 - Yangi ekran qoʻshilsa uch joy birga: shim fayli, `_layout.tsx`da
   `<Stack.Screen>`, `.expo/types/router.d.ts` qayta generatsiyasi (Metro'ni bir
   marta `CI=1 npx expo start` koʻtarish yetarli).

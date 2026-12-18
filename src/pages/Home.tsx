@@ -1,5 +1,5 @@
-import { useMemo, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   motion,
   MotionConfig,
@@ -17,12 +17,15 @@ import {
   ClipboardList,
   Code2,
   Compass,
+  Download,
   GraduationCap,
   Palette,
   Play,
   Plus,
   Route,
   Scale,
+  ShieldCheck,
+  Smartphone,
   Sprout,
   Stethoscope,
   Target,
@@ -38,6 +41,7 @@ import { formatNumber } from '../i18n';
 import { useT } from '../i18n/hooks';
 import { useTestStore } from '../stores/testStore';
 import { isPaymentProviderConfigured } from '../lib/checkout';
+import { APK_SIZE_MB, APK_URL, APK_VERSION, isAndroid, openAppOrDownload, RELEASES_URL } from '../lib/downloads';
 import { usePricing } from '../lib/pricingSource';
 import Reveal from '../components/shared/Reveal';
 import LiveStatCards from '../components/shared/LiveStatCards';
@@ -68,6 +72,14 @@ const reasons: { text: string; vars?: Record<string, number> }[] = [
   },
   { text: 'Har bir kasb bo\'yicha bozor talabi va daromad oralig\'i' },
   { text: '10–11 sinfdan universitetga kirishgacha bo\'lgan aniq qadamlar' },
+];
+
+/** APK tashqaridan tarqatiladi (Google Play yo'q) — shuning uchun qadamlar
+ *  ekranda ko'rinadigan haqiqiy tartib: yuklash, ruxsat, o'rnatish. */
+const installSteps = [
+  'Faylni telefoningizga yuklab oling',
+  'Android «noma\'lum manba»dan o\'rnatishga ruxsat so\'raydi — faqat shu faylga bering',
+  'O\'rnatib, veb-saytdagi hisobingiz bilan kiring: e-pochta, Google yoki Telegram',
 ];
 
 const steps = [
@@ -440,6 +452,38 @@ function MatchPreview({ catalog }: { catalog: CareerCatalog | null }) {
 
 export default function Home() {
   const t = useT();
+  const [android] = useState(isAndroid);
+  const anchor = useLocation().hash;
+  /* Boshqa sahifadan `/#ilova` bilan kirilganda brauzer o'zi spatlamaydi —
+     bo'lim render bo'lgandan keyingina mavjud bo'ladi. Ustidagi jonboshli
+     raqamlar va rasmlar keyin ochilgani uchun manzil siljiydi:
+     joylashuv barqarorlashguncha (yoki foydalanuvchi aralashguncha) tuzatiladi. */
+  useEffect(() => {
+    if (!anchor || anchor.length < 2) return;
+    const id = decodeURIComponent(anchor.slice(1));
+    let taken = false;
+    const release = () => {
+      taken = true;
+    };
+    const events = ['wheel', 'touchstart', 'keydown'] as const;
+    events.forEach((ev) => window.addEventListener(ev, release, { passive: true }));
+    const started = Date.now();
+    const timer = window.setInterval(() => {
+      const node = document.getElementById(id);
+      const shift = Number.parseFloat(getComputedStyle(node ?? document.body).scrollMarginTop) || 0;
+      const off = node ? node.getBoundingClientRect().top - shift : null;
+      if (taken || Math.abs(off ?? 0) <= 24 || (off === null && Date.now() - started > 1500) || Date.now() - started > 5000) {
+        window.clearInterval(timer);
+        events.forEach((ev) => window.removeEventListener(ev, release));
+        return;
+      }
+      node?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 400);
+    return () => {
+      window.clearInterval(timer);
+      events.forEach((ev) => window.removeEventListener(ev, release));
+    };
+  }, [anchor]);
   const pageRef = useRef<HTMLDivElement>(null);
   const catalog = useUniversityCatalog();
   const uniList = catalog?.list ?? [];
@@ -840,6 +884,78 @@ export default function Home() {
               </Link>
             </Reveal>
           </div>
+        </div>
+      </section>
+
+      {/* --------------------------------------------------- mobile app */}
+      <section id="ilova" className="relative scroll-mt-28 py-16 sm:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.05fr_0.95fr]">
+          <Reveal>
+            <p className="k-eyebrow">{t('Mobil ilova')}</p>
+            <h2 className="mt-3 text-3xl sm:text-[2.4rem] sm:leading-tight">
+              {t('Ilova hamyoningizda')}
+            </h2>
+            <p className="mt-4 text-[15px] leading-relaxed text-keleshek-muted">
+              {t('Kasb natijangiz, yo‘l xaritasi, kurslar va bildirishnomalar Android ilovasida ham davom etadi — hisob bitta.')}
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a href={APK_URL} className="btn-k btn-primary px-6 py-3.5 text-[15px]">
+                <Download size={17} />
+                {t('APK yuklab olish')}
+              </a>
+              {android ? (
+                <button
+                  type="button"
+                  onClick={() => openAppOrDownload()}
+                  className={`${outlineBtn} px-5 py-3 text-[13.5px]`}
+                >
+                  <Smartphone size={15} />
+                  {t('Ilovani ochish')}
+                </button>
+              ) : null}
+              <a
+                href={RELEASES_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[13px] font-semibold text-keleshek-purple-dark underline-offset-4 hover:underline"
+              >
+                {t('Versiya izohlari')}
+              </a>
+            </div>
+
+            <p className="mt-4 flex flex-wrap items-center gap-2 text-[12.5px] text-keleshek-muted">
+              <ShieldCheck size={14} className="text-keleshek-purple-dark" />
+              {t('Android 8.0+ · {size} MB · v{version}', { size: APK_SIZE_MB, version: APK_VERSION })}
+            </p>
+            {android ? (
+              <p className="mt-1.5 text-[12.5px] text-keleshek-muted">
+                {t('Ilova o‘rnatilgan bo‘lsa ochiladi, bo‘lmasa yuklab olish boshlanadi.')}
+              </p>
+            ) : null}
+            <p className="mt-1.5 text-[12.5px] text-keleshek-muted">
+              {t('Ilova Google Play’dan joylanmagan, iPhone versiyasi yo‘q.')}
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <div className="clay rounded-3xl p-6 sm:p-7">
+              <h3 className="font-display text-[15px] font-bold">{t('Qanday o‘rnatiladi')}</h3>
+              <ol className="mt-5 space-y-4">
+                {installSteps.map((step, index) => (
+                  <li key={step} className="flex gap-3">
+                    <span className={`${iconTile} h-7 w-7 shrink-0 font-display text-[12.5px] font-extrabold text-keleshek-purple-dark`}>
+                      {index + 1}
+                    </span>
+                    <span className="text-[13.5px] leading-relaxed text-keleshek-ink-soft">{t(step)}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-5 border-t border-keleshek-border pt-4 text-[12.5px] text-keleshek-muted">
+                {t('Yangi versiyani ustiga o‘rnatganda kirish holatingiz saqlanadi.')}
+              </p>
+            </div>
+          </Reveal>
         </div>
       </section>
 

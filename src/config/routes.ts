@@ -114,6 +114,7 @@ export const FOOTER_LINKS: NavLink[] = [
   { href: ROUTES.directions, label: "Yo'nalishlar" },
   { href: ROUTES.courses, label: 'Kurslar' },
   { href: ROUTES.pricing, label: 'Narxlar' },
+  { href: '/#ilova', label: 'Mobil ilova' },
 ];
 
 /* Huquqiy sahifalar footer pastidagi alohida qatorda turadi: ular bo'lim

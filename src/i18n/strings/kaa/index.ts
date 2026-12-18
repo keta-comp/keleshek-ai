@@ -15,6 +15,7 @@ import { adminSuper as part_admin_super } from './admin-super';
 import { adminText as part_admin_text } from './admin-text';
 import { adminUi as part_admin_ui } from './admin-ui';
 import { admin as part_admin } from './admin';
+import { appDownload as part_app_download } from './app-download';
 import { assessmentContent_1 as part_assessment_content_1 } from './assessment-content-1';
 import { assessmentContent_2 as part_assessment_content_2 } from './assessment-content-2';
 import { assessmentContent_3 as part_assessment_content_3 } from './assessment-content-3';
@@ -68,6 +69,7 @@ export const catalog: Record<string, string> = {
   ...part_admin_text,
   ...part_admin_ui,
   ...part_admin,
+  ...part_app_download,
   ...part_assessment_content_1,
   ...part_assessment_content_2,
   ...part_assessment_content_3,

@@ -24,6 +24,18 @@
   `cp -r local-stack/pgdata local-stack/pgdata-mtest && KELESHEK_PGDATA=local-stack/pgdata-mtest node local-stack/cli.mjs migrate`
   — asosiy bazaga tegmaydi.
 
+## Darvozalar (sinaydi, deploy qilmaydi)
+
+- `npm run verify:secrets` — git kuzatayotgan fayllarda `service_role` JWT,
+  `sb_secret_…`, Telegram bot tokeni, PEM maxfiy kaliti qoldig'ini izlaydi.
+  CI'da `npm ci`dan **oldin** yuradi. Yangi sirli fayl qo'shsang `.gitignore`ga
+  yozib, keyin darvozani yurit — bir marta push bo'lsa kalit almashtiriladi.
+- Edge funksiyalar: CI `deno check supabase/functions/*/index.ts` (glob).
+  Ro'yxat emas, shuning uchun yangi funksiya o'zi qoplanadi — `deno` o'rnatilmagan
+  bo'lsa `npx --yes deno check …` bilan mashinada ham yugurtirsa bo'ladi.
+- `.gitattributes` LF majburlaydi: indeksda CRLF yo'q edi, lekin bu
+  `core.autocrlf=true` (mashina sozlamasi) hisobiga saqlanib kelgan.
+
 ## Ilova papkalari (ikkita Android APK)
 
 `apps/mobile` — talaba ilovasi (`uz.keleshek.mobile`), `apps/mobile-teacher` —

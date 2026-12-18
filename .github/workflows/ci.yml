@@ -33,6 +33,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Sir kaliti bir marta bo'lsa ham tarixda qoladi, shuning uchun bu qadam
+      # eng birinchi va `npm ci` talab qilmaydi (git + node yetarli).
+      - run: npm run verify:secrets
       - uses: actions/setup-node@v4
         with:
           node-version: 22

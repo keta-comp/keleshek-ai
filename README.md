@@ -682,6 +682,7 @@ npm run verify:ai         # AI javoblari: manba, limit, «sozlanmagan» holati o
 npm run verify:guards     # admin_can/guard_* funksiyalarida yoʻqolgan ruxsat/tokenlar (drift)
 npm run verify:grants     # PROD'da mehmonga (anon) ochiq funksiyalar — faqat allowlist
 npm run verify:mobile     # ikkala APK (talaba + ustoz): yo'l xaritasi, brauzerlik API, shimlar
+npm run verify:secrets    # git kuzatayotgan fayllarda service_role / bot token / PEM qoldig'i
 npm run db:selftest       # server + haqiqiy supabase-js: RLS, triggerlar, RPC, storage
 npm run db:selftest:stack # shu testlarni serverni o'zi ochib, TOZA yopib bajaradi
 npm run db:money:test     # monetizatsiya: RLS, tarif kaliti, maktab, marketplace (138 tekshiruv)
@@ -696,14 +697,23 @@ ichidagi `v_allow` ro'yxatidan tashqari biror `public` funksiya `anon`ga ochiq b
 yoki ro'yxatdagi funksiya yopilib qolsa qizil beradi. Yangi migratsiya `GRANT ... TO anon`
 qilsa — shu ro'yxatga qo'shib, migratsiyani PROD'ga qayta qo'llash kerak.
 
-`.github/workflows/ci.yml` har push'da quyidagilarni bajardi: `typecheck`, `lint`,
-`build`, `verify:scoring`, `verify:roadmap`, `verify:i18n`, `verify:seo`, `i18n:audit`,
-`i18n:maps`, `i18n:content`
-va edge funksiyalar uchun `deno check`. `db:selftest`, `verify:bank`, `verify:ai` va
+`.github/workflows/ci.yml` har push'da quyidagilarni bajardi: `verify:secrets`
+(`npm ci`dan oldin — sir bir marta kirsa tarixda qoladi), `typecheck`, `lint`,
+`build`, `verify:scoring`, `verify:roadmap`, `verify:directions`, `verify:i18n`,
+`verify:seo`, `i18n:audit`, `i18n:maps`, `i18n:content`, `verify:mobile`
+va edge funksiyalar uchun `deno check supabase/functions/*/index.ts`.
+`db:selftest`, `verify:bank`, `verify:ai` va
 `db:audit` CI'da YO'Q — ular lokal PGlite serverini va `local-stack/dev-secret.json`ni
 (repo'da kirmaydi) talab qiladi, shuning uchun mashinada qo'lda ishga tushiriladi.
 `verify:grants` ham CI'da YO'Q: u `local-stack/supabase-token.txt` orqali PROD'ga
 qaraydi.
+
+Edge funksiyalarni mashinada tekshirish uchun Deno kerak (`deno` o'rnatilmagan bo'lsa):
+`npx --yes deno check supabase/functions/*/index.ts` — npm paketi prebuilt
+binarni oladi. Ro'yxat glob: 2026-12-18 gacha `telegram-auth`/`telegram-bot`
+umuman tekshirilmayotgani shu yo'l bilan topildi (birga `ai-career-advice`dagi
+`SupabaseClientish` interfeysining yetishmayotgan `.eq()`/`.maybeSingle()`
+metodlari ham — ikkalasi faqat tur xatosi, ish vaqti xulqi o'zgarmadi).
 
 Serverni qattiq o'ldirish (masalan `taskkill /F`) PGlite WAL'ini buzadi: keyingi ochish
 `could not locate a valid checkpoint record` xatosi bilan qulaydi (2026-12-12 shu bo'ldi,

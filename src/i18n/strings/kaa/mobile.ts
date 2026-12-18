@@ -411,4 +411,12 @@ export const mobile: Record<string, string> = {
   "Bu shartga mos o'quvchi topilmadi.": "Bul shártke sáykes oqıwshı tabılmadı.",
   "Bu yerdagi foiz kurs bo'yicha umumiy bosqich — har bir dars holati maxfiy saqlanadi.":
     "Bul jerdegi payız — kurs boyınsha ulıwma basqısh; hár sabaq jaǵdayı oqıwshıda jasırın qaladı.",
+
+  // ——— Ustozlarǵa arnalǵan alıq qosımsha (bir xil ekranlardıń qabıǵı) ———
+  "Keleshek AI · Ustoz": "Keleshek AI · Ustaz",
+  "Boshqa hisob bilan kirish": "Basqa esap penen kiriw",
+  "Bu ilova ustozlar uchun. Hisobingizda ustoz roliga hali ruxsat berilmagan — administrator tasdiqlagach kirishingiz mumkin.":
+    "Bul qosımsha ustazlar ushın. Esabıńızda ustaz roline háli ruxsat berilmegen — ádmin tastıyıqlaǵanınan keyin kire alasız.",
+  "Hisobingiz oʻchirilsa kurslaringiz, darslaringiz va oʻquvchilar bosqichi ham ketadi. Bu amal qaytarilmaydi.":
+    "Esabıńız óshirilse kurslarıńız, sabaqlarıńız hám oqıwshılar basqıshı da joq boladı. Bul amaldı qaytarıw múmkin emes.",
 };

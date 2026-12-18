@@ -86,9 +86,15 @@ let text = readFileSync(GRADLE, 'utf8');
 const hasLoad = text.includes('KELESHEK release imzosi');
 const hasConfig = text.includes("keystoreProperties['storeFile']");
 const usesRelease = text.includes('signingConfig signingConfigs.release');
+// AGP 8 `BuildConfig` sinfini avtomatik generatsiya qilmaydi; RN modullari uni
+// o'qiydi — bu blok bo'lmasa release qurilishida "Unresolved reference: BuildConfig".
+const hasBuildConfig = text.includes('buildConfig true');
 
 if (!hasLoad) {
   text = text.replace(/^(apply plugin: "com\.facebook\.react")\n/m, `$1\n\n${LOAD_BLOCK}`);
+}
+if (!hasBuildConfig) {
+  text = text.replace(/(    signingConfigs \{\n)/, `    buildFeatures {\n        buildConfig true\n    }\n$1`);
 }
 if (!hasConfig) text = text.replace(/(signingConfigs \{\n)/, `$1${RELEASE_CONFIG}`);
 
@@ -112,11 +118,21 @@ if (!usesRelease) {
   text = lines.join('\n');
 }
 
+/** Yozilgandan keyingi holat — `--check` shu natijani aytishi kerak. */
+const applied = {
+  load: text.includes('KELESHEK release imzosi'),
+  signingConfigs: text.includes("keystoreProperties['storeFile']"),
+  release: text.includes('signingConfig signingConfigs.release'),
+  buildConfig: text.includes('buildConfig true'),
+};
+const complete = Object.values(applied).every(Boolean);
+
 if (CHECK) {
-  console.log(`build.gradle: load=${hasLoad} signingConfig=${hasConfig} release=${usesRelease}`);
-  process.exit(hasLoad && hasConfig && usesRelease ? 0 : 1);
+  console.log(`build.gradle: ${Object.entries(applied).map(([k, v]) => `${k}=${v}`).join(' ')}`);
+  process.exit(complete ? 0 : 1);
 }
 
 writeFileSync(GRADLE, text);
+const appId = (text.match(/applicationId '([^']+)'/) ?? [])[1] ?? '?';
 console.log(`Imzolash ulandi → ${path.relative(process.cwd(), GRADLE)}`);
-console.log(`applicationId: uz.keleshek.mobile · keystore: ${cfg.storeFile}`);
+console.log(`applicationId: ${appId} · keystore: ${cfg.storeFile}`);

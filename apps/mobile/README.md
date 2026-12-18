@@ -54,6 +54,9 @@ bevosita web katalogidan olinadi.
 
 ## Play Market
 
+Ustozlar uchun alohida APK bor: `apps/mobile-teacher` (`uz.keleshek.teacher`) —
+shu papkadagi ekranlarni `mobile/*` orqali qayta ishlatadi, nusxa emas.
+
 ```bash
 npm run android:prepare   # expo prebuild + imzolashni android/app/build.gradle'ga ulash
 npm run android:aab       # Play Market uchun → android/app/build/outputs/bundle/release/

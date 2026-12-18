@@ -71,7 +71,11 @@ const gaps = [];
  * tashqarisida edi: `CONTENT_LABEL`/`MODERATION_LABEL` kabi jadvallar katalogda
  * bo'lmagan qatorni ru/kaa interfeysiga o'zbekcha chiqarardi.
  */
-const SCAN_ROOTS = [path.join(ROOT, 'src'), path.join(ROOT, 'apps', 'mobile', 'src')].filter(d => fs.existsSync(d));
+const SCAN_ROOTS = [
+  path.join(ROOT, 'src'),
+  path.join(ROOT, 'apps', 'mobile', 'src'),
+  path.join(ROOT, 'apps', 'mobile-teacher', 'src'),
+].filter(d => fs.existsSync(d));
 for (const root of SCAN_ROOTS) {
   for (const file of walk(root)) {
     const rel = path.relative(ROOT, file).replace(/\\/g, '/');

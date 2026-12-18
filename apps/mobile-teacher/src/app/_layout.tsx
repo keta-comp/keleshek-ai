@@ -1,0 +1,66 @@
+import 'mobile/lib/storage';
+import 'mobile/lib/catalogs';
+import { useEffect, useState } from 'react';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
+import { initLocale } from '@/i18n';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSession } from '~/lib/session';
+import { colors } from '~/lib/theme';
+
+SplashScreen.preventAutoHideAsync().catch(() => {
+  /* web preview'da splash yo'q — xato sanalmaydi */
+});
+
+export default function RootLayout() {
+  const [ready, setReady] = useState(false);
+  const insets = useSafeAreaInsets();
+  const boot = useSession(state => state.boot);
+
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      // Til katalogi birinchi kadrda o'z holida bo'lishi kerak.
+      await initLocale();
+      await boot();
+      if (alive) setReady(true);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [boot]);
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
+
+  if (!ready) return <View style={{ flex: 1, backgroundColor: colors.canvas }} />;
+
+  return (
+    <>
+      <StatusBar style="dark" />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { paddingTop: insets.top, backgroundColor: colors.canvas },
+        }}
+      >
+        <Stack.Screen name="index" />
+        <Stack.Screen name="home" />
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="auth/callback" options={{ presentation: 'transparentModal', animation: 'fade' }} />
+        <Stack.Screen name="teaching/index" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="teaching/new-course" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="teaching/course/[id]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="teaching/students" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="telegram" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="universities" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="university/[id]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="about" options={{ animation: 'slide_from_right' }} />
+      </Stack>
+    </>
+  );
+}

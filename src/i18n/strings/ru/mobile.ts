@@ -412,4 +412,12 @@ export const mobile: Record<string, string> = {
   "Bu shartga mos o'quvchi topilmadi.": "По этому условию учеников не найдено.",
   "Bu yerdagi foiz kurs bo'yicha umumiy bosqich — har bir dars holati maxfiy saqlanadi.":
     "Процент здесь — общий прогресс по курсу; статус каждого урока остаётся приватным для ученика.",
+
+  // ——— Отдельный APK для преподавателей (оболочка над теми же экранами) ———
+  "Keleshek AI · Ustoz": "Keleshek AI · Преподаватель",
+  "Boshqa hisob bilan kirish": "Войти в другой аккаунт",
+  "Bu ilova ustozlar uchun. Hisobingizda ustoz roliga hali ruxsat berilmagan — administrator tasdiqlagach kirishingiz mumkin.":
+    "Это приложение для преподавателей. Роль преподавателя в вашем аккаунте ещё не выдана — войти можно после подтверждения администратором.",
+  "Hisobingiz oʻchirilsa kurslaringiz, darslaringiz va oʻquvchilar bosqichi ham ketadi. Bu amal qaytarilmaydi.":
+    "Если удалить аккаунт, ваши курсы, уроки и прогресс учеников тоже исчезнут. Это действие необратимо.",
 };

@@ -120,8 +120,14 @@ const unwrapped = new Map();
 const catalogs = Object.fromEntries(LOCALES.map(l => [l, parseCatalog(l)]));
 const knownKeys = new Set(LOCALES.flatMap(l => [...catalogs[l].keys.keys()]));
 
-/** Mobil ilova ham shu katalogdan foydalanadi — qamrovga u ham kiradi. */
-const SCAN_ROOTS = [SRC, path.join(ROOT, 'apps', 'mobile', 'src')].filter(d => fs.existsSync(d));
+/** Mobil ilova ham shu katalogdan foydalanadi — qamrovga u ham kiradi.
+ *  `apps/mobile-teacher` ustozlar uchun alohida qobiq: o'z `t()` qatorlari bor,
+ *  shuning uchun u ham skanlanishi shart (aks holda yangi so'z kuzatuvsiz qoladi). */
+const SCAN_ROOTS = [
+  SRC,
+  path.join(ROOT, 'apps', 'mobile', 'src'),
+  path.join(ROOT, 'apps', 'mobile-teacher', 'src'),
+].filter(d => fs.existsSync(d));
 
 for (const file of SCAN_ROOTS.map(d => walk(d)).flat()) {
   const raw = fs.readFileSync(file, 'utf8');

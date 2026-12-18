@@ -409,4 +409,12 @@ export const mobile: Record<string, string> = {
   "Bu shartga mos o'quvchi topilmadi.": "No student matches this filter.",
   "Bu yerdagi foiz kurs bo'yicha umumiy bosqich — har bir dars holati maxfiy saqlanadi.":
     "The percentage here is overall course progress — each lesson's status stays private to the student.",
+
+  // ——— Teacher-only APK (a shell over the same screens) ———
+  "Keleshek AI · Ustoz": "Keleshek AI · Teacher",
+  "Boshqa hisob bilan kirish": "Sign in with another account",
+  "Bu ilova ustozlar uchun. Hisobingizda ustoz roliga hali ruxsat berilmagan — administrator tasdiqlagach kirishingiz mumkin.":
+    "This app is for teachers. Your account does not have the teacher role yet — you can sign in once an administrator approves it.",
+  "Hisobingiz oʻchirilsa kurslaringiz, darslaringiz va oʻquvchilar bosqichi ham ketadi. Bu amal qaytarilmaydi.":
+    "Deleting your account also removes your courses, lessons and student progress. This action cannot be undone.",
 };

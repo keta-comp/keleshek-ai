@@ -641,6 +641,18 @@ qaysi tilda yozilgan boʻlsa shu tilida chiqadi. Roʻyxatdan tanlashda `<option 
 oʻzbekcha qoladi, koʻrinadigan yozuv tarjima qilinadi — shuning uchun tilni
 almashtirish profil yozuvini buzmaydi.
 
+**Bildirishnomalar — istisno.** Server yozgan xabarlar ham interfeys tilida
+oʻqilishi uchun `notifications` jadvalida `template_key` + `params` ustunlari bor
+(`20261218231000_notification_templates.sql`). Yorliqni `BEFORE INSERT OR UPDATE`
+triggeri qoʻyadi: sarlavha/body aniq bir producer shakliga toʻgʻri kelsa kalit
+yoziladi, mos kelmasa (admin eʼloni, erkin javob) `NULL` qoladi. RENDER
+`src/lib/notificationText.ts` (`renderNote`) — veb va mobil shu bitta modulni
+ishlatadi; kalit yoki parametr yetishmasa SAQLANGAN matn koʻrsatiladi, tarjima
+deb taxmin qilinmaydi. `title/body` ustunlari oʻzgarmaydi (admin auditi
+haqiqiy yuborilgan matnni koʻradi). Yangi producer qoʻshilsa: triggerga shakl
+qoʻshing, `renderNote`ga `case` va uch katalogga literal yozing — shablon
+`t()` ichida literal boʻlishi shart, aks holda `i18n:audit` uni koʻrmaydi.
+
 **`kaa` (qaraqalpaqsha) — Lotin yozuvi**, 2016 imlosi; ana tili qaraqalpoq boʻlgan
 muharrir koʻrigidan oʻtmagan. Baʼzi atamalar kontekstga qarab ikki xil beriladi
 (masalan `Oʻqituvchi` — rol sifatida `Ustaz`, kasb sifatida `Ustoz`), ular katalogda

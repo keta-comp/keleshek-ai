@@ -14,6 +14,7 @@
 import './storage';
 import { useEffect, useState } from 'react';
 import { tr } from '@/i18n';
+import { authErrorMessage } from '@/lib/authErrors';
 import { backendConfigured, backendKey, backendUrl, SITE_URL } from './env';
 import { supabase } from './supabase';
 
@@ -161,5 +162,5 @@ export async function finishTelegramLogin(raw: string | null): Promise<AuthOutco
     refresh_token: refreshToken,
   });
   // `onAuthStateChange` sessiyani store'ga yozadi — qo'simcha chaqiruv shart emas.
-  return { error: error ? error.message : null };
+  return { error: error ? authErrorMessage(error.message) : null };
 }

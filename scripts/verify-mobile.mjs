@@ -243,7 +243,7 @@ if (existsSync(teacher.dir)) {
 // `authErrorMessage`/`authErrorKey` orqali o'tishi shart.
 const SERVER_MSG_RE = /\.error\??\.message\b|error!\.message\b/;
 const MSG_WRAPPED_RE = /authErrorMessage\s*\(|authErrorKey\s*\(/;
-const AUTH_LIB = ['apps/mobile/src/lib/session.ts', 'apps/mobile/src/lib/oauth.ts'];
+const AUTH_LIB = ['apps/mobile/src/lib/session.ts', 'apps/mobile/src/lib/oauth.ts', 'apps/mobile/src/lib/telegram.ts'];
 const rawAuthMsg = [];
 for (const relPath of AUTH_LIB) {
   const file = path.join(ROOT, relPath);
@@ -260,7 +260,7 @@ for (const relPath of AUTH_LIB) {
       rawAuthMsg.push(`${relPath}:${i + 1} ${line.trim().slice(0, 64)}`);
     });
 }
-check('kirish xabarlari tarjimadan oʻtadi (session/oauth)', rawAuthMsg.length === 0, rawAuthMsg.slice(0, 4).join(' | '));
+check('kirish xabarlari tarjimadan oʻtadi (session/oauth/telegram)', rawAuthMsg.length === 0, rawAuthMsg.slice(0, 4).join(' | '));
 
 let failed = 0;
 for (const [ok, name, detail] of results) {

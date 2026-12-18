@@ -110,7 +110,7 @@ export async function startCheckout(plan: CheckoutPlan): Promise<CheckoutResult>
       kind: authIssue ? 'auth_required' : 'insert_failed',
       detail: authIssue
         ? tr('Davom etish uchun tizimga qaytadan kiring.')
-        : serverErrorMessage(error.message, tr("To'lov so'rovi yuborilmadi. Birozdan so'ng qayta urinib ko'ring.")),
+        : serverErrorMessage(error.message, tr("Sotib olish so'rovi yuborilmadi. Birozdan so'ng qayta urinib ko'ring.")),
     };
   }
 

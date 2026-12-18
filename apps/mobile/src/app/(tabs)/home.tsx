@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useLocale, useT, formatDayMonth } from '@/i18n';
 import { fetchHome, type MobileHome } from '~/lib/gamify';
+import { fetchContinueLearning } from '~/lib/courses';
 import { useSession } from '~/lib/session';
 import { readOnboarded } from '~/lib/onboarding';
 import { Card, GradientCard, LanguageChip, Progress } from '~/components/ui';
@@ -58,12 +59,17 @@ export default function HomeScreen() {
   const profile = useSession(state => state.profile);
   const user = useSession(state => state.user);
   const [home, setHome] = useState<MobileHome | null>(null);
+  const [course, setCourse] = useState<{ title: string; percent: number; nextTitle: string | null; id: string } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    const data = await fetchHome();
+    const [data, cont] = await Promise.all([
+      fetchHome(),
+      user ? fetchContinueLearning(user.id) : Promise.resolve(null),
+    ]);
     setHome(data);
-  }, []);
+    setCourse(cont ? { id: cont.course.id, title: cont.course.title, percent: cont.percent, nextTitle: cont.nextTitle } : null);
+  }, [user]);
 
   useFocusEffect(
     useCallback(() => {
@@ -202,6 +208,29 @@ export default function HomeScreen() {
         </Card>
       </View>
 
+      {course ? (
+        <Pressable onPress={() => router.push({ pathname: '/course/[id]', params: { id: course.id } })}>
+          <Card style={{ gap: space.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+              <Ionicons name="play-circle-outline" size={19} color={colors.violet600} />
+              <Text style={[font.h2, { flex: 1 }]} numberOfLines={1}>
+                {t('Davom eting')}
+              </Text>
+              <Text style={[font.h3, { color: colors.violet700 }]}>{course.percent}%</Text>
+            </View>
+            <Text style={[font.body, { fontSize: 14 }]} numberOfLines={1}>
+              {course.title}
+            </Text>
+            <Progress value={course.percent} track={colors.canvasAlt} fill={colors.violet600} height={7} />
+            {course.nextTitle ? (
+              <Text style={font.tiny}>{t('Keyingi dars: {title}', { title: course.nextTitle })}</Text>
+            ) : (
+              <Text style={font.tiny}>{t('Bu kursdagi barcha darslar yakunlangan.')}</Text>
+            )}
+          </Card>
+        </Pressable>
+      ) : null}
+
       <View style={{ gap: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={font.h2}>{t('Tezkor bo‘limlar')}</Text>
@@ -216,6 +245,10 @@ export default function HomeScreen() {
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <Tile icon="game-controller-outline" label={t('Brain Arena')} hint={t('Mini-o‘yinlar va XP')} onPress={() => router.push('/discover')} />
           <Tile icon="map-outline" label={t('Mening rejaim')} hint={t('Bosqichlar va topshiriqlar')} onPress={() => router.push('/roadmap')} />
+        </View>
+        <View style={{ flexDirection: 'row', gap: space.md }}>
+          <Tile icon="library-outline" label={t('Kurslar')} hint={t('Ustozlarning ochiq kurslari')} onPress={() => router.push('/courses')} />
+          <Tile icon="business-outline" label={t('Universitetlar')} hint={t('OTMlar va yo‘nalishlar')} onPress={() => router.push('/universities')} />
         </View>
       </View>
 

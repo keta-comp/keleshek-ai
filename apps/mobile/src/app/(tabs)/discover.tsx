@@ -123,6 +123,15 @@ export default function DiscoverScreen() {
       <View style={{ gap: space.md }}>
         <Text style={font.h2}>{t('Boshqa bo‘limlar')}</Text>
         <Card style={{ gap: space.md }}>
+          <Pressable onPress={() => router.push('/courses')} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+            <Ionicons name="library-outline" size={20} color={colors.violet600} />
+            <View style={{ flex: 1 }}>
+              <Text style={[font.h3, { fontSize: 15 }]}>{t('Kurslar')}</Text>
+              <Text style={font.tiny}>{t('Ustozlarning ochiq kurslari')}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={17} color={colors.faint} />
+          </Pressable>
+          <View style={{ height: 1, backgroundColor: colors.line }} />
           <Pressable onPress={() => router.push('/challenge')} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
             <Ionicons name="trophy-outline" size={20} color={colors.gold} />
             <View style={{ flex: 1 }}>

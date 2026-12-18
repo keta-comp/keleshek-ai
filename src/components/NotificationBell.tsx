@@ -28,6 +28,7 @@ import {
 } from '../lib/notifications';
 import { formatNumber } from '../i18n';
 import { useT } from '../i18n/hooks';
+import { renderNote } from '../lib/notificationText';
 
 const KIND_ICON: Record<NotificationKind, LucideIcon> = {
   welcome: Sparkles,
@@ -222,6 +223,7 @@ export default function NotificationBell() {
                 <ul>
                   {items.map(item => {
                     const Icon = KIND_ICON[item.kind] ?? Info;
+                    const note = renderNote(item, t);
                     return (
                       <li
                         key={item.id}
@@ -240,13 +242,13 @@ export default function NotificationBell() {
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-2">
                               <span className="truncate text-sm font-semibold text-keleshek-ink">
-                                {t(item.title)}
+                                {note.title}
                               </span>
                               {!item.is_read && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-keleshek-purple" />}
                             </span>
-                            {item.body && (
+                            {note.body && (
                               <span className="mt-0.5 block line-clamp-2 text-xs leading-relaxed text-keleshek-muted">
-                                {t(item.body)}
+                                {note.body}
                               </span>
                             )}
                             <span className="mt-1 block text-[12.5px] text-keleshek-muted/80">

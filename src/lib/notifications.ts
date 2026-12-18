@@ -31,6 +31,9 @@ export interface InboxItem {
   icon: string | null;
   is_read: boolean;
   created_at: string;
+  /** Server shablon kaliti (20261218231000) — bo'lmasa matn o'zgarishsiz. */
+  template_key: string | null;
+  params: Record<string, string | number> | null;
 }
 
 export interface InboxResult {
@@ -50,7 +53,7 @@ export const INBOX_ACTION_FAILED = 'Amal bajarilmadi. Qayta urinib koʻring.';
 export async function fetchInbox(limit = 60): Promise<InboxResult> {
   const { data, error } = await supabase
     .from('notifications')
-    .select('id, kind, title, body, action_url, icon, is_read, created_at')
+    .select('id, kind, title, body, action_url, icon, is_read, created_at, template_key, params')
     .order('created_at', { ascending: false })
     .limit(limit);
 

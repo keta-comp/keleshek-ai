@@ -3,7 +3,8 @@ import * as WebBrowser from 'expo-web-browser';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
-import { formatDateTime, useT } from '@/i18n';
+import { formatDateTime, useLocale, useT } from '@/i18n';
+import { renderNote } from '@/lib/notificationText';
 import { fetchNotifications, markAllNotificationsRead, markNotificationRead } from '~/lib/api';
 import { SITE_URL } from '~/lib/env';
 import { Card, Empty, Header, Loading } from '~/components/ui';
@@ -18,6 +19,8 @@ interface Note {
   icon: string | null;
   is_read: boolean;
   created_at: string;
+  template_key?: string | null;
+  params?: Record<string, string | number> | null;
 }
 
 /** `notifications.kind` CHECK ro'yxati (20261209100500) — boshqasi kela olmaydi. */
@@ -68,6 +71,7 @@ function glyph(name: string | null): keyof typeof Ionicons.glyphMap {
 
 export default function NotificationsScreen() {
   const t = useT();
+  const locale = useLocale();
   const [rows, setRows] = useState<Note[]>([]);
   const [busy, setBusy] = useState(true);
 
@@ -111,6 +115,9 @@ export default function NotificationsScreen() {
   };
 
   const unread = rows.filter(r => !r.is_read).length;
+  // Server matni yozilgan tilida qoladi; `renderNote` uni `template_key`
+  // orqali mijoz tiliga o'giradi — kalit bo'lmasa saqlangan matn ko'rsatiladi.
+  const items = rows.map(row => ({ row, note: renderNote(row, t) }));
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.canvas }}>
@@ -142,7 +149,7 @@ export default function NotificationsScreen() {
             />
           </Card>
         ) : (
-          rows.map(row => (
+          items.map(({ row, note }) => (
             <Pressable key={row.id} onPress={() => void open(row)} disabled={!row.action_url}>
               <View
                 style={{
@@ -169,9 +176,9 @@ export default function NotificationsScreen() {
                   <Ionicons name={glyph(row.icon)} size={18} color={KIND_COLOR[row.kind ?? ''] ?? colors.violet700} />
                 </View>
                 <View style={{ flex: 1, gap: 3 }}>
-                  <Text style={[font.h3, { fontSize: 15 }]}>{t(row.title)}</Text>
-                  {row.body ? <Text style={[font.small, { color: colors.muted }]}>{t(row.body)}</Text> : null}
-                  <Text style={font.tiny}>{formatDateTime(row.created_at)}</Text>
+                  <Text style={[font.h3, { fontSize: 15 }]}>{note.title}</Text>
+                  {note.body ? <Text style={[font.small, { color: colors.muted }]}>{note.body}</Text> : null}
+                  <Text style={font.tiny}>{formatDateTime(row.created_at, locale)}</Text>
                 </View>
                 {!row.is_read ? (
                   <View style={{ width: 8, height: 8, borderRadius: 8, backgroundColor: colors.violet600, marginTop: 6 }} />

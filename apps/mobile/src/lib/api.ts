@@ -159,7 +159,7 @@ export async function toggleDashboardTask(id: string, done: boolean) {
 export async function fetchNotifications() {
   const { data } = await supabase
     .from('notifications')
-    .select('id, kind, title, body, action_url, icon, is_read, created_at')
+    .select('id, kind, title, body, action_url, icon, is_read, created_at, template_key, params')
     .order('created_at', { ascending: false })
     .limit(40);
   return data ?? [];

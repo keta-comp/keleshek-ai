@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import type { Session, User } from '@supabase/supabase-js';
 import { normalizeGrade } from '@/config/locality';
 import { tr } from '@/i18n';
+import { authErrorMessage } from '@/lib/authErrors';
 import { SITE_URL } from './env';
 import { supabase } from './supabase';
 import { withTimeout } from './timeout';
@@ -129,7 +130,7 @@ export const useSession = create<SessionState>((set, get) => {
       // foydalanuvchiga kutish o'rniga ochiq xato ko'rsatiladi.
       if (!res) return tr('Amal bajarilmadi — ulanish sekin. Qayta urinib ko‘ring.');
       if (!res.error) return null;
-      return res.error.message;
+      return authErrorMessage(res.error.message);
     },
 
     async signUp(fullName, email, password, grade) {
@@ -150,7 +151,7 @@ export const useSession = create<SessionState>((set, get) => {
         null,
       );
       if (!data) return { error: tr('Amal bajarilmadi — ulanish sekin. Qayta urinib ko‘ring.'), needsConfirm: false };
-      if (data.error) return { error: data.error.message, needsConfirm: false };
+      if (data.error) return { error: authErrorMessage(data.error.message), needsConfirm: false };
       if (data.data.session?.user) {
         // Mobil tanishtiruv slaydlari o'tildi — veb-dagi bayroq bilan bir xil
         // hisoblanadi, admin hisob-kitoblari shunga qaraydi.
@@ -168,7 +169,7 @@ export const useSession = create<SessionState>((set, get) => {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: `${SITE_URL}/kirish`,
       });
-      return error ? error.message : null;
+      return error ? authErrorMessage(error.message) : null;
     },
 
     async signOut() {

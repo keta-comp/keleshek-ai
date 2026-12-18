@@ -1,6 +1,7 @@
 import './storage';
 import * as WebBrowser from 'expo-web-browser';
 import { currentLocale, tr } from '@/i18n';
+import { authErrorMessage } from '@/lib/authErrors';
 import { createURL } from 'expo-linking';
 import { supabase } from './supabase';
 import {
@@ -28,7 +29,7 @@ export async function completeFromUrl(raw: string): Promise<OAuthResult> {
   const code = params.get('code');
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    return { error: error ? error.message : null };
+    return { error: error ? authErrorMessage(error.message) : null };
   }
   // Telegram: sahifa payload'ni `keleshek://` orqali qaytardi — uni server tekshiradi.
   if (params.get('tg_payload')) return finishTelegramLogin(params.get('tg_payload'));
@@ -44,7 +45,7 @@ export async function signInWithGoogle(): Promise<OAuthResult> {
     provider: 'google',
     options: { redirectTo, queryParams: { prompt: 'select_account' } },
   });
-  if (error || !data?.url) return { error: error?.message ?? tr('Kirish imkoni bo‘lmadi.') };
+  if (error || !data?.url) return { error: error ? authErrorMessage(error.message) : tr('Kirish imkoni bo‘lmadi.') };
 
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
   // X (yopish) tugmasi `dismiss` qaytaradi — `cancel` emas. Ikkalasi ham bekor qilish.

@@ -16,6 +16,8 @@
  *     `src/stores/*`, `src/lib/supabase.ts` (Metro ularni o'qiydi, lekin
  *     ilova ishga tushganda portlashadi).
  *  4. `_layout.tsx`da `<Stack.Screen>` nomlari haqiqiy fayllar bilan urishmaydi.
+ *  5. Kirish xatari xom server matni bilan qaytmaydi — `authErrorMessage`
+ *     jadvali (`src/lib/authErrors.ts`) orqali interfeys tiliga o'giriladi.
  *
  *   node scripts/verify-mobile.mjs
  *
@@ -232,6 +234,33 @@ if (existsSync(teacher.dir)) {
     badInclude.join(', ') || `${included.length} element`
   );
 }
+
+/* ------------------------------------------------------- kirish xato matni */
+// Supabase/GoTrue xato matni xom holda qaytsa ekranda inglizcha qator ko'rinadi
+// (`Invalid login credentials`). i18n audit buni ko'rmaydi: u faqat matn
+// literalini tekshiradi, bu yerda esa literal yo'q — o'zgaruvchan qator bor.
+// Shuning uchun kirish qatlami aniq tekshiriladi: har bir server xabari
+// `authErrorMessage`/`authErrorKey` orqali o'tishi shart.
+const SERVER_MSG_RE = /\.error\??\.message\b|error!\.message\b/;
+const MSG_WRAPPED_RE = /authErrorMessage\s*\(|authErrorKey\s*\(/;
+const AUTH_LIB = ['apps/mobile/src/lib/session.ts', 'apps/mobile/src/lib/oauth.ts'];
+const rawAuthMsg = [];
+for (const relPath of AUTH_LIB) {
+  const file = path.join(ROOT, relPath);
+  if (!existsSync(file)) {
+    rawAuthMsg.push(`${relPath}: fayl yoʻq`);
+    continue;
+  }
+  read(file)
+    .split(/\r?\n/)
+    .forEach((line, i) => {
+      if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
+      if (!SERVER_MSG_RE.test(line)) return;
+      if (MSG_WRAPPED_RE.test(line)) return;
+      rawAuthMsg.push(`${relPath}:${i + 1} ${line.trim().slice(0, 64)}`);
+    });
+}
+check('kirish xabarlari tarjimadan oʻtadi (session/oauth)', rawAuthMsg.length === 0, rawAuthMsg.slice(0, 4).join(' | '));
 
 let failed = 0;
 for (const [ok, name, detail] of results) {

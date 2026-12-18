@@ -240,6 +240,11 @@ export default function TestResultScreen() {
           label={t('AI mentor bilan muhokama qilish')}
           onPress={() => router.push('/mentor')}
         />
+        <PrimaryButton
+          tone="ghost"
+          label={t('AI hisobotini olish')}
+          onPress={() => router.push('/report')}
+        />
       </View>
     </ScrollView>
     </View>

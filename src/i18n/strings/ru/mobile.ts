@@ -336,4 +336,6 @@ export const mobile: Record<string, string> = {
   "Nusxa olish": "Скопировать",
   "Ulanish sekin — sertifikatlar o'qilmadi.": "Соединение медленное — сертификаты не загрузились.",
   "Sertifikatlar o'qilmadi: {msg}": "Не удалось прочитать сертификаты: {msg}",
+  "Hisobot yuklanmoqda…": "Отчёт загружается…",
+  "Hali kasb testi natijasi yo'q.": "Результатов теста на профориентацию пока нет.",
 };

@@ -86,6 +86,7 @@ export default function ProfileScreen() {
 
   const rows: Row[] = [
     { icon: 'pulse-outline', label: t('Kasb profili'), onPress: () => router.push('/test/result') },
+    { icon: 'sparkles-outline', label: t('AI hisoboti'), onPress: () => router.push('/report') },
     { icon: 'trophy-outline', label: t('Yutuqlar'), value: `${earnedCodes.size}`, onPress: () => router.push('/achievements') },
     { icon: 'notifications-outline', label: t('Bildirishnomalar'), value: home && home.unread > 0 ? `${home.unread}` : undefined, onPress: () => router.push('/notifications') },
     { icon: 'library-outline', label: t('Mening kurslarim'), onPress: () => router.push('/courses') },

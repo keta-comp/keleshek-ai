@@ -46,6 +46,7 @@ const WEB_TO_NATIVE: Record<string, string> = {
   '/sertifikatlar': '/certificates',
   '/sozlamalar': '/settings',
   '/mentorlar': '/mentor',
+  '/ai-tahlil': '/report',
   '/universitetlar': '/universities',
   '/fikr': '/feedback',
 };

@@ -336,4 +336,6 @@ export const mobile: Record<string, string> = {
   "Nusxa olish": "Kóshirip alıw",
   "Ulanish sekin — sertifikatlar o'qilmadi.": "Bawlanıw áste — sertifikatlar oqılmadı.",
   "Sertifikatlar o'qilmadi: {msg}": "Sertifikatlar oqılmadı: {msg}",
+  "Hisobot yuklanmoqda…": "Hisabat júklenbaqta…",
+  "Hali kasb testi natijasi yo'q.": "Házirde kásip testi nátiyjesi joq.",
 };

@@ -57,3 +57,24 @@ ishlatadi (Metro `watchFolders` + `mobile/*`, `~/*` aliaslari).
 - `android/` papkasi CNG bilan qayta yoziladi — imzo va
   `buildFeatures { buildConfig true }` ni `scripts/prepare-release.mjs` qoʻyadi;
   qoʻlda tahrirlash saqlanmaydi.
+
+## Owner ⇄ Qoder ko'prigi (Telegram)
+
+Loyiha egasi @keleshekai_bot'ga yozgan matn bazada saqlanadi va Qoder shu
+jadvalni kutadi — chat Telegram'ga ko'chirilgan bo'ladi.
+
+- Oqim: webhook (`edge/telegram-bot`) → `owner_message_ingest()` →
+  `public.owner_messages` → `node scripts/owner-bridge.mjs watch` (yoki
+  `npm run bridge:pull`) → Qoder bajaradi → `bridge:done <id> --file javob.txt`
+  natijani bot orqali qaytaradi.
+- **Webhook'ni O'CHIRMANG**: botda webhook turgani uchun `getUpdates` doim
+  bo'sh qaytadi; xabarlarni o'qishning yagona yo'li shu jadval. Webhook'ni
+  vaqtincha buzish talaba eslatmalarini sinishiga olib keladi.
+- RLS yoqilgan va siyosat YO'Q ⇒ anon/authenticated jadvalga kira olmaydi,
+  faqat service_role. Shu sabab `bridge:*` skriptlari Management API tokeni
+  (`local-stack/supabase-token.txt`) bilan ishlaydi.
+- `local-stack/telegram-secret.json`da `owner_chat_id` bo'lishi shart
+  (yo'qligida skript qiymat so'raydi); `OWNER_TELEGRAM_ID` edge secret'i ham
+  sozlangan bo'lishi kerak — aks holda owner xabari «noma'lum buyruq»ga tushadi.
+- Owner uchun qoida: oddiy matn = topshiriq; `/start`, `/kun`, `/til`, `/stop`
+  buyruqlari avvalgidek ishlaydi (bog'lash kodi `/start KOD` orqali).

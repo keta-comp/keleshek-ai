@@ -34,6 +34,9 @@ const BOT_TOKEN = ENV.get('TELEGRAM_BOT_TOKEN') ?? '';
 const BOT_USERNAME = (ENV.get('TELEGRAM_BOT_USERNAME') ?? '').replace(/^@/, '');
 const WEBHOOK_SECRET = ENV.get('TELEGRAM_WEBHOOK_SECRET') ?? '';
 const CRON_TOKEN = ENV.get('KELESHEK_CRON_TOKEN') ?? '';
+/** Loyiha egasi (Qoder ko'prigi). Sozlanmasa ko'prik umuman ishlamaydi —
+    xabarlar avvalgi yo'l bilan «noma'lum buyruq»ga tushadi. */
+const OWNER_ID = Number(ENV.get('OWNER_TELEGRAM_ID') ?? 0) || 0;
 const TG_API = (ENV.get('TELEGRAM_API_BASE') ?? 'https://api.telegram.org').replace(/\/+$/, '');
 const SITE_ORIGIN = ENV.get('SITE_ORIGIN') || 'https://keleshek-ai.uz';
 // CORS uchun `*` yoki localhost bo'lishi mumkin, lekin XABAR ICHIDAGI havola
@@ -104,6 +107,8 @@ const TEXT: Record<Locale, Record<string, string>> = {
     stopped: "O'chirdim. Qayta yoqish uchun /start deb yozing.",
     help: "Bu KELESHEK AI eslatma boti. Saytda «Telegram orqali eslatma» tugmasini bosing — bot bugungi vazifalaringizni yuboradi.",
     unknown: "Buyruq noma'lum. Yordam: /help",
+    task_ok: 'Topshiriq qabul qilindi (#{n}). Bajarilsa shu yerga javob yuboraman.',
+    task_failed: "Xabar saqlanmadi — bazaga yozib bo'lmadi. Qayta urinib ko'ring.",
   },
   kaa: {
     today: "📚 Búgingi reje",
@@ -129,6 +134,8 @@ const TEXT: Record<Locale, Record<string, string>> = {
     stopped: "Óshirdim. Qayta qosıw ushın /start dep jazıń.",
     help: "Bul KELESHEK AI esletpe botı. Saytda «Telegram arqalı esletpe» túymesin basıń — bot búgingi tapsırmalarıńızdı jiberedi.",
     unknown: "Buyrıq belgisiz. Járdem: /help",
+    task_ok: 'Tapsırma qabıl etildi (#{n}). Orınlanǵanında osı jerge juwap jiberemen.',
+    task_failed: 'Xabar saqlanǵan joq — baza xatesi. Qayta urınıp kóriń.',
   },
   ru: {
     today: "📚 План на сегодня",
@@ -154,6 +161,8 @@ const TEXT: Record<Locale, Record<string, string>> = {
     stopped: "Выключил. Чтобы включить снова — напишите /start.",
     help: "Это бот напоминаний KELESHEK AI. Нажмите «Telegram-напоминания» на сайте — бот будет присылать задачи на сегодня.",
     unknown: "Неизвестная команда. Помощь: /help",
+    task_ok: 'Задача принята (#{n}). По выполнении пришлю ответ сюда.',
+    task_failed: 'Сообщение не сохранено — ошибка базы данных. Попробуйте ещё раз.',
   },
   en: {
     today: "📚 Today's plan",
@@ -179,6 +188,8 @@ const TEXT: Record<Locale, Record<string, string>> = {
     stopped: "Turned off. Send /start to turn reminders back on.",
     help: "This is the KELESHEK AI reminder bot. Press «Telegram reminders» under Notifications on the site.",
     unknown: "Unknown command. Help: /help",
+    task_ok: 'Task accepted (#{n}). I will reply here when it is done.',
+    task_failed: 'Message not saved — database error. Please try again.',
   },
 };
 
@@ -307,6 +318,22 @@ async function handleUpdate(update: TgUpdate): Promise<void> {
     'telegram_prefs_by_id', { p_telegram_id: telegramId },
   ).catch(() => null);
   const l: Locale = prefs?.locale && LOCALES.includes(prefs.locale) ? prefs.locale : lang;
+
+  /* --------------------------- LOYIHA EGASI → QODER ko'prigi (owner bridge)
+     Buyruq bo'lmagan har qanday matn `owner_messages`ga yoziladi: Qoder shu
+     jadvalni kutib turadi, bajarilgach javob yuboradi. Kod blokidan OLDIN
+     turadi — aks holda «deploy» kabi bitta so'zli topshiriq bog'lash kodi
+     deb o'qiladi. Buyruqlar (/start KOD, /kun, /til) avvalgidek ishlaydi,
+     ya'ni owner ham o'z akkauntini bog'lab qo'yishi mumkin. */
+  if (OWNER_ID && telegramId === OWNER_ID && !raw.startsWith('/')) {
+    const stored = await rpc<number | null>('owner_message_ingest', {
+      p_telegram_id: telegramId,
+      p_username: message?.from?.username ?? null,
+      p_text: raw,
+    }).catch(() => null);
+    await reply(telegramId, stored ? msg(l, 'task_ok', { n: stored }) : msg(l, 'task_failed'));
+    return;
+  }
 
   if (CODE_RE.test(code)) {
     // Bog'lash har doim serverda (`telegram_complete_link`): u bitta Telegram

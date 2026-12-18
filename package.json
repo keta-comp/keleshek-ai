@@ -66,7 +66,12 @@
     "reminders:webhook": "node scripts/telegram-webhook.mjs",
     "db:feedback:test": "node local-stack/feedback-test.mjs",
     "db:smart:test": "esbuild src/lib/studySchedule.ts --bundle --platform=node --format=esm --outfile=.cache/study-schedule.mjs --log-level=error && node local-stack/smart-roadmap-test.mjs",
-    "edge:deploy": "node scripts/deploy-edge.mjs"
+    "edge:deploy": "node scripts/deploy-edge.mjs",
+    "bridge:pull": "node scripts/owner-bridge.mjs pull",
+    "bridge:watch": "node scripts/owner-bridge.mjs watch",
+    "bridge:status": "node scripts/owner-bridge.mjs status",
+    "bridge:done": "node scripts/owner-bridge.mjs done",
+    "bridge:send": "node scripts/owner-bridge.mjs send"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

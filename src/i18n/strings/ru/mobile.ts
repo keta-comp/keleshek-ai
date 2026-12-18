@@ -329,4 +329,11 @@ export const mobile: Record<string, string> = {
   "Server yozuvni saqlamadi — qayta urinib ko'ring.": "Сервер не сохранил запись — попробуйте ещё раз.",
   "Ulanish sekin — saqlanmadi.": "Соединение медленное — не сохранено.",
   "Server dars holatini saqlamadi.": "Сервер не сохранил статус урока.",
+  "Sertifikatlar yuklanmoqda…": "Загрузка сертификатов…",
+  "Hali sertifikat yo'q. Bir kursdagi barcha darslar yakunlansa, sertifikat avtomatik beriladi.":
+    "Сертификатов пока нет. Они выдаются автоматически, когда все уроки курса завершены.",
+  "Sana yo'q": "Нет даты",
+  "Nusxa olish": "Скопировать",
+  "Ulanish sekin — sertifikatlar o'qilmadi.": "Соединение медленное — сертификаты не загрузились.",
+  "Sertifikatlar o'qilmadi: {msg}": "Не удалось прочитать сертификаты: {msg}",
 };

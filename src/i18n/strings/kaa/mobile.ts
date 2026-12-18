@@ -329,4 +329,11 @@ export const mobile: Record<string, string> = {
   "Server yozuvni saqlamadi — qayta urinib ko'ring.": "Server jazıwdı saqlamadı — qaytadan urınıp kóriń.",
   "Ulanish sekin — saqlanmadi.": "Bawlanıw áste — saqlanmadı.",
   "Server dars holatini saqlamadi.": "Server sabaq jaǵdayın saqlamadı.",
+  "Sertifikatlar yuklanmoqda…": "Sertifikatlar júklenbekte…",
+  "Hali sertifikat yo'q. Bir kursdagi barcha darslar yakunlansa, sertifikat avtomatik beriladi.":
+    "Házirde sertifikat joq. Bir kurstıń barlıq sabaqları tamamlanganda sertifikat avtomatik beriledi.",
+  "Sana yo'q": "Sáne joq",
+  "Nusxa olish": "Kóshirip alıw",
+  "Ulanish sekin — sertifikatlar o'qilmadi.": "Bawlanıw áste — sertifikatlar oqılmadı.",
+  "Sertifikatlar o'qilmadi: {msg}": "Sertifikatlar oqılmadı: {msg}",
 };

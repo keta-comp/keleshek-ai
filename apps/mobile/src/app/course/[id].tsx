@@ -175,6 +175,12 @@ export default function CourseDetailScreen() {
           <Card style={{ alignItems: 'center', gap: 4 }}>
             <Ionicons name="ribbon" size={20} color={colors.violet600} />
             <Text style={[font.h3, { textAlign: 'center' }]}>{t('Kursni yakunladingiz 🎉')}</Text>
+            <Text
+              onPress={() => router.push('/certificates')}
+              style={[font.small, { color: colors.violet700, fontWeight: '800' }]}
+            >
+              {t('Sertifikatni ko‘rish')} →
+            </Text>
           </Card>
         )}
 

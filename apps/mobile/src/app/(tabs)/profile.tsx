@@ -88,6 +88,8 @@ export default function ProfileScreen() {
     { icon: 'pulse-outline', label: t('Kasb profili'), onPress: () => router.push('/test/result') },
     { icon: 'trophy-outline', label: t('Yutuqlar'), value: `${earnedCodes.size}`, onPress: () => router.push('/achievements') },
     { icon: 'notifications-outline', label: t('Bildirishnomalar'), value: home && home.unread > 0 ? `${home.unread}` : undefined, onPress: () => router.push('/notifications') },
+    { icon: 'library-outline', label: t('Mening kurslarim'), onPress: () => router.push('/courses') },
+    { icon: 'ribbon-outline', label: t('Sertifikatlarim'), onPress: () => router.push('/certificates') },
     { icon: 'calendar-outline', label: t('Oylik natija'), onPress: () => router.push('/monthly') },
     { icon: 'school-outline', label: t('Universitetlar'), onPress: () => router.push('/universities') },
     { icon: 'globe-outline', label: t('Til'), value: LOCALE_META[locale].endonym, onPress: () => router.push('/settings') },

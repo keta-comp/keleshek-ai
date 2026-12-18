@@ -113,6 +113,8 @@ const LANGS: string[] = ["uz", "kaa", "ru", "en"];
 const PHRASES: Record<Lang, Record<string, string>> = {
   uz: {
     label: "o'zbek tilida",
+    // Asl til — qo'shimcha qulf kerak emas (bo'sh qator promptga tushmaydi).
+    lang_lock: "",
     sections: "**Tahlil**, **Tavsiya**, **Ilhom**",
     not_configured: "AI xizmati kaliti sozlanmagan — quyidagi xulosa javoblaringizdan bevosita hisoblangan.",
     no_json: "Model JSON qaytarmadi — javoblaringizdan hisoblangan tahlil ko'rsatildi.",
@@ -146,6 +148,7 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     summary_partial: "Test yakunlanmagan ({answered}/{total} savol). Mavjud javoblarga ko'ra {leading} ustun turibdi, birinchi taxmin — {title}.",
     need_test: "Hisobot uchun kamida bitta tugatilgan test talab qilinadi.",
     style_unknown: "Testda aniqlanmagan",
+    style_enum: "amaliy/nazariy/vizual/ijtimoiy",
     note_full: "AI kaliti sozlanmagan — raqamlar ixtiro qilinmadi, faqat test natijalari keltirildi.",
     note_partial: "AI kaliti sozlanmagan va test yakunlanmagan — bu ro'yxat natija emas, qisman javoblar asosidagi taxmin.",
     plan_focus: "{stage} bosqichida {count} ta vazifa qolgan — ularni {minutes} daqiqalik bo'laklarga bo'lib bajaring.",
@@ -158,6 +161,8 @@ const PHRASES: Record<Lang, Record<string, string>> = {
   },
   ru: {
     label: "на русском языке",
+    lang_lock:
+      "ТРЕБОВАНИЕ К ЯЗЫКУ: схема JSON и примеры выше — только формат, а не язык. Все текстовые значения пишите на русском языке, без узбекских оборотов и узбекских апострофов (oʻ, gʻ).",
     sections: "**Анализ**, **Совет**, **Мотивация**",
     not_configured: "Ключ AI-сервиса не настроен — вывод ниже рассчитан напрямую по вашим ответам.",
     no_json: "Модель не вернула JSON — показан анализ, рассчитанный по вашим ответам.",
@@ -191,6 +196,7 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     summary_partial: "Тест не завершён ({answered} из {total} вопросов). По имеющимся ответам лидирующие факторы — {leading}, первая оценка — {title}.",
     need_test: "Для отчёта нужен хотя бы один завершённый тест.",
     style_unknown: "Тестом не определён",
+    style_enum: "практический/теоретический/визуальный/социальный",
     note_full: "Ключ AI не настроен — цифры не придуманы, приведены только результаты теста.",
     note_partial: "Ключ AI не настроен и тест не завершён — этот список не результат, а оценка по частичным ответам.",
     plan_focus: "На этапе «{stage}» осталось {count} заданий — выполняйте их блоками по {minutes} минут.",
@@ -203,6 +209,8 @@ const PHRASES: Record<Lang, Record<string, string>> = {
   },
   en: {
     label: "in English",
+    lang_lock:
+      "LANGUAGE REQUIREMENT: the JSON schema and the examples above are a format, not a language. Write every text value in English — no Uzbek phrasing and no Uzbek apostrophes (oʻ, gʻ).",
     sections: "**Analysis**, **Advice**, **Motivation**",
     not_configured: 'The AI service key is not set — the summary below is calculated directly from your answers.',
     no_json: "The model did not return JSON — the analysis computed from your answers is shown instead.",
@@ -236,6 +244,7 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     summary_partial: "The test is not completed ({answered}/{total} questions). From the answers we have, the strongest factors are {leading}; the first estimate is {title}.",
     need_test: "At least one completed test is required to build the report.",
     style_unknown: "Not determined by the test",
+    style_enum: "practical/theoretical/visual/social",
     note_full: "The AI key is not set — no numbers were invented, only test results are listed.",
     note_partial: "The AI key is not set and the test is not completed — this list is not a result, it is an estimate from partial answers.",
     plan_focus: "{count} tasks are left in the “{stage}” stage — work through them in {minutes}-minute blocks.",
@@ -249,6 +258,8 @@ const PHRASES: Record<Lang, Record<string, string>> = {
   // Qaraqalpoqcha matnlar milliy tahrirdan o'tkazelgan.
   kaa: {
     label: "qaraqalpaq tilida",
+    lang_lock:
+      "TIL TALABI: joqarıdaǵı JSON sxeması hám mısallar — tek format, til emes. Barlıq matn qaraqalpaq tilida jazılıwı kerek; ózbekshe ózgarıslar hám oʻ/gʻ belgileri qaldırılmasın.",
     sections: "**Taldaw**, **Keńes**, **Ilham**",
     not_configured: "AI xizmeti kaliti sozlanbaǵan — tómendegi xulosa juwablaryńızdan tikkeley esaplanǵan.",
     no_json: "Model JSON qaytarmadı — juwablaryńızdan esaplanǵan taldaw kórsetildi.",
@@ -282,6 +293,7 @@ const PHRASES: Record<Lang, Record<string, string>> = {
     summary_partial: "Test juwmaqlanbaǵan ({answered}/{total} soraw). Bar juwablargha kóre {leading} ústem, birinshi boljaw — {title}.",
     need_test: "Hisobot ushın kemde-kemde bir juwmaqlanǵan test kerek.",
     style_unknown: "Testte anıqlanbaǵan",
+    style_enum: "ámeliy/nazariy/vizual/ijtimaiy",
     note_full: "AI kaliti sozlanbaǵan — sanlar uydırılmadı, tek ǵana test nátiyjeleri keltirildi.",
     note_partial: "AI kaliti sozlanbaǵan hám test juwmaqlanbaǵan — bul dizim nátiyje emes, qismiy juwablaryńız tiykarındaǵı boljaw.",
     plan_focus: "{stage} basqıshında {count} tapsırma qaldı — olardı {minutes} minutlıq bóleklerge bólip orınlawıńız kerek.",
@@ -464,7 +476,12 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const result = await callProvider(prompt, action === "generate_report" ? 2400 : isPlan ? 900 : 520);
+    const wantsJson = action === "generate_report" || isPlan;
+    const result = await callProvider(
+      prompt,
+      action === "generate_report" ? 2400 : isPlan ? 900 : 520,
+      wantsJson,
+    );
     const latency = Date.now() - started;
     await logUsage(userId, action, "ok", result.promptTokens, result.completionTokens, latency, null);
 
@@ -495,7 +512,7 @@ Deno.serve(async (req: Request) => {
         });
       }
       return json({
-        report: structuredFallback(payload, P),
+        report: structuredFallback(payload, P, "json"),
         advice: result.text,
         source: "rules",
         configured: true,
@@ -511,13 +528,17 @@ Deno.serve(async (req: Request) => {
       remaining: nextRemaining,
     });
   } catch (err) {
-    await logUsage(userId, action, "error", null, null, Date.now() - started, "provider_error");
+    // Xato sababi `ai_usage.error_code`da qoladi: Gemini holati (429/503/blok)
+    // shu yerdan aniqlanadi — aks holda PROD'da «nega qoidali tahlilga tushib
+    // qoldi» degan savolga javob topib bo'lmaydi.
+    const reason = err instanceof Error ? err.message.slice(0, 60) : "provider_error";
+    await logUsage(userId, action, "error", null, null, Date.now() - started, reason);
     console.error("provider error", err);
     const fallback = ruleBased(action, payload, P, true);
     return json({
       advice: fallback,
       reply: fallback,
-      report: action === "generate_report" ? structuredFallback(payload, P) : undefined,
+      report: action === "generate_report" ? structuredFallback(payload, P, "provider") : undefined,
       plan: isPlan ? rulesPlan(payload, P) : undefined,
       source: "rules",
       configured: true,
@@ -656,9 +677,14 @@ async function logUsage(
 }
 
 // ------------------------------------------------------------------ provayder
+// Bitta so'rov provayderda qancha vaqt o'tirishi mumkinligi chekarasi:
+// 503/429 da qayta urinish shu chegara ichigina bajariladi.
+const PROVIDER_BUDGET_MS = 16_000;
+
 async function callProvider(
   prompt: string,
   maxOutputTokens: number,
+  jsonMode = false,
 ): Promise<{ text: string; promptTokens: number | null; completionTokens: number | null }> {
   if (PROVIDER === "openai") {
     const res = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -685,13 +711,23 @@ async function callProvider(
   const headers = { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY };
   const body = JSON.stringify({
     contents: [{ role: "user", parts: [{ text: prompt }] }],
-    generationConfig: { temperature: 0.6, maxOutputTokens },
+    // JSON so'raladigan yo'llarda modelga formatni o'zi beriladi: shunda
+    // «javob matnidan JSON ajratib bo'lmadi» holati (va qoidali tahlilga
+    // tushib qolish) kamayadi.
+    generationConfig: jsonMode
+      ? { temperature: 0.6, maxOutputTokens, responseMimeType: "application/json" }
+      : { temperature: 0.6, maxOutputTokens },
   });
+  const firstAttemptAt = Date.now();
   let res = await fetch(url, { method: "POST", headers, body });
-  // Google'ning bepul sig'imida 503/429 vaqti-vaqti bilan qaytadi (model band) —
-  // bir marta qayta urinamiz, aks holda javob qoidali tahlilga tushib qoladi.
-  if (!res.ok && (res.status === 503 || res.status === 429)) {
-    await new Promise((r) => setTimeout(r, 1500));
+  // Google'ning bepul sig'imida 503/429 vaqti-vaqti bilan qaytadi (model band).
+  // Bir necha marta, qisqa kutish bilan urinamiz — har bir urinish ~7 s,
+  // shuning uchun umumiy vaqt PROVIDER_BUDGET_MS bilan cheklangan: sekin
+  // javob ham o'quvchi uchun xato hisoblanadi.
+  for (let retry = 1; retry <= 2; retry++) {
+    if (res.ok || (res.status !== 503 && res.status !== 429)) break;
+    if (Date.now() - firstAttemptAt > PROVIDER_BUDGET_MS) break;
+    await new Promise((r) => setTimeout(r, 800 * retry));
     res = await fetch(url, { method: "POST", headers, body });
   }
   if (!res.ok) throw new Error(`gemini ${res.status}`);
@@ -896,6 +932,13 @@ function buildPrompt(
   lesson: LessonFacts | null = null,
 ): string {
   const P = phrases(payload.lang);
+  /**
+   * Model sxemani o'zbekcha ko'rib, javobni ham o'zbekcha yozib qo'yardi
+   * (`generate_report` kaa/ru so'rovlarida o'lchangan). Shuning uchun til
+   * talabi nafaqat `label` orqali, balki javob tilining o'zida va promptning
+   * ENG AXIRIDA qaytariladi — strukturali chiqishda yangilik kuchliroq.
+   */
+  const LOCK = P.lang_lock ? `\n${P.lang_lock}` : "";
   const careers = (payload.topCareers ?? []).map((c, i) =>
     `${i + 1}. ${c.title} — ${c.score}%${c.category ? ` (${c.category})` : ""}${
       c.reasons?.length ? `; asos: ${c.reasons.slice(0, 2).join(" ")}` : ""
@@ -904,7 +947,9 @@ function buildPrompt(
   const answers = (payload.answers ?? [])
     .map(a => `• [${a.category}] ${a.question} → ${(a.selectedOptions ?? []).join(", ")}`)
     .join("\n");
-  const riasec = payload.report?.riasec?.join("") ?? "";
+  // Noto'g'ri jism (masalan, massiv o'rniga obyekt) butun so'rovni 500 qilib
+  // tashlamasligi uchun: chegara tekshiruvi, xato emas.
+  const riasec = Array.isArray(payload.report?.riasec) ? payload.report!.riasec.join("") : "";
   const testComplete = isTestComplete(payload.report, payload.answers);
   const domains = Object.entries(payload.report?.domainScores ?? {})
     .map(([k, v]) => `${k}:${v}`)
@@ -947,7 +992,7 @@ ${shared}
 SUHBAT TARIXI:
 ${history || "(yangi suhbat)"}
 
-O'quvchining oxirgi xabagiga javob bering.`;
+O'quvchining oxirgi xabagiga javob bering.${LOCK}`;
   }
 
   if (action === "lesson_help") {
@@ -967,7 +1012,7 @@ QAT'IY QOIDALAR:
 SUHBAT TARIXI:
 ${history || "(yangi suhbat)"}
 
-O'quvchining oxirgi xabagiga javob bering.`;
+O'quvchining oxirgi xabagiga javob bering.${LOCK}`;
   }
 
   if (action === "plan_roadmap") {
@@ -982,7 +1027,7 @@ QAT'IY QOIDALAR:
 5) Barcha matn ${P.label} bo'lsin.
 
 Faqat quyidagi JSON'ni qaytaring (boshqa matn yo'q):
-{"focus": "", "steps": [{"ref": "royxatdagi ref", "tip": ""}], "replan": ""}`;
+{"focus": "", "steps": [{"ref": "royxatdagi ref", "tip": ""}], "replan": ""}${LOCK}`;
   }
 
   if (action === "generate_report") {
@@ -1000,7 +1045,7 @@ Barcha matnli maydonlar ${P.label} bo'lsin. Faqat quyidagi JSON'ni qaytaring (bo
  "personality_summary": "2-3 jumla, aynan ballarga va javoblarga asoslangan",
  "strengths": ["3 ta, testdan chiqqan"],
  "weaknesses": ["2 ta, past ballar asosida"],
- "learning_style": "amaliy/nazariy/vizual/ijtimoiy",
+ "learning_style": "${P.style_enum} — 1 so'z",
  "soft_skills": ["3 ta"],
  "career_recommendations": [{"career": "", "match_score": 0, "explanation": "", "pros": [""], "cons": [""]}],
  "recommended_subjects": [""],
@@ -1010,13 +1055,13 @@ Barcha matnli maydonlar ${P.label} bo'lsin. Faqat quyidagi JSON'ni qaytaring (bo
  "alternatives_rejected": [{"career": "", "why_not": ""}],
  "clarifying_questions": ["1-2 ta, o'quvchi o'zi to'ldiradigan aniq savol"]
 }
-match_score testdagi haqiqiy foiz bo'lsin. action_plan — O'zbekiston maktab/OTM sharoitida bajariladigan amaliy qadamlar.`;
+match_score testdagi haqiqiy foiz bo'lsin. action_plan — O'zbekiston maktab/OTM sharoitida bajariladigan amaliy qadamlar.${LOCK}`;
   }
 
   return `Sen O'zbekistondagi yoshlar uchun karyera maslahatchisiz.
 ${shared}
 
-${P.label} 3 bo'limda yoz: ${P.sections} (birinchi bo'lim javoblardan an nimani ko'rsatayotgani, ikkinchisi O'zbekiston sharoitida 2-3 aniq qadam, uchinchisi 1 jumla). JSON yoki izoh qo'shma.`;
+${P.label} 3 bo'limda yoz: ${P.sections} (birinchi bo'lim javoblardan an nimani ko'rsatayotgani, ikkinchisi O'zbekiston sharoitida 2-3 aniq qadam, uchinchisi 1 jumla). JSON yoki izoh qo'shma.${LOCK}`;
 }
 
 // ------------------------------------------------------- qoidali (sozlanmagan)
@@ -1078,7 +1123,16 @@ function ruleBased(
 }
 
 /** AI bo'lmaganda ham faqat haqiqiy test ma'lumoti bilan tuzilgan hisobot. */
-function structuredFallback(payload: { topCareers?: CareerInput[]; answers?: AnswerInput[]; report?: ReportInput }, P: Record<string, string>) {
+/**
+ * `degraded` — AI kaliti SOZLANGAN, ammo model javob qaytarmadi. Bunday
+ * holda «kalit sozlanmagan» deb yozish noto‘g‘ri da‘vo bo‘ladi, shuning
+ * uchun izoh alohida tanlanadi.
+ */
+function structuredFallback(
+  payload: { topCareers?: CareerInput[]; answers?: AnswerInput[]; report?: ReportInput },
+  P: Record<string, string>,
+  degraded: false | "json" | "provider" = false,
+) {
   const top = payload.topCareers?.[0];
   const riasec = payload.report?.riasec ?? [];
   const domains = payload.report?.domainScores ?? {};
@@ -1120,7 +1174,13 @@ function structuredFallback(payload: { topCareers?: CareerInput[]; answers?: Ans
     alternatives_rejected: [],
     clarifying_questions: [],
     generated_by: "rules",
-    note: complete ? P.note_full : P.note_partial,
+    note: degraded
+      ? degraded === "json"
+        ? P.no_json
+        : P.provider_error
+      : complete
+        ? P.note_full
+        : P.note_partial,
   };
 }
 

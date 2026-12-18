@@ -23,6 +23,7 @@
     "db:selftest": "node local-stack/selftest.mjs",
     "db:audit": "node local-stack/policy-audit.mjs",
     "verify:ai": "node local-stack/verify-ai-honesty.mjs",
+    "verify:ai:lang": "node scripts/verify-ai-language.mjs",
     "verify:bank": "node scripts/verify-bank.mjs",
     "verify:directions": "node scripts/verify-directions.mjs",
     "verify:directions:source": "node scripts/audit-directions-source.mjs",

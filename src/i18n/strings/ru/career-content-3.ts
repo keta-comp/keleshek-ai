@@ -141,7 +141,7 @@ export const careerContent_3: Record<string, string> = {
   "Moliya hisobi, soliq va standart hisobotlar": "Финансовый учёт, налоги и стандартная отчётность",
   "Hisob dasturini o'zlashtirish": "Освоение учётной программы",
   "1S va elektron hisobot tizimlari bo'yicha amaliy kurs": "Практический курс по 1С и системам электронной отчётности",
-  "hisob": "учёт",
+  "hisob": 'расчёты',
   "ofis": "офис",
   "Moliyachi": "Финансист",
   "Tashkilot mablag'ini rejalashtiruvchi, kredit va investitsiyani baholovchi mutaxassis": "Специалист по планированию средств организации и оценке кредитов и инвестиций",

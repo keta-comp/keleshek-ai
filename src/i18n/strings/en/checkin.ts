@@ -13,7 +13,7 @@ export const checkin: Record<string, string> = {
   "Bugun rejadagi dam olish kuni. Savolingiz bo‘lsa, menga bosing.":
     "Today is a rest day in your plan. Tap me if you have a question.",
   "Bugungi qadam": "Today's step",
-  "{n} daqiqa": "{n} min",
+  "{n} daqiqa": '{n} minute|{n} minutes',
   "Birga qilamiz": "Let's do it together",
   "Rejani ochish": "Open my plan",
   "Qolib ketgan": "Behind schedule",

@@ -6,7 +6,7 @@ export const sharedUi: Record<string, string> = {
   'Hozircha xabar yo\'q': 'Házirshe xabar joq',
   'Hammasi o\'qilgan': 'Barlıǵı oqılǵan',
   'Hammasini o\'qilgan': 'Barlıǵın oqılǵan dep',
-  '{n} ta o\'qilmagan': '{n} dana oqılmaǵan',
+  '{n} ta o\'qilmagan': '{n} oqılmawın',
   'Bildirishnomalar — {n} ta o\'qilmagan': 'Xabarlamalar — {n} dana oqılmaǵan',
   'Test natijasi, yo\'l xaritasi va yangi darslar shu yerda ko\'rinadi.':
     'Test nátijesi, jol kartası hám jańa sabaqlar osı jerde kórinedi.',

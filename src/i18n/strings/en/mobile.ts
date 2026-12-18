@@ -107,7 +107,7 @@ export const mobile: Record<string, string> = {
   "Ma'lumot yuklanmoqda…": 'Loading data…',
   'Bu kasb katalogda topilmadi.': 'This career was not found in the catalogue.',
   'Testdagi moslik': 'Test match',
-  '{n} yil': '{n} years',
+  '{n} yil': '{n} year|{n} years',
   "Maoshor oralig'i (baza bo'yicha)": 'Salary range (from the database)',
   'Asosiy fanlar': 'Core subjects',
   "Bu kasbni beradigan OTMlar": 'Universities offering this career',
@@ -143,7 +143,7 @@ export const mobile: Record<string, string> = {
   'Daqiqalar': 'Minutes',
   'Tugallangan dars': 'Lesson finished',
   'Eng faol kun': 'Most active day',
-  '{n} daqiqa': '{n} minutes',
+  '{n} daqiqa': '{n} minute|{n} minutes',
   'Bu oyda yangi yutuq olinmagan — vazifalar bajarilganda avtomatik sanaladi.':
     'No new achievements this month — they are counted automatically as tasks are completed.',
   'Raqamlar faqat o\'z yozuvlaringizdan: study_day_stats, lesson_progress, user_achievements.':
@@ -205,7 +205,7 @@ export const mobile: Record<string, string> = {
   'Reja bazaga yozilmadi — qayta urinib ko‘ring.':
     'The plan was not saved to the database — try again.',
   'AI mentor bilan muhokama qilish': 'Discuss it with the AI mentor',
-  "{n} yo'nalish": '{n} programmes',
+  "{n} yo'nalish": '{n} program|{n} programs',
   "Yo'nalishlar soni tekshirilmoqda": 'Programme count still being verified',
   'Ma\'lumotlar bazasidagi haqiqiy OTM ro\'yxati': 'The real list of universities in the database',
   'Universitet yoki shahar izlang': 'Search a university or a city',

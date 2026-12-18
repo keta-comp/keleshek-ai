@@ -29,7 +29,7 @@ export const admin: Record<string, string> = {
   'Baho': 'Baha',
   'Bajarildi.': 'Orınlandı.',
   'Bajaruvchi': 'Orınlawshı',
-    'Bakalavr': 'Bakalavr dárejesi',
+    'Bakalavr': 'Bakalavr',
   'Barcha amallar': 'Barlıq ámeller',
   'Barcha bo\'limlar': 'Barlıq bólimler',
   'Barcha faol hisoblar': 'Barlıq aktiv esaplar',

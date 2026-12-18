@@ -6,7 +6,7 @@ export const adminText: Record<string, string> = {
   'Tasdiqlangan — manba tekshirildi': 'Tastıyıqlangan — derek tekserildi',
   'Ko\'rib chiqish kerak': 'Kózden keshiriw kerek',
   'O\'zbekiston': 'Ózbekstan',
-  'Bakalavr': 'Bakalavr dárejesi',
+  'Bakalavr': 'Bakalavr',
   'Magistr': 'Magistr dárejesi',
   'Specialitet': 'Specilist dárejesi',
   'Assistentura': 'Assistentura dárejesi',

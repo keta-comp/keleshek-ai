@@ -44,7 +44,7 @@ export const testRoadmap: Record<string, string> = {
   "Sizga eng mos yo'nalish": 'Your best-fit field',
   "{years} o'qish": '{years} of study',
   'Talab: {demand}': 'Demand: {demand}',
-  'past': 'low',
+  'past': 'Low',
   "Kasbni to'liq ko'rish": 'View full career profile',
   'RIASEC profilingiz': 'Your RIASEC profile',
   "Ko'rsatkichlar javoblaringizdagi og'irliklardan hisoblangan.":

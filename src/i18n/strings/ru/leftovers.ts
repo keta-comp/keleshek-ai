@@ -103,7 +103,7 @@ export const leftovers: Record<string, string> = {
   'Parol muvaffaqiyatli o\'zgartirildi!': 'Пароль успешно изменён!',
   'Parolni o\'zgartirish': 'Изменить пароль',
   'O\'zbekiston': 'Узбекистан',
-  'o\'rta': 'средний',
+  'o\'rta': 'Средний',
   'O\'rtacha progress': 'Средний прогресс',
   'To\'lov: kutilmoqda': 'Платёж: ожидает',
   'To\'lov: avtorizatsiya': 'Платёж: авторизация',

@@ -46,7 +46,7 @@ export const assessmentContent_1: Record<string, string> = {
   "amaliy": "ámeliy",
   "texnika": "texnika ásbapları",
   "yasash": "qol menen jasaw",
-  "sport": "jarıs sportı",
+  "sport": 'sport',
   "dala": "dala jumısı",
   "tajriba": "tájiriybe",
   "Ilmiy": "Ilimiy",

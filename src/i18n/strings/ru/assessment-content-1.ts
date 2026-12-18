@@ -43,7 +43,7 @@ export const assessmentContent_1: Record<string, string> = {
   "Realistik": "Реалистический",
   "Amalchi": "Практик",
   "Qo‘l bilan ishlash, texnika, asboblar, jismoniy faoliyat va aniq natijaga moyillik.": "Склонность к ручному труду, технике, инструментам, физической активности и конкретному результату.",
-  "amaliy": "практичность",
+  "amaliy": 'практический',
   "texnika": "техника",
   "yasash": "ручной труд",
   "sport": "спорт",

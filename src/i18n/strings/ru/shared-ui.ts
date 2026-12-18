@@ -6,7 +6,7 @@ export const sharedUi: Record<string, string> = {
   'Hozircha xabar yo\'q': 'Уведомлений пока нет',
   'Hammasi o\'qilgan': 'Все прочитаны',
   'Hammasini o\'qilgan': 'Отметить прочитанными',
-  '{n} ta o\'qilmagan': 'непрочитанных: {n}',
+  '{n} ta o\'qilmagan': '{n} непрочитанных',
   'Bildirishnomalar — {n} ta o\'qilmagan': 'Уведомления — непрочитанных: {n}',
   'Test natijasi, yo\'l xaritasi va yangi darslar shu yerda ko\'rinadi.':
     'Здесь появятся результаты теста, маршрут и новые уроки.',

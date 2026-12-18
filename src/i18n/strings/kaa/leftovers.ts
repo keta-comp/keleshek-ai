@@ -147,7 +147,7 @@ export const leftovers: Record<string, string> = {
   'Parol muvaffaqiyatli o\'zgartirildi!': 'Parol tabıslı ózgertirildi!',
   'Parolni o\'zgartirish': 'Paroldı ózgertiw',
   'O\'zbekiston': 'Ózbekstan',
-  'o\'rta': 'ortasha',
+  'o\'rta': 'Ortasha',
   'O\'rtacha progress': 'Ortasha progress',
   'To\'lov: kutilmoqda': 'Tólem: kútilmekte',
   'To\'lov: avtorizatsiya': 'Tólem: avtorizaciya',

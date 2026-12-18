@@ -99,7 +99,7 @@ export const market: Record<string, string> = {
   'Yozuv yaratildi — darslar to\'lov tasdiqlanmaguncha ko\'rinmaydi.': 'Jazba dúzildi — tólem tastıyıqlanǵansha sabaqlar kórinbeydi.',
   'Bu modulning darslari kursga yozilgunicha ko\'rinmaydi — yozilsangiz ro\'yxat to\'ladi.': 'Bul moduldıń sabaqları kursqa jazılǵansha kórinbeydi — jazılsańız, dizim tolıladı.',
   'video': 'video sabaq',
-  'matn': 'mátn',
+  'matn': 'tekst',
   'test': 'test tapsırması',
   'topshiriq': 'tapsırma',
   'Bajarildi': 'Orınlandı',

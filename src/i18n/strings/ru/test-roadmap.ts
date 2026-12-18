@@ -41,7 +41,7 @@ export const testRoadmap: Record<string, string> = {
   "Sizga eng mos yo'nalish": 'Направление, подходящее вам больше всего',
   "{years} o'qish": 'Обучение: {years}',
   'Talab: {demand}': 'Спрос: {demand}',
-  'past': 'низкий',
+  'past': 'Низкий',
   "Kasbni to'liq ko'rish": 'Подробнее о профессии',
   'RIASEC profilingiz': 'Ваш профиль RIASEC',
   "Ko'rsatkichlar javoblaringizdagi og'irliklardan hisoblangan.":
@@ -248,7 +248,7 @@ export const testRoadmap: Record<string, string> = {
   'Navbatda: {title} — {date}': 'В очереди: {title} — {date}',
   'Oyning keyingi kunlarida: {count}': 'В оставшиеся дни месяца: {count}',
   '{count} vazifa': '{count} задача|{count} задачи|{count} задач',
-  '{done}/{total} vazifa bajarildi': 'выполнено задач: {done}/{total}',
+  '{done}/{total} vazifa bajarildi': 'Выполнено {done}/{total} заданий',
   'Boshlanadi: {date}': 'Начало: {date}',
   'Eng yuqori moslik {score}%.': 'Наивысшее соответствие — {score}%.',
   "hozircha ma'lumot yo'q": 'пока данных нет',

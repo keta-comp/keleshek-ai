@@ -13,7 +13,7 @@ export const checkin: Record<string, string> = {
   "Bugun rejadagi dam olish kuni. Savolingiz bo‘lsa, menga bosing.":
     'Búgin rejedegi dem alıw kúni. Sorawıńız bolsa, maǵan basıń.',
   "Bugungi qadam": 'Búgingi qádem',
-  "{n} daqiqa": '{n} minut',
+  "{n} daqiqa": '{n} mínut',
   "Birga qilamiz": 'Birge isleymiz',
   "Rejani ochish": 'Rejeni ashıw',
   "Qolib ketgan": 'Qalıptı',

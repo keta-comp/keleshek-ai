@@ -230,7 +230,7 @@ export const mobile: Record<string, string> = {
   'ta': 'ta',
   "to'g'ri javob": 'tuwra juwap',
   '{career} — {score}% moslik': '{career} — {score}% sáykeslik',
-  '{done}/{total} vazifa bajarildi': '{done}/{total} tapsırma orınladı',
+  '{done}/{total} vazifa bajarildi': '{done}/{total} tapsırma orınlandı',
   '{left} XP keyingi darajagacha': '{left} XP keyingi dárejege shekem',
   '{left} vazifa qoldi': '{left} tapsırma qaldı',
   '{n} daqiqa': '{n} mínut',

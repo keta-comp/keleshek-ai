@@ -47,6 +47,7 @@ const WEB_TO_NATIVE: Record<string, string> = {
   '/sozlamalar': '/settings',
   '/mentorlar': '/mentor',
   '/universitetlar': '/universities',
+  '/fikr': '/feedback',
 };
 
 function nativeRoute(raw: string): string | null {

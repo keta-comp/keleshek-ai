@@ -95,6 +95,7 @@ export default function ProfileScreen() {
     { icon: 'globe-outline', label: t('Til'), value: LOCALE_META[locale].endonym, onPress: () => router.push('/settings') },
     { icon: 'lock-closed-outline', label: t('Maxfiylik va shartlar'), onPress: () => router.push('/about') },
     { icon: 'information-circle-outline', label: t('Ilova haqida'), value: `v${APP_VERSION}`, onPress: () => router.push('/about') },
+    { icon: 'chatbubble-ellipses-outline', label: t('Fikr va tavsiyalar'), onPress: () => router.push('/feedback') },
   ];
 
   if (loading) return <Loading />;

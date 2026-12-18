@@ -9,4 +9,5 @@ export const lessonHelp: Record<string, string> = {
     "Question is linked to this lesson: “{title}”",
   "Darsni ayirish": "Detach this lesson",
   "Dars bo‘yicha savolingizni yozing…": "Write your question about this lesson…",
+  "Dars haqida so‘rash": "Ask about this lesson",
 };

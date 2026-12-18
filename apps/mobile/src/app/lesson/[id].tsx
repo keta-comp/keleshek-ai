@@ -197,6 +197,19 @@ export default function LessonScreen() {
           </Text>
         ))}
 
+        {/* Darsda chalg'igan joy bo'lsa — javob shu dars matniga asoslanadi:
+            suhbat `lesson_help` bo'lib ketadi, matnni server bazadan o'qiydi. */}
+        <PrimaryButton
+          tone="ghost"
+          label={t('Dars haqida so‘rash')}
+          onPress={() =>
+            router.push({
+              pathname: '/mentor',
+              params: { lesson: lesson.id, lessonTitle: lesson.title },
+            })
+          }
+        />
+
         {notice ? (
           <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' }}>
             <Ionicons name="alert-circle-outline" size={16} color={colors.warn} style={{ marginTop: 2 }} />

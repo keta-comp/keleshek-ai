@@ -8,4 +8,5 @@ export const lessonHelp: Record<string, string> = {
   "Savol shu darsga ulangan: «{title}»": "Вопрос привязан к этому уроку: «{title}»",
   "Darsni ayirish": "Отвязать урок",
   "Dars bo‘yicha savolingizni yozing…": "Напишите ваш вопрос об этом уроке…",
+  "Dars haqida so‘rash": "Вопрос по уроку",
 };

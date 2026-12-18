@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { Redirect, router, useFocusEffect } from 'expo-router';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -52,9 +52,20 @@ const PROMPTS = [
   'Bu kasbga qanday yo‘l bilan yetib boraman?',
 ];
 
+/** Darsga ulangan suhbatda tez savol bitta — dars matniga qaratilgan. */
+const LESSON_PROMPTS = ['Bu darsni oddiy tilda, qadamma-qadam tushuntiring.'];
+
 export default function MentorScreen() {
   const t = useT();
   const user = useSession(state => state.user);
+  const params = useLocalSearchParams<{ lesson?: string; lessonTitle?: string }>();
+  /**
+   * Dars ekranidan kelgan `?lesson=` parametri suhbatni shu darsga ulangani
+   * bildiradi: keyin har bir xabar `lesson_help` bo'lib ketadi (dars matnini
+   * server bazadan o'qiydi). «Ayirish» bosilganda parametr ham tozalanadi —
+   * aks holda sahifaga qaytishda qayta ulangib qoladi.
+   */
+  const [lesson, setLesson] = useState<{ id: string; title: string } | null>(null);
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -84,6 +95,16 @@ export default function MentorScreen() {
   );
 
   useEffect(() => {
+    if (!params.lesson) return;
+    setLesson({ id: params.lesson, title: (params.lessonTitle ?? '').trim() });
+  }, [params.lesson, params.lessonTitle]);
+
+  const detachLesson = () => {
+    setLesson(null);
+    void router.setParams({ lesson: undefined, lessonTitle: undefined });
+  };
+
+  useEffect(() => {
     if (!bubbles.length) return;
     const timer = setTimeout(() => scroller.current?.scrollToEnd({ animated: true }), 60);
     return () => clearTimeout(timer);
@@ -103,7 +124,8 @@ export default function MentorScreen() {
       .map(b => ({ role: b.role, content: b.content }));
 
     const result: AiResponse = await requestAi({
-      action: 'mentor_chat',
+      action: lesson ? 'lesson_help' : 'mentor_chat',
+      ...(lesson ? { lessonId: lesson.id } : {}),
       messages: [...history, { role: 'user', content }],
       roadmap: buildRoadmapInput(roadmap, null) ?? undefined,
     });
@@ -187,9 +209,11 @@ export default function MentorScreen() {
         {!bubbles.length ? (
           <View style={{ gap: space.md, paddingTop: space.xl }}>
             <Text style={[font.body, { textAlign: 'center', color: colors.muted }]}>
-              {t('Savolingizni yozing — yoki quyidagilardan birini tanlang:')}
+              {lesson
+                ? t('Dars bo‘yicha savolingizni yozing…')
+                : t('Savolingizni yozing — yoki quyidagilardan birini tanlang:')}
             </Text>
-            {PROMPTS.map(p => (
+            {(lesson ? LESSON_PROMPTS : PROMPTS).map(p => (
               <Pressable key={p} onPress={() => void send(t(p))}>
                 <View
                   style={{
@@ -268,6 +292,31 @@ export default function MentorScreen() {
         </Text>
       ) : null}
 
+      {lesson ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.sm,
+            marginHorizontal: space.md,
+            marginBottom: space.xs,
+            padding: space.sm,
+            borderRadius: radius.md,
+            backgroundColor: colors.violet50,
+          }}
+        >
+          <Ionicons name="book-outline" size={15} color={colors.violet700} style={{ marginTop: 1 }} />
+          <Text style={[font.tiny, { flex: 1, color: colors.violet700, fontWeight: '700' }]} numberOfLines={2}>
+            {t('Savol shu darsga ulangan: «{title}»', { title: lesson.title || t('Dars') })}
+          </Text>
+          <Pressable onPress={detachLesson} hitSlop={10}>
+            <Text style={[font.tiny, { color: colors.violet700, textDecorationLine: 'underline' }]}>
+              {t('Darsni ayirish')}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
+
       <View
         style={{
           flexDirection: 'row',
@@ -284,7 +333,7 @@ export default function MentorScreen() {
         <TextInput
           value={draft}
           onChangeText={setDraft}
-          placeholder={t('Xabar yozing…')}
+          placeholder={lesson ? t('Dars bo‘yicha savolingizni yozing…') : t('Xabar yozing…')}
           placeholderTextColor={colors.faint}
           multiline
           maxLength={1200}

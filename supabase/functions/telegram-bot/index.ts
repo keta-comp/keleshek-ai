@@ -316,7 +316,7 @@ async function handleUpdate(update: TgUpdate): Promise<void> {
       { p_code: code.toUpperCase(), p_telegram_id: telegramId, p_username: message?.from?.username ?? null, p_language: lang },
     );
     if (result?.ok) {
-      const wl: Locale = LOCALES.includes(result.locale) ? (result.locale as Locale) : l;
+      const wl: Locale = result.locale && LOCALES.includes(result.locale) ? result.locale : l;
       // O'sha hisobga qayta yuborilgan kod — bog'lanish o'zgarmadi.
       if (prefs?.linked && prefs.user_id && prefs.user_id === result.user_id) {
         await reply(telegramId, msg(wl, 'already', { h: String(prefs.digest_hour ?? 20).padStart(2, '0') }));

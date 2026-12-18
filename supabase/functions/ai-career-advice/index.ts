@@ -784,6 +784,7 @@ interface SupabaseClientish {
   from: (table: string) => {
     select: (cols: string) => {
       in: (col: string, values: string[]) => { limit: (n: number) => Promise<{ data: unknown; error: { message: string } | null }> };
+      eq: (col: string, value: string) => { maybeSingle: () => Promise<{ data: unknown; error: { message: string } | null }> };
     };
   };
 }

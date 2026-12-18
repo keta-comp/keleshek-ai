@@ -85,4 +85,9 @@ jobs:
           deno-version: v2.x
       # `tsconfig.app.json` faqat `src` ni qamrab oladi — supabase/functions
       # dagi Deno kodlari shu yerda tekshiriladi.
-      - run: deno check supabase/functions/ai-career-advice/index.ts supabase/functions/video-playback/index.ts supabase/functions/video-upload/index.ts supabase/functions/payment-init/index.ts supabase/functions/payment-webhook/index.ts
+      # Globs (ro'yxat emas): 2026-12-18 da `telegram-auth`/`telegram-bot`
+      # umuman tekshirilmayotgani, `ai-career-advice` da esa `.eq()/.maybeSingle()`
+      # interfeysda yo'qligi uchun TS2339 yashiringani ma'lum bo'ldi — yangi
+      # funksiya qo'shilganda shu qatorni eslab qolish shart bo'lib qolardi.
+      # `_shared/` import qilingan bo'lsa transitiv tekshiriladi.
+      - run: deno check supabase/functions/*/index.ts

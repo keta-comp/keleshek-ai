@@ -1,0 +1,22 @@
+# 2026-12-18 gacha LF faqat `core.autocrlf=true` (bu mashinadagi sozlama) tufayli
+# saqlanib kelgan: indeksdagi barcha matn fayllari tekshirildi — 0 ta CRLF.
+# Bu fayl boshqa mashinada (autocrlf sozlanmagan Windows) xuddi shu holatni
+# majburlaydi, aks holda `.mjs`/`.ts`/SQL migratsiyalari CRLF bilan check-in
+# bo'lib butun fayl bo'yicha diff beradi.
+* text=auto eol=lf
+
+# Normalizatsiya qilinmasligi shart bo'lgan fayllar.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.apk binary
+*.aab binary
+*.keystore binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.mp4 binary

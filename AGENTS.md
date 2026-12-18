@@ -31,10 +31,40 @@
   CI'da `npm ci`dan **oldin** yuradi. Yangi sirli fayl qo'shsang `.gitignore`ga
   yozib, keyin darvozani yurit — bir marta push bo'lsa kalit almashtiriladi.
 - Edge funksiyalar: CI `deno check supabase/functions/*/index.ts` (glob).
-  Ro'yxat emas, shuning uchun yangi funksiya o'zi qoplanadi — `deno` o'rnatilmagan
-  bo'lsa `npx --yes deno check …` bilan mashinada ham yugurtirsa bo'ladi.
+  Ro'yxat emas, shuning uchun yangi funksiya o'zi qoplanadi. Mashinada `deno`
+  kerak: `npx --yes deno …` bu Windows'da ISHLAMAYDI («Системе не удается найти
+  указанный путь», 2026-12-19), shuning uchun bir marta:
+  `npm i -g --allow-scripts=deno deno@2` → `%APPDATA%/npm/deno.cmd check …`.
+- `npm run verify:bundle` — ikkala release bundle'da `react`/`zustand`/`expo`
+  kabi singletonlar bitta `node_modules` ildizidan kelishini tekshiradi.
+  Manba — release **sourcemap**dagi `sources`, chunk emas.
+- `npm run verify:oracle` — qo'lda yozilgan SigV4 imzosi botocore (AWS rasmiy
+  kutubxonasi) bilan 9 holatda solishtiriladi. Etalon topilmasa (python/
+  botocore yo'q) darvoza **skip** qilib yashil chiqadi — Oracle yo'liga
+  tegishli kodni o'zgartirsangiz lokal yugurtiring.
+
 - `.gitattributes` LF majburlaydi: indeksda CRLF yo'q edi, lekin bu
   `core.autocrlf=true` (mashina sozlamasi) hisobiga saqlanib kelgan.
+
+## Videolar: Supabase ↔ Oracle
+
+`video_files.storage_backend` (`supabase` | `oracle`, `20261219120000`) fayl
+qayerda yotishini aytadi — `storage_path` ikkala manbaga ham o'xshash, taxmin
+qilsak o'quvchi tushunarsiz 404 oladi. `video-playback` shu ustun bo'yicha
+Supabase signed URL yoki OCI presigned havola beradi.
+
+- **Kalit `VIDEO_PROVIDER` sozlanmagan (hozirgi holat) — hech narsa o'zgarmaydi**,
+  eski Supabase yo'li ishlaydi. O'chirish uchun `supabase secrets set
+  VIDEO_PROVIDER=oracle OBJECT_ENDPOINT=… OBJECT_REGION=… OBJECT_BUCKET=…
+  OBJECT_ACCESS_KEY_ID=… OBJECT_SECRET_ACCESS_KEY=…` yetarli (edge v12 qayta
+  joylanishi shart emas).
+- Yuklash: `node scripts/oracle-video.mjs upload <fayl> --lesson <uuid>
+  --duration <sekund> --register` (multipart, 16 MB bo'lak). **Brauzer orqali
+  yuklash hali Supabase'da** — `video-upload` chunklarni xotiraga yig'adi,
+  OCI multipartga o'tkazish kalit bo'lganda va sinov bilan qilinadi.
+- Kalitlar: `local-stack/oracle-secret.json` (gitignore'da, `example` fayli
+  bilan shu papkada). OCI'da Customer Secret Key faqat BIR marta ko'rsatiladi —
+  yo'qolsa yangisini yaratish kerak. Cheklov: Supabase Free 50 MB/fayl.
 
 ## Ilova papkalari (ikkita Android APK)
 

@@ -51,16 +51,32 @@ check('to‘liq config o‘qiladi',
 
 /* ------------------------------------------------------------------ botocore */
 let ref;
-try {
-  const out = execFileSync('python', [path.join(ROOT, 'scripts', 'oracle_sig_ref.py')], {
-    encoding: 'utf8',
-    cwd: mkdtempSync(path.join(os.tmpdir(), 'sigref-')),
-    timeout: 120000,
-  });
-  ref = JSON.parse(out);
-} catch (err) {
-  const msg = String(err?.stderr || err?.message || '').split('\n')[0];
-  console.log(`\nskip  botocore etaloni topilmadi (${msg.slice(0, 90)})`);
+let interpreter = null;
+const candidates = ['python', 'python3'];
+for (const py of candidates) {
+  try {
+    const out = execFileSync(py, [path.join(ROOT, 'scripts', 'oracle_sig_ref.py')], {
+      encoding: 'utf8',
+      cwd: mkdtempSync(path.join(os.tmpdir(), 'sigref-')),
+      timeout: 120000,
+    });
+    ref = JSON.parse(out);
+    interpreter = py;
+    break;
+  } catch (err) {
+    // Windows'da `python3` Store stubi (boʻsh chiqish), CI'da `python` boʻlmasligi
+    // mumkin — ikkinchi nomga oʻtamiz; botocore oʻzi boʻlmasa quyida skip qilinadi.
+    if (String(err?.message || '').includes('JSON')) {
+      console.log(`skip  etalon JSON qaytmadi (${py})`);
+      break;
+    }
+  }
+}
+if (!ref) {
+  console.log(
+    `\nskip  botocore etaloni ishlatilmadi (${candidates.join('/')} yoʻq yoki botocore oʻrnatilmagan)`
+  );
+  console.log(`      lokal sinov: python -m pip install botocore && npm run verify:oracle`);
   console.log(`\n${pass}/${pass + fail} ichki tekshiruv o‘tdi`);
   process.exit(0);
 }
@@ -152,5 +168,5 @@ for (const [name, opts] of presignCases) {
   check(`${name}: muddat mos`, url.includes(`X-Amz-Expires=${opts.expires}`));
 }
 
-console.log(`\n${pass}/${pass + fail} o‘tdi (etalon: botocore)`);
+console.log(`\n${pass}/${pass + fail} o‘tdi (etalon: ${interpreter} + botocore)`);
 process.exitCode = fail ? 1 : 0;

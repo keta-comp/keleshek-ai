@@ -55,14 +55,22 @@ BEGIN
   v_body  := coalesce(NEW.body, '');
 
   -- ------------------------------------------------------------- 1. Xush kelibsiz
-  -- Body aniq hozirgi producer matniga teng bo'lishi kerak: eski variantlar
-  -- («taxminan 10 daqiqa», «75 savol,») boshqa gap — ularni yangi matnni
-  -- tarjima qilib ko'rsatish xabar mazmunini buzardi.
-  IF v_title LIKE 'Xush kelibsiz, %!'
-     AND v_body = 'Kasb testini topshiring — taxminan 10–15 daqiqa. Javoblaringizga qarab qoʻshimcha aniqlovchi savollar ochiladi. Natijaga qarab AI mentor sizga mos kasblarni tanlab, oʻqish rejasini tuzib beradi.' THEN
-    NEW.template_key := 'welcome_student';
-    NEW.params := jsonb_build_object('name', substring(v_title from '^Xush kelibsiz, (.+)!$'));
-    RETURN NEW;
+  -- Body aniq producer matnlariga teng bo'lishi kerak: uch xil davr matni
+  -- PROD'da qolgan (hozirgisi, «75 savol», «48 savol»). Har biriga o'z shakli —
+  -- chunki gaplar haqiqatan ham har xil yuborilgan. Mos kelmagan variant
+  -- yorliqsiz qoladi va saqlangan matn ko'rsatiladi (tarjima deb uydurilmaydi).
+  IF v_title LIKE 'Xush kelibsiz, %!' THEN
+    IF v_body = 'Kasb testini topshiring — taxminan 10–15 daqiqa. Javoblaringizga qarab qoʻshimcha aniqlovchi savollar ochiladi. Natijaga qarab AI mentor sizga mos kasblarni tanlab, oʻqish rejasini tuzib beradi.' THEN
+      NEW.template_key := 'welcome_student';
+    ELSIF v_body = 'Kasb testini topshiring — 75 savol, taxminan 10–15 daqiqa. Javoblaringizga qarab qoʻshimcha aniqlovchi savollar ochiladi. Natijaga qarab AI mentor sizga mos kasblarni tanlab, oʻqish rejasini tuzib beradi.' THEN
+      NEW.template_key := 'welcome_student_75';
+    ELSIF v_body = 'Kasb testini topshiring — 48 savol, taxminan 10 daqiqa. Natijaga qarab AI mentor sizga mos kasblarni tanlab, oʻqish rejasini tuzib beradi.' THEN
+      NEW.template_key := 'welcome_student_48';
+    END IF;
+    IF NEW.template_key IS NOT NULL THEN
+      NEW.params := jsonb_build_object('name', substring(v_title from '^Xush kelibsiz, (.+)!$'));
+      RETURN NEW;
+    END IF;
   END IF;
 
   IF v_title = 'Ustoz maydonchasiga xush kelibsiz'
@@ -231,7 +239,8 @@ BEGIN
     FROM public.notifications
    WHERE template_key IS NOT NULL
      AND NOT (
-          (template_key = 'welcome_student' AND coalesce(params ->> 'name', '') <> '')
+          (template_key IN ('welcome_student', 'welcome_student_75', 'welcome_student_48')
+             AND coalesce(params ->> 'name', '') <> '')
        OR (template_key IN ('welcome_teacher', 'welcome_other', 'roadmap_ready',
                             'feedback_answered', 'report_ai', 'report_rules'))
        OR (template_key IN ('course_joined', 'enrolled_pending', 'enrolled_refunded',

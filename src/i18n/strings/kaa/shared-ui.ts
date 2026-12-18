@@ -184,4 +184,6 @@ export const sharedUi: Record<string, string> = {
   "Sertifikatingiz tayyor": "Sertifikatıńız tayar",
   "{course} kursini yakunladingiz. Raqam: {number}": "{course} kursın pitkerdińiz. Nomor: {number}",
   "Fikringizga javob berildi": "Pikirińizge juwap berildi",
+  "Kasb testini topshiring — 75 savol, taxminan 10–15 daqiqa. Javoblaringizga qarab qo'shimcha aniqlovchi savollar ochiladi. Natijaga qarab AI mentor sizga mos kasblarni tanlab, o'qish rejasini tuzib beradi.": "Kásip testin tapsırıń — 75 soraw, shamınan 10–15 minut. Juwaplarıńızǵa qaraıp qosımsha anıqlawşı sorawlar ashıladı. Nátiyjege qaraıp AI mentor sizge mas kásiplerdi tańlap, oqıw rejesin dúzip beredi.",
+  "Kasb testini topshiring — 48 savol, taxminan 10 daqiqa. Natijaga qarab AI mentor sizga mos kasblarni tanlab, o'qish rejasini tuzib beradi.": "Kásip testin tapsırıń — 48 soraw, shamınan 10 minut. Nátiyjege qaraıp AI mentor sizge mas kásiplerdi tańlap, oqıw rejesin dúzip beredi.",
 };

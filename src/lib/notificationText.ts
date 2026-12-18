@@ -44,6 +44,20 @@ export function renderNote(note: NoteShape, t: TFn): RenderedNote {
           'Kasb testini topshiring — taxminan 10–15 daqiqa. Javoblaringizga qarab qoʻshimcha aniqlovchi savollar ochiladi. Natijaga qarab AI mentor sizga mos kasblarni tanlab, oʻqish rejasini tuzib beradi.',
         ),
       };
+    // Ikki eski davr matni — gaplar haqiqatan ham boshqacha, shuning uchun
+    // alohida shablon (sarlavha bir xil, matn boshqa).
+    case 'welcome_student_75':
+      return {
+        title: has('name') ? t('Xush kelibsiz, {name}!', p) : storedTitle,
+        body: t(
+          'Kasb testini topshiring — 75 savol, taxminan 10–15 daqiqa. Javoblaringizga qarab qoʻshimcha aniqlovchi savollar ochiladi. Natijaga qarab AI mentor sizga mos kasblarni tanlab, oʻqish rejasini tuzib beradi.',
+        ),
+      };
+    case 'welcome_student_48':
+      return {
+        title: has('name') ? t('Xush kelibsiz, {name}!', p) : storedTitle,
+        body: t('Kasb testini topshiring — 48 savol, taxminan 10 daqiqa. Natijaga qarab AI mentor sizga mos kasblarni tanlab, oʻqish rejasini tuzib beradi.'),
+      };
     case 'welcome_teacher':
       return {
         title: t('Ustoz maydonchasiga xush kelibsiz'),

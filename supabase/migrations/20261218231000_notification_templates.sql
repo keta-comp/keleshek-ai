@@ -229,8 +229,12 @@ BEGIN
   SELECT count(*) INTO v_total FROM public.notifications;
   SELECT count(*) INTO v_tagged FROM public.notifications WHERE template_key IS NOT NULL;
 
-  IF v_tagged = 0 THEN
-    RAISE EXCEPTION 'Hech bir bildirishnoma yorliq olmadi — shablonlar PROD matniga mos emas';
+  -- Bo'sh jadval xato EMAS: yangi muhitda (migrantan yasalgan lokal bazada,
+  -- CI'da) hali bildirishnoma yo'q. Faqat qator bor-yo'q-dek ko'rinib, birontasi
+  -- ham yorliq olmaganida shablonlar haqiqiy producer matniga mos kelmaydi.
+  IF v_total > 0 AND v_tagged = 0 THEN
+    RAISE EXCEPTION 'Hech bir bildirishnoma yorliq olmadi — shablonlar PROD matniga mos emas (qator %, yorliq %)',
+      v_total, v_tagged;
   END IF;
 
   -- Yorliq olgan qator o'z shablonining barcha parametrlarini ham olgan

@@ -1,3 +1,5 @@
+import { tr } from '@/i18n';
+import { serverErrorMessage } from '@/lib/serverErrors';
 import { supabase } from './supabase';
 
 /**
@@ -81,7 +83,7 @@ export async function submitArenaSession(input: {
     p_questions: input.questions,
     p_correct: input.correct,
   });
-  if (error) return { accepted: false, xp: 0, reason: error.message };
+  if (error) return { accepted: false, xp: 0, reason: serverErrorMessage(error.message, tr('server javob bermadi')) };
   const row = (data ?? {}) as Record<string, unknown>;
   return {
     accepted: Boolean(row.accepted),

@@ -10,6 +10,7 @@
  *
  * Matnlar veb kalitlaridan olingan: yangi tarjima qatori qo'silmaydi.
  */
+import { serverErrorMessage } from '@/lib/serverErrors';
 import { withTimeout } from './timeout';
 import { supabase } from './supabase';
 
@@ -42,8 +43,7 @@ export const LOCALE_NAMES: { value: ReminderLocale; name: string }[] = [
 export const HOURS: number[] = Array.from({ length: 18 }, (_, i) => i + 6);
 
 function messageOf(error: unknown, fallback: string): string {
-  const text = (error as { message?: string } | null)?.message ?? '';
-  return text.trim() || fallback;
+  return serverErrorMessage((error as { message?: string } | null)?.message, fallback);
 }
 
 /**

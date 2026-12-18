@@ -13,6 +13,7 @@ import { missingBackendKeys } from '../config/env';
 import { tr } from '../i18n';
 import { useAuthStore } from '../stores/authStore';
 import { isSupabaseConfigured, supabase } from './supabase';
+import { serverErrorMessage } from './serverErrors';
 
 export type PlanId = 'free' | 'premium';
 
@@ -107,7 +108,9 @@ export async function startCheckout(plan: CheckoutPlan): Promise<CheckoutResult>
     return {
       ok: false,
       kind: authIssue ? 'auth_required' : 'insert_failed',
-      detail: authIssue ? tr('Davom etish uchun tizimga qaytadan kiring.') : error.message,
+      detail: authIssue
+        ? tr('Davom etish uchun tizimga qaytadan kiring.')
+        : serverErrorMessage(error.message, tr("To'lov so'rovi yuborilmadi. Birozdan so'ng qayta urinib ko'ring.")),
     };
   }
 

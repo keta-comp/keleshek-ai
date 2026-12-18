@@ -15,6 +15,7 @@
  * — katalog bo'sh bo'lsa bo'sh holat chiqadi — soxta kurs yo'q.
  */
 import { tr } from '@/i18n';
+import { serverErrorMessage } from '@/lib/serverErrors';
 import { withTimeout } from './timeout';
 import { supabase } from './supabase';
 
@@ -164,7 +165,7 @@ export async function fetchCourses(): Promise<CatalogResult> {
     15000,
   );
   if (!res) return { courses: [], error: tr('Ulanish sekin — katalogni o‘qib bo‘lmadi.') };
-  if (res.error) return { courses: [], error: res.error.message };
+  if (res.error) return { courses: [], error: serverErrorMessage(res.error.message, tr('Kurs katalogini o‘qib bo‘lmadi.')) };
   const rows = (res.data as Array<Record<string, unknown>> | null) ?? [];
   return { courses: await withTeacherNames(rows.map(toCourse)), error: null };
 }
@@ -176,7 +177,7 @@ export async function fetchCourseById(id: string): Promise<{ course: Course | nu
     15000,
   );
   if (!res) return { course: null, error: tr('Ulanish sekin — kursni o‘qib bo‘lmadi.') };
-  if (res.error) return { course: null, error: res.error.message };
+  if (res.error) return { course: null, error: serverErrorMessage(res.error.message, tr('Kursni o‘qib bo‘lmadi.')) };
   if (!res.data) return { course: null, error: null };
   const [one] = await withTeacherNames([toCourse(res.data as Record<string, unknown>)]);
   return { course: one, error: null };
@@ -208,7 +209,7 @@ export async function fetchLearning(userId: string): Promise<Learning> {
     ),
     withTimeout(supabase.from('saved_courses').select('course_id').eq('user_id', userId).limit(200), null, 12000),
   ]);
-  if (!enr || enr.error) return { enrolled: new Map(), done: new Set(), saved: new Set(), error: enr?.error?.message ?? tr('Ulanish yo‘q.') };
+  if (!enr || enr.error) return { enrolled: new Map(), done: new Set(), saved: new Set(), error: serverErrorMessage(enr?.error?.message, tr('Ulanish yo‘q.')) };
   const enrolled = new Map<string, { progress: number; completed: boolean }>();
   (enr.data as Array<Record<string, unknown>>).forEach(r =>
     enrolled.set(r.course_id as string, { progress: num(r.progress), completed: r.completed === true }),
@@ -221,7 +222,7 @@ export async function fetchLearning(userId: string): Promise<Learning> {
   const saved = new Set<string>(
     sav && !sav.error ? ((sav.data as Array<Record<string, unknown>>).map(r => r.course_id as string)) : [],
   );
-  return { enrolled, done, saved, error: prog?.error?.message ?? null };
+  return { enrolled, done, saved, error: prog?.error ? serverErrorMessage(prog.error.message, tr('O‘qish holatini yangilab bo‘lmadi.')) : null };
 }
 
 /**
@@ -241,13 +242,13 @@ export async function enroll(courseId: string, userId: string): Promise<string |
     12000,
   );
   if (!res) return tr('Ulanish sekin — yozilmadi.');
-  if (res.error && res.error.code !== '23505') return res.error.message;
+  if (res.error && res.error.code !== '23505') return serverErrorMessage(res.error.message, tr('Kursga yozib bo‘lmadi — qayta urinib ko‘ring.'));
   const back = await withTimeout(
     supabase.from('course_enrollments').select('course_id').eq('user_id', userId).eq('course_id', courseId).limit(1),
     null,
     12000,
   );
-  if (!back || back.error) return back?.error?.message ?? tr('Ulanish sekin — tekshirib bo‘lmadi.');
+  if (!back || back.error) return serverErrorMessage(back?.error?.message, tr('Ulanish sekin — tekshirib bo‘lmadi.'));
   if (!(back.data as Array<Record<string, unknown>> | null)?.length) {
     return tr('Server yozuvni saqlamadi — qayta urinib ko‘ring.');
   }
@@ -282,7 +283,7 @@ export async function setLessonDone(
     12000,
   );
   if (!up) return tr('Ulanish sekin — saqlanmadi.');
-  if (up.error) return up.error.message;
+  if (up.error) return serverErrorMessage(up.error.message, tr('Dars holatini saqlab bo‘lmadi.'));
   const back = await withTimeout(
     supabase
       .from('lesson_progress')
@@ -293,7 +294,7 @@ export async function setLessonDone(
     null,
     12000,
   );
-  if (!back || back.error) return back?.error?.message ?? tr('Ulanish sekin — tekshirib bo‘lmadi.');
+  if (!back || back.error) return serverErrorMessage(back?.error?.message, tr('Ulanish sekin — tekshirib bo‘lmadi.'));
   if ((back.data as Record<string, unknown> | null)?.completed !== completed) {
     return tr('Server dars holatini saqlamadi.');
   }
@@ -311,7 +312,7 @@ export async function toggleSave(courseId: string, userId: string, save: boolean
     12000,
   );
   if (!res) return tr('Ulanish sekin — saqlanmadi.');
-  return res.error ? res.error.message : null;
+  return res.error ? serverErrorMessage(res.error.message, tr('Kursni ro‘yxatga saqlab bo‘lmadi.')) : null;
 }
 
 /**

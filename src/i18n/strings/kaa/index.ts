@@ -48,6 +48,7 @@ import { publicText as part_public_text } from './public-text';
 import { roleDash as part_role_dash } from './role-dash';
 import { roleDashboards as part_role_dashboards } from './role-dashboards';
 import { seo as part_seo } from './seo';
+import { serverErrors as part_server_errors } from './server-errors';
 import { sharedUi as part_shared_ui } from './shared-ui';
 import { studyRoadmap as part_study_roadmap } from './study-roadmap';
 import { teacherGuide as part_teacher_guide } from './teacher-guide';
@@ -102,6 +103,7 @@ export const catalog: Record<string, string> = {
   ...part_role_dash,
   ...part_role_dashboards,
   ...part_seo,
+  ...part_server_errors,
   ...part_shared_ui,
   ...part_study_roadmap,
   ...part_teacher_guide,

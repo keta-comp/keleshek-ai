@@ -262,6 +262,45 @@ for (const relPath of AUTH_LIB) {
 }
 check('kirish xabarlari tarjimadan oʻtadi (session/oauth/telegram)', rawAuthMsg.length === 0, rawAuthMsg.slice(0, 4).join(' | '));
 
+/* -------------------------------------------------------- maʼlumot qatlami */
+// PostgREST xabarlari ham xom ko'rinmasligi kerak: `duplicate key value
+// violates unique constraint` yoki `Failed to fetch` o'quvchiga tushunarsiz.
+// `serverErrorMessage` tanish holatni tarjimaga, tanish bo'lmaganini
+// chaqiruvchining kontekst matniga aylantiradi (texnik qator konsolda qoladi).
+const DATA_LIB = [
+  'apps/mobile/src/lib/courses.ts',
+  'apps/mobile/src/lib/certificates.ts',
+  'apps/mobile/src/lib/gamify.ts',
+  'apps/mobile/src/lib/teaching.ts',
+  'apps/mobile/src/lib/reminders.ts',
+  'apps/mobile/src/app/settings.tsx',
+];
+const DATA_WRAPPED_RE = /serverErrorMessage\s*\(|authErrorMessage\s*\(|serverError\s*\(|messageOf\s*\(/;
+const rawMsg = [];
+const noImport = [];
+for (const relPath of DATA_LIB) {
+  const file = path.join(ROOT, relPath);
+  if (!existsSync(file)) {
+    rawMsg.push(`${relPath}: fayl yoʻq`);
+    continue;
+  }
+  const text = read(file);
+  if (!/lib\/serverErrors/.test(text)) noImport.push(relPath);
+  text
+    .split(/\r?\n/)
+    .forEach((line, i) => {
+      if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
+      if (!SERVER_MSG_RE.test(line)) return;
+      if (DATA_WRAPPED_RE.test(line)) return;
+      rawMsg.push(`${relPath}:${i + 1} ${line.trim().slice(0, 64)}`);
+    });
+}
+check(
+  'server xabarlari tarjimadan oʻtadi (kurs/sertifikat/gamify/ustoz/sozlama)',
+  rawMsg.length === 0 && noImport.length === 0,
+  [rawMsg.slice(0, 3).join(' | '), noImport.length ? `import yoʻq: ${noImport.join(', ')}` : ''].filter(Boolean).join(' — ')
+);
+
 let failed = 0;
 for (const [ok, name, detail] of results) {
   if (!ok) failed++;

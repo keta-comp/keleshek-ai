@@ -7,6 +7,7 @@
  * faqat o'qish bor — soxta yoki «kutilmoqda» sertifikati ro'yxatga qo'shilmaydi.
  */
 import { tr } from '@/i18n';
+import { serverErrorMessage } from '@/lib/serverErrors';
 import { SITE_URL } from './env';
 import { withTimeout } from './timeout';
 import { supabase } from './supabase';
@@ -45,7 +46,7 @@ export async function fetchCertificates(userId: string | null): Promise<Certific
     return { items: [], error: tr('Ulanish sekin — sertifikatlar o‘qilmadi.') };
   }
   if (res.error) {
-    return { items: [], error: tr('Sertifikatlar o‘qilmadi: {msg}', { msg: res.error.message }) };
+    return { items: [], error: serverErrorMessage(res.error.message, tr('Sertifikatlaringizni o‘qib bo‘lmadi.')) };
   }
   const items = (res.data ?? []).map(row => {
     const raw = row as unknown as Record<string, unknown>;

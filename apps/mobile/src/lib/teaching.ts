@@ -16,6 +16,7 @@
  *   `is_admin()` bo'lsa ham ko'radi — admin test hisoblari uchun ishlaydi.
  */
 import { tr } from '@/i18n';
+import { serverErrorMessage } from '@/lib/serverErrors';
 import { withTimeout } from './timeout';
 import { supabase } from './supabase';
 
@@ -123,7 +124,7 @@ function toCourse(row: Record<string, unknown>): TeachingCourse {
  * katalogda tarjimasi bo'lmagan qator ru/kaa interfeysiga o'zbekcha chiqadi.
  */
 function serverError(err: { message?: string } | null, fallback: string): string {
-  return str(err?.message).trim() || fallback;
+  return serverErrorMessage(err?.message, fallback);
 }
 
 /** Offline/timeout — `withTimeout` `null` qaytaradi, so'rov fon ketmoqda. */

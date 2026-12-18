@@ -6,6 +6,7 @@ import { Image } from 'expo-image';
 import { useT, type TFn } from '@/i18n';
 import { formatGrade, normalizeGrade } from '@/config/locality';
 import { removeAvatar, uploadAvatar, type AvatarFailure } from '~/lib/avatar';
+import { serverErrorMessage } from '@/lib/serverErrors';
 import { supabase } from '~/lib/supabase';
 import { useSession } from '~/lib/session';
 import { colors, font, radius, space, clay } from '~/lib/theme';
@@ -194,7 +195,7 @@ export default function SettingsScreen() {
       .upsert({ user_id: user.id, prefs: next, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
     if (err) {
       setPrefsSaving(false);
-      setPrefsError(err.message);
+      setPrefsError(serverErrorMessage(err.message, t('Bildirishnoma sozlamalari saqlanmadi.')));
       return;
     }
     const { data: stored } = await supabase

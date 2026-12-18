@@ -681,6 +681,7 @@ npm run verify:seo        # head matnlari ↔ sitemap ↔ robots.txt ↔ noindex
 npm run verify:ai         # AI javoblari: manba, limit, «sozlanmagan» holati ochiqmi
 npm run verify:guards     # admin_can/guard_* funksiyalarida yoʻqolgan ruxsat/tokenlar (drift)
 npm run verify:grants     # PROD'da mehmonga (anon) ochiq funksiyalar — faqat allowlist
+npm run verify:mobile     # ikkala APK (talaba + ustoz): yo'l xaritasi, brauzerlik API, shimlar
 npm run db:selftest       # server + haqiqiy supabase-js: RLS, triggerlar, RPC, storage
 npm run db:selftest:stack # shu testlarni serverni o'zi ochib, TOZA yopib bajaradi
 npm run db:money:test     # monetizatsiya: RLS, tarif kaliti, maktab, marketplace (138 tekshiruv)

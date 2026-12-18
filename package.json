@@ -38,6 +38,7 @@
     "verify:csp": "node scripts/verify-csp.mjs",
     "verify:guards": "node scripts/verify-guard-drift.mjs",
     "verify:grants": "node scripts/verify-grants.mjs",
+    "verify:mobile": "node scripts/verify-mobile.mjs",
     "i18n:merge": "node scripts/i18n-merge.mjs",
     "i18n:content": "node scripts/i18n-content.mjs --check",
     "i18n:status": "node scripts/i18n-status.cjs",

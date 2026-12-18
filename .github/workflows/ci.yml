@@ -60,6 +60,12 @@ jobs:
       # qatorlarni sanamaydi, katalogda bo'lmasa ru/kaa interfeysida o'zbekcha qoladi.
       - run: npm run i18n:maps
       - run: npm run i18n:content
+      # Ikkala mobil APK (`apps/mobile`, `apps/mobile-teacher`) uchun tekst
+      # darajasidagi darvoza: `tsc` CI'da ishlamaydi (RN node_modules kerak),
+      # shuning uchun bu skript grafiki o'zi yuradi — «Unmatched Route» yo'llari,
+      # brauzerlik API/web storelarning mobil grafikka kirishi, singan shimlar
+      # va `tsconfig`/`Stack.Screen` tuzoqlari.
+      - run: npm run verify:mobile
 
   functions:
     name: Edge funksiyalar (Deno)

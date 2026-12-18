@@ -1,0 +1,242 @@
+/**
+ * MOBIL ILOVALAR darvozasi — `apps/mobile` (talaba) va `apps/mobile-teacher`
+ * (ustoz qobig'i) uchun.
+ *
+ * Nega skript, nega `tsc` emas: `tsc --noEmit` mobil loyihada haqiqiy
+ * `node_modules`ni (React Native tiplari) talab qiladi, CI'da esa ular
+ * o'rnatilmagan. Bu skript hech narsa o'rnatmaydi va shu yerda ushlanadigan
+ * halokat sinflarini tekst darajasida tekshiradi:
+ *
+ *  1. «Unmatched Route» — ekran `router.push('/courses')` qiladi, lekin o'sha
+ *     ilovada bunday yo'l yo'q. Ilova ochilganda butun ekran o'lmaydi, oddiy
+ *     xato sahifasi chiqadi (sertifikat ekranida shu bo'lgan).
+ *  2. Shim singan holda qoladi — ustoz qobig'i `mobile/app/…` ga ishora qiladi,
+ *     fayl ko'chirilsa qurilish yashil, ilova bunda.
+ *  3. Brauzerga bog'langan kod mobil grafikka kiradi — `window`, `document`,
+ *     `src/stores/*`, `src/lib/supabase.ts` (Metro ularni o'qiydi, lekin
+ *     ilova ishga tushganda portlashadi).
+ *  4. `_layout.tsx`da `<Stack.Screen>` nomlari haqiqiy fayllar bilan urishmaydi.
+ *
+ *   node scripts/verify-mobile.mjs
+ *
+ * Chiqish kodi: 1 — birorta buzilish bo'lsa.
+ */
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const APPS = [
+  { key: 'mobile', label: 'talaba', dir: path.join(ROOT, 'apps', 'mobile') },
+  { key: 'teacher', label: 'ustoz', dir: path.join(ROOT, 'apps', 'mobile-teacher') },
+];
+const STUDENT = APPS[0].dir;
+/** Mobil grafikka kirmasligi kerak bo'lgan web modullari (brauzerga bog'langan). */
+const WEB_BANNED = [/^src\/stores\//, /^src\/lib\/supabase\.ts$/];
+
+const results = [];
+const check = (name, cond, detail = '') => {
+  results.push([Boolean(cond), name, detail]);
+  return Boolean(cond);
+};
+
+const walk = dir => {
+  if (!existsSync(dir)) return [];
+  const out = [];
+  for (const entry of readdirSync(dir)) {
+    const full = path.join(dir, entry);
+    if (statSync(full).isDirectory()) out.push(...walk(full));
+    else if (/\.tsx?$/.test(entry)) out.push(full);
+  }
+  return out;
+};
+const rel = file => path.relative(ROOT, file).replace(/\\/g, '/');
+const read = file => readFileSync(file, 'utf8');
+const pick = base => {
+  for (const cand of [base, base + '.tsx', base + '.ts', base + '.jsx', base + '.js', path.join(base, 'index.tsx'), path.join(base, 'index.ts')]) {
+    if (existsSync(cand) && statSync(cand).isFile()) return cand;
+  }
+  return null;
+};
+
+/** `src/app` faylining expo-router yo'li: papka guruhlari `(...)` tushirib qoldiriladi. */
+function routeOf(appDir, file) {
+  const parts = path
+    .relative(appDir, file)
+    .replace(/\\/g, '/')
+    .replace(/\.tsx?$/, '')
+    .split('/')
+    .filter(p => !/^\(.*\)$/.test(p));
+  if (parts[parts.length - 1] === 'index') parts.pop();
+  return '/' + parts.join('/');
+}
+
+/** Izohlar va satrlarni olib tashlash: darvoza faqat haqiqiy kodni ko'radi. */
+function code(text) {
+  return text
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s*\/\/.*$/gm, '')
+    .replace(/(['"`])(?:\\.|(?!\1)[^\\])*?\1/g, '""');
+}
+
+// `import type` Metro bundlda yo'qoladi (babel uni o'chiradi) — shuning uchun
+// web storelardan faqat TIP olgan importlar halokat emas, ular sanalmaydi.
+const IMPORT_RE = /(?:^|\n)\s*import\s+(?!type\s)[\s\S]*?from\s+['"]([^'"]+)['"]|(?:^|\n)\s*export\s+(?!type\s)[\s\S]*?from\s+['"]([^'"]+)['"]/g;
+/** `import 'x';` — yon ta'sirli import (tip bo'lib yo'qola olmaydi). */
+const BARE_IMPORT_RE = /(?:^|\n)\s*import\s+['"]([^'"]+)['"]/g;
+const HREF_RE = /(?:href|pathname)\s*[:=]\s*['"](\/[^'"]*)['"]|router\.(?:push|replace)\(\s*['"]([^'"]+)['"]|\bredirect\(\s*['"]([^'"]+)['"]/g;
+
+/**
+ * Bitta ilova uchun grafini yurib, yo'l/xavfsizlik tekshiruvlarini bajaradi.
+ * Qaytaradi: { routes, scanned, badRoutes, banned, browserHits }.
+ */
+function analyse(app) {
+  const appSrc = path.join(app.dir, 'src');
+  const appFiles = walk(appSrc);
+  const routes = new Set(walk(path.join(appSrc, 'app')).map(f => routeOf(path.join(appSrc, 'app'), f)));
+
+  const resolveSpec = (fromFile, spec) => {
+    if (spec.startsWith('mobile/')) return pick(path.join(STUDENT, 'src', spec.slice('mobile/'.length)));
+    if (spec.startsWith('@/')) return pick(path.join(ROOT, 'src', spec.slice(2)));
+    if (spec.startsWith('~assets/')) return null;
+    if (spec.startsWith('~/')) return pick(path.join(app.dir, 'src', spec.slice(2))) ?? pick(path.join(STUDENT, 'src', spec.slice(2)));
+    if (spec.startsWith('./') || spec.startsWith('../')) return pick(path.resolve(path.dirname(fromFile), spec));
+    return null;
+  };
+
+  const seen = new Set();
+  const banned = new Set();
+  const stack = [...appFiles];
+  while (stack.length) {
+    const file = stack.pop();
+    if (!file || seen.has(file)) continue;
+    seen.add(file);
+    const r = rel(file);
+    if (r.includes('/node_modules/')) continue;
+    if (WEB_BANNED.some(re => re.test(r))) banned.add(r);
+    for (const m of read(file).matchAll(IMPORT_RE)) {
+      const spec = m[1] ?? m[2];
+      const target = spec ? resolveSpec(file, spec) : null;
+      if (target && !seen.has(target)) stack.push(target);
+    }
+    // Yon ta'sirli import (`import '@/lib/supabase'`) tip emas — u bundlda qoladi.
+    for (const [, spec] of read(file).matchAll(BARE_IMPORT_RE)) {
+      const target = resolveSpec(file, spec);
+      if (target) {
+        const r2 = rel(target);
+        if (WEB_BANNED.some(re => re.test(r2))) banned.add(r2 + ` (← ${rel(file)})`);
+        if (!seen.has(target)) stack.push(target);
+      }
+    }
+  }
+
+  const badRoutes = new Map();
+  const browserHits = new Map();
+  for (const file of [...seen].filter(f => rel(f).startsWith('apps/'))) {
+    const raw = read(file);
+    const src = code(raw);
+    // Yo'l satrlari — string literal ichida, shuning uchun `raw` bo'yich
+    // qidiriladi (`code()` ularni o'chirib yuboradi).
+    for (const m of raw.matchAll(HREF_RE)) {
+      const value = m[1] ?? m[2] ?? m[3];
+      if (!value || !value.startsWith('/') || /\$\{/.test(value)) continue;
+      const clean = value.split(/[?#]/)[0];
+      if (routes.has(clean)) continue;
+      if (!badRoutes.has(clean)) badRoutes.set(clean, new Set());
+      badRoutes.get(clean).add(rel(file));
+    }
+    // Shablon yo'l: `/roadmap/${id}` → birinchi segment ilova routlari ichida bo'lishi kerak.
+    for (const m of src.matchAll(/router\.(?:push|replace)\(\s*`\/([^`$]+)/g)) {
+      const first = '/' + m[1].split('/')[0];
+      if ([...routes].some(r => r === first || r.startsWith(first + '/'))) continue;
+      if (!badRoutes.has(first + '/…')) badRoutes.set(first + '/…', new Set());
+      badRoutes.get(first + '/…').add(rel(file));
+    }
+    for (const re of [/\bwindow\.[a-zA-Z]/g, /\bdocument\.[a-zA-Z]/g, /(?<!globalThis\.)\blocalStorage\[/g, /(?<!globalThis\.)\blocalStorage\.[a-z]/gi, /\bsessionStorage\./g, /import\.meta\.env/g]) {
+      const hit = src.match(re);
+      if (hit) browserHits.set(rel(file), (browserHits.get(rel(file)) ?? []).concat(hit.map(h => h.slice(0, 28))).join(', '));
+    }
+  }
+  return { appFiles, routes, scanned: [...seen], banned, badRoutes, browserHits };
+}
+
+for (const app of APPS) {
+  if (!existsSync(app.dir)) {
+    check(`${app.label}: papka mavjud`, false, rel(app.dir));
+    continue;
+  }
+  const { routes, scanned, banned, badRoutes, browserHits } = analyse(app);
+
+  check(`${app.label}: yoʻllar jadvali topildi`, routes.size >= (app.key === 'teacher' ? 10 : 15), `${routes.size} ta`);
+  check(
+    `${app.label}: ishlatilgan barcha yoʻllar ilovada mavjud`,
+    badRoutes.size === 0,
+    [...badRoutes].map(([r, f]) => `${r} ← ${[...f].slice(0, 2).join(', ')}`).slice(0, 6).join(' | ')
+  );
+  check(
+    `${app.label}: brauzerlik API ishlatilmaydi (globalThis.localStorage shami istisno)`,
+    browserHits.size === 0,
+    [...browserHits].map(([f, h]) => `${f}: ${h}`).slice(0, 5).join(' | ')
+  );
+  check(
+    `${app.label}: grafikka web storelari kirmadi`,
+    banned.size === 0,
+    [...banned].slice(0, 5).join(', ')
+  );
+
+  const layout = path.join(app.dir, 'src', 'app', '_layout.tsx');
+  if (existsSync(layout)) {
+    const declared = new Set([...read(layout).matchAll(/<Stack\.Screen\s+name="([^"]+)"/g)].map(m => m[1]));
+    const names = walk(path.join(app.dir, 'src', 'app'))
+      .map(f => path.relative(path.join(app.dir, 'src', 'app'), f).replace(/\\/g, '/').replace(/\.tsx$/, ''));
+    // Expo-router e'lon qilinmagan ekranlarni o'zi ro'yxatdan o'tkazadi —
+    // shuning uchun xato yo'nalishi bitta: `<Stack.Screen name="...">` fayliga
+    // bo'lmagan yo'lga ishora qilmasligi kerak (aks holda konsol ogohlantiradi
+    // va animatsiya sozlamalari jimgina ishlamay qoladi).
+    const orphan = [...declared].filter(n => !names.includes(n) && !names.some(f => f.startsWith(n + '/')));
+    check(`${app.label}: <Stack.Screen> faqat mavjud ekranlarni eʼlon qiladi`, orphan.length === 0, orphan.map(o => `yoʻq: ${o}`).join(', '));
+  }
+  check(`${app.label}: grafinda kamida 20 fayl`, scanned.length >= 20, `${scanned.length} fayl`);
+}
+
+/* --------------------------------------------- faqat ustoz qobig'iga xoslar */
+const teacher = APPS[1];
+if (existsSync(teacher.dir)) {
+  const SHIM_RE = /from\s+['"]mobile\/(app|lib|components)\/([^'"]+)['"]/g;
+  const brokenShims = [];
+  for (const file of walk(path.join(teacher.dir, 'src'))) {
+    for (const [, kind, target] of read(file).matchAll(SHIM_RE)) {
+      const base = path.join(STUDENT, 'src', kind, target);
+      if (!existsSync(base) && !['.tsx', '.ts', '.jsx', '.js'].some(ext => existsSync(base + ext))) {
+        brokenShims.push(`${rel(file)} → mobile/${kind}/${target}`);
+      }
+    }
+  }
+  check('ustoz: har bir shim haqiqiy talaba fayliga ishora qiladi', brokenShims.length === 0, brokenShims.slice(0, 5).join(' | '));
+
+  const tApp = JSON.parse(read(path.join(teacher.dir, 'app.json'))).expo;
+  const sApp = JSON.parse(read(path.join(STUDENT, 'app.json'))).expo;
+  check(
+    'ustoz: paketi talabadan farq qiladi (ikki ilova yonma-yon)',
+    tApp.android.package !== sApp.android.package,
+    `${tApp.android.package} vs ${sApp.android.package}`
+  );
+  // PROD GoTrue allowlistida `keleshek://` bor — ko'paytirish emas, saqlash kerak.
+  check('ustoz: deep-link sxemasi talaba bilan BIR xil', tApp.scheme === sApp.scheme, `${tApp.scheme} vs ${sApp.scheme}`);
+
+  const tsc = read(path.join(teacher.dir, 'tsconfig.json'));
+  const included = ((tsc.match(/"include"\s*:\s*\[([\s\S]*?)\]/) ?? [])[1] ?? '').match(/"[^"]+"/g) ?? [];
+  const badInclude = included.filter(s => s.includes('../mobile/src'));
+  check(
+    'ustoz: tsconfig include’da ../mobile/src yo‘q (Href tiplari urishadi)',
+    badInclude.length === 0,
+    badInclude.join(', ') || `${included.length} element`
+  );
+}
+
+let failed = 0;
+for (const [ok, name, detail] of results) {
+  if (!ok) failed++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  → ${detail}` : ''}`);
+}
+console.log(`\n${results.length - failed}/${results.length} oʻtdi${failed ? ` — ${failed} TA XATO` : ''}`);
+process.exit(failed ? 1 : 0);

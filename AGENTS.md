@@ -23,3 +23,25 @@
   **toza yopadi**. Migratsiyani tekshirish uchun esa:
   `cp -r local-stack/pgdata local-stack/pgdata-mtest && KELESHEK_PGDATA=local-stack/pgdata-mtest node local-stack/cli.mjs migrate`
   — asosiy bazaga tegmaydi.
+
+## Ilova papkalari (ikkita Android APK)
+
+`apps/mobile` — talaba ilovasi (`uz.keleshek.mobile`), `apps/mobile-teacher` —
+ustozlar uchun **qobiq** (`uz.keleshek.teacher`). Qobiq ekranlarni nusxalamaydi:
+`export { default } from 'mobile/app/…'` orqali `apps/mobile/src`ni qayta
+ishlatadi (Metro `watchFolders` + `mobile/*`, `~/*` aliaslari).
+
+- `npm run verify:mobile` (CI qadami, `node_modules` talab qilmaydi) ikkala APK
+  uchun: ishlatilgan yoʻl o'sha ilovada mavjudmi, brauzerlik API/web store
+  mobil grafikka kirib qolmadimi, shim tirikmi, `<Stack.Screen>` nomlari va
+  `tsconfig` tuzog'i. `import type` — bundlda yo'qoladi, shuning uchun web
+  storelardan faqat tip olish halokat hisoblanmaydi.
+- `apps/mobile-teacher/tsconfig.json` `include`iga **`../mobile/src/**`
+  qoʻshilmaydi**: talaba ekranlari boshqa route toʻplamiga yozilgan, ikkalasi
+  bitta loyihaga kiritilsa `Href` tiplari urishib oʻnlab soxta xato chiqadi.
+- Yangi ekran qoʻshilsa uch joy birga: shim fayli, `_layout.tsx`da
+  `<Stack.Screen>`, `.expo/types/router.d.ts` qayta generatsiyasi (Metro'ni bir
+  marta `CI=1 npx expo start` koʻtarish yetarli).
+- `android/` papkasi CNG bilan qayta yoziladi — imzo va
+  `buildFeatures { buildConfig true }` ni `scripts/prepare-release.mjs` qoʻyadi;
+  qoʻlda tahrirlash saqlanmaydi.

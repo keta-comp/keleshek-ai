@@ -13,7 +13,7 @@
 import type { AiRoadmapInput, AiRoadmapTaskInput } from './ai';
 import type { RoadmapModel, RoadmapTask } from '../stores/roadmapStore';
 import type { StudyStats } from './studyStats';
-import { resolveSchedule, type StudySchedule } from './studySchedule';
+import { resolveSchedule, todayInStudyZone, type StudySchedule } from './studySchedule';
 
 /** Modelga bir so'rovda boradigan vazifalar soni (token chegarasi). */
 export const INSIGHT_TASK_LIMIT = 12;
@@ -45,7 +45,7 @@ export function buildRoadmapInput(
   const flat = model.stages.flatMap(stage => stage.tasks.map(task => ({ task, stage })));
   if (flat.length === 0) return null;
 
-  const today = stats?.today || new Date().toISOString().slice(0, 10);
+  const today = stats?.today || todayInStudyZone();
   const rank = { today: 0, overdue: 1, upcoming: 2, done: 3 } as const;
   const picked = flat
     .map(({ task, stage }) => ({ task, stage, state: taskState(task, today) }))

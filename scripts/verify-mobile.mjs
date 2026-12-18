@@ -18,6 +18,8 @@
  *  4. `_layout.tsx`da `<Stack.Screen>` nomlari haqiqiy fayllar bilan urishmaydi.
  *  5. Kirish xatari xom server matni bilan qaytmaydi — `authErrorMessage`
  *     jadvali (`src/lib/authErrors.ts`) orqali interfeys tiliga o'giriladi.
+ *  6. Kun chegarasi UTC kesmasi bilan sanalmaydi — server kunni
+ *     `study_timezone` bo'yicha oladi, mijoz `todayInStudyZone()`ni.
  *
  *   node scripts/verify-mobile.mjs
  *
@@ -299,6 +301,26 @@ check(
   'server xabarlari tarjimadan oʻtadi (kurs/sertifikat/gamify/ustoz/sozlama)',
   rawMsg.length === 0 && noImport.length === 0,
   [rawMsg.slice(0, 3).join(' | '), noImport.length ? `import yoʻq: ${noImport.join(', ')}` : ''].filter(Boolean).join(' — ')
+);
+
+/* --------------------------------------------------------------- kun chegarasi */
+// Server kunni `study_timezone` (Asia/Tashkent) bo'yicha sanaydi. Mijozda
+// `new Date().toISOString()` UTC kesmasini beradi — 00:00–05:00 oralig'ida
+// «bugun» kechag'a suriladi (TodayPanel'da shu bo'lgan, 2026-12-19).
+const UTC_DAY_RE = /new Date\(\)\.toISOString\(\)\.slice\(0,\s*10\)/;
+const utcDay = [];
+for (const file of [...walk(path.join(ROOT, 'src')), ...walk(path.join(ROOT, 'apps', 'mobile', 'src')), ...walk(path.join(ROOT, 'apps', 'mobile-teacher', 'src'))]) {
+  read(file)
+    .split(/\r?\n/)
+    .forEach((line, i) => {
+      if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
+      if (UTC_DAY_RE.test(line)) utcDay.push(`${rel(file)}:${i + 1}`);
+    });
+}
+check(
+  "kun chegarasi UTC bo'yicha sanalmaydi (todayInStudyZone/localToday)",
+  utcDay.length === 0,
+  utcDay.slice(0, 4).join(', ')
 );
 
 let failed = 0;

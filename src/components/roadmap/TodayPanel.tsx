@@ -25,7 +25,7 @@ import { ROUTES } from '../../config/routes';
 import { loadCourseById, type CatalogCourse } from '../../lib/courseCatalog';
 import { nextLessonTarget, type LessonTarget } from '../../lib/roadmapMaterials';
 import { dayPhase } from '../../lib/roadmapView';
-import { isStudyDay, studyWeekdays, tasksOnDay, weekdayOf } from '../../lib/studySchedule';
+import { isStudyDay, studyWeekdays, tasksOnDay, todayInStudyZone, weekdayOf } from '../../lib/studySchedule';
 import { minutesLeftToday } from '../../lib/studyStats';
 import { EMPTY_PREFERENCES, todayIso, useRoadmapStore, type RoadmapTask } from '../../stores/roadmapStore';
 import { completedLessonIds, useLearningStore } from '../../stores/learningStore';
@@ -106,7 +106,7 @@ function useMaterials(tasks: RoadmapTask[]): MaterialMap {
 function DayHead({ iso }: { iso: string }) {
   const t = useT();
   const d = new Date(`${iso}T00:00:00`);
-  const sameAsToday = iso === new Date().toISOString().slice(0, 10);
+  const sameAsToday = iso === todayInStudyZone();
   return (
     <div className="flex items-baseline gap-2">
       <span className="font-display text-2xl font-extrabold leading-none text-keleshek-ink">

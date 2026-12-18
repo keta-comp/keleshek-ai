@@ -72,11 +72,16 @@ const dayStr = v => String(v ?? '').slice(0, 10);
 /** PATCH/POST javobi massiv yoki obyekt bo'lishi mumkin — bitta qator. */
 const one = r => (Array.isArray(r.data) ? r.data[0] : r.data);
 
-const iso = d => d.toISOString().slice(0, 10);
+/** Qurilmaning calendar kuni — server ham «bugun»ni shu zonada sanaydi. */
+const localDay = d => {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+/** UTC yarim tuni emas, tushida sanaladi: manfiy zonada ham kun siljimasligi uchun. */
 const addDays = (baseIso, n) => {
-  const d = new Date(`${baseIso}T00:00:00Z`);
+  const d = new Date(`${baseIso}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
-  return iso(d);
+  return d.toISOString().slice(0, 10);
 };
 /** UTC 10:00 = Toshkent 15:00 — sanalar siljimaydi. */
 const noon = day => `${day}T10:00:00Z`;
@@ -101,7 +106,7 @@ try {
   const otherId = (await sel('profiles', 'select=id&limit=1', otherToken)).data?.[0]?.id;
   check('ikkinchi hisob yaratildi', Boolean(otherToken && otherId), other.status);
 
-  const today = iso(new Date());
+  const today = localDay(new Date());
   const startsOn = addDays(today, -30);
 
   const planRow = await ins('roadmaps', {

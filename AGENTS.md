@@ -46,8 +46,9 @@ ishlatadi (Metro `watchFolders` + `mobile/*`, `~/*` aliaslari).
 - `npm run verify:mobile` (CI qadami, `node_modules` talab qilmaydi) ikkala APK
   uchun: ishlatilgan yoʻl o'sha ilovada mavjudmi, brauzerlik API/web store
   mobil grafikka kirib qolmadimi, shim tirikmi, `<Stack.Screen>` nomlari va
-  `tsconfig` tuzog'i. `import type` — bundlda yo'qoladi, shuning uchun web
-  storelardan faqat tip olish halokat hisoblanmaydi.
+  `tsconfig` tuzog'i, server/maktab xabarlari tarjimadan oʻtadimi, kun chegarasi
+  `new Date().toISOString()` (UTC) bilan sanalmaydimi. `import type` — bundlda
+  yo'qoladi, shuning uchun web storelardan faqat tip olish halokat hisoblanmaydi.
 - `apps/mobile-teacher/tsconfig.json` `include`iga **`../mobile/src/**`
   qoʻshilmaydi**: talaba ekranlari boshqa route toʻplamiga yozilgan, ikkalasi
   bitta loyihaga kiritilsa `Href` tiplari urishib oʻnlab soxta xato chiqadi.

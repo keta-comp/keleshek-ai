@@ -22,6 +22,7 @@ import {
   ISO_DAY,
   bandMinutes,
   horizonChoiceDays,
+  todayInStudyZone,
   type HorizonChoice,
   type PreferredTime,
   type StudyLevel,
@@ -295,7 +296,7 @@ export default function StudySetup({ onClose, onSaved }: Props) {
                   id="study-target"
                   type="date"
                   value={prefs.targetDate ?? ''}
-                  min={new Date().toISOString().slice(0, 10)}
+                  min={todayInStudyZone()}
                   onChange={e => patch({ targetDate: e.target.value || null })}
                   className="mt-2 w-full rounded-2xl border border-keleshek-border bg-white px-4 py-3 text-sm font-medium text-keleshek-ink outline-none focus:border-keleshek-purple"
                 />

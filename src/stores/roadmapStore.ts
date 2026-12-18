@@ -28,6 +28,7 @@ import {
   rebalanceDates,
   resolveSchedule,
   studyWeekdays,
+  todayInStudyZone,
   weekdayOf,
   weekNumberOf,
   type HorizonChoice,
@@ -872,7 +873,7 @@ export const useRoadmapStore = create<RoadmapState>((set, get) => ({
       }
 
       const tasks = current.stages.flatMap(s => s.tasks);
-      const todayIso = toDateOnly(new Date().toISOString()) ?? new Date().toISOString().slice(0, 10);
+      const todayIso = todayInStudyZone();
       const weekdays = studyWeekdays(schedule.daysPerWeek, weekdayOf(current.startsOn ?? todayIso) ?? 0);
       const moved = rebalanceDates({
         todayIso,
@@ -994,7 +995,7 @@ async function removeServerRoadmap(userId: string) {
 export function todayIso(stats: StudyStats | null): string {
   const fromServer = stats?.today ?? '';
   if (/^\d{4}-\d{2}-\d{2}$/.test(fromServer)) return fromServer;
-  return new Date().toISOString().slice(0, 10);
+  return todayInStudyZone();
 }
 
 /** Rejadagi kun ko'rsatkichi — jadvalga kirmagan kunlar ham «o'qish kuni emas» deb beriladi. */

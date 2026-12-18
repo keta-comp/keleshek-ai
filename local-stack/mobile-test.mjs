@@ -77,18 +77,23 @@ async function newUser(label) {
   return { token, id };
 }
 
-/** Bugungi reja vazifasi (bosqich orqali). */
+/**
+ * Bugungi reja vazifasi (bosqich orqali).
+ * `current_date` shimda UTC bo'yicha — server esa kunni `study_timezone`
+ * (Asia/Tashkent) bo'yicha sanaydi, 19:00–23:59 UTC da ikkalasi bir kun emas.
+ */
 async function addTask(userId, title, { done, dueOffset = 0 }) {
+  const localDaySql = "(now() at time zone 'Asia/Tashkent')::date";
   const [roadmap] = await sql(
     `INSERT INTO public.roadmaps (id, user_id, title, status, source, starts_on, target_date)
-     VALUES ($1,$2,'Mobil test rejasi','active','manual', current_date, current_date + 30)
+     VALUES ($1,$2,'Mobil test rejasi','active','manual', ${localDaySql}, ${localDaySql} + 30)
      RETURNING id`, [crypto.randomUUID(), userId]);
   const [stage] = await sql(
     `INSERT INTO public.roadmap_stages (id, roadmap_id, title, order_index)
      VALUES ($1,$2,'Bosqich',0) RETURNING id`, [crypto.randomUUID(), roadmap.id]);
   await sql(
     `INSERT INTO public.roadmap_tasks (id, stage_id, user_id, title, due_date, is_completed, completed_at, order_index)
-     VALUES ($1,$2,$3,$4, current_date + ($5)::int, $6, CASE WHEN $6 THEN now() END, 0)`,
+     VALUES ($1,$2,$3,$4, ${localDaySql} + ($5)::int, $6, CASE WHEN $6 THEN now() END, 0)`,
     [crypto.randomUUID(), stage.id, userId, title, dueOffset, done]);
 }
 
@@ -116,6 +121,12 @@ async function addChat(userId, count) {
 
 const xpOf = home => home.xp.total;
 
+/** Qurilmaning calendar kuni — `toISOString()` UTC kesmasiga tayanmaydi. */
+const localDay = d => {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+
 try {
   /* ------------------------------------------------------------ 1. boʻsh holat */
   sec('1. Boʻsh oʻquvchi — son uydirilmaydi');
@@ -133,7 +144,8 @@ try {
   check('hech biri bajarilgan emas', (h0.challenge ?? []).every(c => c.done === false),
     (h0.challenge ?? []).map(c => c.done).join(','));
   check('hasRoadmap false', h0.hasRoadmap === false, h0.hasRoadmap);
-  check('todayIso bugun', h0.todayIso === new Date().toISOString().slice(0, 10), h0.todayIso);
+  // Server kunni `study_timezone` bo'yicha sanaydi (Asia/Tashkent), UTC emas.
+  check('todayIso bugun', h0.todayIso === localDay(new Date()), h0.todayIso);
 
   /* ------------------------------------------------------------------ 2. guard */
   sec('2. Mehmon rad etiladi');

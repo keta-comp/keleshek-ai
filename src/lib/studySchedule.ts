@@ -172,6 +172,19 @@ export function isoFromDayIndex(index: number): string {
   return new Date(index * DAY_MS).toISOString().slice(0, 10);
 }
 
+/**
+ * «Bugun» kuni — qurilmaning calendar kuni (`YYYY-MM-DD`).
+ * `toISOString()` UTC kunini beradi: Toshkentda 00:00–05:00 oralig'ida u
+ * kechagi kun, «bugun» belgisi va rebalance bir kun siljiydi. Server ham kunni
+ * shu zonada sanaydi (`study_timezone`: mijoz qurilma zonasini yuboradi,
+ * sozlanmasa Asia/Tashkent).
+ */
+export function todayInStudyZone(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 /** 0 = dushanba…6 = yakshanba (o'zbek maktab haftasi dushanbadan boshlanadi). */
 export function weekdayOf(iso: string | null | undefined): number | null {
   const idx = dayIndex(iso);

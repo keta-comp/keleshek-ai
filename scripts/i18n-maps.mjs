@@ -100,9 +100,15 @@ for (const root of SCAN_ROOTS) {
       const key = canonical(value);
       if (!HUMAN.test(key) || CSS.test(key) || PAINT.test(key) || !/[a-z]/i.test(key)) continue;
       if (!isTextMap && !/ /.test(key) && !/[ʻʼ'’]/.test(key)) continue;
-      // Bitta tilda bo'lsa ham «bor» hisoblanadi: qolgan ikki tilda kalitni
-      // `i18n-audit` qamrov foizi orqali alohida ushlaydi.
-      if (LOCALES.some(l => catalogs[l].has(key))) continue;
+      // Avval `some` edi: bitta tilda bo'lsa ham «bor» hisoblanardi. Lekin
+      // jadvalli qatorlar `i18n-audit` qamrov foiziga ham kirmaydi (ular `t()`
+      // ichida emas), shuning uchun «ru'da bor, kaa'da yo'q» holati hech qayerda
+      // ushlanmas edi — endi uchala katalogda ham bo'lishi shart (2026-12-18 da
+      // tekshirildi: mavjud jadvallarning hammasi uchala tilda to'la, ya'ni bu
+      // qat'iylashirish eski kodda qizil bermaydi).
+      const absent = LOCALES.filter(l => !catalogs[l].has(key));
+      if (!absent.length) continue;
+      gaps.push(`${key.slice(0, 70)}  [${rel}]  yo‘q: ${absent.join(',')}`);
       gaps.push(`${key.slice(0, 70)}  [${rel}]`);
     }
   }

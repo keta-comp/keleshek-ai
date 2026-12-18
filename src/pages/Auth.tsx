@@ -72,15 +72,20 @@ const errorMessages: Record<string, string> = {
   telegram_failed: 'Telegram orqali kirish amalga oshmadi. Qayta urinib ko‘ring.',
 };
 
-function translateError(msg: string): string {
+/**
+ * Server xabari → foydalanuvchi tiliga. `errorMessages` qiymatlari katalogda
+ * allaqachon mavjud, lekin ular `t()` orqasidan o'tmasa ru/kaa/interfeysda
+ * o'zbekcha qolardi (jadval qiymatlari `i18n-audit`ga ko'rinmaydi).
+ */
+function translateError(msg: string, t: (source: string) => string): string {
   const lower = msg.toLowerCase();
   for (const [key, value] of Object.entries(errorMessages)) {
     if (lower.includes(key.toLowerCase())) {
-      return value || 'Bir xatolik bo‘ldi. Qayta urinib ko‘ring.';
+      return t(value || 'Bir xatolik bo‘ldi. Qayta urinib ko‘ring.');
     }
   }
   console.warn('[auth:server]', msg);
-  return 'Bir xatolik bo‘ldi. Qayta urinib ko‘ring.';
+  return t('Bir xatolik bo‘ldi. Qayta urinib ko‘ring.');
 }
 
 const grades = GRADE_OPTIONS as unknown as string[];
@@ -237,7 +242,7 @@ export default function Auth() {
     if (err) {
       setBusy(null);
       clearAuthIntent();
-      return setError(translateError(err));
+      return setError(translateError(err, t));
     }
     /* Xato bo'lmasa — brauzer Google sahifasiga ketmoqda. */
   };
@@ -252,11 +257,11 @@ export default function Auth() {
       const { error: err } = await signInWithTelegram(payload);
       if (err) {
         clearAuthIntent();
-        setError(translateError(err));
+        setError(translateError(err, t));
       }
       /* Muvaffaqiyatda sessiya o'rnatiladi — yuqoridagi effekt qaytaradi. */
     },
-    [signInWithTelegram],
+    [signInWithTelegram, t],
   );
 
   /* Telegram oynasi qaytgan holat: popup `postMessage` qilsa uni skriptning o'zi
@@ -309,7 +314,7 @@ export default function Auth() {
 
     if (isRecover) {
       const { error: err } = await requestPasswordReset(email.trim());
-      if (err) return setError(translateError(err));
+      if (err) return setError(translateError(err, t));
       setSuccess(true);
       return;
     }
@@ -332,14 +337,14 @@ export default function Auth() {
         region,
         school: school.trim() || undefined,
       });
-      if (err) return setError(translateError(err));
+      if (err) return setError(translateError(err, t));
       setSuccess(true);
       setAwaitingEmail(Boolean(needsConfirmation));
       if (needsConfirmation) return;
       setTimeout(() => navigate(redirectAfter), 900);
     } else {
       const { error: err } = await signIn(email.trim(), password);
-      if (err) return setError(translateError(err));
+      if (err) return setError(translateError(err, t));
       navigate(redirectAfter);
     }
   };

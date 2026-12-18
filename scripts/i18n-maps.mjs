@@ -58,37 +58,49 @@ function walk(dir, out = []) {
 /** Odam o'qiydigan qator: texnik tokenlar va CSS klasslari elenadi. */
 const HUMAN = /^[A-Za-zÁáǴǵŃńÓóÚúİıʻʼ'’–—\d{}()·.,:;!?%+\-/ ]{3,}$/;
 const CSS = /^(bg|btn-|text|border|rounded|flex|grid|h-|w-|p-|m-|animate-|sm:|md:|xl:)/;
+/** Rang/soya qiymatlari (`rgba(...)`, `inset …`) — ekranga matn bo'lib chiqmaydi. */
+const PAINT = /rgba?\(|\binset\b|^#[0-9a-f]{3,8}$/i;
 /** Nomlangich enum jadvali: qiymatlari ekranga chiqadigan matn (`Ertalab`, `1 oy`). */
 const TEXT_MAP = /(?:^|_)(?:LABEL|LABELS|TEXT|TEXTS|TITLE|TITLES)(?:$|_)/;
 /** UI emas: xato hisoboti qatorlari nusxalanib yuboriladigan texnik matn. */
 const SKIP = new Set(['src/lib/diagnostics.ts']);
 
 const gaps = [];
-for (const file of walk(path.join(ROOT, 'src'))) {
-  const rel = path.relative(ROOT, file).replace(/\\/g, '/');
-  if (rel.startsWith('src/i18n/strings/') || SKIP.has(rel)) continue;
-  const raw = fs.readFileSync(file, 'utf8');
-  /** `true` — matn jadvallari: qator so'z bo'lmasa ham tarjima talab qilinadi. */
-  const values = new Map();
-  if (/Record<\s*[^>,]+\s*,\s*string\s*>/.test(raw)) {
-    for (const block of raw.match(/const\s+\w+[^=]*=\s*\{[\s\S]*?\n\};/g) ?? []) {
-      const name = block.match(/^const\s+(\w+)/)?.[1] ?? '';
-      const lenient = TEXT_MAP.test(name);
-      for (const m of block.matchAll(/:\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/g)) {
-        const value = m[2].replace(/\\(['"`\\])/g, '$1');
-        if (lenient || !values.has(value)) values.set(value, lenient);
+/**
+ * Mobil ilova shu katalogdan foydalanadi, lekin `apps/mobile/src` avval tekshiruv
+ * tashqarisida edi: `CONTENT_LABEL`/`MODERATION_LABEL` kabi jadvallar katalogda
+ * bo'lmagan qatorni ru/kaa interfeysiga o'zbekcha chiqarardi.
+ */
+const SCAN_ROOTS = [path.join(ROOT, 'src'), path.join(ROOT, 'apps', 'mobile', 'src')].filter(d => fs.existsSync(d));
+for (const root of SCAN_ROOTS) {
+  for (const file of walk(root)) {
+    const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+    if (rel.startsWith('src/i18n/strings/') || SKIP.has(rel)) continue;
+    const raw = fs.readFileSync(file, 'utf8');
+    /** `true` — matn jadvallari: qator so'z bo'lmasa ham tarjima talab qilinadi. */
+    const values = new Map();
+    if (/Record<\s*[^>,]+\s*,\s*string\s*>/.test(raw)) {
+      for (const block of raw.match(/const\s+\w+[^=]*=\s*\{[\s\S]*?\n\};/g) ?? []) {
+        const name = block.match(/^const\s+(\w+)/)?.[1] ?? '';
+        const lenient = TEXT_MAP.test(name);
+        for (const m of block.matchAll(/:\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/g)) {
+          const value = m[2].replace(/\\(['"`\\])/g, '$1');
+          if (lenient || !values.has(value)) values.set(value, lenient);
+        }
       }
     }
-  }
-  for (const m of raw.matchAll(/\blabel:\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/g)) {
-    if (!values.has(m[2])) values.set(m[2].replace(/\\(['"`\\])/g, '$1'), false);
-  }
-  for (const [value, isTextMap] of values) {
-    const key = canonical(value);
-    if (!HUMAN.test(key) || CSS.test(key) || !/[a-z]/i.test(key)) continue;
-    if (!isTextMap && !/ /.test(key) && !/[ʻʼ'’]/.test(key)) continue;
-    if (LOCALES.some(l => catalogs[l].has(key))) continue;
-    gaps.push(`${key.slice(0, 70)}  [${rel}]`);
+    for (const m of raw.matchAll(/\blabel:\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/g)) {
+      if (!values.has(m[2])) values.set(m[2].replace(/\\(['"`\\])/g, '$1'), false);
+    }
+    for (const [value, isTextMap] of values) {
+      const key = canonical(value);
+      if (!HUMAN.test(key) || CSS.test(key) || PAINT.test(key) || !/[a-z]/i.test(key)) continue;
+      if (!isTextMap && !/ /.test(key) && !/[ʻʼ'’]/.test(key)) continue;
+      // Bitta tilda bo'lsa ham «bor» hisoblanadi: qolgan ikki tilda kalitni
+      // `i18n-audit` qamrov foizi orqali alohida ushlaydi.
+      if (LOCALES.some(l => catalogs[l].has(key))) continue;
+      gaps.push(`${key.slice(0, 70)}  [${rel}]`);
+    }
   }
 }
 

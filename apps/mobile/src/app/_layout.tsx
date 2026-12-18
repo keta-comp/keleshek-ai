@@ -72,6 +72,11 @@ export default function RootLayout() {
         <Stack.Screen name="achievements" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="monthly" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
+        {/* Ustoz ish maydoni — `profile.role` ustoz/admin bo'lganlarga ochiladi. */}
+        <Stack.Screen name="teaching/index" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="teaching/new-course" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="teaching/course/[id]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="teaching/students" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="about" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="auth/callback" options={{ presentation: 'transparentModal', animation: 'fade' }} />

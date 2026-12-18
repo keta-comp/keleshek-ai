@@ -56,6 +56,9 @@ jobs:
       # shu yerda tekshiriladi.
       - run: npm run verify:seo
       - run: npm run i18n:audit
+      # `t(ozgaruvchi)` orqali chiqadigan yorliq jadvallari (`*_LABEL`): audit bu
+      # qatorlarni sanamaydi, katalogda bo'lmasa ru/kaa interfeysida o'zbekcha qoladi.
+      - run: npm run i18n:maps
       - run: npm run i18n:content
 
   functions:

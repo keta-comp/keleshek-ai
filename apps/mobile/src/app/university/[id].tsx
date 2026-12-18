@@ -12,8 +12,8 @@ import { colors, font, radius, space, clay } from '~/lib/theme';
 const DEGREE_LABEL: Record<string, string> = {
   bakalavr: "Bakalavr",
   magistr: 'Magistratura',
-  specialist: 'Maxsus',
-  assistentura: 'Ordinatura',
+  specialist: 'Specialitet',
+  assistentura: 'Assistentura',
   boshqa: "Boshqa",
 };
 

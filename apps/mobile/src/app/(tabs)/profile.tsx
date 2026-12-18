@@ -84,12 +84,18 @@ export default function ProfileScreen() {
   const earnedCodes = new Set((badges?.earned ?? []).map(e => e.code));
   const earnedMeta = (badges?.meta ?? []).filter(m => earnedCodes.has(m.code)).slice(0, 8);
 
+  // Panel faqat ustoz/admin uchun: talabaga ko'ringanda bo'sh kurslar ro'yxati
+  // chiqardi, chunki `courses` RLS'si `teacher_id = auth.uid()`ni talab qiladi.
+  const role = profile?.role ?? '';
+  const canTeach = role === 'teacher' || role === 'admin' || role === 'super_admin';
+
   const rows: Row[] = [
     { icon: 'pulse-outline', label: t('Kasb profili'), onPress: () => router.push('/test/result') },
     { icon: 'sparkles-outline', label: t('AI hisoboti'), onPress: () => router.push('/report') },
     { icon: 'trophy-outline', label: t('Yutuqlar'), value: `${earnedCodes.size}`, onPress: () => router.push('/achievements') },
     { icon: 'notifications-outline', label: t('Bildirishnomalar'), value: home && home.unread > 0 ? `${home.unread}` : undefined, onPress: () => router.push('/notifications') },
     { icon: 'library-outline', label: t('Mening kurslarim'), onPress: () => router.push('/courses') },
+    ...(canTeach ? [{ icon: 'easel-outline' as const, label: t('Ustoz paneli'), onPress: () => router.push('/teaching') }] : []),
     { icon: 'ribbon-outline', label: t('Sertifikatlarim'), onPress: () => router.push('/certificates') },
     { icon: 'calendar-outline', label: t('Oylik natija'), onPress: () => router.push('/monthly') },
     { icon: 'paper-plane-outline', label: t('Telegram orqali eslatma'), onPress: () => router.push('/telegram') },

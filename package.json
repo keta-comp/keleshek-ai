@@ -56,6 +56,8 @@
     "db:telegram:test": "node local-stack/telegram-auth-test.mjs",
     "db:reminders:test": "node local-stack/telegram-reminders-test.mjs",
     "db:activation:test": "node local-stack/activation-test.mjs",
+    "db:teacher:test": "node local-stack/teacher-workspace-test.mjs",
+    "db:teachmob:test": "node local-stack/teacher-mobile-test.mjs",
     "db:video:test": "node local-stack/video-integrity-test.mjs",
     "db:mobile:test": "node local-stack/mobile-test.mjs",
     "reminders:run": "node scripts/telegram-digest.mjs",

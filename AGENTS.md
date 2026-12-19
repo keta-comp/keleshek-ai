@@ -59,9 +59,15 @@ Supabase signed URL yoki OCI presigned havola beradi.
   OBJECT_ACCESS_KEY_ID=… OBJECT_SECRET_ACCESS_KEY=…` yetarli (edge v12 qayta
   joylanishi shart emas).
 - Yuklash: `node scripts/oracle-video.mjs upload <fayl> --lesson <uuid>
-  --duration <sekund> --register` (multipart, 16 MB bo'lak). **Brauzer orqali
-  yuklash hali Supabase'da** — `video-upload` chunklarni xotiraga yig'adi,
-  OCI multipartga o'tkazish kalit bo'lganda va sinov bilan qilinadi.
+  --duration <sekund> --register` (multipart, 16 MB bo'lak). Brauzer orqali
+  yuklash ham `video-upload` orqali ketadi: `VIDEO_PROVIDER=oracle` bo'lsa
+  bo'laklar presigned PUT bilan to'g'ridan-to'g'ri bucketga yoziladi
+  (`src/lib/videoUpload.ts`). Shart: OCI bucketida **CORS** qoidasi (`PUT` +
+  `https://keleshek-ai.uz` + `ExposeHeader ETag`, namuna README'da) — brauzer
+  403/CORS xatosi bersa birinchi qariladigan joy shu.
+- Test: `npm run db:oracle:test` — haqiqiy edge kodu S3-emulyatori ustida ikki
+  fazada (Supabase chunk 21/21, OCI multipart 44/44). Edge env'ni modul
+  yuklanishida o'qiydi, shuning uchun fazalar IKKI jarayonda (`&&` bilan).
 - Kalitlar: `local-stack/oracle-secret.json` (gitignore'da, `example` fayli
   bilan shu papkada). OCI'da Customer Secret Key faqat BIR marta ko'rsatiladi —
   yo'qolsa yangisini yaratish kerak. Cheklov: Supabase Free 50 MB/fayl.

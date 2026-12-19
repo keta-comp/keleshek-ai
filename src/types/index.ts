@@ -297,7 +297,7 @@ export interface Career {
   educationLevel: string;
   type: string;
   skills: { name: string; level: number }[];
-  subjects: { name: string; importance: 'yuqori' | 'o\'rta' | 'asosiy' }[];
+  subjects: { name: string; importance: 'yuqori' | 'o\'rta' | 'asosiy'; fanKey?: string | null }[];
   universities: string[];
   opportunities: string[];
   roadmap: { step: number; title: string; duration: string; description: string }[];

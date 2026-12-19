@@ -67,4 +67,6 @@ export const directions: Record<string, string> = {
   '{count} ta OTM beradi': 'Offered by {count} universities',
   '+{count} yana': '+{count} more',
   '{count} ta yoʻnalishda OTM roʻyxati bor': '{count} directions with a university list',
+  'Bu yoʻnalishga tayyorlaydigan kurslar': 'Courses that prepare you for this direction',
+  '{count} ta yoʻnalishga kurs topildi': '{count} directions matched to a course',
 };

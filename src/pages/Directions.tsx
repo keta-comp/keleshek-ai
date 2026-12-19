@@ -11,12 +11,15 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, GraduationCap, Search, SlidersHorizontal, X } from 'lucide-react';
 import { DirectionProviders } from '../components/shared/DirectionProviders';
+import { FanCourses } from '../components/shared/FanCourses';
 import { EmptyState, LoadingState } from '../components/shared/StateViews';
 import { ROUTES } from '../config/routes';
 import { careers } from '../data/careers';
 import { useDirectionCatalog } from '../hooks/useDirectionCatalog';
 import { useDirectionProviders } from '../hooks/useDirectionProviders';
+import { useFanCourses } from '../hooks/useFanCourses';
 import { useT } from '../i18n/hooks';
+import { pickFanCourses, directionFanLabels } from '../lib/fanCourses';
 import { subjectFrequency, type StudyDirection } from '../lib/directionSource';
 
 const PAGE_SIZE = 12;
@@ -125,6 +128,7 @@ export default function Directions() {
   const t = useT();
   const catalog = useDirectionCatalog();
   const providers = useDirectionProviders();
+  const fanCourses = useFanCourses();
   const [search, setSearch] = useState('');
   const [career, setCareer] = useState('Barchasi');
   const [subject, setSubject] = useState('Barchasi');
@@ -205,6 +209,13 @@ export default function Directions() {
             <span className="rounded-full bg-keleshek-surface px-3 py-1.5 text-keleshek-ink">
               {t('{count} ta yoʻnalishda OTM roʻyxati bor', {
                 count: list.filter(d => providers.has(d.code)).length,
+              })}
+            </span>
+          )}
+          {fanCourses && (
+            <span className="rounded-full bg-keleshek-surface px-3 py-1.5 text-keleshek-ink">
+              {t('{count} ta yoʻnalishga kurs topildi', {
+                count: list.filter(d => pickFanCourses(fanCourses, [d.fan1Key, d.fan2Key], 1).length).length,
               })}
             </span>
           )}
@@ -319,6 +330,12 @@ export default function Directions() {
                   </div>
                   {dir.note && <p className="mt-1.5 text-[11px] leading-relaxed text-keleshek-muted">{t(dir.note)}</p>}
                   <DirectionProviders code={dir.code} entry={providers?.get(dir.code)} queryReady={providers !== null} />
+                  <FanCourses
+                    map={fanCourses}
+                    keys={[dir.fan1Key, dir.fan2Key]}
+                    fanLabels={directionFanLabels(dir)}
+                    label={t('Bu yoʻnalishga tayyorlaydigan kurslar')}
+                  />
                   <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
                     {dir.careers.map(slug => (
                       <Link

@@ -37,7 +37,7 @@ export interface CareerCatalog {
 }
 
 interface SkillRow { name?: string | null; level?: number | string | null }
-interface SubjectRow { subject?: string | null; importance?: string | null }
+interface SubjectRow { subject?: string | null; importance?: string | null; fan_key?: string | null }
 interface CareerUniversityRow { universities?: { name?: string | null } | null }
 
 interface CareerRow {
@@ -65,7 +65,7 @@ interface CareerRow {
 }
 
 const CAREER_SELECT =
-  'id, slug, name, description, long_description, icon, image, salary_min, salary_max, demand, study_years, education_level, work_type, opportunities, tags, verification_status, source_url, career_categories(name), career_skills(name, level), career_subjects(subject, importance), career_universities(universities(name))';
+  'id, slug, name, description, long_description, icon, image, salary_min, salary_max, demand, study_years, education_level, work_type, opportunities, tags, verification_status, source_url, career_categories(name), career_skills(name, level), career_subjects(subject, importance, fan_key), career_universities(universities(name))';
 
 const DEMANDS = ['yuqori', "o'rta", 'past'] as const;
 
@@ -111,7 +111,13 @@ function mapRow(row: CareerRow): CatalogCareer {
       .map(s => ({ name: String(s?.name ?? '').trim(), level: Math.max(0, Math.min(100, Number(s?.level ?? 0))) }))
       .filter(s => s.name),
     subjects: (row.career_subjects ?? [])
-      .map(s => ({ name: String(s?.subject ?? '').trim(), importance: asImportance(s?.importance) }))
+      .map(s => ({
+        name: String(s?.subject ?? '').trim(),
+        importance: asImportance(s?.importance),
+        // Kurslar shu kalit orqali topiladi (`course_fans`); statik kartada
+        // kalit yo'q — bo'lim ko'rsatilmaydi, JS normalizator yozilmaydi.
+        fanKey: s?.fan_key ? String(s.fan_key) : null,
+      }))
       .filter(s => s.name),
     universities: (row.career_universities ?? [])
       .map(cu => String(cu?.universities?.name ?? '').trim())

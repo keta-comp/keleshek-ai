@@ -17,6 +17,13 @@ export interface StudyDirection {
   degreeLevel: string;
   fan1: string;
   fan2: string;
+  /**
+   * Bazadagi GENERATED ustunlar (`20261219180000`). Kurslar shu kalit bo'yicha
+   * topiladi — JS ikkinchi normalizator yozmaydi, shuning uchun statik
+   * nusxada kalit yo'q (`null`) va kurs bo'limi umuman ko'rsatilmaydi.
+   */
+  fan1Key: string | null;
+  fan2Key: string | null;
   note: string | null;
   /** Manba jadvalidagi qator raqami (T/r) — tekshirish izi. */
   sourceRow: number | null;
@@ -41,6 +48,8 @@ interface DirectionRow {
   degree_level?: string | null;
   fan1?: string | null;
   fan2?: string | null;
+  fan1_key?: string | null;
+  fan2_key?: string | null;
   fan_note?: string | null;
   source_row?: number | string | null;
   source_url?: string | null;
@@ -50,7 +59,7 @@ interface DirectionRow {
 }
 
 const DIRECTION_SELECT =
-  'code, name, group_name, degree_level, fan1, fan2, fan_note, source_row, source_url, source_year, verification_status, career_directions(priority, careers(slug))';
+  'code, name, group_name, degree_level, fan1, fan2, fan1_key, fan2_key, fan_note, source_row, source_url, source_year, verification_status, career_directions(priority, careers(slug))';
 
 function asVerification(value: string | null | undefined): StudyDirection['verification'] {
   return value === 'verified' || value === 'needs_review' ? value : 'unverified';
@@ -64,6 +73,8 @@ function fromSeed(seed: StudyDirectionSeed): StudyDirection {
     degreeLevel: seed.degree ?? 'bakalavr',
     fan1: seed.fan1,
     fan2: seed.fan2,
+    fan1Key: null,
+    fan2Key: null,
     note: seed.note ?? null,
     sourceRow: seed.sourceRow ?? null,
     sourceUrl: seed.sourceUrl,
@@ -99,6 +110,8 @@ function mapRow(row: DirectionRow): StudyDirection | null {
     degreeLevel: row.degree_level ? String(row.degree_level) : 'bakalavr',
     fan1,
     fan2,
+    fan1Key: row.fan1_key ? String(row.fan1_key) : null,
+    fan2Key: row.fan2_key ? String(row.fan2_key) : null,
     note: row.fan_note ? String(row.fan_note) : null,
     sourceRow: Number.isFinite(Number(row.source_row)) && row.source_row != null ? Number(row.source_row) : null,
     sourceUrl,

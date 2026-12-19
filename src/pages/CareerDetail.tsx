@@ -10,6 +10,7 @@ import { findCareer } from '../lib/careerSource';
 import { useUniversityCatalog } from '../hooks/useUniversityCatalog';
 import { useDirectionCatalog } from '../hooks/useDirectionCatalog';
 import { useDirectionProviders } from '../hooks/useDirectionProviders';
+import { useFanCourses } from '../hooks/useFanCourses';
 import { directionsForCareer } from '../lib/directionSource';
 import { recommendUniversities } from '../lib/universitySource';
 import { demandText, mln, salaryRangeLabel, studyYearsLabel } from '../lib/utils';
@@ -18,6 +19,7 @@ import { ROUTES } from '../config/routes';
 import { useT } from '../i18n/hooks';
 import { formatNumber } from '../i18n';
 import { DirectionProviders } from '../components/shared/DirectionProviders';
+import { FanCourses } from '../components/shared/FanCourses';
 import { LoadingState } from '../components/shared/StateViews';
 import { mentorMatches } from '../lib/teacherDirectory';
 import {
@@ -69,8 +71,15 @@ export default function CareerDetail() {
   const catalogUniversities = catalog?.list ?? [];
   const directionCatalog = useDirectionCatalog();
   const directionProviders = useDirectionProviders();
+  const fanCourses = useFanCourses();
   const careerDirections =
     career && directionCatalog ? directionsForCareer(directionCatalog.list, career.slug) : [];
+  // Kurslar kasb fanlari bilan bog'lanadi (`course_fans.fan_key`), kartaga
+  // fan kaliti emas, fan nomi yoziladi — o'quvchi kalitni o'qiy olmaydi.
+  const careerFanLabels: Record<string, string> = {};
+  (career?.subjects ?? []).forEach(s => {
+    if (s.fanKey && !careerFanLabels[s.fanKey]) careerFanLabels[s.fanKey] = s.name;
+  });
 
   // Qidiruv tizimi uchun sahifa matni — hammasi shu kartadagi haqiqiy
   // maydonlardan: maosh oralig'i, o'qish muddati va talab. Bazada raqam
@@ -407,6 +416,14 @@ export default function CareerDetail() {
                   ))}
                 </div>
               )}
+              <FanCourses
+                map={fanCourses}
+                keys={(career?.subjects ?? []).map(s => s.fanKey)}
+                fanLabels={careerFanLabels}
+                label={t('Bu kasbga tayyorlaydigan kurslar')}
+                surface="raised"
+                limit={4}
+              />
               <Link to="/universitetlar" className="mt-6 flex items-center gap-1 text-sm font-medium text-keleshek-purple-dark hover:underline">
                 {t("Fan bo'yicha yo'nalishlarni ko'rish")} <ChevronRight size={15} />
               </Link>

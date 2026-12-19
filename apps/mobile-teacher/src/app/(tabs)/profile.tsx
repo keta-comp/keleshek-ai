@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useT } from '@/i18n';
 import { Card, GradientCard, Header, LanguagePicker, Pill, PrimaryButton } from '~/components/ui';
+import { ReminderCard } from '~/components/ReminderCard';
 import { useSession } from '~/lib/session';
 import { clayCard, colors, font, radius, space } from '~/lib/theme';
 
@@ -19,12 +20,10 @@ const ROLE_LABEL: Record<string, string> = {
 function Line({
   icon,
   label,
-  value,
   onPress,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
-  value?: string;
   onPress: () => void;
 }) {
   return (
@@ -43,14 +42,17 @@ function Line({
           <Ionicons name={icon} size={17} color={colors.violet600} />
         </View>
         <Text style={[font.body, { flex: 1 }]}>{label}</Text>
-        {value ? <Text style={font.tiny}>{value}</Text> : null}
         <Ionicons name="chevron-forward" size={16} color={colors.faint} />
       </View>
     </Card>
   );
 }
 
-/** Ustoz qobig'idagi hisob ekrani: talaba ilovasidagi keng profil ro'yxati bu yerda kerak emas. */
+/**
+ * Hisob tabi. Kurslar va o'quvchilar endi pastki navigatsiyada, shuning uchun
+ * bu ro'yxatda takrorlanmaydi; sarlavhadagi orqaga tugmasi ham kerak emas —
+ * bu sahifa stack ichidan ochilmaydi.
+ */
 export default function TeacherAccountScreen() {
   const t = useT();
   const user = useSession(state => state.user);
@@ -76,8 +78,11 @@ export default function TeacherAccountScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.canvas }}>
-      <Header title={t('Hisob')} onBack={() => router.back()} />
-      <ScrollView contentContainerStyle={{ padding: space.xl, paddingBottom: 44, gap: space.lg }} showsVerticalScrollIndicator={false}>
+      <Header title={t('Hisob')} />
+      <ScrollView
+        contentContainerStyle={{ padding: space.xl, paddingBottom: 44, gap: space.lg }}
+        showsVerticalScrollIndicator={false}
+      >
         <GradientCard>
           <View style={{ gap: space.sm }}>
             <Text style={{ fontSize: 20, fontWeight: '900', color: '#fff' }}>{name}</Text>
@@ -89,12 +94,14 @@ export default function TeacherAccountScreen() {
         </GradientCard>
 
         <View style={{ gap: space.sm }}>
-          <Line icon="easel-outline" label={t('Mening kurslarim')} onPress={() => router.push('/teaching')} />
-          <Line icon="people-outline" label={t('Oʻquvchilar')} onPress={() => router.push('/teaching/students')} />
           <Line icon="paper-plane-outline" label={t('Telegram orqali eslatma')} onPress={() => router.push('/telegram')} />
           <Line icon="school-outline" label={t('Universitetlar')} onPress={() => router.push('/universities')} />
           <Line icon="information-circle-outline" label={t('Ilova haqida')} onPress={() => router.push('/about')} />
         </View>
+
+        <Card style={{ gap: space.md }}>
+          <ReminderCard kind="teacher" />
+        </Card>
 
         <View style={[clayCard, { padding: space.lg, gap: space.md }]}>
           <Text style={font.h3}>{t('Til')}</Text>

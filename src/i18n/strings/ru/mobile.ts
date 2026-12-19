@@ -431,4 +431,30 @@ export const mobile: Record<string, string> = {
   "O'quvchilaringizni kuzating": "Следите за учениками",
   "Nechta o'quvchi yozilgani va kim qaysi darsgacha yetgani panelning birinchi ekranida ko'rinadi.":
     "Сколько учеников записалось и до какого урока дошёл каждый — видно на первом экране панели.",
+
+  // ——— Нижняя навигация панели преподавателя (apps/mobile-teacher) ———
+  "Ish maydoni": "Рабочий кабинет",
+  "Kurs va darslarni shu yerdan boshqaring": "Курсы и уроки управляются здесь",
+  "Kim qaysi darsgacha yetgani": "До какого урока дошёл каждый",
+  "O'quvchilarga kunlik eslatma yuboriladi": "Ученикам приходит ежедневное напоминание",
+  "{n} ta kurs · {p} tasi e'lon qilingan": '{n} курс · {p} опубликовано|{n} курса · {p} опубликовано|{n} курсов · {p} опубликовано',
+  "Bu holatda hali kurs yo'q.": "В этом статусе курсов пока нет.",
+
+  // ——— Ежедневное напоминание на телефоне (expo-notifications, локальное) ———
+  "Telefon eslatmasi": "Телефонное напоминание",
+  "Kunlik vazifalar eslatmasi har kuni soat {hour}:00 da ekranning yuqorisidan chiqadi.":
+    "Напоминание о ежедневных задачах приходит в {hour}:00 — сверху экрана.",
+  "Yoqsangiz, ilova har kuni bir marta eslatib turadi — internet shart emas.":
+    "Если включите, приложение будет напоминать раз в день — интернет не нужен.",
+  "Ruxsat berilmagan — telefon sozlamalarini ochish": "Разрешение не выдано — открыть настройки телефона",
+  "Sinov xabarnomasini yuborish": "Отправить пробное уведомление",
+  "Bildirishnomaga ruxsat berilmagan — telefon sozlamalaridan yoqing.":
+    "Разрешение на уведомления не выдано — включите его в настройках телефона.",
+  "Sinov xabarnomasi yuborildi — ekranning yuqorisida koʻrinadi.":
+    "Пробное уведомление отправлено — оно появится сверху экрана.",
+  "Kurslaringiz va oʻquvchilar holatini bir koʻrib chiqing.": "Загляните в панель: курсы и прогресс учеников.",
+  "Vazifalaringiz kutmoqda — birini bugun tugatib qoʻying.":
+    "Ваши учебные цели на сегодня ждут — завершите хотя бы одну задачу.",
+  "KELESHEK AI eslatmalari": "Напоминания KELESHEK AI",
+  "Kunlik vazifa eslatmalari shu kanal orqali keladi.": "Ежедневные напоминания о задачах приходят через этот канал.",
 };

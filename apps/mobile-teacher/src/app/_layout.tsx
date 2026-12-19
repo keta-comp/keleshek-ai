@@ -8,6 +8,7 @@ import { View } from 'react-native';
 import { initLocale } from '@/i18n';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '~/lib/session';
+import { syncReminder } from '~/lib/notifications';
 import { colors } from '~/lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {
@@ -36,6 +37,12 @@ export default function RootLayout() {
     if (ready) void SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
 
+  // Eslatma matni til bo'yicha yangilanadi: navbatdagi xabar o'z matnini
+  // o'zida saqlaydi, shuning uchun ochilishda qayta yozamiz.
+  useEffect(() => {
+    if (ready) void syncReminder('teacher');
+  }, [ready]);
+
   if (!ready) return <View style={{ flex: 1, backgroundColor: colors.canvas }} />;
 
   return (
@@ -50,16 +57,15 @@ export default function RootLayout() {
         <Stack.Screen name="index" />
         <Stack.Screen name="intro" />
         <Stack.Screen name="home" />
+        {/* Pastki navigatsiya: panel / kurslar / oʻquvchilar / hisob. */}
+        <Stack.Screen name="(tabs)" />
         {/* Guruhda bitta ekran va `(auth)/_layout.tsx` yo'q — expo-router
             nomni tekis ko'rinishda beradi, aks holda konsolda «No route named
             "(auth)"» degan ogohlantirish chiqadi. */}
         <Stack.Screen name="(auth)/kirish" />
         <Stack.Screen name="auth/callback" options={{ presentation: 'transparentModal', animation: 'fade' }} />
-        <Stack.Screen name="teaching/index" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="teaching/new-course" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="teaching/course/[id]" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="teaching/students" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="telegram" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="universities" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="university/[id]" options={{ animation: 'slide_from_right' }} />

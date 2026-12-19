@@ -11,6 +11,7 @@ import { supabase } from '~/lib/supabase';
 import { useSession } from '~/lib/session';
 import { colors, font, radius, space, clay } from '~/lib/theme';
 import { Card, Header, LanguagePicker, Loading, Pill, PrimaryButton } from '~/components/ui';
+import { ReminderCard } from '~/components/ReminderCard';
 import MASCOT from '~assets/brand/mascot-greeting.png';
 
 const GRADES = ['5', '6', '7', '8', '9', '10', '11'] as const;
@@ -349,6 +350,10 @@ export default function SettingsScreen() {
           <Text style={font.tiny}>
             {t('Raqamli telefon, pasport yoki millat soʻralmaydi va saqlanmaydi.')}
           </Text>
+        </Card>
+
+        <Card style={{ gap: space.md }}>
+          <ReminderCard kind="student" />
         </Card>
 
         <Card style={{ gap: prefsLoading ? 0 : space.md }}>

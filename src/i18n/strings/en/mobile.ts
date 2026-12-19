@@ -428,4 +428,31 @@ export const mobile: Record<string, string> = {
   "O'quvchilaringizni kuzating": "Follow your students",
   "Nechta o'quvchi yozilgani va kim qaysi darsgacha yetgani panelning birinchi ekranida ko'rinadi.":
     "How many students enrolled and which lesson each reached shows on the first screen of the panel.",
+
+  // ——— Bottom navigation of the teacher panel (apps/mobile-teacher) ———
+  "Ish maydoni": "Workspace",
+  "Kurs va darslarni shu yerdan boshqaring": "Manage courses and lessons here",
+  "Kim qaysi darsgacha yetgani": "Which lesson each student reached",
+  "O'quvchilarga kunlik eslatma yuboriladi": "Students get a daily reminder",
+  "{n} ta kurs · {p} tasi e'lon qilingan": '{n} course · {p} published|{n} courses · {p} published',
+  "Bu holatda hali kurs yo'q.": "No courses in this status yet.",
+
+  // ——— Daily phone reminder (expo-notifications, device-local) ———
+  "Telefon eslatmasi": "Phone reminder",
+  "Kunlik vazifalar eslatmasi har kuni soat {hour}:00 da ekranning yuqorisidan chiqadi.":
+    "The daily task reminder appears at {hour}:00, from the top of the screen.",
+  "Yoqsangiz, ilova har kuni bir marta eslatib turadi — internet shart emas.":
+    "When on, the app reminds you once a day — no internet needed.",
+  "Ruxsat berilmagan — telefon sozlamalarini ochish": "Permission not granted — open phone settings",
+  "Sinov xabarnomasini yuborish": "Send a test notification",
+  "Bildirishnomaga ruxsat berilmagan — telefon sozlamalaridan yoqing.":
+    "Notifications are not allowed — turn them on in phone settings.",
+  "Sinov xabarnomasi yuborildi — ekranning yuqorisida koʻrinadi.":
+    "Test notification sent — it shows at the top of the screen.",
+  "Kurslaringiz va oʻquvchilar holatini bir koʻrib chiqing.":
+    "Take a look at your courses and student progress.",
+  "Vazifalaringiz kutmoqda — birini bugun tugatib qoʻying.":
+    "Your tasks for today are waiting — finish at least one.",
+  "KELESHEK AI eslatmalari": "KELESHEK AI reminders",
+  "Kunlik vazifa eslatmalari shu kanal orqali keladi.": "Daily task reminders are delivered through this channel.",
 };

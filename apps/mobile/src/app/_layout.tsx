@@ -8,6 +8,7 @@ import { View } from 'react-native';
 import { initLocale } from '@/i18n';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '~/lib/session';
+import { syncReminder } from '~/lib/notifications';
 import { colors } from '~/lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {
@@ -35,6 +36,12 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
+
+  // Kunlik eslatma til/soat bo'yicha yangilanib turadi: navbatdagi xabar
+  // matnini o'zida saqlaydi, shuning uchun ochilishda qayta yozamiz.
+  useEffect(() => {
+    if (ready) void syncReminder('student');
   }, [ready]);
 
   // Splash ham, ilova foni ham oq — oradagi bir kadrlik bo'shliq violet

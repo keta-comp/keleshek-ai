@@ -6,5 +6,5 @@ import { Redirect } from 'expo-router';
  * qotdiradi (expo-router'da nomlashgan Screen ham kerak).
  */
 export default function HomeRedirect() {
-  return <Redirect href="/teaching" />;
+  return <Redirect href="/panel" />;
 }

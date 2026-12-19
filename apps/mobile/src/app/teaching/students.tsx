@@ -4,11 +4,13 @@ import { useCallback, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { formatDate, useT } from '@/i18n';
 import { Card, Empty, Header, Progress } from '~/components/ui';
+import { FilterChip } from '~/components/teachingPanels';
 import { fetchMyCourses, fetchRoster, type RosterRow, type TeachingCourse } from '~/lib/teaching';
 import { useSession } from '~/lib/session';
-import { clay, clayCard, colors, field, font, radius, space } from '~/lib/theme';
+import { clayCard, colors, field, font, radius, space } from '~/lib/theme';
 
-export default function TeachingStudentsScreen() {
+/** `back={false}` — tab ildizi sifatida ochilganda orqaga tugmasi kerak emas. */
+export default function TeachingStudentsScreen({ back = true }: { back?: boolean }) {
   const t = useT();
   const uid = useSession(state => state.user?.id ?? null);
   const [rows, setRows] = useState<RosterRow[] | null>(null);
@@ -56,7 +58,11 @@ export default function TeachingStudentsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.canvas }}>
-      <Header title={t('Oʻquvchilar')} subtitle={rows ? t('{n} ta yozilgan', { n: rows.length }) : undefined} onBack={() => router.back()} />
+      <Header
+        title={t('Oʻquvchilar')}
+        subtitle={rows ? t('{n} ta yozilgan', { n: rows.length }) : undefined}
+        onBack={back ? () => router.back() : undefined}
+      />
       <ScrollView
         contentContainerStyle={{ padding: space.xl, paddingBottom: 44, gap: space.md }}
         keyboardShouldPersistTaps="handled"
@@ -168,39 +174,5 @@ export default function TeachingStudentsScreen() {
         ) : null}
       </ScrollView>
     </View>
-  );
-}
-
-/**
- * Kurs filtri — `Pill`ga mos, lekin uzun kurs nomlarini kesadi (Pill matnni
- * bir qatorda siqmaydi, ustozda 60 belgigacha nomlar uchraydi).
- */
-function FilterChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} hitSlop={4}>
-      {({ pressed }) => (
-        <View
-          style={{
-            borderRadius: radius.pill,
-            paddingHorizontal: space.md + 2,
-            paddingVertical: 7,
-            borderWidth: 1,
-            borderColor: active ? 'rgba(255, 255, 255, 0.22)' : clay.edge,
-            backgroundColor: active ? colors.violet600 : colors.violet50,
-            maxWidth: 220,
-            boxShadow: pressed
-              ? clay.pressed
-              : active
-                ? `0 3px 0 rgba(74, 48, 160, 0.3), ${clay.groove}`
-                : `inset 0 1px 0 rgba(255, 255, 255, 1), 0 3px 0 ${clay.ledge}`,
-            transform: pressed ? [{ translateY: 1 }] : [],
-          }}
-        >
-          <Text style={{ fontSize: 13, fontWeight: '700', color: active ? '#fff' : colors.violet700 }} numberOfLines={1}>
-            {label}
-          </Text>
-        </View>
-      )}
-    </Pressable>
   );
 }

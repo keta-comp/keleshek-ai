@@ -430,4 +430,29 @@ export const mobile: Record<string, string> = {
   "O'quvchilaringizni kuzating": "Oqıwshılarıńızdı baqlap barıń",
   "Nechta o'quvchi yozilgani va kim qaysi darsgacha yetgani panelning birinchi ekranida ko'rinadi.":
     "Neshe oqıwshı jazılǵanı hám kim qaysı sabaqqa jetgeni panelniń birinshi betinde kórinedi.",
+
+  // ——— Ustaz paneliniń tómenki navigatsiyası (apps/mobile-teacher) ———
+  "Ish maydoni": "Ish maydanı",
+  "Kurs va darslarni shu yerdan boshqaring": "Kurs hám sabaqlardı usı jerden basqarıń",
+  "Kim qaysi darsgacha yetgani": "Kim qaysı sabaqqa jetkeni",
+  "O'quvchilarga kunlik eslatma yuboriladi": "Oqıwshılǵa kúnlik esletpe jiberiledi",
+  "{n} ta kurs · {p} tasi e'lon qilingan": "{n} kurs · {p} tári járiyalanǵan",
+  "Bu holatda hali kurs yo'q.": "Bul jaǵdayda háli kurs joq.",
+
+  // ——— Telefonǵa keletugın kúnlik esletpe (expo-notifications, lokal) ———
+  "Telefon eslatmasi": "Telefon esletpesi",
+  "Kunlik vazifalar eslatmasi har kuni soat {hour}:00 da ekranning yuqorisidan chiqadi.":
+    "Kúnlik tapsırmalar esletpesi hár kúni saat {hour}:00-de ekrannıń joqarısınan kórinedi.",
+  "Yoqsangiz, ilova har kuni bir marta eslatib turadi — internet shart emas.":
+    "Janǵlasańız, qosımsha hár kúni bir márte esletedi — internet shárt emes.",
+  "Ruxsat berilmagan — telefon sozlamalarini ochish": "Ruxsat berilmegen — telefon sazlawların ashıw",
+  "Sinov xabarnomasini yuborish": "Synaq xabarnamasın jiberiw",
+  "Bildirishnomaga ruxsat berilmagan — telefon sozlamalaridan yoqing.":
+    "Xabarlamalarǵa ruxsat berilmegen — telefon sazlawlarınan janǵlań.",
+  "Sinov xabarnomasi yuborildi — ekranning yuqorisida koʻrinadi.":
+    "Synaq xabarnaması jiberildi — ekrannıń joqarısında kórinedi.",
+  "Kurslaringiz va oʻquvchilar holatini bir koʻrib chiqing.": "Kurslarıńız hám oqıwshılar jaǵdayın bir kórip shıǵıń.",
+  "Vazifalaringiz kutmoqda — birini bugun tugatib qoʻying.": "Tapsırmalarıńız kútmekte — birin bugın pitkerip qoyıń.",
+  "KELESHEK AI eslatmalari": "KELESHEK AI esletpeleri",
+  "Kunlik vazifa eslatmalari shu kanal orqali keladi.": "Kúnlik tapsırma esletpeleri usı kanal arqalı keledi.",
 };

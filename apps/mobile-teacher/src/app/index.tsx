@@ -20,7 +20,7 @@ export default function Gate() {
   if (!readIntroSeen()) return <Redirect href="/intro" />;
   if (status === 'loading') return <Loading />;
   if (status === 'anon') return <Redirect href="/kirish" />;
-  if (role === 'teacher' || role === 'admin' || role === 'super_admin') return <Redirect href="/teaching" />;
+  if (role === 'teacher' || role === 'admin' || role === 'super_admin') return <Redirect href="/panel" />;
 
   return (
     <View style={{ flex: 1, padding: space.xl, gap: space.lg, backgroundColor: colors.canvas }}>

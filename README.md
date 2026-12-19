@@ -440,16 +440,50 @@ funksiya avvalgi Supabase yo'lidan ishlaydi. Shu sabab kalitlar paydo
 bo'lgunicha edge qayta joylanmadi.
 
 **Sinalgan / sinalmagan:** imzo mantig'i botocore (AWS rasmiy kutubxonasi) bilan
-9 ta holatda solishtiriladi — `npm run verify:oracle` (header imzolari,
-multipart create/complete, bo'shliq/kirill/qavsli kalitlar, presigned URL'lar).
-Haqiqiy OCI so'rovlari (check/probe/upload) esa tenancy kalitlari bo'lganda
-birinchi marta sinovdan o'tadi; shuning uchun birinchi kurs videosi
-`probe` → kichik fayl → `--register` tartibida tekshirilsin.
+54 ta tekshiruvda solishtiriladi — `npm run verify:oracle` (header imzolari,
+multipart create/list/complete, bo'shliq/kirill/qavsli kalitlar, presigned
+URL'lar). Ustoz paneli + edge funksiyalari esa S3-uyg'un **emulyatori** ustida
+to'liq oqim sifatida sinaladi:
 
-**Brauzer orqali yuklash hali Supabase'da.** Oracle yo'liga o'tish uchun
-`video-upload` chunklarini OCI multipart bo'laklariga aylantirish kerak
-(hozir edge barcha chunklarni xotiraga yig'adi — 25 MB × N limit). Bu
-ish kalitlar bo'lganda va sinov bilan qilinadi, yarim holatda joylanmaydi.
+```bash
+npm run db:oracle:test    # supabase 21/21 + oracle 44/44 (nusxa bazada)
+```
+
+Test `local-stack/oracle-upload-test.mjs` ikki jarayonda yuradi (edge funksiyasi
+env'ni modul yuklanishida o'qiydi): birinchi fazada `VIDEO_PROVIDER` sozlanmagan
+— eski chunk yo'li, ikkinchisida kalitlar berilgan — `init → presigned PUT →
+complete → video-playback` haqiqiy `supabase/functions/*` kodi orqali. Haqiqiy
+OCI so'rovlari (check/probe/upload) tenancy kalitlari bo'lganda birinchi marta
+sinovdan o'tadi; shuning uchun birinchi kurs videosi `probe` → kichik fayl →
+`--register` tartibida tekshirilsin.
+
+**Brauzer → Oracle.** Ustoz paneli vidoni endi `video-upload` orqali yuboradi
+(`src/lib/videoUpload.ts`): `init` qaysi manba ishlatilishini aytadi
+(`backend`), Oracle bo'lsa funksiya bo'lakkalab presigned PUT havolalarini
+beradi, brauzer ularni to'g'ridan-to'g'ri bucketga yozadi, `complete` esa
+ro'yxatni **serverdan** (ListParts) oladi — mijozning «men yubordim» degani
+hech qayerda ishonilmaydi. Qaysi manba ishlatilgani `video_uploads.storage_backend`
+da qoladi va `video_files`ga ko'chiriladi. Kurs hali saqlanmagan (qoralama)
+bo'lsa `video_files` qatori dars yaratilganda qo'shiladi.
+
+Buning ishlashi uchun bucketda **CORS** qoidasi kerak (owner amali, OCI konsol
+→ bucket → *Bucket Pre-configured CORS* yoki *Edit CORS configuration*):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CORSConfig>
+  <CORSRule>
+    <AllowedOrigin>https://keleshek-ai.uz</AllowedOrigin>
+    <AllowedMethod>PUT</AllowedMethod>
+    <AllowedHeader>*</AllowedHeader>
+    <ExposeHeader>ETag</ExposeHeader>
+    <MaxAgeSeconds>3600</MaxAgeSeconds>
+  </CORSRule>
+</CORSConfig>
+```
+
+`ExposeHeader ETag` shart: bo'lak javobidagi ETag brauzerda o'qilmasa ham
+server ListParts orqali oladi, lekin CORS'da bo'lmasa PUT bloklanadi.
 
 ## Ma'lumot kelib chiqishi
 
@@ -755,13 +789,14 @@ npm run verify:guards     # admin_can/guard_* funksiyalarida yoʻqolgan ruxsat/t
 npm run verify:grants     # PROD'da mehmonga (anon) ochiq funksiyalar — faqat allowlist
 npm run verify:mobile     # ikkala APK (talaba + ustoz): yo'l xaritasi, brauzerlik API, shimlar
 npm run verify:bundle     # release bundle'da react/zustand/expo — har biri bitta nusxada
-npm run verify:oracle     # OCI SigV4 imzosi botocore bilan 9 holatda bir xilmi
+npm run verify:oracle     # OCI SigV4 imzosi botocore bilan 54 tekshiruvda bir xilmi
 npm run verify:secrets    # git kuzatayotgan fayllarda service_role / bot token / PEM qoldig'i
 npm run db:selftest       # server + haqiqiy supabase-js: RLS, triggerlar, RPC, storage
 npm run db:selftest:stack # shu testlarni serverni o'zi ochib, TOZA yopib bajaradi
 npm run db:money:test     # monetizatsiya: RLS, tarif kaliti, maktab, marketplace (138 tekshiruv)
 npm run db:teacher:test   # ustoz roli → teacher_profiles triggeri va admin tasdiqi (20 tekshiruv)
 npm run db:teachmob:test  # mobil ustoz paneli: kurs/modul/dars RLS, roʻyxat maxfiyligi (19 tekshiruv)
+npm run db:oracle:test    # kurs videosi: Supabase chunk + OCI multipart (emulyator) + playback (21 + 44)
 npm run db:audit          # RLS/guard hisoboti — server to'xtatilgan holda ishga tushiriladi
 npm run build
 ```

@@ -26,7 +26,7 @@ let cached: Promise<FanCourseMap> | null = null;
 
 /** Bitta so'rovlar juftligi: `course_fans` (kichik jadval) + kurslar. */
 export function loadFanCourses(force = false): Promise<FanCourseMap> {
-  if (!cached || force) cached = build();
+  if (!cached || force) cached = build().catch(() => new Map());
   return cached;
 }
 
@@ -121,9 +121,4 @@ export function pickFanCourses(map: FanCourseMap, keys: (string | null | undefin
     .sort((a, b) => b.hits - a.hits)
     .slice(0, limit)
     .map(v => v.course);
-}
-
-/** Bo'limni ko'rsatish mumkinmi — kalitsiz holatda «kurs yo'q» demaymiz. */
-export function hasFanKeys(keys: (string | null | undefined)[]): boolean {
-  return keys.some(k => Boolean((k ?? '').trim()));
 }

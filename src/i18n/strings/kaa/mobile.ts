@@ -419,4 +419,15 @@ export const mobile: Record<string, string> = {
     "Bul qosımsha ustazlar ushın. Esabıńızda ustaz roline háli ruxsat berilmegen — ádmin tastıyıqlaǵanınan keyin kire alasız.",
   "Hisobingiz oʻchirilsa kurslaringiz, darslaringiz va oʻquvchilar bosqichi ham ketadi. Bu amal qaytarilmaydi.":
     "Esabıńız óshirilse kurslarıńız, sabaqlarıńız hám oqıwshılar basqıshı da joq boladı. Bul amaldı qaytarıw múmkin emes.",
+
+  // ——— Ustazǵa arnalǵan tanisiw beti (apps/mobile-teacher) ———
+  "Salom, Ustoz! 👋": "Sálem, Ustaz! 👋",
+  "Bu ilova ustozlar uchun — kurslaringizni shu yerdan boshqarasiz.":
+    "Bul qosımsha ustazlar ushın — kurslarıńızdı bul jerden basqarasız.",
+  "Kurs yarating": "Kurs jaratıń",
+  "Modullar va darslar qo'shing: matn, video, test yoki vazifa. Qoralama siz e'lon qilgunicha hech kimga ko'rinmaydi.":
+    "Modul hám sabaqlar qosıń: mátin, video, test yaki tapsırma. Qaralama siz járiyalaǵanınzasha hechkimge kórinbeydi.",
+  "O'quvchilaringizni kuzating": "Oqıwshılarıńızdı baqlap barıń",
+  "Nechta o'quvchi yozilgani va kim qaysi darsgacha yetgani panelning birinchi ekranida ko'rinadi.":
+    "Neshe oqıwshı jazılǵanı hám kim qaysı sabaqqa jetgeni panelniń birinshi betinde kórinedi.",
 };

@@ -6,7 +6,7 @@ import { formatDate, useT } from '@/i18n';
 import { Card, Empty, Header, Progress } from '~/components/ui';
 import { fetchMyCourses, fetchRoster, type RosterRow, type TeachingCourse } from '~/lib/teaching';
 import { useSession } from '~/lib/session';
-import { clay, clayCard, colors, font, radius, space } from '~/lib/theme';
+import { clay, clayCard, colors, field, font, radius, space } from '~/lib/theme';
 
 export default function TeachingStudentsScreen() {
   const t = useT();
@@ -61,7 +61,7 @@ export default function TeachingStudentsScreen() {
         contentContainerStyle={{ padding: space.xl, paddingBottom: 44, gap: space.md }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load} tintColor={colors.violet600} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load()} tintColor={colors.violet600} />}
       >
         {error ? (
           <Pressable onPress={() => void load()} style={[clayCard, { padding: space.lg, gap: 6 }]}>
@@ -108,15 +108,7 @@ export default function TeachingStudentsScreen() {
             maxLength={60}
             placeholder={t('Ism bo‘yicha izlash')}
             placeholderTextColor={colors.faint}
-            style={{
-              borderRadius: radius.md,
-              borderWidth: 1,
-              borderColor: clay.edge,
-              backgroundColor: colors.surface,
-              padding: space.md,
-              fontSize: 15,
-              color: colors.ink,
-            }}
+            style={field}
           />
         ) : null}
 
@@ -179,6 +171,10 @@ export default function TeachingStudentsScreen() {
   );
 }
 
+/**
+ * Kurs filtri — `Pill`ga mos, lekin uzun kurs nomlarini kesadi (Pill matnni
+ * bir qatorda siqmaydi, ustozda 60 belgigacha nomlar uchraydi).
+ */
 function FilterChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} hitSlop={4}>
@@ -186,16 +182,21 @@ function FilterChip({ label, active, onPress }: { label: string; active: boolean
         <View
           style={{
             borderRadius: radius.pill,
-            paddingHorizontal: space.md,
-            paddingVertical: 6,
+            paddingHorizontal: space.md + 2,
+            paddingVertical: 7,
             borderWidth: 1,
-            borderColor: active ? colors.violet600 : clay.edge,
-            backgroundColor: active ? colors.violet600 : colors.surface,
+            borderColor: active ? 'rgba(255, 255, 255, 0.22)' : clay.edge,
+            backgroundColor: active ? colors.violet600 : colors.violet50,
             maxWidth: 220,
+            boxShadow: pressed
+              ? clay.pressed
+              : active
+                ? `0 3px 0 rgba(74, 48, 160, 0.3), ${clay.groove}`
+                : `inset 0 1px 0 rgba(255, 255, 255, 1), 0 3px 0 ${clay.ledge}`,
             transform: pressed ? [{ translateY: 1 }] : [],
           }}
         >
-          <Text style={{ fontSize: 12.5, fontWeight: '700', color: active ? '#fff' : colors.muted }} numberOfLines={1}>
+          <Text style={{ fontSize: 13, fontWeight: '700', color: active ? '#fff' : colors.violet700 }} numberOfLines={1}>
             {label}
           </Text>
         </View>

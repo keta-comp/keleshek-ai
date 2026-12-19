@@ -48,8 +48,12 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" />
+        <Stack.Screen name="intro" />
         <Stack.Screen name="home" />
-        <Stack.Screen name="(auth)" />
+        {/* Guruhda bitta ekran va `(auth)/_layout.tsx` yo'q — expo-router
+            nomni tekis ko'rinishda beradi, aks holda konsolda «No route named
+            "(auth)"» degan ogohlantirish chiqadi. */}
+        <Stack.Screen name="(auth)/kirish" />
         <Stack.Screen name="auth/callback" options={{ presentation: 'transparentModal', animation: 'fade' }} />
         <Stack.Screen name="teaching/index" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="teaching/new-course" options={{ animation: 'slide_from_right' }} />

@@ -417,4 +417,15 @@ export const mobile: Record<string, string> = {
     "This app is for teachers. Your account does not have the teacher role yet — you can sign in once an administrator approves it.",
   "Hisobingiz oʻchirilsa kurslaringiz, darslaringiz va oʻquvchilar bosqichi ham ketadi. Bu amal qaytarilmaydi.":
     "Deleting your account also removes your courses, lessons and student progress. This action cannot be undone.",
+
+  // ——— Teacher onboarding slides (apps/mobile-teacher) ———
+  "Salom, Ustoz! 👋": "Hello, Teacher! 👋",
+  "Bu ilova ustozlar uchun — kurslaringizni shu yerdan boshqarasiz.":
+    "This app is for teachers — your courses are managed here.",
+  "Kurs yarating": "Create a course",
+  "Modullar va darslar qo'shing: matn, video, test yoki vazifa. Qoralama siz e'lon qilgunicha hech kimga ko'rinmaydi.":
+    "Add modules and lessons: text, video, quiz or assignment. A draft stays hidden until you publish the course.",
+  "O'quvchilaringizni kuzating": "Follow your students",
+  "Nechta o'quvchi yozilgani va kim qaysi darsgacha yetgani panelning birinchi ekranida ko'rinadi.":
+    "How many students enrolled and which lesson each reached shows on the first screen of the panel.",
 };

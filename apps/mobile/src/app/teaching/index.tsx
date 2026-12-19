@@ -6,7 +6,7 @@ import { formatDate, formatNumber, useT } from '@/i18n';
 import { Empty, GradientCard, Header, Loading, Pill, PrimaryButton } from '~/components/ui';
 import { MODERATION_LABEL, STATUS_LABEL, fetchMyCourses, type TeachingCourse } from '~/lib/teaching';
 import { useSession } from '~/lib/session';
-import { clayCard, colors, font, radius, space } from '~/lib/theme';
+import { clay, clayCard, colors, font, radius, space } from '~/lib/theme';
 
 const MODERATION_TONE: Record<string, 'ok' | 'warn' | 'neutral'> = {
   approved: 'ok',
@@ -19,7 +19,6 @@ function Tile({ value, label, icon }: { value: string; label: string; icon: keyo
     <View
       style={{
         flex: 1,
-        minWidth: 92,
         borderRadius: radius.md,
         backgroundColor: 'rgba(255,255,255,0.14)',
         borderWidth: 1,
@@ -71,6 +70,7 @@ function CourseCard({ course, onPress }: { course: TeachingCourse; onPress: () =
 export default function TeachingHomeScreen() {
   const t = useT();
   const uid = useSession(state => state.user?.id ?? null);
+  const profile = useSession(state => state.profile);
   const [courses, setCourses] = useState<TeachingCourse[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -101,6 +101,17 @@ export default function TeachingHomeScreen() {
     };
   }, [courses]);
 
+  const firstName = (profile?.full_name ?? '').trim().split(/\s+/)[0];
+
+  // 2×2: qatorga to'rt plitka sig'maydi — turtinchi butun kenglikka cho'zilib,
+  // qolganlari bilan bir xil ko'rinmasdi.
+  const tiles = [
+    { value: String(totals.courses), label: t('Kurslar'), icon: 'library-outline' as const },
+    { value: totals.lessons === null ? '—' : formatNumber(totals.lessons), label: t('Darslar'), icon: 'play-circle-outline' as const },
+    { value: totals.students === null ? '—' : formatNumber(totals.students), label: t('Oʻquvchilar'), icon: 'people-outline' as const },
+    { value: String(totals.published), label: t('Eʼlon qilingan'), icon: 'rocket-outline' as const },
+  ];
+
   async function onRefresh() {
     setRefreshing(true);
     await load();
@@ -110,12 +121,29 @@ export default function TeachingHomeScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.canvas }}>
       <Header
-        title={t('Ustoz paneli')}
+        title={firstName ? t('Salom, {name}! 👋', { name: firstName }) : t('Salom, Ustoz! 👋')}
         subtitle={t('Kurslar, darslar va oʻquvchilaringiz')}
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}
         right={
           <Pressable onPress={() => void onRefresh()} hitSlop={10}>
-            <Ionicons name="refresh" size={20} color={colors.violet600} />
+            {({ pressed }) => (
+              <View
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: radius.md,
+                  backgroundColor: colors.surface,
+                  borderWidth: 1,
+                  borderColor: clay.edge,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: pressed ? clay.pressed : clay.raised,
+                  transform: pressed ? [{ translateY: 2 }] : [],
+                }}
+              >
+                <Ionicons name="refresh" size={18} color={colors.violet600} />
+              </View>
+            )}
           </Pressable>
         }
       />
@@ -127,11 +155,14 @@ export default function TeachingHomeScreen() {
         <GradientCard>
           <View style={{ gap: space.md }}>
             <Text style={{ fontSize: 15, fontWeight: '900', color: '#fff' }}>{t('Umumiy holat')}</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-              <Tile value={String(totals.courses)} label={t('Kurslar')} icon="library-outline" />
-              <Tile value={totals.lessons === null ? '—' : formatNumber(totals.lessons)} label={t('Darslar')} icon="play-circle-outline" />
-              <Tile value={totals.students === null ? '—' : formatNumber(totals.students)} label={t('Oʻquvchilar')} icon="people-outline" />
-              <Tile value={String(totals.published)} label={t('Eʼlon qilingan')} icon="rocket-outline" />
+            <View style={{ gap: space.sm }}>
+              {[0, 2].map(row => (
+                <View key={row} style={{ flexDirection: 'row', gap: space.sm }}>
+                  {tiles.slice(row, row + 2).map(tile => (
+                    <Tile key={tile.label} value={tile.value} label={tile.label} icon={tile.icon} />
+                  ))}
+                </View>
+              ))}
             </View>
             {totals.pending > 0 ? (
               <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.9)', lineHeight: 17 }}>
@@ -141,17 +172,15 @@ export default function TeachingHomeScreen() {
           </View>
         </GradientCard>
 
+        {/* Ikkala amal bir balandlikda: «Oʻquvchilar» avval ikonka+matn
+            kartochkasi edi — yonidagi tugma bilan bir qatorga tushmasdi. */}
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <View style={{ flex: 1 }}>
             <PrimaryButton label={t('Yangi kurs')} onPress={() => router.push('/teaching/new-course')} />
           </View>
-          <Pressable
-            onPress={() => router.push('/teaching/students')}
-            style={({ pressed }) => [clayCard, { paddingHorizontal: space.lg, justifyContent: 'center', gap: 2 }, pressed ? { transform: [{ translateY: 2 }] } : null]}
-          >
-            <Ionicons name="people-outline" size={17} color={colors.violet600} />
-            <Text style={[font.small, { color: colors.violet700, fontWeight: '800' }]}>{t('Oʻquvchilar')}</Text>
-          </Pressable>
+          <View style={{ flex: 1 }}>
+            <PrimaryButton tone="ghost" label={t('Oʻquvchilar')} onPress={() => router.push('/teaching/students')} />
+          </View>
         </View>
 
         {!courses && !error ? <Loading label={t('Kurslaringiz yuklanmoqda...')} /> : null}

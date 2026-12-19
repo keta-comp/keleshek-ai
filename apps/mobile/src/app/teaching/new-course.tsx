@@ -1,12 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { useT } from '@/i18n';
-import { Header, PrimaryButton } from '~/components/ui';
+import { Header, Pill, PrimaryButton } from '~/components/ui';
 import { createCourse } from '~/lib/teaching';
 import { useSession } from '~/lib/session';
-import { clay, clayCard, colors, font, radius, space } from '~/lib/theme';
+import { clayCard, colors, field, font, radius, space } from '~/lib/theme';
 
 /** Kategoriyalar — `courses.category`ga yoziladigan qiymatlar (vebdagi ro'yxat bilan bir xil). */
 const CATEGORIES = [
@@ -55,16 +55,6 @@ export default function NewCourseScreen() {
     router.replace({ pathname: '/teaching/course/[id]', params: { id: res.id } });
   };
 
-  const field = {
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: clay.edge,
-    backgroundColor: colors.surface,
-    padding: space.md,
-    fontSize: 15,
-    color: colors.ink,
-  } as const;
-
   return (
     <View style={{ flex: 1, backgroundColor: colors.canvas }}>
       <Header title={t('Yangi kurs')} subtitle={t('Kurs qoralama holatda saqlanadi')} onBack={() => router.back()} />
@@ -105,28 +95,9 @@ export default function NewCourseScreen() {
 
             <Text style={[font.h3, { marginTop: space.sm }]}>{t('Yoʻnalish')}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-              {CATEGORIES.map(c => {
-                const active = c === category;
-                return (
-                  <Pressable key={c} onPress={() => setCategory(c)} hitSlop={4}>
-                    {({ pressed }) => (
-                      <View
-                        style={{
-                          borderRadius: radius.pill,
-                          paddingHorizontal: space.md + 1,
-                          paddingVertical: 7,
-                          borderWidth: 1,
-                          borderColor: active ? colors.violet600 : clay.edge,
-                          backgroundColor: active ? colors.violet600 : colors.surface,
-                          transform: pressed ? [{ translateY: 1 }] : [],
-                        }}
-                      >
-                        <Text style={{ fontSize: 13, fontWeight: '700', color: active ? '#fff' : colors.muted }}>{c}</Text>
-                      </View>
-                    )}
-                  </Pressable>
-                );
-              })}
+              {CATEGORIES.map(c => (
+                <Pill key={c} label={c} active={c === category} onPress={() => setCategory(c)} />
+              ))}
             </View>
           </View>
 

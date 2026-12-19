@@ -31,9 +31,39 @@ import {
   type TeachingModule,
 } from '~/lib/teaching';
 import { useSession } from '~/lib/session';
-import { clay, clayCard, colors, font, radius, space } from '~/lib/theme';
+import { clay, clayCard, colors, field, font, radius, space } from '~/lib/theme';
 
 const MIN_TITLE = 3;
+
+/**
+ * Xabar qaysi blokka tegishli ekanligi yoziladi: kurs amali tepada, modul/dars
+ * amali ro'yxat ostida — uzun kursda bildirishnoma ekrandan tashqarida
+ * qolmasligi uchun.
+ */
+type Notice = { tone: 'good' | 'bad'; text: string; origin: 'course' | 'modules' };
+
+function NoticeLine({ notice }: { notice: Notice }) {
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        gap: space.sm,
+        borderRadius: radius.md,
+        padding: space.md,
+        backgroundColor: notice.tone === 'good' ? colors.okSoft : colors.warnSoft,
+      }}
+    >
+      <Ionicons
+        name={notice.tone === 'good' ? 'checkmark-circle-outline' : 'alert-circle-outline'}
+        size={16}
+        color={notice.tone === 'good' ? colors.ok : colors.danger}
+      />
+      <Text style={[font.small, { flex: 1, color: notice.tone === 'good' ? colors.ok : colors.danger }]}>
+        {notice.text}
+      </Text>
+    </View>
+  );
+}
 
 export default function TeachingCourseScreen() {
   const t = useT();
@@ -44,7 +74,7 @@ export default function TeachingCourseScreen() {
   const [course, setCourse] = useState<TeachingCourse | null>(null);
   const [modules, setModules] = useState<TeachingModule[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ tone: 'good' | 'bad'; text: string } | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState(false);
   const [newModule, setNewModule] = useState('');
   const [composer, setComposer] = useState<{ moduleId: string; moduleTitle: string; orderIndex: number } | null>(null);
@@ -74,7 +104,7 @@ export default function TeachingCourseScreen() {
     const res = await addModule(courseId, title);
     setBusy(false);
     if (res.error || !res.id) {
-      setNotice({ tone: 'bad', text: res.error ?? t('Modul yozilmadi.') });
+      setNotice({ tone: 'bad', text: res.error ?? t('Modul yozilmadi.'), origin: 'modules' });
       return;
     }
     setNewModule('');
@@ -85,20 +115,20 @@ export default function TeachingCourseScreen() {
   const togglePublish = async () => {
     if (!course || busy) return;
     if (course.status !== 'published' && lessonTotal === 0) {
-      setNotice({ tone: 'bad', text: t('Kursda hech qanday dars yo‘q — avval modul va dars qo‘shing.') });
+      setNotice({ tone: 'bad', text: t('Kursda hech qanday dars yo‘q — avval modul va dars qo‘shing.'), origin: 'course' });
       return;
     }
     setBusy(true);
     const err = course.status === 'published' ? await unpublishCourse(courseId) : await publishCourse(courseId);
     setBusy(false);
     if (err) {
-      setNotice({ tone: 'bad', text: err });
+      setNotice({ tone: 'bad', text: err, origin: 'course' });
       return;
     }
     setNotice(
       course.status === 'published'
-        ? { tone: 'good', text: t('Kurs qoralamaga qaytarildi — katalogda ko‘rinmaydi.') }
-        : { tone: 'good', text: t('Kurs e‘lon qilindi.') }
+        ? { tone: 'good', text: t('Kurs qoralamaga qaytarildi — katalogda ko‘rinmaydi.'), origin: 'course' }
+        : { tone: 'good', text: t('Kurs e‘lon qilindi.'), origin: 'course' }
     );
     await load();
   };
@@ -110,10 +140,10 @@ export default function TeachingCourseScreen() {
     setBusy(false);
     setConfirmDelete(null);
     if (err) {
-      setNotice({ tone: 'bad', text: err });
+      setNotice({ tone: 'bad', text: err, origin: 'modules' });
       return;
     }
-    setNotice({ tone: 'good', text: t('Dars o‘chirildi.') });
+    setNotice({ tone: 'good', text: t('Dars o‘chirildi.'), origin: 'modules' });
     await load();
   };
 
@@ -139,7 +169,7 @@ export default function TeachingCourseScreen() {
         contentContainerStyle={{ padding: space.xl, paddingBottom: 44, gap: space.lg }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={busy} onRefresh={() => void load} tintColor={colors.violet600} />}
+        refreshControl={<RefreshControl refreshing={busy} onRefresh={() => void load()} tintColor={colors.violet600} />}
       >
         {!course && !modules ? (
           <View style={{ paddingVertical: space.xxl, alignItems: 'center', gap: space.md }}>
@@ -180,6 +210,23 @@ export default function TeachingCourseScreen() {
               </Text>
               <Text style={font.tiny}>{t('Reyting: {n}', { n: course.rating ? course.rating.toFixed(1) : '—' })}</Text>
             </View>
+          </View>
+        ) : null}
+
+        {/* Asosiy amal ro'yxat oxirida qolmasin: darslar ko'payganda «e'lon
+            qilish» tugmasi ekrandan chiqib ketardi. */}
+        {course ? (
+          <View style={{ gap: space.sm }}>
+            <PrimaryButton
+              label={course.status === 'published' ? t('Qoralamaga qaytarish') : t('Kursni eʼlon qilish')}
+              loading={busy}
+              disabled={busy}
+              onPress={() => void togglePublish()}
+            />
+            {notice?.origin === 'course' ? <NoticeLine notice={notice} /> : null}
+            <Text style={[font.tiny, { color: colors.muted, lineHeight: 17 }]}>
+              {t('Eʼlon qilingan kurs katalogda koʻrinishi uchun administrator tasdigʻi kerak.')}
+            </Text>
           </View>
         ) : null}
 
@@ -230,7 +277,7 @@ export default function TeachingCourseScreen() {
                           {l.isPreview ? ` · ${t('Namoyish')}` : ''}
                         </Text>
                       </View>
-                      <Pressable onPress={() => setConfirmDelete({ lessonId: l.id, title: l.title })} hitSlop={8}>
+                      <Pressable onPress={() => setConfirmDelete({ lessonId: l.id, title: l.title })} hitSlop={12}>
                         <Ionicons name="trash-outline" size={16} color={colors.faint} />
                       </Pressable>
                     </View>
@@ -261,15 +308,7 @@ export default function TeachingCourseScreen() {
               maxLength={120}
               placeholder={t('Masalan: 1-modul — Tenglama')}
               placeholderTextColor={colors.faint}
-              style={{
-                borderRadius: radius.md,
-                borderWidth: 1,
-                borderColor: clay.edge,
-                backgroundColor: colors.surface,
-                padding: space.md,
-                fontSize: 15,
-                color: colors.ink,
-              }}
+              style={field}
             />
             <PrimaryButton
               tone="ghost"
@@ -277,42 +316,9 @@ export default function TeachingCourseScreen() {
               disabled={newModule.trim().length < MIN_TITLE || busy}
               onPress={() => void createModule()}
             />
+            {notice?.origin === 'modules' ? <NoticeLine notice={notice} /> : null}
           </View>
         </View>
-
-        {notice ? (
-          <View
-            style={{
-              flexDirection: 'row',
-              gap: space.sm,
-              borderRadius: radius.md,
-              padding: space.md,
-              backgroundColor: notice.tone === 'good' ? colors.okSoft : colors.warnSoft,
-            }}
-          >
-            <Ionicons
-              name={notice.tone === 'good' ? 'checkmark-circle-outline' : 'alert-circle-outline'}
-              size={16}
-              color={notice.tone === 'good' ? colors.ok : colors.danger}
-            />
-            <Text style={[font.small, { flex: 1, color: notice.tone === 'good' ? colors.ok : colors.danger }]}>
-              {notice.text}
-            </Text>
-          </View>
-        ) : null}
-
-        {course ? (
-          <PrimaryButton
-            label={course.status === 'published' ? t('Qoralamaga qaytarish') : t('Kursni eʼlon qilish')}
-            loading={busy}
-            disabled={busy}
-            onPress={() => void togglePublish()}
-          />
-        ) : null}
-
-        <Text style={[font.tiny, { color: colors.muted, textAlign: 'center', lineHeight: 17 }]}>
-          {t('Eʼlon qilingan kurs katalogda koʻrinishi uchun administrator tasdigʻi kerak.')}
-        </Text>
       </ScrollView>
 
       {composer ? (
@@ -321,7 +327,7 @@ export default function TeachingCourseScreen() {
           onClose={() => setComposer(null)}
           onSaved={async () => {
             setComposer(null);
-            setNotice({ tone: 'good', text: t('Dars qoʻshildi.') });
+            setNotice({ tone: 'good', text: t('Dars qoʻshildi.'), origin: 'modules' });
             await load();
           }}
         />
@@ -403,16 +409,6 @@ function LessonComposer({
     await onSaved();
   };
 
-  const field = {
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: clay.edge,
-    backgroundColor: colors.surface,
-    padding: space.md,
-    fontSize: 15,
-    color: colors.ink,
-  } as const;
-
   return (
     <Modal visible onRequestClose={onClose} transparent animationType="slide">
       <View style={{ flex: 1, backgroundColor: 'rgba(24, 14, 54, 0.42)', justifyContent: 'flex-end' }}>
@@ -450,30 +446,9 @@ function LessonComposer({
 
               <Text style={[font.h3, { marginTop: space.sm }]}>{t('Turi')}</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-                {CONTENT_TYPES.map(ty => {
-                  const active = ty === contentType;
-                  return (
-                    <Pressable key={ty} onPress={() => setContentType(ty)} hitSlop={4}>
-                      {({ pressed }) => (
-                        <View
-                          style={{
-                            borderRadius: radius.pill,
-                            paddingHorizontal: space.md + 1,
-                            paddingVertical: 7,
-                            borderWidth: 1,
-                            borderColor: active ? colors.violet600 : clay.edge,
-                            backgroundColor: active ? colors.violet600 : colors.surface,
-                            transform: pressed ? [{ translateY: 1 }] : [],
-                          }}
-                        >
-                          <Text style={{ fontSize: 13, fontWeight: '700', color: active ? '#fff' : colors.muted }}>
-                            {t(CONTENT_LABEL[ty])}
-                          </Text>
-                        </View>
-                      )}
-                    </Pressable>
-                  );
-                })}
+                {CONTENT_TYPES.map(ty => (
+                  <Pill key={ty} label={t(CONTENT_LABEL[ty])} active={ty === contentType} onPress={() => setContentType(ty)} />
+                ))}
               </View>
 
               <Text style={[font.h3, { marginTop: space.sm }]}>{t('Qisqa izoh')}</Text>

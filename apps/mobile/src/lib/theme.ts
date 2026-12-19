@@ -113,6 +113,21 @@ export const clayPressed: ViewStyle = {
 };
 
 /**
+ * `TextInput` maydoni — ustoz ekranlaridagi barcha formalarda bir xil
+ * (vebdagi `FIELD_CLS`ning RN ko'chirmasi). Annotatsiya yo'q: `ViewStyle`
+ * `transform`i `TextStyle`niki bilan urishadi, literal esa ikkisiga ham tushadi.
+ */
+export const field = {
+  borderRadius: radius.md,
+  borderWidth: 1,
+  borderColor: clay.edge,
+  backgroundColor: colors.surface,
+  padding: space.md,
+  fontSize: 15,
+  color: colors.ink,
+} as const;
+
+/**
  * `achievements.icon` ustuni veb ikonka nomlarini saqlaydi (`check`, `flame`…),
  * ular RN'da matn bo'lib chiqib qolmasligi uchun emoji'ga bog'lanadi.
  */

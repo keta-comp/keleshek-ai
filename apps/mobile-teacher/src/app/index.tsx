@@ -4,10 +4,12 @@ import { useT } from '@/i18n';
 import { Empty, GradientCard, Loading, PrimaryButton } from '~/components/ui';
 import { useSession } from '~/lib/session';
 import { colors, font, space } from '~/lib/theme';
+import { readIntroSeen } from '../lib/intro';
 
 /**
- * Yo'nish darvozasi. Ustoz ilovasida tanishtiruv bosqichi yo'q — panel
- * ma'lumot bazasidagi rol bilan ochiladi.
+ * Yo'nish darvozasi: tanishtiruv (bir marta) → kirish → panel. Panel
+ * ma'lumot bazasidagi rol bilan ochiladi — rolsiz hisob «ustoz emas»
+ * degan ogohlantirishni ko'radi.
  */
 export default function Gate() {
   const t = useT();
@@ -15,6 +17,7 @@ export default function Gate() {
   const role = useSession(state => state.profile?.role ?? '');
   const signOut = useSession(state => state.signOut);
 
+  if (!readIntroSeen()) return <Redirect href="/intro" />;
   if (status === 'loading') return <Loading />;
   if (status === 'anon') return <Redirect href="/kirish" />;
   if (role === 'teacher' || role === 'admin' || role === 'super_admin') return <Redirect href="/teaching" />;

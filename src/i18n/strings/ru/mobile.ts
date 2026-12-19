@@ -420,4 +420,15 @@ export const mobile: Record<string, string> = {
     "Это приложение для преподавателей. Роль преподавателя в вашем аккаунте ещё не выдана — войти можно после подтверждения администратором.",
   "Hisobingiz oʻchirilsa kurslaringiz, darslaringiz va oʻquvchilar bosqichi ham ketadi. Bu amal qaytarilmaydi.":
     "Если удалить аккаунт, ваши курсы, уроки и прогресс учеников тоже исчезнут. Это действие необратимо.",
+
+  // ——— Знакомство с панелью преподавателя (apps/mobile-teacher) ———
+  "Salom, Ustoz! 👋": "Привет, преподаватель! 👋",
+  "Bu ilova ustozlar uchun — kurslaringizni shu yerdan boshqarasiz.":
+    "Это приложение для преподавателей — курсами вы управляете здесь.",
+  "Kurs yarating": "Создайте курс",
+  "Modullar va darslar qo'shing: matn, video, test yoki vazifa. Qoralama siz e'lon qilgunicha hech kimga ko'rinmaydi.":
+    "Добавляйте модули и уроки: текст, видео, тест или задание. Черновик никто не увидит, пока вы не опубликуете курс.",
+  "O'quvchilaringizni kuzating": "Следите за учениками",
+  "Nechta o'quvchi yozilgani va kim qaysi darsgacha yetgani panelning birinchi ekranida ko'rinadi.":
+    "Сколько учеников записалось и до какого урока дошёл каждый — видно на первом экране панели.",
 };

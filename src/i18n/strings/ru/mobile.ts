@@ -456,4 +456,5 @@ export const mobile: Record<string, string> = {
   "Bugungi vazifalaringizni bir koʻrib chiqing.": "Просмотрите сегодняшние задачи.",
   "KELESHEK AI eslatmalari": "Напоминания KELESHEK AI",
   "Kunlik vazifa eslatmalari shu kanal orqali keladi.": "Ежедневные напоминания о задачах приходят через этот канал.",
+  "Xabar navbatga qo‘shilmadi — qayta urinib ko‘ring.": "Сообщение не добавлено в очередь — попробуйте ещё раз.",
 };

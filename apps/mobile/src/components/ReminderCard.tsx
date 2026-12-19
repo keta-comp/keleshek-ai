@@ -50,9 +50,17 @@ export function ReminderCard({ kind }: { kind: ReminderKind }) {
     setBusy(true);
     setNotice(null);
     const ok = await sendTestReminder(kind);
-    setGranted(ok);
+    // Muvaffaqiyatsizlik ruxsatsizlikdan farq qiladi — holatni qayta o'qiymiz.
+    const allowed = await reminderPermission();
+    setGranted(allowed);
     setBusy(false);
-    setNotice(ok ? t('Sinov xabarnomasi yuborildi — ekranning yuqorisida ko‘rinadi.') : t('Bildirishnomaga ruxsat berilmagan — telefon sozlamalaridan yoqing.'));
+    setNotice(
+      ok
+        ? t('Sinov xabarnomasi yuborildi — ekranning yuqorisida ko‘rinadi.')
+        : allowed
+          ? t('Xabar navbatga qo‘shilmadi — qayta urinib ko‘ring.')
+          : t('Bildirishnomaga ruxsat berilmagan — telefon sozlamalaridan yoqing.'),
+    );
   }
 
   return (

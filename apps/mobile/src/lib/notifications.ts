@@ -157,7 +157,9 @@ export async function sendTestReminder(kind: ReminderKind) {
   await ensureChannel();
   if (!(await reminderPermission()) && !(await askPermission())) return false;
   const { title, body } = texts(kind);
-  await Notifications.scheduleNotificationAsync({
+  // `true` — xabar haqiqatan navbatga qo'shildi. `.catch(() => {})` bilan
+  // qaytsa, UI «yuborildi» deb yolg'on aytgan bo'lardi.
+  return Notifications.scheduleNotificationAsync({
     content: { title, body, sound: 'default' },
     // `channelId` trigger'da: `null` trigger kanalni aytolmaydi, xabar
     // ilova sozlamasidagi kanalga tushadi.
@@ -167,6 +169,5 @@ export async function sendTestReminder(kind: ReminderKind) {
       seconds: 1,
       repeats: false,
     },
-  }).catch(() => {});
-  return true;
+  }).then(() => true).catch(() => false);
 }

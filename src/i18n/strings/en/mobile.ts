@@ -454,4 +454,5 @@ export const mobile: Record<string, string> = {
   "Bugungi vazifalaringizni bir koʻrib chiqing.": "Review today's tasks.",
   "KELESHEK AI eslatmalari": "KELESHEK AI reminders",
   "Kunlik vazifa eslatmalari shu kanal orqali keladi.": "Daily task reminders are delivered through this channel.",
+  "Xabar navbatga qo‘shilmadi — qayta urinib ko‘ring.": "The message was not queued — please try again.",
 };

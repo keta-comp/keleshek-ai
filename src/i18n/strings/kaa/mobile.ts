@@ -455,4 +455,5 @@ export const mobile: Record<string, string> = {
   "Bugungi vazifalaringizni bir koʻrib chiqing.": "Búgingi tapsırmalarıńızdı bir kórip shıǵıń.",
   "KELESHEK AI eslatmalari": "KELESHEK AI esletpeleri",
   "Kunlik vazifa eslatmalari shu kanal orqali keladi.": "Kúnlik tapsırma esletpeleri usı kanal arqalı keledi.",
+  "Xabar navbatga qo‘shilmadi — qayta urinib ko‘ring.": "Xabar navbatqa qósılmadı — qayta urınıp kóriń.",
 };

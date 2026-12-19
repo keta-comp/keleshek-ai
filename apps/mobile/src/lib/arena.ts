@@ -1,6 +1,12 @@
 import { tr } from '@/i18n';
 import { supabase } from './supabase';
-import { fetchCareers, fetchUniversities, type CareerRow, type UniversityRow } from './api';
+import {
+  careerCategory,
+  fetchCareers,
+  fetchUniversities,
+  type CareerRow,
+  type UniversityRow,
+} from './api';
 
 /**
  * Brain Arena savollari — HAQIQIY katalog ma'lumotidan tuziladi:
@@ -72,10 +78,10 @@ function buildUniversityQuestions(rows: UniversityRow[], random: () => number): 
 }
 
 function buildCareerQuestions(rows: CareerRow[], random: () => number): ArenaQuestion[] {
-  const usable = rows.filter(r => r.name && (r.career_categories ?? []).length);
-  const groups = usable.flatMap(r => (r.career_categories ?? []).map(c => c.name));
+  const usable = rows.filter(r => r.name && careerCategory(r));
+  const groups = usable.map(careerCategory);
   return pick(usable, 10, random).map(row => {
-    const answerText = (row.career_categories ?? [])[0]?.name ?? '';
+    const answerText = careerCategory(row);
     if (!answerText) return null;
     const wrong = distractors(groups, answerText, 3, random);
     const options = pick([answerText, ...wrong], 4, random);

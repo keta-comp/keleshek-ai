@@ -99,10 +99,15 @@ export interface CareerRow {
   work_type: string | null;
   opportunities: string | null;
   tags: string[] | null;
-  career_categories: { name: string }[];
+  career_categories: { name: string } | null;
   career_skills: { name: string; level: string | null }[];
-  career_subjects: { subject: string; importance: number | null }[];
+  career_subjects: { subject: string; importance: number | null; fan_key: string | null }[];
   career_universities: { universities: { name: string } | null }[];
+}
+
+/** `career_categories` to-one embed — PostgREST uni massiv EMBAS, obyekt qaytaradi. */
+export function careerCategory(row: Pick<CareerRow, 'career_categories'>): string {
+  return (row.career_categories?.name ?? '').trim();
 }
 
 export interface UniversityRow {
@@ -132,7 +137,7 @@ const BANK_SELECT =
   'code, category, prompt, help_text, question_type, min_select, max_select, scale_config, order_index, is_required, show_if, assessment_options(value_key, label, icon, domain_weights, career_weights, order_index, is_active)';
 
 const CAREER_SELECT =
-  'id, slug, name, description, long_description, icon, salary_min, salary_max, demand, study_years, education_level, work_type, opportunities, tags, career_categories(name), career_skills(name, level), career_subjects(subject, importance), career_universities(universities(name))';
+  'id, slug, name, description, long_description, icon, salary_min, salary_max, demand, study_years, education_level, work_type, opportunities, tags, career_categories(name), career_skills(name, level), career_subjects(subject, importance, fan_key), career_universities(universities(name))';
 
 const UNIVERSITY_SELECT =
   'id, slug, name, short_name, city, region, type, logo, image, image_credit, image_license, description, rating, review_count, tuition_min, tuition_max, has_grant, languages, university_programs(name, has_grant), university_subjects(subject, is_primary)';

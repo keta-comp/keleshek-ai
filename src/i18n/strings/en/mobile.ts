@@ -110,6 +110,7 @@ export const mobile: Record<string, string> = {
   '{n} yil': '{n} year|{n} years',
   "Maoshor oralig'i (baza bo'yicha)": 'Salary range (from the database)',
   'Asosiy fanlar': 'Core subjects',
+  'Bu kasbga tayyorlaydigan kurslar': 'Courses that prepare you for this career',
   "Bu kasbni beradigan OTMlar": 'Universities offering this career',
   "Katalogda hozircha bu kasb bo'yicha OTM bog'lanmagan.": 'No universities are linked to this career yet.',
   'Rejalarni tuzish': 'Building plans',

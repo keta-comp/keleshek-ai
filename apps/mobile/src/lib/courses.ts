@@ -316,10 +316,68 @@ export async function toggleSave(courseId: string, userId: string, save: boolean
 }
 
 /**
+ * Fan kaliti bo'yicha kurslar (`course_fans`, 20261219180000).
+ *
+ * Nega embed emas, ikki so'rov: lokal shim yangi jadvalning ichki
+ * bog'lanishlarini hali bilmaydi, `courses` so'rovi esa allaqachon sinovdan
+ * o'tgan yo'l. Kalitlarni mijoz o'zi hisoblamaydi — ular bazadagi GENERATED
+ * ustunlardan keladi (JS'da ikkinchi normalizator yozilmaydi).
+ *
+ * Kurs e'lon qilinmagan yoki RLS ko'rsatmasa ro'yxatga tushmaydi; bo'sh
+ * holat «kurs yo'q» degani — UI shu sabab bo'limni butunlay yashiradi.
+ */
+export interface FanCourse {
+  course: Course;
+  /** Kursga mos kelgan kalitlar (nechta fan bo'lsa shuncha) — sabab ko'rsatish uchun. */
+  matched: string[];
+}
+
+const CARD_FIELDS =
+  'id, title, description, category, price, is_free, has_certificate, created_at, teacher_id, enrollment_count, rating, review_count, lesson_count, total_duration_sec, is_platform';
+
+export async function fetchCoursesForFans(keys: string[], limit = 3): Promise<FanCourse[]> {
+  const uniq = [...new Set(keys.map(k => k.trim()).filter(Boolean))];
+  if (!uniq.length) return [];
+  const links = await withTimeout(
+    supabase.from('course_fans').select('course_id, fan_key').in('fan_key', uniq).limit(500),
+    null,
+    12000,
+  );
+  if (!links || links.error) return [];
+  const byCourse = new Map<string, string[]>();
+  (links.data as Array<Record<string, unknown>>).forEach(r => {
+    const id = r.course_id as string;
+    const key = String(r.fan_key ?? '');
+    if (!id || !key) return;
+    byCourse.set(id, [...(byCourse.get(id) ?? []), key]);
+  });
+  if (!byCourse.size) return [];
+  // Ko'proq fanga mos kurs tepaga; bir xilda — `course_fans` qaytargan tartib.
+  const ranked = [...byCourse.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 40);
+  const rows = await withTimeout(
+    supabase
+      .from('courses')
+      .select(CARD_FIELDS)
+      .in('id', ranked.map(([id]) => id))
+      .eq('status', 'published'),
+    null,
+    15000,
+  );
+  if (!rows || rows.error) return [];
+  const courses = await withTeacherNames(
+    (rows.data as Array<Record<string, unknown>> | null ?? []).map(toCourse),
+  );
+  const seen = new Set(courses.map(c => c.id));
+  return ranked
+    .filter(([id]) => seen.has(id))
+    .slice(0, limit)
+    .map(([id, matched]) => ({ course: courses.find(c => c.id === id)!, matched }));
+}
+
+/**
  * Darsning kursini topadi — havola kurs nomidan bo'sh kelganda ishlatiladi.
  * Zanjir: `lessons.module_id` → `course_modules.course_id`.
- */
-export async function fetchLessonCourseId(lessonId: string): Promise<string | null> {
+ */export async function fetchLessonCourseId(lessonId: string): Promise<string | null> {
   const res = await withTimeout(
     supabase.from('lessons').select('module_id, course_modules(course_id)').eq('id', lessonId).maybeSingle(),
     null,

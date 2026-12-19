@@ -643,6 +643,38 @@ sahifa «statik katalog (backend ulanmagan)» deb buni ochiq yozadi.
 joriy katalogga bog'laydi — administrator maoshni o'zgartirgach, eski sessiyadan tiklangan
 natijada ham yangi son ko'rinadi.
 
+Diqqat: `career_categories(name)` — **to-one** embed. PostgREST uni massiv emas, obyekt
+qaytaradi (`{"name":"Tibbiyot"}`). Mobilgrafikda bu xato tip bilan yozilgani uchun kasb
+ekrani `.slice` da qulayardi; `apps/mobile/src/lib/api.ts`dagi `careerCategory()` yordamchisi
+shu shaklni hisobga oladi.
+
+## Fan ↔ kurs ko'prigi (`course_fans`, `20261219180000`)
+
+Kirish fanlari (`career_subjects.subject`, `study_directions.fan1/fan2`) va kurs
+kategoriyalari (`courses.category`) uch xil yozilgani uchun «shu kasbga tayyorlaydigan
+kurs» degan havola umuman ishlamasdi. Migratsiya bitta kanonikal kalitni joriy qiladi:
+
+- `public.fan_key(text)` — IMMUTABLE. Barcha apostrof xillarini (ʻ ʼ ‘ ’ ` ´) **o'chiradi**
+  (regexp'tan oldin, aks holda «o'zbek» → «o zbek» bo'lardi), qolgan notitu belgilarni
+  tashlaydi, so'ng sinonimlarni bitta kalitga yig'adi: `Dasturlash`/`Informatika` →
+  `informatika`, `Ona tili`/`Adabiyot`/`O'zbek tili va adabiyoti`/`Qoraqalpoq tili va
+  adabiyoti` → `ana-tili`, `Biznes` → `iqtisodiyot`, `Kasbiy (ijodiy imtihon)` →
+  `kasbiy-imtihon`, `Huquqshunoslik fanlari` → `huquq`, `Boshqa` → `''` (hech narsaga
+  mos kelmaydi).
+- `course_fans(course_id, fan_key, source)` — `courses.category` trigger
+  (`course_fans_sync`) va backfill orqali to'ldiriladi. O'qish hamma uchun ochiq: qator
+  faqat (kurs, kalit) juftligini beradi, kursning o'zi ko'rinishi `courses` RLS'ida hal
+  bo'ladi; yozish faqat administrator (`is_admin()`).
+- `career_subjects.fan_key`, `study_directions.fan1_key`, `study_directions.fan2_key` —
+  GENERATED STORED ustunlar. Ilova kalitni shu ustunlardan oladi, JS'da **ikkinchi
+  normalizator yozilmaydi** (dvigatel pariteti).
+- `fan_key` va `sync_course_fans` `PUBLIC`/`anon`dan qaytarib olinadi — `npm run
+  verify:grants` yangi funksiyalarni ham ko'radi.
+
+PROD + lokal holat (19.12): `course_fans` 12 qator / 8 kalit; 30 ta kasbning 30 tasida
+kamida bitta kurs. Mobil `career/[slug]` ekranida «Bu kasbga tayyorlaydigan kurslar»
+kartasi shu ko'prikdan quriladi.
+
 Bo'sh qiymatlar son bo'lib chiqmaydi: maosh chegarasi `NULL` bo'lsa «Faoliyatga bogʻliq»,
 o'qish muddati bo'lmasa «Aniqlanmagan», bozor talabi `NULL` bo'lsa «Aniqlanmagan» va izohda
 «rasmiy manbada ko'rsatilmagan» deyiladi, kasb turi bo'lmasa «Ko‘rsatilmagan».

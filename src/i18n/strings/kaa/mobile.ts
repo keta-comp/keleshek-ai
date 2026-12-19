@@ -26,6 +26,7 @@ export const mobile: Record<string, string> = {
   'Bu boʻlim uchun javoblar yetarli emas.': 'Bul bólim ushın juwplar jetarli emes.',
   "Bu bosqichda vazifa yo'k.": 'Bul basqıshda tapsırma joq.',
   'Bu kasb katalogda topilmadi.': 'Bul kásip katalogdan tabılmadı.',
+  'Bu kasbga tayyorlaydigan kurslar': 'Bul kásiqke tayarlaytuǵın kurslar',
   'Bu kasbni beradigan OTMlar': 'Bul kásipti beretuǵın JOOlar',
   "Bu oyda hali o'qish yozuvi yo'q.": 'Bul ayda házir oqıw jazbası joq.',
   'Bu oyda yangi yutuq olinmagan — vazifalar bajarilganda avtomatik sanaladi.':

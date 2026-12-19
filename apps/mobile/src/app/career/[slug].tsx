@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useT } from '@/i18n';
 import { formatNumber } from '@/i18n';
-import { fetchCareers, type CareerRow } from '~/lib/api';
+import { careerCategory, fetchCareers, type CareerRow } from '~/lib/api';
+import { durationMinutes, fetchCoursesForFans, lessonTotal, type FanCourse } from '~/lib/courses';
 import { useTestRun } from '~/lib/testRun';
 import { Card, Empty, Loading, Pill, PrimaryButton, Progress } from '~/components/ui';
 import { colors, font, radius, space, clay } from '~/lib/theme';
@@ -20,11 +21,17 @@ export default function CareerDetailScreen() {
   const scoring = useTestRun(state => state.scoring);
   const [career, setCareer] = useState<CareerRow | null>(null);
   const [loading, setLoading] = useState(true);
+  const [fanCourses, setFanCourses] = useState<FanCourse[]>([]);
 
   useEffect(() => {
-    void fetchCareers().then(rows => {
-      setCareer(rows.find(r => r.slug === params.slug) ?? null);
+    void fetchCareers().then(async rows => {
+      const found = rows.find(r => r.slug === params.slug) ?? null;
+      setCareer(found);
       setLoading(false);
+      // Kalitlar bazadan (career_subjects.fan_key) — bu yerda fan nomi
+      // solishtirilmaydi: normalizator bitta joyda yashashi kerak.
+      const keys = (found?.career_subjects ?? []).map(s => s.fan_key ?? '').filter(Boolean);
+      if (keys.length) setFanCourses(await fetchCoursesForFans(keys));
     });
   }, [params.slug]);
 
@@ -49,6 +56,12 @@ export default function CareerDetailScreen() {
     .slice()
     .sort((a, b) => (b.importance ?? 0) - (a.importance ?? 0))
     .slice(0, 6);
+  // Kurs kartidagi «sabab» yozuvlari fan kalitidan emas, kasbning o'z
+  // nomidan olinadi (talibaga tushunarli bo'lishi uchun).
+  const fanLabels: Record<string, string> = {};
+  (career.career_subjects ?? []).forEach(s => {
+    if (s.fan_key && !fanLabels[s.fan_key]) fanLabels[s.fan_key] = s.subject;
+  });
 
   return (
     <ScrollView
@@ -82,11 +95,9 @@ export default function CareerDetailScreen() {
             <Text style={{ fontSize: 22 }}>{career.icon ?? '💼'}</Text>
           </View>
           <View style={{ flex: 1, gap: 2 }}>
-            {(career.career_categories ?? []).slice(0, 2).map(cat => (
-              <Text key={cat.name} style={font.tiny}>
-                {t(cat.name)}
-              </Text>
-            ))}
+            {careerCategory(career) ? (
+              <Text style={font.tiny}>{t(careerCategory(career))}</Text>
+            ) : null}
           </View>
         </View>
         <Text style={font.body}>{t(career.long_description || career.description || '')}</Text>
@@ -138,6 +149,38 @@ export default function CareerDetailScreen() {
               • {t(sub.subject)}
             </Text>
           ))}
+        </Card>
+      ) : null}
+
+      {fanCourses.length ? (
+        <Card style={{ gap: space.sm }}>
+          <Text style={font.h3}>{t('Bu kasbga tayyorlaydigan kurslar')}</Text>
+          {fanCourses.map(({ course, matched }) => (
+            <Pressable
+              key={course.id}
+              onPress={() => router.push({ pathname: '/course/[id]', params: { id: course.id } })}
+              style={{ paddingVertical: space.xs, gap: 5 }}
+            >
+              <Text style={[font.small, { fontWeight: '600' }]} numberOfLines={2}>
+                {course.title}
+              </Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+                <Pill label={t('{n} dars', { n: lessonTotal(course) })} tone="neutral" />
+                {durationMinutes(course) > 0 ? (
+                  <Pill label={t('{n} daq', { n: durationMinutes(course) })} tone="neutral" />
+                ) : null}
+                {course.isFree ? <Pill label={t('Bepul')} tone="ok" /> : null}
+                {matched.slice(0, 2).map(key =>
+                  fanLabels[key] ? <Pill key={key} label={t(fanLabels[key])} tone="violet" /> : null,
+                )}
+              </View>
+            </Pressable>
+          ))}
+          <PrimaryButton
+            tone="ghost"
+            label={t("Kurslarni ko'rish")}
+            onPress={() => router.push('/courses')}
+          />
         </Card>
       ) : null}
 

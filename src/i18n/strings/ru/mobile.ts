@@ -26,6 +26,7 @@ export const mobile: Record<string, string> = {
   'Bu bo\'lim uchun javoblar yetarli emas.': 'Для этого раздела ответов недостаточно.',
   'Bu bosqichda vazifa yo\'k.': 'На этом этапе заданий нет.',
   'Bu kasb katalogda topilmadi.': 'Эта профессия не найдена в каталоге.',
+  'Bu kasbga tayyorlaydigan kurslar': 'Курсы, которые готовят к этой профессии',
   'Bu kasbni beradigan OTMlar': 'Вузы, где учат этой профессии',
   'Bu oyda hali o\'qish yozuvi yo\'q.': 'В этом месяце пока нет записей об учебе.',
   'Bu oyda yangi yutuq olinmagan — vazifalar bajarilganda avtomatik sanaladi.':

@@ -7,7 +7,7 @@
  * belgilanadi. O'quvchilar va daromad yozuvlari faqat ma'lumot bazasida —
  * ulanmagan holatda 0 emas, «maʼlumot yo‘q» deb ko'rsatiladi.
  */
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import {
@@ -42,6 +42,7 @@ import {
   X,
 } from 'lucide-react';
 import { ROUTES } from '../config/routes';
+import { uploadLessonVideo, VideoUploadError, type VideoUploadProgress } from '../lib/videoUpload';
 import { userKey } from '../lib/userStorage';
 import { formatDate, formatMoney, formatNumber } from '../i18n/format';
 import { useT } from '../i18n/hooks';
@@ -1362,28 +1363,55 @@ function ManageCourse({
   const [uploading, setUploading] = useState(false);
   const [uploadNote, setUploadNote] = useState<string | null>(null);
   const [uploaded, setUploaded] = useState<LessonVideoSource | null>(null);
+  const [uploadStage, setUploadStage] = useState<VideoUploadProgress['stage'] | null>(null);
+  const [uploadPercent, setUploadPercent] = useState(0);
+  const uploadAbort = useRef<AbortController | null>(null);
 
+  /**
+   * `video-upload` Edge Function’i orqali: katta fayllar bo‘laklanadi, kalit
+   * sozlangan bo‘lsa Oracle (S3-uyg‘un) bucketiga multipart bilan ketadi.
+   * Brauzerdan to‘g‘ridan-to‘g‘ri `storage.upload()` 50 MB’dan oshmagan fayl
+   * uchunigina yorli — shu sabab bu yerda ishlatilmaydi.
+   */
   const uploadVideo = async (file: File) => {
-    if (!isSupabaseConfigured) {
-      setUploadNote(t('Video faylni yuklab bo‘lmadi — URL’ini qo‘lda kiriting.'));
-      return;
-    }
     setUploading(true);
     setUploadNote(null);
-    const userId = useAuthStore.getState().user?.id;
-    const path = `${userId}/${course.id}/${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`;
-    const { error, data } = await supabase.storage.from('videos').upload(path, file);
-    if (error) {
-      console.warn('[teacher:video-upload]', error.message);
-      setUploadNote(t("Video yuklab bo'lmadi. Fayl formati yoki hajmini tekshirib, qayta urinib ko'ring."));
-    } else if (data) {
-      // `videos` bucketi yopiq: ommaviy URL ishlamaydi. Oʻquvchi faylni
-      // `video-playback` edge funksiyasi beradigan signed URL orqali koʻradi,
-      // shuning uchun bu yerda faqat obyekt kaliti saqlanadi.
-      setUploaded({ path: data.path, filename: file.name, sizeBytes: file.size });
+    setUploadPercent(0);
+    setUploadStage('probing');
+    const controller = new AbortController();
+    uploadAbort.current = controller;
+    try {
+      const result = await uploadLessonVideo({
+        file,
+        onProgress: p => {
+          setUploadStage(p.stage);
+          setUploadPercent(p.percent);
+        },
+        signal: controller.signal,
+      });
+      setUploaded({
+        path: result.path,
+        filename: result.filename,
+        sizeBytes: result.sizeBytes,
+        backend: result.backend,
+        videoFileId: result.videoFileId,
+      });
+      // Uzaytma o‘lchangan bo‘lsa va ustoz maydonni to‘ldirmagan bo‘lsa —
+      // raqam uydurilmaydi, faylning haqiqiy uzaytmasi qo‘yiladi.
+      if (result.durationSec > 0 && !(Number(lesson.durationMin) > 0)) {
+        setLesson(p => ({ ...p, durationMin: String(Math.max(1, Math.round(result.durationSec / 60))) }));
+      }
       setUploadNote(t('Fayl yuklandi — «Darsni qoʻshish» bosilsa darsga biriktiriladi.'));
+    } catch (error) {
+      console.warn('[teacher:video-upload]', error instanceof Error ? error.message : error);
+      setUploaded(null);
+      setUploadNote(t(error instanceof VideoUploadError ? error.key : 'Video yuklab bo‘lmadi. Fayl formati yoki hajmini tekshirib, qayta urinib ko‘ring.'));
+    } finally {
+      setUploading(false);
+      setUploadStage(null);
+      setUploadPercent(0);
+      uploadAbort.current = null;
     }
-    setUploading(false);
   };
 
   const badge = courseBadge(course);
@@ -1656,20 +1684,48 @@ function ManageCourse({
                             />
                           </label>
                           <div className="sm:col-span-2">
-                            <label className="btn-k inline-flex cursor-pointer items-center gap-2 rounded-xl border border-keleshek-border bg-white px-4 py-2.5 text-sm font-semibold text-keleshek-ink hover:bg-keleshek-purple-glow">
-                              <Upload size={14} />
-                              {uploading ? t('Yuklanmoqda...') : t('Faylni yuklash')}
-                              <input
-                                type="file"
-                                accept="video/mp4,video/webm,video/ogg"
-                                className="sr-only"
-                                onChange={e => {
-                                  const file = e.target.files?.[0];
-                                  if (file) void uploadVideo(file);
-                                  e.target.value = '';
-                                }}
-                              />
-                            </label>
+                            {uploading ? (
+                              <div className="rounded-xl border border-keleshek-border bg-white px-4 py-3">
+                                <div className="flex items-center justify-between gap-3 text-sm text-keleshek-ink">
+                                  <span>
+                                    {uploadStage === 'probing'
+                                      ? t("Fayl o'qilmoqda…")
+                                      : uploadStage === 'finishing'
+                                        ? t('Yuklash yakunlanmoqda…')
+                                        : t('Yuklanmoqda...')}
+                                  </span>
+                                  <span className="tabular-nums text-keleshek-muted">{uploadPercent}%</span>
+                                </div>
+                                <div className="mt-2 h-2 overflow-hidden rounded-full bg-keleshek-purple-glow">
+                                  <div
+                                    className="h-full rounded-full bg-keleshek-purple transition-all"
+                                    style={{ width: `${uploadPercent}%` }}
+                                  />
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => uploadAbort.current?.abort()}
+                                  className="mt-2 inline-flex items-center gap-1 text-xs text-keleshek-muted underline hover:text-keleshek-ink"
+                                >
+                                  <X size={12} /> {t('Bekor qilish')}
+                                </button>
+                              </div>
+                            ) : (
+                              <label className="btn-k inline-flex cursor-pointer items-center gap-2 rounded-xl border border-keleshek-border bg-white px-4 py-2.5 text-sm font-semibold text-keleshek-ink hover:bg-keleshek-purple-glow">
+                                <Upload size={14} />
+                                {t('Faylni yuklash')}
+                                <input
+                                  type="file"
+                                  accept="video/mp4,video/webm,video/ogg"
+                                  className="sr-only"
+                                  onChange={e => {
+                                    const file = e.target.files?.[0];
+                                    if (file) void uploadVideo(file);
+                                    e.target.value = '';
+                                  }}
+                                />
+                              </label>
+                            )}
                             {uploaded && (
                               <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-keleshek-ink">
                                 <Film size={13} />

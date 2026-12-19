@@ -70,6 +70,10 @@ def sign(method, key, query=None, body=None, headers=None, expires=None):
             "authorization": req.headers.get("Authorization"),
             "amz_date": req.headers.get("X-Amz-Date"),
             "payload_hash": req.headers.get("X-Amz-Content-Sha256"),
+            # Kanonik YO'L ham solishtiriladi: imzo yo‘lning kodlangan
+            # ko‘rinishi bilan hisoblanadi, shuning uchun yuboriladigan URL
+            # shu bilan bir xil bo‘lishi shart.
+            "url": req.url,
         }
     # S3SigV4QueryAuth — presigned URL uchun kanonik payload `UNSIGNED-PAYLOAD`
     # (oddiy SigV4QueryAuth tanasiz jismning hashini ishlatadi, S3 emas).
@@ -80,6 +84,7 @@ def sign(method, key, query=None, body=None, headers=None, expires=None):
         "amz_date": q.get("X-Amz-Date", [None])[0],
         "signed_headers": q.get("X-Amz-SignedHeaders", [None])[0],
         "expires": q.get("X-Amz-Expires", [None])[0],
+        "url": req.url,
     }
 
 

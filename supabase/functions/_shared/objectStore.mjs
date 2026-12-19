@@ -28,11 +28,21 @@ export function encodeRfc3986(value) {
   );
 }
 
+/** Foizli-escape buzan kalit (`100% ishladi.mp4`) — `decodeURIComponent`
+ *  shunda URIError otadi, kanoniklashuv to‘xtamasligi uchun ushlab qolinadi. */
+function safeDecodeSegment(segment) {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
 /** Yo‘ldagi har bir segment alohida kodlanadi, `/` saqlanadi. */
 export function canonicalUriPath(path) {
   return path
     .split('/')
-    .map(seg => encodeRfc3986(decodeURIComponent(seg)))
+    .map(seg => encodeRfc3986(safeDecodeSegment(seg)))
     .join('/');
 }
 
@@ -188,10 +198,16 @@ export function objectUrl(config, key) {
 
 function buildUrl(config, path, query) {
   const base = new URL(config.endpoint);
+  // Kanonik so‘rov YO‘LNING kodlangan ko‘rinishi bilan hisoblanadi — agar
+  // URL’ga xom yo‘l solinsa, server kelgan yo‘lni o‘z kanonikiga qo‘yadi va
+  // imzo urishmaydi (`SignatureDoesNotMatch`). `fetch` bo‘shliqni `%20` qilib
+  // yuboradi, lekin `( ) ' ! *` ni o‘zgarishsiz qoldiradi — fayl nomlarida esa
+  // ular juda ko‘p («dars (1).mp4»). Shuning uchun yo‘l shu yerda kodlanadi.
+  const canonical = canonicalUriPath(path);
   // `URLSearchParams` bo‘shliqni `+` qilib beradi — SigV4 esa `%20` kutadi,
   // shuning uchun qator qo‘lda yig‘iladi (canonical so‘rov bilan bir xil).
   const qs = canonicalQuery(query);
-  return `${base.protocol}//${base.host}${path}${qs ? `?${qs}` : ''}`;
+  return `${base.protocol}//${base.host}${canonical}${qs ? `?${qs}` : ''}`;
 }
 
 function lower(obj) {
@@ -284,7 +300,13 @@ export async function createMultipartUpload(config, key, contentType = 'applicat
   const res = await fetch(signed.url, { method: 'POST', headers: signed.headers });
   const text = await res.text();
   const uploadId = text.match(/<UploadId>([^<]+)<\/UploadId>/)?.[1] ?? null;
-  return { status: res.status, uploadId, text };
+  return {
+    status: res.status,
+    ok: res.ok && !!uploadId,
+    uploadId,
+    text,
+    error: res.ok ? (uploadId ? '' : 'Javobda UploadId yo‘q') : xmlError(text) || `CreateMultipartUpload ${res.status}`,
+  };
 }
 
 /** Bo‘lak uchun muddatli PUT havolasi — brauzer faylni to‘g‘ri Oracle’ga yuboradi. */
@@ -299,6 +321,45 @@ export function partUploadUrl(config, key, uploadId, partNumber, expires = 900) 
 }
 
 /**
+ * Bo‘laklarni server tomonidan sanaydi (S3 ListParts).
+ *
+ * Brauzer «hammasini yubordim» desa ham ishonmaymiz: yakunlash uchun har bir
+ * bo‘lakning ETag’i kerak va uni faqat bucket bilan gaplashuvchi oladi.
+ * Ro‘yxat 1000 tadan ortiq bo‘lsa `NextPartNumberMarker` bo‘yicha davom etadi.
+ *
+ * @returns {Promise<{ok: boolean, status: number, parts: Array<{partNumber:number, etag:string, size:number}>, error: string}>}
+ */
+export async function listParts(config, key, uploadId, { maxParts = 1000 } = {}) {
+  const parts = [];
+  let marker = 0;
+  for (let page = 0; page < 10; page++) {
+    const signed = await signRequest({
+      config,
+      method: 'GET',
+      key,
+      query: { uploadId, 'max-parts': String(maxParts), 'part-number-marker': String(marker) },
+      payloadHash: 'UNSIGNED-PAYLOAD',
+    });
+    const res = await fetch(signed.url, { method: 'GET', headers: signed.headers });
+    const text = await res.text();
+    if (!res.ok) {
+      return { ok: false, status: res.status, parts, error: xmlError(text) || `ListParts ${res.status}` };
+    }
+    for (const block of text.match(/<Part>[\s\S]*?<\/Part>/g) ?? []) {
+      const partNumber = Number(block.match(/<PartNumber>(\d+)<\/PartNumber>/)?.[1]);
+      const etag = block.match(/<ETag>([^<]*)<\/ETag>/)?.[1] ?? '';
+      const size = Number(block.match(/<Size>(\d+)<\/Size>/)?.[1] ?? '0');
+      if (Number.isInteger(partNumber) && etag) parts.push({ partNumber, etag: etag.trim(), size });
+    }
+    const truncated = /<IsTruncated>\s*true\s*<\/IsTruncated>/i.test(text);
+    if (!truncated) return { ok: true, status: res.status, parts, error: '' };
+    marker = Number(text.match(/<NextPartNumberMarker>(\d+)<\/NextPartNumberMarker>/)?.[1] ?? 0);
+    if (!marker) return { ok: true, status: res.status, parts, error: '' };
+  }
+  return { ok: false, status: 200, parts, error: 'ListParts sahifalash chegarasi (10) tugadi' };
+}
+
+/**
  * Yuklashni yakunlash. `parts` — [{ etag, partNumber }] (tartibsiz bo‘lsa
  * ichkarida saralanadi: S3 ro‘yxatni tartibli kutadi).
  */
@@ -307,7 +368,9 @@ export async function completeMultipartUpload(config, key, uploadId, parts) {
   const xml =
     '<?xml version="1.0" encoding="UTF-8"?>' +
     '<CompleteMultipartUpload>' +
-    sorted.map(p => `<Part><PartNumber>${p.partNumber}</PartNumber><ETag>${p.etag}</ETag></Part>`).join('') +
+    sorted
+      .map(p => `<Part><PartNumber>${p.partNumber}</PartNumber><ETag>${xmlEscape(p.etag)}</ETag></Part>`)
+      .join('') +
     '</CompleteMultipartUpload>';
   const signed = await signRequest({
     config,
@@ -319,10 +382,33 @@ export async function completeMultipartUpload(config, key, uploadId, parts) {
   });
   const res = await fetch(signed.url, { method: 'POST', headers: signed.headers, body: xml });
   const text = await res.text();
-  return { status: res.status, ok: res.ok, text, location: text.match(/<Location>([^<]+)<\/Location>/)?.[1] ?? null };
+  return {
+    status: res.status,
+    ok: res.ok,
+    text,
+    error: res.ok ? '' : xmlError(text) || `CompleteMultipartUpload ${res.status}`,
+    location: text.match(/<Location>([^<]+)<\/Location>/)?.[1] ?? null,
+  };
 }
 
 export async function abortMultipartUpload(config, key, uploadId) {
   const signed = await signRequest({ config, method: 'DELETE', key, query: { uploadId }, payload: '' });
   return fetch(signed.url, { method: 'DELETE', headers: signed.headers });
+}
+
+/** S3 xato jismidagi `<Code>`/`<Message>` — foydalanuvchiga texnik qatorni
+ *  ko‘rsatish uchun emas, log uchun (matn HTML/`&` bilan kelishi mumkin). */
+export function xmlError(text) {
+  const code = String(text?.match(/<Code>([^<]*)<\/Code>/)?.[1] ?? '').trim();
+  const message = String(text?.match(/<Message>([^<]*)<\/Message>/)?.[1] ?? '').trim();
+  if (!code && !message) return '';
+  return [code, message].filter(Boolean).join(': ');
+}
+
+function xmlEscape(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }

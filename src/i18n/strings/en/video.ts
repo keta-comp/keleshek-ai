@@ -51,4 +51,9 @@ export const video: Record<string, string> = {
   "Bu kod bo'yicha sessiya topilmadi. Kodni to'liq kiritganingizni tekshiring — belgi faylga tushmagan bo'lishi ham mumkin.": "No sessions matched this code. Make sure you entered the whole code — the mark may not have reached the file.",
   "Kod: {code}": "Code: {code}",
   "{count} ta sessiya topildi (oxirgi 50 tasi).": "{count} sessions found (the latest 50).",
+  "Yuklash bekor qilindi.": "Upload cancelled.",
+  "Yuklash yakunlanmadi.": "The upload did not finish.",
+  "Upload yaratishda xatolik yuz berdi.": "Could not create the upload record.",
+  "Fayl o'qilmoqda…": "Reading the file…",
+  "Yuklash yakunlanmoqda…": "Finishing the upload…",
 };

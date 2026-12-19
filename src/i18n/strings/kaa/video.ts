@@ -51,4 +51,9 @@ export const video: Record<string, string> = {
   "Bu kod bo'yicha sessiya topilmadi. Kodni to'liq kiritganingizni tekshiring — belgi faylga tushmagan bo'lishi ham mumkin.": "Bul kod boyınsha sessiya tabılmadı. Kodtı tolıq kiritkenińizdi tekseriń — belgi faylǵa túspegeni de múmkin.",
   "Kod: {code}": "Kodi: {code}",
   "{count} ta sessiya topildi (oxirgi 50 tasi).": "{count} sessiya tabıldı (eń sońǵı 50 si).",
+  "Yuklash bekor qilindi.": "Júklew biyor etildi.",
+  "Yuklash yakunlanmadi.": "Júklew juwmaqlanbadı.",
+  "Upload yaratishda xatolik yuz berdi.": "Júklew jazasın dúziwde qátelik boldı.",
+  "Fayl o'qilmoqda…": "Fayl oqılmaqta…",
+  "Yuklash yakunlanmoqda…": "Júklew juwmaqlanbaqta…",
 };

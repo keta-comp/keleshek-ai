@@ -113,6 +113,8 @@ function serverVideoSource(raw: unknown): LessonVideoSource | null {
     path,
     filename: (files[0]?.original_filename as string) ?? path.split('/').pop() ?? 'video',
     sizeBytes: Number(files[0]?.original_size ?? 0),
+    backend: files[0]?.storage_backend === 'oracle' ? 'oracle' : 'supabase',
+    videoFileId: (files[0]?.id as string) ?? null,
   };
 }
 
@@ -298,20 +300,35 @@ export interface LessonVideoSource {
   path: string;
   filename: string;
   sizeBytes: number;
+  /**
+   * Fayl qayerda yotishi (`video_files.storage_backend`): `video-playback`
+   * shu ustun bo‘yicha Supabase signed URL yoki Oracle presigned havola beradi.
+   */
+  backend?: 'supabase' | 'oracle';
+  /** funksiya dars allaqachon serverda bo‘lsa qatorni o‘zi yaratadi. */
+  videoFileId?: string | null;
 }
 
 /**
  * Yuklangan faylni darsga bogʻlaydi. HLS yaratilmagan muhitda `storage_path`
- * asl faylni koʻrsatadi, shuning uchun `processing_status` «completed»:
+ * asl fayl ko‘rsatiladi, shuning uchun `processing_status` «completed»:
  * fayl tayyor, faqat transkodlanmagan.
  */
 async function insertServerVideoFile(lessonId: string, video: LessonVideoSource, durationSec: number) {
+  if (video.videoFileId) {
+    const { error } = await supabase
+      .from('video_files')
+      .update({ duration: durationSec > 0 ? durationSec : null })
+      .eq('id', video.videoFileId);
+    return error?.message ?? null;
+  }
   const { error } = await supabase.from('video_files').insert({
     lesson_id: lessonId,
     original_filename: video.filename,
     original_size: video.sizeBytes,
     storage_path: video.path,
-    duration: durationSec,
+    storage_backend: video.backend ?? 'supabase',
+    duration: durationSec > 0 ? durationSec : null,
     qualities: [],
     processing_status: 'completed',
   });

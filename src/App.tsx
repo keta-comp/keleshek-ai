@@ -206,6 +206,9 @@ function AppContent() {
   // chiqmaydi (natijalar sahifasida yana kerak).
   const { pathname } = useLocation();
   const onTestPath = pathname === ROUTES.test || pathname.startsWith(`${ROUTES.test}/`);
+  // Panellarda robot pastki-o‘ng burchakni egallaydi va tugmalarni bosib
+  // qo‘yadi (kurs tahrirchidagi «Modul qo‘shish» urib bo‘lmagan) — bu yerda yo‘q.
+  const onPanelPath = pathname.startsWith(ROUTES.teacherDashboard) || pathname.startsWith(ROUTES.adminDashboard);
 
   useRouteMeta();
 
@@ -287,8 +290,8 @@ function AppContent() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
-      {/* Suzuvchi AI yordamchi — barcha sahifalarda, kasb testidan tashqari. */}
-      {!onTestPath && <AiAssistantWidget />}
+      {/* Suzuvchi AI yordamchi — barcha sahifalarda, kasb testi va panellardan tashqari. */}
+      {!onTestPath && !onPanelPath && <AiAssistantWidget />}
       <OfflineBanner />
       <ConfigBanner />
     </div>

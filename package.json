@@ -64,6 +64,7 @@
     "db:teacher:test": "node local-stack/teacher-workspace-test.mjs",
     "db:teachmob:test": "node local-stack/teacher-mobile-test.mjs",
     "db:video:test": "node local-stack/video-integrity-test.mjs",
+    "db:fans:test": "node local-stack/fan-test.mjs",
     "db:oracle:test": "node local-stack/oracle-upload-test.mjs supabase && node local-stack/oracle-upload-test.mjs oracle",
     "db:mobile:test": "node local-stack/mobile-test.mjs",
     "reminders:run": "node scripts/telegram-digest.mjs",

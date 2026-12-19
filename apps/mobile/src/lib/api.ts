@@ -101,7 +101,7 @@ export interface CareerRow {
   tags: string[] | null;
   career_categories: { name: string } | null;
   career_skills: { name: string; level: string | null }[];
-  career_subjects: { subject: string; importance: number | null; fan_key: string | null }[];
+  career_subjects: { subject: string; importance: string | null; fan_key: string | null }[];
   career_universities: { universities: { name: string } | null }[];
 }
 

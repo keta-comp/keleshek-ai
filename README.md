@@ -648,33 +648,6 @@ qaytaradi (`{"name":"Tibbiyot"}`). Mobilgrafikda bu xato tip bilan yozilgani uch
 ekrani `.slice` da qulayardi; `apps/mobile/src/lib/api.ts`dagi `careerCategory()` yordamchisi
 shu shaklni hisobga oladi.
 
-## Fan ↔ kurs ko'prigi (`course_fans`, `20261219180000`)
-
-Kirish fanlari (`career_subjects.subject`, `study_directions.fan1/fan2`) va kurs
-kategoriyalari (`courses.category`) uch xil yozilgani uchun «shu kasbga tayyorlaydigan
-kurs» degan havola umuman ishlamasdi. Migratsiya bitta kanonikal kalitni joriy qiladi:
-
-- `public.fan_key(text)` — IMMUTABLE. Barcha apostrof xillarini (ʻ ʼ ‘ ’ ` ´) **o'chiradi**
-  (regexp'tan oldin, aks holda «o'zbek» → «o zbek» bo'lardi), qolgan notitu belgilarni
-  tashlaydi, so'ng sinonimlarni bitta kalitga yig'adi: `Dasturlash`/`Informatika` →
-  `informatika`, `Ona tili`/`Adabiyot`/`O'zbek tili va adabiyoti`/`Qoraqalpoq tili va
-  adabiyoti` → `ana-tili`, `Biznes` → `iqtisodiyot`, `Kasbiy (ijodiy imtihon)` →
-  `kasbiy-imtihon`, `Huquqshunoslik fanlari` → `huquq`, `Boshqa` → `''` (hech narsaga
-  mos kelmaydi).
-- `course_fans(course_id, fan_key, source)` — `courses.category` trigger
-  (`course_fans_sync`) va backfill orqali to'ldiriladi. O'qish hamma uchun ochiq: qator
-  faqat (kurs, kalit) juftligini beradi, kursning o'zi ko'rinishi `courses` RLS'ida hal
-  bo'ladi; yozish faqat administrator (`is_admin()`).
-- `career_subjects.fan_key`, `study_directions.fan1_key`, `study_directions.fan2_key` —
-  GENERATED STORED ustunlar. Ilova kalitni shu ustunlardan oladi, JS'da **ikkinchi
-  normalizator yozilmaydi** (dvigatel pariteti).
-- `fan_key` va `sync_course_fans` `PUBLIC`/`anon`dan qaytarib olinadi — `npm run
-  verify:grants` yangi funksiyalarni ham ko'radi.
-
-PROD + lokal holat (19.12): `course_fans` 12 qator / 8 kalit; 30 ta kasbning 30 tasida
-kamida bitta kurs. Mobil `career/[slug]` ekranida «Bu kasbga tayyorlaydigan kurslar»
-kartasi shu ko'prikdan quriladi.
-
 Bo'sh qiymatlar son bo'lib chiqmaydi: maosh chegarasi `NULL` bo'lsa «Faoliyatga bogʻliq»,
 o'qish muddati bo'lmasa «Aniqlanmagan», bozor talabi `NULL` bo'lsa «Aniqlanmagan» va izohda
 «rasmiy manbada ko'rsatilmagan» deyiladi, kasb turi bo'lmasa «Ko‘rsatilmagan».
@@ -700,6 +673,50 @@ ustuni shu sabab `NULL` bo'ladigan qilib o'zgartirildi — `20261215234000`). Fa
 kirish imtihonlari 2025/2026 qabul uchun rasmiy fanlar majmuasidan (`studyDirections.ts`),
 OTM bog'lanishlari esa PROD bazadagi `university_programs` qatorlaridan olingan — nom
 bo'yicha emas, `direction_code` orqali.
+
+## Fan ↔ kurs ko'prigi (`course_fans`, `20261219180000` + `20261219200000`)
+
+Kirish fanlari (`career_subjects.subject`, `study_directions.fan1/fan2`) va kurs
+kategoriyalari (`courses.category`) uch xil yozilgani uchun «shu kasbga tayyorlaydigan
+kurs» degan havola umuman ishlamasdi. Migratsiya bitta kanonikal kalitni joriy qiladi:
+
+- `public.fan_key(text)` — IMMUTABLE. Apostrof xillarini (ʻ ʼ ‘ ’ ` ´) `translate()`
+  bilan **oldin** tashlaydi: `ʻ`/`ʼ` — Unicode toifasi «modifier letter», ya'ni
+  `[:alnum:]` ularni HARF deb hisoblaydi va «Oʻzbek tili va adabiyoti» kaliti
+  `oʻzbek-tili-va-adabiyoti` bo'lib qolardi (CASE shobiga tushmaydi, zanjir uziladi).
+  Bo'shliqqa aylantirish ham noto'g'ri («o zbek»). So'ng sinonimlar bitta kalitga
+  yig'iladi: `Dasturlash`/`Informatika` → `informatika`, `Ona tili`/`Adabiyot`/
+  `Oʻzbek tili va adabiyoti`/`Qoraqalpoq tili va adabiyoti` → `ana-tili`,
+  `Biznes` → `iqtisodiyot`, `Kasbiy (ijodiy imtihon)` → `kasbiy-imtihon`,
+  `Huquqshunoslik fanlari` → `huquq`, `Boshqa` → `''` (hech narsaga mos kelmaydi).
+- `course_fans(course_id, fan_key, source)` — `courses.category` trigger
+  (`course_fans_sync`) va backfill orqali to'ldiriladi. O'qish hamma uchun ochiq: qator
+  faqat (kurs, kalit) juftligini beradi, kursning o'zi ko'rinishi `courses` RLS'ida hal
+  bo'ladi; yozish faqat administrator (`is_admin()`).
+- **Trigger `SECURITY DEFINER` bo'lishi shart** (`20261219200000`). Trigger chaqiruvchi
+  rolida ishlaydi: `authenticated` ustoz nomidan `course_fans`ga yozish RLS to'sig'iga
+  uriladi va butun `PATCH /courses` 403 qaytadi — ya'ni kurs tahrirlash butunlay
+  ishlamay qoladi. Siyosatga «o'z kursiga yozish» shobini qo'shish ham yaramaydi:
+  `course_fans` siyosati `courses`ga EXISTS qilsa RLS rekursiyasi boshlanadi
+  (`20261210222000`).
+- `career_subjects.fan_key`, `study_directions.fan1_key`, `study_directions.fan2_key` —
+  GENERATED STORED ustunlar. Ilova kalitni shu ustunlardan oladi, JS'da **ikkinchi
+  normalizator yozilmaydi** (dvigatel pariteti). Funksiyani o'zgartirsang STORED
+  qiymatlar QAYTA HISOBOLMAYDI — `SET subject = subject` bilan «urib» chiqish kerak.
+- `fan_key` va `sync_course_fans` `PUBLIC`/`anon`dan qaytarib olinadi; trigger funksiyasi
+  `authenticated`ga ochiq qoladi (else PATCH yana sinadi) — `npm run verify:grants`.
+- `career_subjects.importance` — SON EMBAS, `CHECK` bilan qo'llanadigan matn
+  (`asosiy`/`yuqori`/`oʻrta`). `(b ?? 0) - (a ?? 0)` ko'rinishidagi tartib `NaN` berib
+  jim-jit ishlamay qoladi; mobil ekran `FAN_RANK` ro'yxati bo'yicha saralaydi.
+
+Darvoza: `npm run db:fans:test` (`local-stack/fan-test.mjs`, 37 tekshiruv — alohida
+katalogda yangi baza, jonli `pgdata`ga tegmaydi). Yuqoridagi ikki xato shu darvozada
+topilgan.
+
+PROD + lokal holat (19.12): `course_fans` 12 qator / 8 kalit, kalat kalit 0
+(`career_subjects` 122 qatorning hammasi kanonik); 30 ta kasbning 30 tasida kamida bitta
+kurs. Mobil `career/[slug]` ekranida «Bu kasbga tayyorlaydigan kurslar» kartasi shu
+ko'prikdan quriladi.
 
 ## Dizayn va o‘qilish chegaralari
 

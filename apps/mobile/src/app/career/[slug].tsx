@@ -14,6 +14,11 @@ function money(value: number) {
   return `${formatNumber(value)} so'm`;
 }
 
+// `importance` — bazada CHECK bilan qoʻriqlanadigan MATN ('asosiy'|'yuqori'|
+// 'oʻrta'). Ayirish amali NaN berib tartibni jim-jit buzadi, shuning uchun
+// darajalar roʻyxat boʻyicha solishtiriladi.
+const FAN_RANK: Record<string, number> = { asosiy: 0, yuqori: 1, "o'rta": 2, 'oʻrta': 2 };
+
 export default function CareerDetailScreen() {
   const t = useT();
   const router = useRouter();
@@ -54,7 +59,7 @@ export default function CareerDetailScreen() {
   const skills = (career.career_skills ?? []).slice(0, 8);
   const subjects = (career.career_subjects ?? [])
     .slice()
-    .sort((a, b) => (b.importance ?? 0) - (a.importance ?? 0))
+    .sort((a, b) => (FAN_RANK[a.importance ?? ''] ?? 9) - (FAN_RANK[b.importance ?? ''] ?? 9))
     .slice(0, 6);
   // Kurs kartidagi «sabab» yozuvlari fan kalitidan emas, kasbning o'z
   // nomidan olinadi (talibaga tushunarli bo'lishi uchun).

@@ -33,7 +33,9 @@ function texts(kind: ReminderKind) {
       }
     : {
         title: tr('Bugungi reja'),
-        body: tr('Vazifalaringiz kutmoqda — birini bugun tugatib qo‘ying.'),
+        // Vazifa bor-yoʻqligini bilmaymiz (eslatma serverga chiqmaydi) —
+        // shuning uchun «kútmekte» demaymiz, chaqiramiz.
+        body: tr('Bugungi vazifalaringizni bir koʻrib chiqing.'),
       };
 }
 

@@ -451,8 +451,7 @@ export const mobile: Record<string, string> = {
     "Test notification sent — it shows at the top of the screen.",
   "Kurslaringiz va oʻquvchilar holatini bir koʻrib chiqing.":
     "Take a look at your courses and student progress.",
-  "Vazifalaringiz kutmoqda — birini bugun tugatib qoʻying.":
-    "Your tasks for today are waiting — finish at least one.",
+  "Bugungi vazifalaringizni bir koʻrib chiqing.": "Review today's tasks.",
   "KELESHEK AI eslatmalari": "KELESHEK AI reminders",
   "Kunlik vazifa eslatmalari shu kanal orqali keladi.": "Daily task reminders are delivered through this channel.",
 };

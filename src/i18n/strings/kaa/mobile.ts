@@ -452,7 +452,7 @@ export const mobile: Record<string, string> = {
   "Sinov xabarnomasi yuborildi — ekranning yuqorisida koʻrinadi.":
     "Synaq xabarnaması jiberildi — ekrannıń joqarısında kórinedi.",
   "Kurslaringiz va oʻquvchilar holatini bir koʻrib chiqing.": "Kurslarıńız hám oqıwshılar jaǵdayın bir kórip shıǵıń.",
-  "Vazifalaringiz kutmoqda — birini bugun tugatib qoʻying.": "Tapsırmalarıńız kútmekte — birin bugın pitkerip qoyıń.",
+  "Bugungi vazifalaringizni bir koʻrib chiqing.": "Búgingi tapsırmalarıńızdı bir kórip shıǵıń.",
   "KELESHEK AI eslatmalari": "KELESHEK AI esletpeleri",
   "Kunlik vazifa eslatmalari shu kanal orqali keladi.": "Kúnlik tapsırma esletpeleri usı kanal arqalı keledi.",
 };

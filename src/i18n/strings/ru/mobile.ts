@@ -453,8 +453,7 @@ export const mobile: Record<string, string> = {
   "Sinov xabarnomasi yuborildi — ekranning yuqorisida koʻrinadi.":
     "Пробное уведомление отправлено — оно появится сверху экрана.",
   "Kurslaringiz va oʻquvchilar holatini bir koʻrib chiqing.": "Загляните в панель: курсы и прогресс учеников.",
-  "Vazifalaringiz kutmoqda — birini bugun tugatib qoʻying.":
-    "Ваши учебные цели на сегодня ждут — завершите хотя бы одну задачу.",
+  "Bugungi vazifalaringizni bir koʻrib chiqing.": "Просмотрите сегодняшние задачи.",
   "KELESHEK AI eslatmalari": "Напоминания KELESHEK AI",
   "Kunlik vazifa eslatmalari shu kanal orqali keladi.": "Ежедневные напоминания о задачах приходят через этот канал.",
 };

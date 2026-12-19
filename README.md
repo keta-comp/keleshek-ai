@@ -718,6 +718,18 @@ PROD + lokal holat (19.12): `course_fans` 12 qator / 8 kalit, kalat kalit 0
 kurs. Mobil `career/[slug]` ekranida «Bu kasbga tayyorlaydigan kurslar» kartasi shu
 ko'prikdan quriladi.
 
+**Veb tomoni (2-qadam, `9ea731c`)** — `src/lib/fanCourses.ts` bir marta ikki so'rov bilan
+indeks quradi (`course_fans` → `status=eq.published` kurslar), `src/components/shared/FanCourses.tsx`
+esa kartaga chiqadi: `/yonalishlar` kartalari `study_directions.fan1_key/fan2_key`,
+kasb «Fanlar» bo'limi `career_subjects.fan_key` bo'yicha. Uch hol farq qiladi va
+halol yuritiladi: indeks kelmasa yoki kalit bo'lmasa (statik kataloq) blok **umuman
+chiqmaydi**; kalit bor-u mos kurs yo'q bo'lsa ham jim qolamiz — bo'lim bo'shligini
+«bu yo'nalishda kurs yo'q» degan xulosa qilib yozmaymiz. Kartadagi «sabab» yorlig'i
+kalit emas, fan nomi (`directionFanLabels`). Kurslar `src/lib/courseCatalog.ts` orqali
+EMAS (u butun `course_modules(*, lessons(*))`ni tortadi), `course_fans` bo'yicha
+mayda ikki so'rov orqali olinadi. `course_fans`da `ana-tili` kaliti yo'q — «Ona tili»
+juftlikli yo'nalishlarda kurs bloki bitta fan bo'yicha keladi.
+
 ## Dizayn va o‘qilish chegaralari
 
 Binafsha palitra saqlanadi, lekin matn fon ustida o‘lchanadigan darajada o‘qilishi shart.
